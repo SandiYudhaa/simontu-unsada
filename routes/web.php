@@ -1,0 +1,72 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PelaporController;
+use App\Http\Controllers\TaskController;
+use App\Http\Controllers\ManagementUserController;
+use App\Http\Controllers\AiAssistantController;
+
+Route::get('/', fn () => redirect()->route('login'));
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login',            [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login',           [AuthController::class, 'login'])->name('login.post');
+    Route::get('/register',         [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register',        [AuthController::class, 'register'])->name('register.post');
+    Route::get('/forgot-password',  [AuthController::class, 'showForgot'])->name('password.request');
+    Route::post('/forgot-password', [AuthController::class, 'resetPassword'])->name('password.reset.post');
+});
+
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
+
+Route::middleware('auth')->group(function () {
+    // Profil (semua peran)
+    Route::get('/profile',          [DashboardController::class, 'profile'])->name('profile.index');
+    Route::put('/profile',          [DashboardController::class, 'updateProfile'])->name('profile.update');
+    Route::put('/profile/password', [DashboardController::class, 'updatePassword'])->name('profile.password');
+
+    // Asisten AI SIMONTU (semua peran terautentikasi)
+    Route::post('/ai-assistant', [AiAssistantController::class, 'chat'])->name('ai.chat');
+
+    // Portal Pelapor Eksternal
+    Route::middleware('role:Pelapor')->prefix('pelapor')->name('pelapor.')->group(function () {
+        Route::get('/',  [PelaporController::class, 'index'])->name('index');
+        Route::post('/', [PelaporController::class, 'store'])->name('store');
+    });
+
+    // Portal Internal (Admin, Kepala, Staff)
+    Route::middleware('role:Admin,Kepala,Staff')->group(function () {
+        Route::get('/dashboard',              [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/monitoring',             [DashboardController::class, 'monitoring'])->name('monitoring.index');
+        Route::get('/tasks',                  [TaskController::class, 'index'])->name('tasks.index');
+        Route::patch('/tasks/{task}/progres', [TaskController::class, 'updateProgress'])->name('tasks.progress');
+        Route::get('/tasks/export-csv',       [TaskController::class, 'exportCsv'])->name('tasks.export');
+    });
+
+    Route::middleware('role:Admin,Kepala')->group(function () {
+        Route::post('/tasks',                [TaskController::class, 'store'])->name('tasks.store');
+        Route::patch('/tasks/{task}/assign', [TaskController::class, 'assign'])->name('tasks.assign');
+        Route::put('/tasks/{task}',          [TaskController::class, 'update'])->name('tasks.update');
+        Route::delete('/tasks/{task}',       [TaskController::class, 'destroy'])->name('tasks.destroy');
+    });
+
+    Route::middleware('role:Admin')->prefix('management')->name('mgmt.')->group(function () {
+        Route::get('/users',                    [ManagementUserController::class, 'users'])->name('users');
+        Route::post('/users',                   [ManagementUserController::class, 'storeUser'])->name('users.store');
+        Route::put('/users/{user}',             [ManagementUserController::class, 'updateUser'])->name('users.update');
+        Route::delete('/users/{user}',          [ManagementUserController::class, 'destroyUser'])->name('users.destroy');
+
+        Route::get('/roles',                    [ManagementUserController::class, 'roles'])->name('roles');
+        Route::post('/roles',                   [ManagementUserController::class, 'storeRole'])->name('roles.store');
+        Route::delete('/roles/{role}',          [ManagementUserController::class, 'destroyRole'])->name('roles.destroy');
+        Route::post('/role-users',              [ManagementUserController::class, 'assignRoleUser'])->name('role-users.assign');
+        Route::delete('/role-users/{roleUser}', [ManagementUserController::class, 'destroyRoleUser'])->name('role-users.destroy');
+
+        Route::get('/satker',                   [ManagementUserController::class, 'satkers'])->name('satker');
+        Route::post('/satker',                  [ManagementUserController::class, 'storeSatker'])->name('satker.store');
+        Route::put('/satker/{satker}',          [ManagementUserController::class, 'updateSatker'])->name('satker.update');
+        Route::delete('/satker/{satker}',       [ManagementUserController::class, 'destroySatker'])->name('satker.destroy');
+    });
+});
