@@ -17,7 +17,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
     <style>
-        /* Pengaturan font dan warna latar belakang halaman */
+        /* Pengaturan font, warna latar belakang, dan scrollbar halus */
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
             background: #f4f6fb;
@@ -31,9 +31,15 @@
         }
         .tabular-nums { font-variant-numeric: tabular-nums; }
 
+        /* Scrollbar rapi untuk sidebar dan panel asisten */
+        .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+
         /* Gaya sidebar navigasi */
         .sidebar-dark {
-            background: linear-gradient(180deg, #0b1120 0%, #0f172a 55%, #111c33 100%);
+            background: linear-gradient(180deg, #090f1e 0%, #0f172a 55%, #111c33 100%);
             border-right: 1px solid rgba(148, 163, 184, 0.12);
         }
         .sidebar-item {
@@ -45,12 +51,12 @@
             white-space: nowrap; overflow: hidden;
         }
         .sidebar-item:hover {
-            background: rgba(255, 255, 255, 0.07);
+            background: rgba(255, 255, 255, 0.08);
             color: #f8fafc;
             transform: translateX(2px);
         }
         .sidebar-item.active {
-            background: linear-gradient(90deg, #2563eb 0%, #4f46e5 100%);
+            background: linear-gradient(90deg, #2563eb 0%, #6d28d9 100%);
             color: #ffffff; font-weight: 600;
             box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
             transform: none;
@@ -70,28 +76,50 @@
         #appSidebar.is-collapsed .side-badge { position: absolute; top: 4px; right: 6px; padding: 1px 5px; font-size: 9px; }
         #appSidebar.is-collapsed #collapseIcon { transform: rotate(180deg); }
 
-        /* Gradasi banner dan tombol utama */
+        /* Gradasi banner dan tombol utama serasi dengan halaman autentikasi */
         .hero-banner-grad { background: linear-gradient(115deg, #1d4ed8 0%, #4f46e5 55%, #6d28d9 100%); }
         .btn-primary-grad {
-            background: linear-gradient(90deg, #2563eb 0%, #4f46e5 100%);
+            background: linear-gradient(90deg, #2563eb 0%, #6d28d9 100%);
             transition: opacity 0.18s ease, transform 0.12s ease;
         }
         .btn-primary-grad:hover { opacity: 0.94; }
         .btn-primary-grad:active { transform: scale(0.99); }
-    </style>
-</head>
-<body class="min-h-screen flex bg-[#f4f6fb]">
-    @php
-        // Data pengguna aktif dan jumlah laporan yang menunggu penugasan
-        $authUser = Auth::user()->loadMissing('roleUser.role', 'roleUser.satker');
-        $incomingCount = 0;
 
-        if ($authUser->isAdmin()) {
-            $incomingCount = \App\Models\Task::where('status', 'Menunggu Penugasan')->count();
-        } elseif ($authUser->isKepala()) {
-            $incomingCount = \App\Models\Task::where('status', 'Menunggu Penugasan')
-                ->where('target_satker_id', $authUser->satker_id)
-                ->count();
+        /* Animasi halus lonceng saat ada notifikasi belum dibaca */
+        @keyframes bellRing {
+            0%, 82%, 100% { transform: rotate(0deg); }
+            85% { transform: rotate(12deg); }
+            89% { transform: rotate(-10deg); }
+            93% { transform: rotate(7deg); }
+            97% { transform: rotate(-4deg); }
+        }
+        .bell-has-unread { animation: bellRing 3.6s ease-in-out infinite; transform-origin: top center; }
+    </style>
+
+    @stack('styles')
+</head>
+<body class="min-h-screen flex bg-[#f4f6fb] text-slate-800">
+    @php
+        // Data pengguna aktif, inisial nama, laporan menunggu penugasan, dan daftar notifikasi
+        $authUser = Auth::user()->loadMissing('roleUser.role', 'roleUser.satker');
+        $userInitials = collect(explode(' ', trim($authUser->nama ?? 'U')))
+            ->filter()
+            ->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))
+            ->take(2)
+            ->implode('') ?: 'U';
+
+        $incomingCount = 0;
+        $unreadNotifCount = 0;
+        $notifItems = collect();
+
+        if ($authUser->isAdmin() || $authUser->isKepala()) {
+            $baseNotifQuery = \App\Models\Task::where('status', 'Menunggu Penugasan');
+            if ($authUser->isKepala()) {
+                $baseNotifQuery->where('target_satker_id', $authUser->satker_id);
+            }
+            $incomingCount    = (clone $baseNotifQuery)->count();
+            $unreadNotifCount = (clone $baseNotifQuery)->whereNull('dibaca_at')->count();
+            $notifItems       = (clone $baseNotifQuery)->with(['targetSatker', 'pelapor'])->latest('id')->take(10)->get();
         }
 
         // Daftar rekomendasi pertanyaan awal berdasarkan peran pengguna
@@ -121,10 +149,10 @@
     <div id="mobileOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-40 hidden lg:hidden"></div>
 
     {{-- Sidebar navigasi --}}
-    <aside id="appSidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-64 sidebar-dark text-white flex flex-col justify-between shrink-0 select-none transform -translate-x-full lg:translate-x-0 transition-all duration-200">
-        <div>
+    <aside id="appSidebar" class="fixed lg:sticky lg:top-0 inset-y-0 left-0 z-50 h-screen w-64 sidebar-dark text-white flex flex-col justify-between shrink-0 select-none transform -translate-x-full lg:translate-x-0 transition-all duration-200">
+        <div class="flex-1 flex flex-col min-h-0">
             {{-- Logo transparan instansi dan tombol lipat sidebar --}}
-            <div class="h-[72px] px-4 flex items-center justify-between border-b border-slate-800/80 gap-2">
+            <div class="h-[72px] px-4 flex items-center justify-between border-b border-slate-800/80 gap-2 shrink-0">
                 <a href="{{ $authUser->isPelapor() ? route('pelapor.index') : route('dashboard') }}" class="flex items-center gap-3 min-w-0">
                     <div class="w-11 h-11 flex items-center justify-center shrink-0">
                         <img
@@ -142,7 +170,7 @@
                 </a>
 
                 {{-- Tombol lipat sidebar desktop --}}
-                <button type="button" onclick="toggleCollapseSidebar()" title="Lipat atau perluas sidebar" class="hidden lg:inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition shrink-0">
+                <button type="button" onclick="toggleCollapseSidebar()" title="Perluas sidebar" class="hidden lg:inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition shrink-0">
                     <svg id="collapseIcon" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
                 </button>
 
@@ -152,63 +180,64 @@
                 </button>
             </div>
 
-            {{-- Daftar menu utama --}}
-            <div class="px-3 pt-5 pb-2">
-                <div class="side-heading px-3 pb-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">MENU UTAMA</div>
-                <nav class="space-y-1.5">
-                    @if($authUser->isPelapor())
-                        <a href="{{ route('pelapor.index') }}" title="Laporan Saya" class="sidebar-item {{ request()->routeIs('pelapor.*') ? 'active' : '' }}">
-                            <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                            <span class="side-text">Laporan Saya</span>
+            {{-- Area menu navigasi --}}
+            <div class="flex-1 overflow-y-auto custom-scroll py-2">
+                <div class="px-3 pt-3 pb-2">
+                    <div class="side-heading px-3 pb-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">MENU UTAMA</div>
+                    <nav class="space-y-1.5">
+                        @if($authUser->isPelapor())
+                            <a href="{{ route('pelapor.index') }}" title="Laporan Saya" class="sidebar-item {{ request()->routeIs('pelapor.*') ? 'active' : '' }}">
+                                <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                <span class="side-text">Laporan Saya</span>
+                            </a>
+                        @else
+                            <a href="{{ route('dashboard') }}" title="Dashboard" class="sidebar-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                                <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                                <span class="side-text">Dashboard</span>
+                            </a>
+                            <a href="{{ route('tasks.index') }}" title="{{ $authUser->isStaff() ? 'Tugas Saya' : 'Task Manager' }}" class="sidebar-item {{ request()->routeIs('tasks.*') ? 'active' : '' }}">
+                                <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                                <span class="side-text">{{ $authUser->isStaff() ? 'Tugas Saya' : 'Task Manager' }}</span>
+                                @if($incomingCount > 0)
+                                    <span class="side-badge ml-auto bg-rose-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full leading-none tabular-nums shadow-sm">{{ $incomingCount }}</span>
+                                @endif
+                            </a>
+                            <a href="{{ route('monitoring.index') }}" title="Monitoring Kinerja" class="sidebar-item {{ request()->routeIs('monitoring.*') ? 'active' : '' }}">
+                                <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                                <span class="side-text">Monitoring Kinerja</span>
+                            </a>
+                        @endif
+                        <a href="{{ route('profile.index') }}" title="Profil Saya" class="sidebar-item {{ request()->routeIs('profile.*') ? 'active' : '' }}">
+                            <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                            <span class="side-text">Profil Saya</span>
                         </a>
-                    @else
-                        <a href="{{ route('dashboard') }}" title="Dashboard" class="sidebar-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                            <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
-                            <span class="side-text">Dashboard</span>
-                        </a>
-                        <a href="{{ route('tasks.index') }}" title="{{ $authUser->isStaff() ? 'Tugas Saya' : 'Task Manager' }}" class="sidebar-item {{ request()->routeIs('tasks.*') ? 'active' : '' }}">
-                            <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
-                            <span class="side-text">{{ $authUser->isStaff() ? 'Tugas Saya' : 'Task Manager' }}</span>
-                            @if($incomingCount > 0)
-                                <span class="side-badge ml-auto bg-rose-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full leading-none tabular-nums shadow-sm">{{ $incomingCount }}</span>
-                            @endif
-                        </a>
-                        <a href="{{ route('monitoring.index') }}" title="Monitoring Kinerja" class="sidebar-item {{ request()->routeIs('monitoring.*') ? 'active' : '' }}">
-                            <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                            <span class="side-text">Monitoring Kinerja</span>
-                        </a>
-                    @endif
-                    <a href="{{ route('profile.index') }}" title="Profil Saya" class="sidebar-item {{ request()->routeIs('profile.*') ? 'active' : '' }}">
-                        <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                        <span class="side-text">Profil Saya</span>
-                    </a>
-                </nav>
-            </div>
+                    </nav>
+                </div>
 
-            {{-- Menu master data khusus Admin --}}
-            @if($authUser->isAdmin())
-            <div class="px-3 pt-4 pb-2">
-                <div class="side-heading px-3 pb-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">MASTER DATA</div>
-                <nav class="space-y-1.5">
-                    <a href="{{ route('mgmt.users') }}" title="Pengguna" class="sidebar-item {{ request()->routeIs('mgmt.users') ? 'active' : '' }}">
-                        <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                        <span class="side-text">Pengguna</span>
-                    </a>
-                    <a href="{{ route('mgmt.roles') }}" title="Hak Akses" class="sidebar-item {{ request()->routeIs('mgmt.roles') ? 'active' : '' }}">
-                        <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                        <span class="side-text">Hak Akses</span>
-                    </a>
-                    <a href="{{ route('mgmt.satker') }}" title="Unit" class="sidebar-item {{ request()->routeIs('mgmt.satker') ? 'active' : '' }}">
-                        <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                        <span class="side-text">Unit</span>
-                    </a>
-                </nav>
+                @if($authUser->isAdmin())
+                <div class="px-3 pt-4 pb-2">
+                    <div class="side-heading px-3 pb-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">MASTER DATA</div>
+                    <nav class="space-y-1.5">
+                        <a href="{{ route('mgmt.users') }}" title="Pengguna" class="sidebar-item {{ request()->routeIs('mgmt.users') ? 'active' : '' }}">
+                            <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            <span class="side-text">Pengguna</span>
+                        </a>
+                        <a href="{{ route('mgmt.roles') }}" title="Hak Akses" class="sidebar-item {{ request()->routeIs('mgmt.roles') ? 'active' : '' }}">
+                            <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                            <span class="side-text">Hak Akses</span>
+                        </a>
+                        <a href="{{ route('mgmt.satker') }}" title="Unit" class="sidebar-item {{ request()->routeIs('mgmt.satker') ? 'active' : '' }}">
+                            <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                            <span class="side-text">Unit</span>
+                        </a>
+                    </nav>
+                </div>
+                @endif
             </div>
-            @endif
         </div>
 
         {{-- Informasi sesi aktif dan tombol keluar --}}
-        <div class="p-3.5 border-t border-slate-800/80 space-y-2.5">
+        <div class="p-3.5 border-t border-slate-800/80 space-y-2.5 shrink-0">
             <div class="side-text rounded-xl bg-slate-800/55 border border-slate-700/50 px-3 py-2.5 flex items-center gap-2.5">
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 ring-4 ring-emerald-400/20 shrink-0"></span>
                 <div class="min-w-0">
@@ -229,72 +258,266 @@
     </aside>
 
     {{-- Konten utama halaman --}}
-    <div class="flex-1 flex flex-col min-w-0">
+    <div class="flex-1 flex flex-col min-w-0 min-h-screen">
         {{-- Header halaman --}}
-        <header class="h-[72px] bg-white/95 backdrop-blur border-b border-slate-200/80 px-5 lg:px-7 flex flex-nowrap items-center justify-between gap-4 sticky top-0 z-30">
+        <header class="h-[72px] bg-white/95 backdrop-blur border-b border-slate-200/80 px-4 sm:px-5 lg:px-7 flex flex-nowrap items-center justify-between gap-3 sticky top-0 z-30">
             <div class="flex items-center gap-3 min-w-0">
-                <button type="button" onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Buka menu">
+                <button type="button" onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition" aria-label="Buka menu">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
                 <div class="min-w-0">
-                    <h1 class="text-[17px] font-bold text-slate-800 leading-tight truncate">@yield('page_title', 'Dashboard')</h1>
-                    <p class="text-xs text-slate-400 truncate mt-0.5">Universitas Darma Persada</p>
+                    <h1 class="text-[16px] sm:text-[17px] font-bold text-slate-800 leading-tight truncate">@yield('page_title', 'Dashboard')</h1>
+                    <p class="hidden sm:block text-xs text-slate-400 truncate mt-0.5">Universitas Darma Persada</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2.5 shrink-0">
-                {{-- Jam WIB --}}
-                <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100/90 text-slate-600 text-xs font-semibold tabular-nums">
-                    <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span id="liveClockWib">--:--:-- WIB</span>
+            <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                {{-- Widget Jam & Tanggal Live WIB --}}
+                <div class="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-50/90 to-indigo-50/90 border border-blue-200/70 shadow-sm">
+                    <span class="relative flex h-2 w-2 shrink-0">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                    <div class="flex items-center gap-1.5 text-xs tabular-nums">
+                        <span id="liveDateShort" class="hidden xl:inline font-medium text-slate-500">--</span>
+                        <span class="hidden xl:inline text-slate-300">&bull;</span>
+                        <span id="liveClockWib" class="font-bold text-blue-700">--:--:-- WIB</span>
+                    </div>
                 </div>
 
-                {{-- Notifikasi laporan masuk --}}
-                @if($authUser->isAdmin() || $authUser->isKepala())
-                    <a href="{{ route('tasks.index') }}" title="Laporan masuk menunggu penugasan" class="relative p-2 rounded-xl bg-slate-100/90 hover:bg-blue-50 text-slate-600 hover:text-blue-600 transition">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                        @if($incomingCount > 0)
-                            <span class="absolute -top-1 -right-1 bg-rose-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full leading-none tabular-nums">{{ $incomingCount }}</span>
-                        @endif
-                    </a>
-                @endif
+                {{-- Grup Kontrol Tampilan: Ukuran Layar + Layar Penuh + Notifikasi --}}
+                <div class="flex items-center gap-1 p-1 rounded-xl bg-slate-100/90 border border-slate-200/70">
+                    {{-- Dropdown Ukuran Tampilan & Mode Fokus --}}
+                    <div id="displayMenuWrapper" class="relative hidden sm:block">
+                        <button
+                            type="button"
+                            onclick="toggleDisplayMenu(event)"
+                            title="Ukuran Tampilan & Mode Fokus"
+                            class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-slate-600 hover:bg-white hover:text-blue-600 hover:shadow-sm text-[11px] font-bold transition"
+                        >
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+                            <span id="displayScaleLabel" class="tabular-nums">100%</span>
+                        </button>
 
-                {{-- Tombol layar penuh --}}
-                <button type="button" onclick="toggleFullscreenMode()" title="Mode Layar Penuh" class="hidden sm:inline-flex p-2 rounded-xl bg-slate-100/90 hover:bg-blue-50 text-slate-600 hover:text-blue-600 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
-                </button>
+                        <div id="displayMenuPanel" class="hidden absolute right-0 mt-3 w-56 bg-white rounded-2xl shadow-xl border border-slate-200/90 p-3 space-y-2.5 z-50 text-xs">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1">Ukuran Tampilan</div>
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <button type="button" onclick="setDisplayScale('90')" data-scale="90" class="scale-opt-btn py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:border-blue-300 transition">90%</button>
+                                <button type="button" onclick="setDisplayScale('100')" data-scale="100" class="scale-opt-btn py-1.5 rounded-lg border border-blue-500 bg-blue-50 text-blue-700 text-[11px] font-semibold transition">100%</button>
+                                <button type="button" onclick="setDisplayScale('110')" data-scale="110" class="scale-opt-btn py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:border-blue-300 transition">110%</button>
+                            </div>
+                            <div class="pt-2 border-t border-slate-100">
+                                <button type="button" onclick="toggleCollapseSidebar(); closeAllHeaderMenus();" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-50 text-slate-700 font-medium text-[11px] transition">
+                                    <span>Perluas Sidebar</span>
+                                    <span class="text-[10px] text-blue-600 font-semibold">Toggle</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
 
-                {{-- Profil pengguna --}}
-                <a href="{{ route('profile.index') }}" class="flex items-center gap-3 shrink-0 group rounded-xl pl-2 pr-1 py-1 hover:bg-slate-50 transition">
-                    <div class="text-right">
-                        <div class="text-[13px] font-semibold text-slate-800 leading-tight group-hover:text-blue-600 transition">{{ $authUser->nama }}</div>
-                        <div class="text-[11px] text-slate-400 mt-0.5">{{ $authUser->role_name }} - {{ $authUser->satker_kode }}</div>
+                    {{-- Tombol Layar Penuh / Minimize Dinamis --}}
+                    <button
+                        id="fullscreenToggleBtn"
+                        type="button"
+                        onclick="toggleFullscreenMode()"
+                        title="Mode Layar Penuh"
+                        class="hidden sm:inline-flex items-center justify-center p-1.5 rounded-lg text-slate-600 hover:bg-white hover:text-blue-600 hover:shadow-sm transition"
+                    >
+                        <svg id="fsEnterIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+                        <svg id="fsExitIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4H4m0 0l5 5m6-5h5v5m0-5l-5 5M9 15v5H4m0 0l5-5m6 5h5v-5m0 5l-5-5"/></svg>
+                    </button>
+
+                    {{-- Dropdown Notifikasi Laporan Masuk --}}
+                    @if($authUser->isAdmin() || $authUser->isKepala())
+                        <div id="notifDropdownWrapper" class="relative">
+                            <button
+                                id="notifBellBtn"
+                                type="button"
+                                onclick="toggleNotifDropdown(event)"
+                                title="Notifikasi laporan masuk"
+                                class="relative p-1.5 rounded-lg text-slate-600 hover:bg-white hover:text-blue-600 hover:shadow-sm transition"
+                                aria-label="Buka notifikasi"
+                            >
+                                <svg id="notifBellIcon" class="w-4 h-4 {{ $unreadNotifCount > 0 ? 'bell-has-unread text-blue-600' : '' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.676 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                                <span
+                                    id="notifUnreadBadge"
+                                    class="{{ $unreadNotifCount > 0 ? '' : 'hidden' }} absolute -top-1 -right-1 flex items-center justify-center min-w-[16px] h-4 px-1 bg-rose-500 text-white text-[9px] font-bold rounded-full leading-none tabular-nums shadow-sm ring-2 ring-white"
+                                >{{ $unreadNotifCount }}</span>
+                            </button>
+
+                            <div id="notifDropdownPanel" class="hidden absolute right-0 mt-3 w-[330px] sm:w-[400px] bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden z-50">
+                                <div class="hero-banner-grad px-4 py-3 text-white flex items-center justify-between gap-2">
+                                    <div>
+                                        <div class="font-display text-xs font-bold">Notifikasi Laporan Masuk</div>
+                                        <div id="notifHeaderUnread" class="text-[11px] text-blue-100 mt-0.5 tabular-nums">{{ $unreadNotifCount }} belum dibaca</div>
+                                    </div>
+                                    <button
+                                        id="notifMarkAllBtn"
+                                        type="button"
+                                        onclick="markAllNotifRead()"
+                                        class="{{ $unreadNotifCount > 0 ? '' : 'hidden' }} px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10.5px] font-semibold text-white transition"
+                                    >
+                                        Tandai semua dibaca
+                                    </button>
+                                </div>
+
+                                <div class="px-3 py-2 border-b border-slate-100 flex items-center gap-1.5 bg-white text-[11px] font-semibold">
+                                    <button type="button" onclick="filterNotifItems('all', this)" class="notif-tab-btn px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 transition">Semua ({{ $notifItems->count() }})</button>
+                                    <button type="button" onclick="filterNotifItems('unread', this)" class="notif-tab-btn px-2.5 py-1 rounded-lg text-slate-500 hover:bg-slate-100 transition">Belum Dibaca</button>
+                                    <button type="button" onclick="filterNotifItems('read', this)" class="notif-tab-btn px-2.5 py-1 rounded-lg text-slate-500 hover:bg-slate-100 transition">Sudah Dibaca</button>
+                                </div>
+
+                                <div id="notifListBody" class="max-h-80 overflow-y-auto custom-scroll divide-y divide-slate-100">
+                                    @forelse($notifItems as $nf)
+                                        @php $isRead = !is_null($nf->dibaca_at); @endphp
+                                        <div
+                                            class="notif-item p-3.5 transition {{ $isRead ? 'bg-white' : 'bg-blue-50/55' }}"
+                                            data-read="{{ $isRead ? '1' : '0' }}"
+                                            data-toggle-url="{{ route('notifications.toggle', $nf) }}"
+                                        >
+                                            <div class="flex items-start justify-between gap-2">
+                                                <div class="flex items-center gap-1.5 flex-wrap">
+                                                    <span class="notif-dot w-2 h-2 rounded-full bg-blue-600 shrink-0 {{ $isRead ? 'hidden' : '' }}"></span>
+                                                    <span class="font-mono text-[10.5px] font-bold text-blue-600">{{ $nf->kode_tiket ?? 'TKT-' . $nf->id }}</span>
+                                                    <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold">{{ $nf->targetSatker->kode_satker ?? 'Unit' }}</span>
+                                                    <span class="notif-status-pill px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold {{ $isRead ? 'bg-slate-100 text-slate-500' : 'bg-blue-100 text-blue-700' }}">
+                                                        {{ $isRead ? 'Sudah Dibaca' : 'Belum Dibaca' }}
+                                                    </span>
+                                                </div>
+                                                <span class="text-[10px] text-slate-400 whitespace-nowrap shrink-0">{{ optional($nf->tanggal)->format('d/m/Y') }}</span>
+                                            </div>
+
+                                            <div class="font-semibold text-slate-800 text-xs mt-1.5 leading-snug">{{ $nf->judul }}</div>
+                                            <div class="text-[11px] text-slate-500 mt-0.5 truncate">
+                                                {{ $nf->sub_kategori ?: $nf->jenis }} &bull; {{ $nf->pelapor->nama ?? 'Pelapor' }} ({{ $nf->lokasi }})
+                                            </div>
+
+                                            <div class="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-slate-100/80">
+                                                <button
+                                                    type="button"
+                                                    onclick="toggleNotifItemRead(this)"
+                                                    class="notif-toggle-btn text-[11px] font-semibold {{ $isRead ? 'text-slate-500 hover:text-blue-600' : 'text-blue-600 hover:text-blue-800' }} transition"
+                                                >
+                                                    {{ $isRead ? 'Tandai Belum Dibaca' : 'Tandai Dibaca' }}
+                                                </button>
+                                                <a
+                                                    href="{{ route('tasks.index') }}#panel-laporan-masuk"
+                                                    onclick="markItemReadOnNavigate(this)"
+                                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white text-[10.5px] font-semibold transition"
+                                                >
+                                                    <span>Proses</span>
+                                                    <span>&rarr;</span>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    @empty
+                                        <div class="p-6 text-center text-xs text-slate-400">
+                                            Belum ada laporan masuk yang menunggu penugasan.
+                                        </div>
+                                    @endforelse
+                                </div>
+
+                                <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 text-center">
+                                    <a href="{{ route('tasks.index') }}#panel-laporan-masuk" class="text-[11px] font-semibold text-blue-600 hover:text-blue-700 hover:underline">
+                                        Buka Semua di Task Manager &rarr;
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+
+                {{-- Kartu Profil Pengguna Modern + Dropdown Menu Cepat --}}
+                <div id="profileMenuWrapper" class="relative">
+                    <button
+                        type="button"
+                        onclick="toggleProfileMenu(event)"
+                        class="group flex items-center gap-2.5 pl-2.5 pr-2 py-1.5 rounded-2xl bg-white hover:bg-blue-50/50 border border-slate-200/85 hover:border-blue-300 shadow-sm transition"
+                    >
+                        <div class="hidden sm:block text-right leading-tight">
+                            <div class="text-[12.5px] font-bold text-slate-800 group-hover:text-blue-700 transition max-w-[140px] truncate">{{ $authUser->nama }}</div>
+                            <div class="inline-flex items-center gap-1 mt-0.5">
+                                <span class="px-1.5 py-[1px] rounded-md bg-blue-50 text-blue-700 text-[10px] font-semibold">{{ $authUser->role_name }}</span>
+                                <span class="text-[10.5px] font-medium text-slate-400">{{ $authUser->satker_kode }}</span>
+                            </div>
+                        </div>
+                        <div class="relative shrink-0">
+                            <div class="w-9 h-9 rounded-xl btn-primary-grad text-white font-display font-bold text-xs flex items-center justify-center shadow-sm ring-2 ring-blue-100">
+                                {{ $userInitials }}
+                            </div>
+                            <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+                        </div>
+                        <svg id="profileChevron" class="hidden sm:block w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+
+                    {{-- Panel Dropdown Profil --}}
+                    <div id="profileMenuPanel" class="hidden absolute right-0 mt-2.5 w-64 bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden z-50 text-xs">
+                        <div class="hero-banner-grad p-4 text-white">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-white/20 border border-white/30 font-display font-extrabold text-sm flex items-center justify-center shrink-0">
+                                    {{ $userInitials }}
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="font-display font-bold text-xs truncate">{{ $authUser->nama }}</div>
+                                    <div class="text-[10.5px] text-blue-100 truncate">{{ $authUser->email ?? $authUser->username }}</div>
+                                    <div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-semibold">
+                                        <span>{{ $authUser->role_name }}</span>
+                                        <span>&bull;</span>
+                                        <span>{{ $authUser->satker_kode }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-2 space-y-1">
+                            <a href="{{ route('profile.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 hover:bg-blue-50 hover:text-blue-700 font-medium transition">
+                                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                                <span>Profil &amp; Ubah Password</span>
+                            </a>
+                            <a href="{{ $authUser->isPelapor() ? route('pelapor.index') : route('dashboard') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 hover:bg-blue-50 hover:text-blue-700 font-medium transition">
+                                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                                <span>{{ $authUser->isPelapor() ? 'Portal Laporan Saya' : 'Kembali ke Dashboard' }}</span>
+                            </a>
+                        </div>
+
+                        <div class="p-2 border-t border-slate-100 bg-slate-50/70">
+                            <form action="{{ route('logout') }}" method="POST">
+                                @csrf
+                                <button type="submit" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 font-semibold transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                                    <span>Keluar dari Sistem</span>
+                                </button>
+                            </form>
+                        </div>
                     </div>
-                    <div class="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg>
-                    </div>
-                </a>
+                </div>
             </div>
         </header>
 
         {{-- Isi halaman dan pesan notifikasi --}}
-        <main class="flex-1 p-5 lg:p-8 max-w-6xl w-full mx-auto space-y-6 text-[13.5px] leading-relaxed">
+        <main class="flex-1 p-4 sm:p-5 lg:p-8 max-w-7xl w-full mx-auto space-y-6 text-[13.5px] leading-relaxed">
             @if(session('error'))
-                <div class="flash-alert bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl font-medium text-xs flex items-center justify-between gap-3">
+                <div class="flash-alert bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl font-medium text-xs flex items-center justify-between gap-3 shadow-sm">
                     <span>{{ session('error') }}</span>
-                    <button type="button" onclick="this.closest('.flash-alert').remove()" class="text-rose-500 hover:text-rose-700 font-bold" aria-label="Tutup">&times;</button>
+                    <button type="button" onclick="this.closest('.flash-alert').remove()" class="text-rose-500 hover:text-rose-700 font-bold text-base leading-none" aria-label="Tutup">&times;</button>
                 </div>
             @endif
             @if(session('success'))
-                <div class="flash-alert bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl font-medium text-xs flex items-center justify-between gap-3">
+                <div class="flash-alert bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl font-medium text-xs flex items-center justify-between gap-3 shadow-sm">
                     <span>{{ session('success') }}</span>
-                    <button type="button" onclick="this.closest('.flash-alert').remove()" class="text-emerald-500 hover:text-emerald-700 font-bold" aria-label="Tutup">&times;</button>
+                    <button type="button" onclick="this.closest('.flash-alert').remove()" class="text-emerald-500 hover:text-emerald-700 font-bold text-base leading-none" aria-label="Tutup">&times;</button>
+                </div>
+            @endif
+            @if(session('info'))
+                <div class="flash-alert bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded-xl font-medium text-xs flex items-center justify-between gap-3 shadow-sm">
+                    <span>{{ session('info') }}</span>
+                    <button type="button" onclick="this.closest('.flash-alert').remove()" class="text-blue-500 hover:text-blue-700 font-bold text-base leading-none" aria-label="Tutup">&times;</button>
                 </div>
             @endif
             @if($errors->any())
-                <div class="flash-alert bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl font-medium text-xs flex items-center justify-between gap-3">
+                <div class="flash-alert bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl font-medium text-xs flex items-center justify-between gap-3 shadow-sm">
                     <span>{{ $errors->first() }}</span>
-                    <button type="button" onclick="this.closest('.flash-alert').remove()" class="text-rose-500 hover:text-rose-700 font-bold" aria-label="Tutup">&times;</button>
+                    <button type="button" onclick="this.closest('.flash-alert').remove()" class="text-rose-500 hover:text-rose-700 font-bold text-base leading-none" aria-label="Tutup">&times;</button>
                 </div>
             @endif
 
@@ -303,9 +526,8 @@
     </div>
 
     {{-- Widget Asisten AI --}}
-    <div id="aiWidgetWrapper" class="fixed bottom-4 right-5 z-50 flex flex-col items-end">
-        <div id="aiChatPanel" class="hidden mb-2.5 w-[340px] sm:w-[380px] max-h-[calc(100vh-110px)] bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden flex flex-col">
-            {{-- Header panel asisten --}}
+    <div id="aiWidgetWrapper" class="fixed bottom-4 right-4 sm:right-5 z-50 flex flex-col items-end">
+        <div id="aiChatPanel" class="hidden mb-2.5 w-[calc(100vw-2rem)] sm:w-[380px] max-h-[calc(100vh-110px)] bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden flex flex-col">
             <div class="hero-banner-grad px-4 py-3 text-white flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
@@ -324,27 +546,23 @@
                 </div>
             </div>
 
-            {{-- Riwayat pesan obrolan --}}
-            <div id="aiMessages" class="p-3.5 space-y-2.5 h-60 overflow-y-auto bg-slate-50/70 text-xs leading-relaxed flex-1">
+            <div id="aiMessages" class="p-3.5 space-y-2.5 h-60 overflow-y-auto custom-scroll bg-slate-50/70 text-xs leading-relaxed flex-1">
                 <div class="bg-white border border-slate-200/80 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-slate-700 shadow-sm">
                     Halo, <strong>{{ $authUser->nama }}</strong>. Silakan ajukan pertanyaan mengenai data tugas, laporan masuk, nilai kinerja, atau penggunaan fitur SIMONTU UNSADA.
                 </div>
             </div>
 
-            {{-- Rekomendasi pertanyaan ringkas --}}
             <div class="px-3.5 py-2 bg-white border-t border-slate-100 shrink-0">
                 <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Rekomendasi Pertanyaan</div>
-                <div id="aiSuggestions" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
+                <div id="aiSuggestions" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto custom-scroll"></div>
             </div>
 
-            {{-- Form kirim pesan --}}
             <form id="aiChatForm" onsubmit="submitAiMessage(event)" class="p-2.5 bg-white border-t border-slate-100 flex items-center gap-2 shrink-0">
                 <input id="aiInput" type="text" required autocomplete="off" placeholder="Tulis pertanyaan Anda..." class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                 <button id="aiSendBtn" type="submit" class="px-3.5 py-2 rounded-xl btn-primary-grad text-white font-semibold text-xs shadow-sm shrink-0 hover:opacity-95 transition">Kirim</button>
             </form>
         </div>
 
-        {{-- Tombol buka panel asisten --}}
         <button type="button" onclick="toggleAiPanel()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full btn-primary-grad text-white font-semibold text-xs shadow-lg shadow-blue-600/30 hover:opacity-95 transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
             <span>Asisten AI</span>
@@ -352,6 +570,216 @@
     </div>
 
     <script>
+        // --- Kontrol Terpadu Dropdown Header (Notifikasi, Tampilan, Profil) ---
+        let currentNotifFilter = 'all';
+
+        function closeAllHeaderMenus(exceptId = null) {
+            ['notifDropdownPanel', 'displayMenuPanel', 'profileMenuPanel'].forEach((id) => {
+                if (id !== exceptId) {
+                    document.getElementById(id)?.classList.add('hidden');
+                }
+            });
+            const chevron = document.getElementById('profileChevron');
+            if (chevron && exceptId !== 'profileMenuPanel') {
+                chevron.classList.remove('rotate-180');
+            }
+        }
+
+        function toggleNotifDropdown(e) {
+            e?.stopPropagation();
+            closeAllHeaderMenus('notifDropdownPanel');
+            document.getElementById('notifDropdownPanel')?.classList.toggle('hidden');
+        }
+
+        function toggleDisplayMenu(e) {
+            e?.stopPropagation();
+            closeAllHeaderMenus('displayMenuPanel');
+            document.getElementById('displayMenuPanel')?.classList.toggle('hidden');
+        }
+
+        function toggleProfileMenu(e) {
+            e?.stopPropagation();
+            closeAllHeaderMenus('profileMenuPanel');
+            const panel = document.getElementById('profileMenuPanel');
+            const isHidden = panel?.classList.toggle('hidden');
+            document.getElementById('profileChevron')?.classList.toggle('rotate-180', !isHidden);
+        }
+
+        function setDisplayScale(scale) {
+            const val = ['90', '100', '110'].includes(String(scale)) ? String(scale) : '100';
+            document.documentElement.style.fontSize = val + '%';
+            localStorage.setItem('simontu_ui_scale', val);
+
+            const label = document.getElementById('displayScaleLabel');
+            if (label) label.textContent = val + '%';
+
+            document.querySelectorAll('.scale-opt-btn').forEach((btn) => {
+                const active = btn.dataset.scale === val;
+                btn.className = active
+                    ? 'scale-opt-btn py-1.5 rounded-lg border border-blue-500 bg-blue-50 text-blue-700 text-[11px] font-semibold transition'
+                    : 'scale-opt-btn py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:border-blue-300 transition';
+            });
+        }
+
+        function updateFullscreenButtonState() {
+            const isFs = Boolean(document.fullscreenElement);
+            const btn = document.getElementById('fullscreenToggleBtn');
+            document.getElementById('fsEnterIcon')?.classList.toggle('hidden', isFs);
+            document.getElementById('fsExitIcon')?.classList.toggle('hidden', !isFs);
+            if (btn) {
+                btn.title = isFs ? 'Keluar Layar Penuh (Minimize)' : 'Mode Layar Penuh';
+                btn.classList.toggle('bg-blue-600', isFs);
+                btn.classList.toggle('text-white', isFs);
+            }
+        }
+
+        function toggleFullscreenMode() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen?.();
+            } else {
+                document.exitFullscreen?.();
+            }
+        }
+
+        function refreshNotifCounters() {
+            const items = Array.from(document.querySelectorAll('#notifListBody .notif-item'));
+            const unread = items.filter((el) => el.dataset.read === '0').length;
+            const badge = document.getElementById('notifUnreadBadge');
+            const headerUnread = document.getElementById('notifHeaderUnread');
+            const markAllBtn = document.getElementById('notifMarkAllBtn');
+            const bellIcon = document.getElementById('notifBellIcon');
+
+            if (badge) {
+                badge.textContent = unread;
+                badge.classList.toggle('hidden', unread === 0);
+            }
+            if (headerUnread) {
+                headerUnread.textContent = unread + ' belum dibaca';
+            }
+            if (markAllBtn) {
+                markAllBtn.classList.toggle('hidden', unread === 0);
+            }
+            if (bellIcon) {
+                bellIcon.classList.toggle('bell-has-unread', unread > 0);
+                bellIcon.classList.toggle('text-blue-600', unread > 0);
+            }
+            applyNotifFilter();
+        }
+
+        function applyNotifFilter() {
+            document.querySelectorAll('#notifListBody .notif-item').forEach((item) => {
+                const isRead = item.dataset.read === '1';
+                const hide = (currentNotifFilter === 'unread' && isRead) || (currentNotifFilter === 'read' && !isRead);
+                item.classList.toggle('hidden', hide);
+            });
+        }
+
+        function filterNotifItems(mode, btn) {
+            currentNotifFilter = mode;
+            document.querySelectorAll('.notif-tab-btn').forEach((b) => {
+                b.className = 'notif-tab-btn px-2.5 py-1 rounded-lg text-slate-500 hover:bg-slate-100 transition';
+            });
+            if (btn) {
+                btn.className = 'notif-tab-btn px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 transition';
+            }
+            applyNotifFilter();
+        }
+
+        function updateNotifItemDom(item, isRead) {
+            item.dataset.read = isRead ? '1' : '0';
+            item.classList.toggle('bg-white', isRead);
+            item.classList.toggle('bg-blue-50/55', !isRead);
+
+            const dot = item.querySelector('.notif-dot');
+            const pill = item.querySelector('.notif-status-pill');
+            const toggleBtn = item.querySelector('.notif-toggle-btn');
+
+            if (dot) dot.classList.toggle('hidden', isRead);
+            if (pill) {
+                pill.textContent = isRead ? 'Sudah Dibaca' : 'Belum Dibaca';
+                pill.className = 'notif-status-pill px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold ' +
+                    (isRead ? 'bg-slate-100 text-slate-500' : 'bg-blue-100 text-blue-700');
+            }
+            if (toggleBtn) {
+                toggleBtn.textContent = isRead ? 'Tandai Belum Dibaca' : 'Tandai Dibaca';
+                toggleBtn.className = 'notif-toggle-btn text-[11px] font-semibold transition ' +
+                    (isRead ? 'text-slate-500 hover:text-blue-600' : 'text-blue-600 hover:text-blue-800');
+            }
+        }
+
+        async function toggleNotifItemRead(btn) {
+            const item = btn.closest('.notif-item');
+            if (!item) return;
+            const url = item.dataset.toggleUrl;
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(url, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '{{ csrf_token() }}',
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify({}),
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    updateNotifItemDom(item, Boolean(data.is_read));
+                    refreshNotifCounters();
+                }
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function markItemReadOnNavigate(linkEl) {
+            const item = linkEl.closest('.notif-item');
+            if (!item || item.dataset.read === '1') return;
+            fetch(item.dataset.toggleUrl, {
+                method: 'PATCH',
+                keepalive: true,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '{{ csrf_token() }}',
+                    'Accept': 'application/json',
+                },
+                body: JSON.stringify({ mode: 'read' }),
+            });
+        }
+
+        async function markAllNotifRead() {
+            const btn = document.getElementById('notifMarkAllBtn');
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch('{{ route('notifications.readAll') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '{{ csrf_token() }}',
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify({}),
+                });
+                if (res.ok) {
+                    document.querySelectorAll('#notifListBody .notif-item').forEach((item) => updateNotifItemDom(item, true));
+                    refreshNotifCounters();
+                }
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        document.addEventListener('fullscreenchange', updateFullscreenButtonState);
+        document.addEventListener('click', (e) => {
+            const insideHeaderMenu = ['notifDropdownWrapper', 'displayMenuWrapper', 'profileMenuWrapper']
+                .some((id) => document.getElementById(id)?.contains(e.target));
+            if (!insideHeaderMenu) closeAllHeaderMenus();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeAllHeaderMenus();
+        });
+
         // Kontrol buka tutup sidebar pada layar kecil
         function toggleSidebar() {
             const sidebar = document.getElementById('appSidebar');
@@ -367,28 +795,29 @@
             localStorage.setItem('simontu_sidebar_collapsed', isCollapsed ? '1' : '0');
         }
 
-        // Mode layar penuh pada browser
-        function toggleFullscreenMode() {
-            if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen?.();
-            } else {
-                document.exitFullscreen?.();
-            }
-        }
-
-        // Pembaruan tampilan jam WIB setiap detik
+        // Pembaruan jam & tanggal singkat WIB setiap detik
         function updateLiveClockWib() {
-            const el = document.getElementById('liveClockWib');
-            if (!el) return;
+            const clockEl = document.getElementById('liveClockWib');
+            const dateEl  = document.getElementById('liveDateShort');
             const now = new Date();
-            const jam = new Intl.DateTimeFormat('id-ID', {
-                timeZone: 'Asia/Jakarta',
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-                hour12: false,
-            }).format(now).replaceAll('.', ':');
-            el.textContent = jam + ' WIB';
+            if (clockEl) {
+                const jam = new Intl.DateTimeFormat('id-ID', {
+                    timeZone: 'Asia/Jakarta',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: false,
+                }).format(now).replaceAll('.', ':');
+                clockEl.textContent = jam + ' WIB';
+            }
+            if (dateEl) {
+                dateEl.textContent = new Intl.DateTimeFormat('id-ID', {
+                    timeZone: 'Asia/Jakarta',
+                    weekday: 'short',
+                    day: '2-digit',
+                    month: 'short',
+                }).format(now);
+            }
         }
 
         // Penghapusan latar belakang putih di tepi luar logo secara otomatis
@@ -594,11 +1023,14 @@
             }
         }
 
-        // Inisialisasi status sidebar, logo transparan, jam WIB, dan rekomendasi pertanyaan
+        // Inisialisasi status sidebar, ukuran tampilan, fullscreen, logo, jam WIB, dan rekomendasi pertanyaan
         document.addEventListener('DOMContentLoaded', () => {
             if (localStorage.getItem('simontu_sidebar_collapsed') === '1' && window.innerWidth >= 1024) {
                 document.getElementById('appSidebar')?.classList.add('is-collapsed');
             }
+
+            setDisplayScale(localStorage.getItem('simontu_ui_scale') || '100');
+            updateFullscreenButtonState();
 
             const sidebarLogo = document.getElementById('sidebarLogoUnsada');
             if (sidebarLogo) {

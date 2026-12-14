@@ -1,67 +1,97 @@
 @extends('layouts.app')
 @section('page_title', $user->isStaff() ? 'Tugas Saya' : 'Task Manager')
-
 @section('content')
 @if(!$user->isStaff() && $incomingTasks->count() > 0)
     {{-- Panel laporan masuk menunggu penugasan --}}
-    <div class="bg-amber-50 border border-amber-200/90 rounded-2xl p-6 space-y-4">
+    <div id="panel-laporan-masuk" class="bg-amber-50 border border-amber-200/90 rounded-2xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-3">
             <div class="flex items-center gap-2.5">
                 <span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-bold tabular-nums">{{ $incomingTasks->count() }} Masuk</span>
                 <h3 class="text-sm font-bold text-amber-950">Laporan Masuk Menunggu Penugasan</h3>
             </div>
-            <span class="text-xs font-medium text-amber-800">Tugaskan ke Staff unit Anda atau teruskan ke unit lain</span>
+            <span class="text-xs font-medium text-amber-800">Tinjau detail &amp; foto keluhan, lalu tugaskan ke Staff atau teruskan ke unit lain</span>
         </div>
 
-        <div class="space-y-3">
+        <div class="space-y-3.5">
             @foreach($incomingTasks as $inc)
-                <form action="{{ route('tasks.assign', $inc) }}" method="POST" class="bg-white rounded-xl border border-amber-200/80 p-4 grid grid-cols-1 lg:grid-cols-12 gap-3 items-end shadow-sm">
+                <form action="{{ route('tasks.assign', $inc) }}" method="POST" class="bg-white rounded-xl border border-amber-200/80 p-4 sm:p-5 space-y-4 shadow-sm">
                     @csrf
                     @method('PATCH')
-                    <div class="lg:col-span-4 space-y-1">
-                        <div class="flex items-center gap-2">
-                            <span class="font-mono text-[11px] font-bold text-blue-600">{{ $inc->kode_tiket ?? 'TKT-' . $inc->id }}</span>
-                            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">{{ $inc->targetSatker->kode_satker ?? 'Unit' }}</span>
+
+                    {{-- Baris 1: Detail lengkap laporan & tombol lihat foto --}}
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="space-y-1.5 min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="font-mono text-[11px] font-bold text-blue-600">{{ $inc->kode_tiket ?? 'TKT-' . $inc->id }}</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">{{ $inc->targetSatker->kode_satker ?? 'Unit' }}</span>
+                                @if($inc->sub_kategori)
+                                    <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[10px] font-semibold">{{ $inc->sub_kategori }}</span>
+                                @endif
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold {{ $inc->dibaca_at ? 'bg-slate-100 text-slate-500' : 'bg-blue-100 text-blue-700' }}">
+                                    {{ $inc->dibaca_at ? 'Sudah Dibaca' : 'Belum Dibaca' }}
+                                </span>
+                            </div>
+
+                            <div class="font-bold text-slate-800 text-sm leading-snug">{{ $inc->judul }}</div>
+
+                            @if($inc->deskripsi)
+                                <div class="text-xs text-slate-600 leading-relaxed">{{ $inc->deskripsi }}</div>
+                            @endif
+
+                            <div class="text-[11px] text-slate-500">
+                                Lokasi: <span class="font-medium text-slate-700">{{ $inc->lokasi }}</span>
+                                &bull; Pelapor: <span class="font-medium text-slate-700">{{ $inc->pelapor->nama ?? 'Pelapor' }}</span> ({{ $inc->instansi_pelapor ?? 'Eksternal' }})
+                            </div>
                         </div>
-                        <div class="font-bold text-slate-800 text-xs leading-snug">{{ $inc->judul }}</div>
-                        <div class="text-[11px] text-slate-500">{{ $inc->lokasi }} — {{ $inc->pelapor->nama ?? 'Pelapor' }} ({{ $inc->instansi_pelapor ?? 'Eksternal' }})</div>
+
+                        @if($inc->foto_keluhan_url)
+                            <div class="shrink-0">
+                                <a href="{{ $inc->foto_keluhan_url }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-semibold transition">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                    <span>Lihat Foto</span>
+                                </a>
+                            </div>
+                        @endif
                     </div>
 
-                    <div class="lg:col-span-2">
-                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Unit Tujuan</label>
-                        <select name="target_satker_id" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 bg-white text-xs font-medium outline-none focus:border-blue-500">
-                            @foreach($satkers as $s)
-                                <option value="{{ $s->id }}" {{ (int)$inc->target_satker_id === (int)$s->id ? 'selected' : '' }}>{{ $s->kode_satker }}</option>
-                            @endforeach
-                        </select>
-                    </div>
+                    {{-- Baris 2: Form penugasan proporsional (Prioritas tidak lagi terpotong) --}}
+                    <div class="pt-3.5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+                        <div class="lg:col-span-2">
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Unit Tujuan</label>
+                            <select name="target_satker_id" class="w-full rounded-xl border border-slate-200 px-3 py-2 bg-white text-xs font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                @foreach($satkers as $s)
+                                    <option value="{{ $s->id }}" {{ (int)$inc->target_satker_id === (int)$s->id ? 'selected' : '' }}>{{ $s->kode_satker }}</option>
+                                @endforeach
+                            </select>
+                        </div>
 
-                    <div class="lg:col-span-2">
-                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tugaskan Staff</label>
-                        <select name="pic_user_id" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 bg-white text-xs font-medium outline-none focus:border-blue-500">
-                            <option value="">Teruskan Unit Saja</option>
-                            @foreach($picList as $p)
-                                <option value="{{ $p->id }}">{{ $p->nama }} ({{ $p->satker_kode }})</option>
-                            @endforeach
-                        </select>
-                    </div>
+                        <div class="lg:col-span-4">
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tugaskan Staff</label>
+                            <select name="pic_user_id" class="w-full rounded-xl border border-slate-200 px-3 py-2 bg-white text-xs font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                <option value="">Teruskan ke Unit Saja</option>
+                                @foreach($picList as $p)
+                                    <option value="{{ $p->id }}">{{ $p->nama }} ({{ $p->satker_kode }})</option>
+                                @endforeach
+                            </select>
+                        </div>
 
-                    <div class="lg:col-span-2">
-                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Deadline</label>
-                        <input type="date" name="deadline" value="{{ date('Y-m-d', strtotime('+2 days')) }}" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs outline-none focus:border-blue-500">
-                    </div>
+                        <div class="lg:col-span-2">
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Deadline</label>
+                            <input type="date" name="deadline" value="{{ date('Y-m-d', strtotime('+2 days')) }}" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                        </div>
 
-                    <div class="lg:col-span-1">
-                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Prioritas</label>
-                        <select name="prioritas" class="w-full rounded-xl border border-slate-200 px-2 py-2 bg-white text-xs outline-none focus:border-blue-500">
-                            <option value="Tinggi" {{ $inc->prioritas === 'Tinggi' ? 'selected' : '' }}>Tinggi</option>
-                            <option value="Sedang" {{ $inc->prioritas === 'Sedang' ? 'selected' : '' }}>Sedang</option>
-                            <option value="Rendah" {{ $inc->prioritas === 'Rendah' ? 'selected' : '' }}>Rendah</option>
-                        </select>
-                    </div>
+                        <div class="lg:col-span-2">
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Prioritas</label>
+                            <select name="prioritas" class="w-full rounded-xl border border-slate-200 px-3 py-2 bg-white text-xs font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                <option value="Tinggi" {{ $inc->prioritas === 'Tinggi' ? 'selected' : '' }}>Tinggi</option>
+                                <option value="Sedang" {{ $inc->prioritas === 'Sedang' ? 'selected' : '' }}>Sedang</option>
+                                <option value="Rendah" {{ $inc->prioritas === 'Rendah' ? 'selected' : '' }}>Rendah</option>
+                            </select>
+                        </div>
 
-                    <div class="lg:col-span-1">
-                        <button type="submit" class="w-full py-2 px-3 rounded-xl btn-primary-grad text-white font-semibold text-xs shadow-sm">Proses</button>
+                        <div class="lg:col-span-2">
+                            <button type="submit" class="w-full py-2.5 px-4 rounded-xl btn-primary-grad text-white font-semibold text-xs shadow-sm">Proses</button>
+                        </div>
                     </div>
                 </form>
             @endforeach
@@ -70,18 +100,18 @@
 @endif
 
 @if(!$user->isStaff())
-    {{-- Form tambah tugas baru --}}
+    {{-- Form tambah tugas baru + upload lampiran foto awal --}}
     <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <h3 class="text-sm font-bold text-slate-800">Tambah Tugas Baru</h3>
-            <span class="text-xs text-slate-400">Lengkapi data penugasan karyawan</span>
+            <span class="text-xs text-slate-400">Lengkapi rincian penugasan &amp; foto referensi (opsional)</span>
         </div>
 
-        <form action="{{ route('tasks.store') }}" method="POST" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs">
+        <form action="{{ route('tasks.store') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs">
             @csrf
             <div>
                 <label class="block font-semibold text-slate-700 mb-1.5">Tanggal *</label>
-                <input type="date" name="tanggal" value="{{ date('Y-m-d') }}" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                <input type="date" name="tanggal" value="{{ old('tanggal', date('Y-m-d')) }}" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
             </div>
             <div>
                 <label class="block font-semibold text-slate-700 mb-1.5">Kategori *</label>
@@ -92,13 +122,22 @@
                     <option value="Pengembangan Sistem">Pengembangan Sistem</option>
                 </select>
             </div>
-            <div class="lg:col-span-2">
-                <label class="block font-semibold text-slate-700 mb-1.5">Tugas *</label>
-                <input type="text" name="judul" required placeholder="Contoh: Perbaikan jaringan ruang dosen" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+            <div>
+                <label class="block font-semibold text-slate-700 mb-1.5">Topik / Jenis Keluhan</label>
+                <select name="sub_kategori" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                    <option value="">-- Pilih Topik --</option>
+                    @foreach($subKategoriList as $sk)
+                        <option value="{{ $sk }}">{{ $sk }}</option>
+                    @endforeach
+                </select>
             </div>
             <div>
                 <label class="block font-semibold text-slate-700 mb-1.5">Lokasi *</label>
-                <input type="text" name="lokasi" required placeholder="Contoh: R. Dosen FT" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                <input type="text" name="lokasi" value="{{ old('lokasi') }}" required placeholder="Contoh: R. Dosen FT Lt. 2" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+            </div>
+            <div class="lg:col-span-2">
+                <label class="block font-semibold text-slate-700 mb-1.5">Judul Tugas *</label>
+                <input type="text" name="judul" value="{{ old('judul') }}" required placeholder="Contoh: Perbaikan jaringan ruang dosen" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
             </div>
             <div>
                 <label class="block font-semibold text-slate-700 mb-1.5">PIC Staff *</label>
@@ -110,10 +149,18 @@
             </div>
             <div>
                 <label class="block font-semibold text-slate-700 mb-1.5">Deadline *</label>
-                <input type="date" name="deadline" value="{{ date('Y-m-d', strtotime('+2 days')) }}" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                <input type="date" name="deadline" value="{{ old('deadline', date('Y-m-d', strtotime('+2 days'))) }}" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+            </div>
+            <div class="lg:col-span-2">
+                <label class="block font-semibold text-slate-700 mb-1.5">Uraian Detail Tugas / Instruksi</label>
+                <input type="text" name="deskripsi" value="{{ old('deskripsi') }}" placeholder="Jelaskan detail kendala atau instruksi pengerjaan..." class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
             </div>
             <div>
-                <label class="block font-semibold text-slate-700 mb-1.5">Prioritas &amp; Status</label>
+                <label class="block font-semibold text-slate-700 mb-1.5">Foto Kondisi Awal (Opsional)</label>
+                <input type="file" name="foto_keluhan" accept="image/jpeg,image/png,image/webp" class="block w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-blue-50 file:text-blue-700 border border-slate-200 rounded-xl p-1 bg-slate-50/50">
+            </div>
+            <div>
+                <label class="block font-semibold text-slate-700 mb-1.5">Prioritas &amp; Status Awal</label>
                 <div class="grid grid-cols-2 gap-2">
                     <select name="prioritas" class="rounded-xl border border-slate-200 px-2.5 py-2.5 bg-white outline-none focus:border-blue-500">
                         <option value="Tinggi">Tinggi</option>
@@ -123,15 +170,11 @@
                     <select name="status" class="rounded-xl border border-slate-200 px-2.5 py-2.5 bg-white outline-none focus:border-blue-500">
                         <option value="Pending">Pending</option>
                         <option value="In Progress">In Progress</option>
-                        <option value="Selesai">Selesai</option>
                     </select>
                 </div>
             </div>
-            <div class="lg:col-span-3">
-                <input type="text" name="catatan" placeholder="Catatan instruksi tugas (opsional)..." class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-            </div>
-            <div>
-                <button type="submit" class="w-full py-2.5 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">+ Simpan Tugas</button>
+            <div class="lg:col-span-4 flex justify-end pt-1">
+                <button type="submit" class="px-6 py-2.5 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">+ Simpan Tugas</button>
             </div>
         </form>
     </div>
@@ -173,7 +216,7 @@
                 <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold text-slate-400">
                     <th class="py-3 px-3">Tanggal</th>
                     <th class="py-3 px-3">Unit</th>
-                    <th class="py-3 px-3">Tugas</th>
+                    <th class="py-3 px-3">Tugas &amp; Keluhan</th>
                     <th class="py-3 px-3">Lokasi</th>
                     <th class="py-3 px-3">PIC</th>
                     <th class="py-3 px-3">Deadline</th>
@@ -199,7 +242,7 @@
                             default              => 'bg-slate-100 text-slate-600 border-slate-200',
                         };
                         $searchBlob = mb_strtolower(
-                            ($t->kode_tiket ?? '') . ' ' . $t->judul . ' ' . $t->lokasi . ' ' . ($t->pic->nama ?? '') . ' ' . ($t->targetSatker->kode_satker ?? '')
+                            ($t->kode_tiket ?? '') . ' ' . $t->judul . ' ' . ($t->sub_kategori ?? '') . ' ' . $t->lokasi . ' ' . ($t->pic->nama ?? '') . ' ' . ($t->targetSatker->kode_satker ?? '')
                         );
                     @endphp
                     <tr class="task-row hover:bg-slate-50/80 transition" data-search="{{ $searchBlob }}" data-status="{{ $t->status }}">
@@ -214,7 +257,19 @@
                                 @endif
                                 {{ $t->judul }}
                             </div>
-                            <div class="text-[11px] text-slate-400 mt-0.5 line-clamp-2">{{ $t->jenis }}{{ $t->catatan ? ' — ' . $t->catatan : '' }}</div>
+                            <div class="text-[11px] text-slate-400 mt-0.5 line-clamp-2">
+                                {{ $t->jenis }}{{ $t->sub_kategori ? ' • ' . $t->sub_kategori : '' }}{{ $t->deskripsi ? ' — ' . $t->deskripsi : ($t->catatan ? ' — ' . $t->catatan : '') }}
+                            </div>
+                            @if($t->foto_keluhan_url || $t->foto_selesai_url)
+                                <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                    @if($t->foto_keluhan_url)
+                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-semibold">Foto Awal</span>
+                                    @endif
+                                    @if($t->foto_selesai_url)
+                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-semibold">Bukti Selesai</span>
+                                    @endif
+                                </div>
+                            @endif
                         </td>
                         <td class="py-3.5 px-3 text-slate-600">{{ $t->lokasi }}</td>
                         <td class="py-3.5 px-3 font-medium text-slate-700 whitespace-nowrap">{{ $t->pic->nama ?? 'Belum ditugaskan' }}</td>
@@ -232,6 +287,26 @@
                         </td>
                         <td class="py-3.5 px-3 text-right whitespace-nowrap">
                             <div class="inline-flex items-center justify-end gap-1.5">
+                                <button
+                                    type="button"
+                                    onclick="openTaskDetailModal(this)"
+                                    data-tiket="{{ $t->kode_tiket ?? 'TKT-' . $t->id }}"
+                                    data-judul="{{ $t->judul }}"
+                                    data-kategori="{{ $t->jenis }}{{ $t->sub_kategori ? ' • ' . $t->sub_kategori : '' }}"
+                                    data-unit="{{ $t->targetSatker->kode_satker ?? '-' }}"
+                                    data-lokasi="{{ $t->lokasi }}"
+                                    data-pelapor="{{ $t->pelapor->nama ?? 'Internal' }}{{ $t->instansi_pelapor ? ' (' . $t->instansi_pelapor . ')' : '' }}"
+                                    data-pic="{{ $t->pic->nama ?? 'Belum ditugaskan' }}"
+                                    data-status="{{ $t->status }} ({{ $t->progres }}%)"
+                                    data-deskripsi="{{ $t->deskripsi ?: 'Tidak ada uraian keluhan tambahan.' }}"
+                                    data-catatan="{{ $t->catatan ?: 'Belum ada catatan penanganan.' }}"
+                                    data-foto-keluhan="{{ $t->foto_keluhan_url ?? '' }}"
+                                    data-foto-selesai="{{ $t->foto_selesai_url ?? '' }}"
+                                    class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px] transition"
+                                >
+                                    Detail
+                                </button>
+
                                 @if($t->status !== 'Menunggu Penugasan')
                                     <button
                                         type="button"
@@ -242,7 +317,10 @@
                                         data-pic="{{ $t->pic->nama ?? '-' }}"
                                         data-deadline="{{ $t->deadline ? $t->deadline->format('d/m/Y') : '-' }}"
                                         data-progres="{{ $t->progres }}"
+                                        data-deskripsi="{{ $t->deskripsi ?: '' }}"
                                         data-catatan="{{ $t->catatan ?? '' }}"
+                                        data-foto-keluhan="{{ $t->foto_keluhan_url ?? '' }}"
+                                        data-foto-selesai="{{ $t->foto_selesai_url ?? '' }}"
                                         class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold text-[11px] transition"
                                     >
                                         Update Progres
@@ -269,10 +347,74 @@
     </div>
 </div>
 
-{{-- Modal pembaruan progres 4 tahap dengan tata letak ringkas dan responsif --}}
+{{-- Modal Detail Tugas + Bukti Foto Sebelum & Sesudah --}}
+<div id="taskDetailModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/55 backdrop-blur-[2px] p-4">
+    <div class="bg-white w-full max-w-2xl max-h-[90vh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+        <div class="hero-banner-grad px-5 py-4 text-white flex items-center justify-between gap-3 shrink-0">
+            <div class="min-w-0">
+                <div id="tdTiket" class="text-[11px] font-mono text-blue-100">-</div>
+                <div class="font-display font-bold text-sm truncate">Detail Penugasan &amp; Bukti Foto</div>
+            </div>
+            <button type="button" onclick="closeTaskDetailModal()" class="p-1 rounded-lg text-white/80 hover:text-white hover:bg-white/15 text-lg leading-none px-2">&times;</button>
+        </div>
+
+        <div class="p-5 space-y-4 overflow-y-auto text-xs flex-1">
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 space-y-1">
+                <div id="tdJudul" class="font-bold text-slate-800 text-sm">-</div>
+                <div id="tdKategori" class="text-[11px] text-slate-500">-</div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="rounded-xl border border-slate-100 p-3">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Unit &amp; Lokasi</div>
+                    <div id="tdLokasi" class="font-semibold text-slate-700 mt-1">-</div>
+                </div>
+                <div class="rounded-xl border border-slate-100 p-3">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Pelapor / Sumber</div>
+                    <div id="tdPelapor" class="font-semibold text-slate-700 mt-1">-</div>
+                </div>
+                <div class="rounded-xl border border-slate-100 p-3">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Penanggung Jawab (PIC)</div>
+                    <div id="tdPic" class="font-semibold text-slate-700 mt-1">-</div>
+                </div>
+                <div class="rounded-xl border border-slate-100 p-3">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Status &amp; Progres</div>
+                    <div id="tdStatus" class="font-semibold text-blue-700 mt-1">-</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="rounded-xl border border-slate-100 p-3">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Uraian Keluhan / Instruksi Awal</div>
+                    <div id="tdDeskripsi" class="text-slate-600 mt-1 leading-relaxed whitespace-pre-line">-</div>
+                </div>
+                <div class="rounded-xl border border-slate-100 p-3">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Catatan Hasil Penanganan</div>
+                    <div id="tdCatatan" class="text-slate-600 mt-1 leading-relaxed whitespace-pre-line">-</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="rounded-xl border border-slate-200/80 p-3 space-y-2">
+                    <div class="text-[10px] font-bold uppercase text-slate-500">Foto Kondisi Awal (Before)</div>
+                    <div id="tdFotoKeluhanBox" class="text-slate-400 italic text-[11px]">Tidak ada foto kondisi awal.</div>
+                </div>
+                <div class="rounded-xl border border-emerald-200/80 bg-emerald-50/30 p-3 space-y-2">
+                    <div class="text-[10px] font-bold uppercase text-emerald-700">Foto Bukti Selesai (After)</div>
+                    <div id="tdFotoSelesaiBox" class="text-slate-400 italic text-[11px]">Belum ada foto bukti penyelesaian.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end shrink-0">
+            <button type="button" onclick="closeTaskDetailModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 font-semibold text-xs">Tutup</button>
+        </div>
+    </div>
+</div>
+
+{{-- Modal pembaruan progres 4 tahap + upload foto bukti selesai --}}
 <div id="progressModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/55 backdrop-blur-[2px] p-4">
-    <div class="bg-white w-full max-w-xl max-h-[90vh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
-        {{-- Header modal --}}
+    <div class="bg-white w-full max-w-xl max-h-[92vh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
         <div class="hero-banner-grad px-5 py-3.5 text-white flex items-center justify-between gap-3 shrink-0">
             <div class="min-w-0">
                 <div class="font-display font-bold text-sm leading-tight">Perbarui Progres Tugas</div>
@@ -281,20 +423,19 @@
             <button type="button" onclick="closeProgressModal()" class="p-1 rounded-lg text-white/80 hover:text-white hover:bg-white/15 text-lg leading-none px-2 transition" aria-label="Tutup">&times;</button>
         </div>
 
-        {{-- Formulir isi modal dengan area gulir otomatis jika layar kecil --}}
-        <form id="progressModalForm" method="POST" class="flex flex-col flex-1 min-h-0 text-xs">
+        <form id="progressModalForm" method="POST" enctype="multipart/form-data" class="flex flex-col flex-1 min-h-0 text-xs">
             @csrf
             @method('PATCH')
             <input type="hidden" name="checklist_submitted" value="1">
 
             <div class="p-5 space-y-4 overflow-y-auto flex-1">
-                {{-- Ringkasan tugas terpilih --}}
-                <div class="rounded-xl bg-slate-50 border border-slate-200/80 px-4 py-3 space-y-0.5">
+                <div class="rounded-xl bg-slate-50 border border-slate-200/80 px-4 py-3 space-y-1">
                     <div id="pmJudul" class="font-bold text-slate-800 text-[13px] leading-snug">-</div>
                     <div id="pmMeta" class="text-[11px] text-slate-500">-</div>
+                    <div id="pmDeskripsiBox" class="hidden pt-1.5 mt-1.5 border-t border-slate-200/70 text-[11px] text-slate-600"></div>
+                    <div id="pmFotoAwalLink" class="hidden pt-1"></div>
                 </div>
 
-                {{-- Pratinjau progres otomatis --}}
                 <div class="space-y-1.5">
                     <div class="flex items-center justify-between">
                         <span class="font-semibold text-slate-700">Estimasi Progres Otomatis</span>
@@ -308,7 +449,6 @@
                     </div>
                 </div>
 
-                {{-- Pilihan 4 tahapan pengerjaan dalam grid 2x2 --}}
                 <div class="space-y-2">
                     <div class="font-semibold text-slate-700">Centang Tahapan Selesai (25% per tahap)</div>
                     @php
@@ -338,14 +478,35 @@
                     </div>
                 </div>
 
-                {{-- Catatan perkembangan tugas --}}
+                {{-- Upload Foto Bukti Penyelesaian --}}
+                <div id="pmEvidenceWrap" class="rounded-xl border border-slate-200 p-3.5 space-y-2 bg-slate-50/50">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="pmFotoSelesai" class="font-semibold text-slate-700">
+                            Foto Bukti Penyelesaian <span id="pmFotoReqBadge" class="text-[10px] font-normal text-slate-400">(Wajib saat 100% Selesai)</span>
+                        </label>
+                    </div>
+                    <input
+                        id="pmFotoSelesai"
+                        type="file"
+                        name="foto_selesai"
+                        accept="image/jpeg,image/png,image/webp"
+                        onchange="previewProgressPhoto(this)"
+                        class="block w-full text-[11px] text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 border border-slate-200 rounded-xl p-1 bg-white"
+                    >
+                    <div id="pmExistingFotoInfo" class="hidden text-[11px] text-emerald-700 font-medium"></div>
+                    <div id="pmNewFotoPreviewWrap" class="hidden pt-1">
+                        <img id="pmNewFotoPreview" src="" alt="Pratinjau foto selesai" class="h-32 rounded-lg border border-slate-200 object-cover">
+                    </div>
+                </div>
+
                 <div>
-                    <label for="pmCatatan" class="block font-semibold text-slate-700 mb-1">Catatan Progres (Opsional)</label>
-                    <textarea id="pmCatatan" name="catatan" rows="2" placeholder="Tambahkan keterangan progres pengerjaan..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 resize-none"></textarea>
+                    <label for="pmCatatan" class="block font-semibold text-slate-700 mb-1">
+                        Catatan Hasil Penanganan <span id="pmCatatanReqBadge" class="text-[10px] font-normal text-slate-400">(Wajib saat 100% Selesai)</span>
+                    </label>
+                    <textarea id="pmCatatan" name="catatan" rows="2" placeholder="Jelaskan tindakan perbaikan yang sudah dilakukan..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 resize-none"></textarea>
                 </div>
             </div>
 
-            {{-- Footer tombol aksi modal --}}
             <div class="px-5 py-3.5 bg-slate-50/80 border-t border-slate-100 flex items-center justify-end gap-2 shrink-0">
                 <button type="button" onclick="closeProgressModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 font-semibold transition">Batal</button>
                 <button type="submit" class="px-5 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">Simpan Progres</button>
@@ -357,7 +518,8 @@
 
 @push('scripts')
 <script>
-    // Filter baris tabel berdasarkan kata kunci dan status
+    let currentHasExistingFinishPhoto = false;
+
     function filterTaskRows() {
         const keyword = (document.getElementById('taskSearchInput')?.value || '').trim().toLowerCase();
         const status  = document.getElementById('taskStatusFilter')?.value || '';
@@ -369,7 +531,60 @@
         });
     }
 
-    // Membuka modal pembaruan progres sesuai tugas yang dipilih
+    function renderDetailPhoto(containerId, url, emptyText) {
+        const box = document.getElementById(containerId);
+        if (!box) return;
+        if (url) {
+            box.innerHTML = `<a href="${url}" target="_blank" rel="noopener" class="block group">
+                <img src="${url}" alt="Bukti foto" class="w-full h-40 object-cover rounded-lg border border-slate-200 group-hover:opacity-90 transition">
+                <span class="block text-[10px] text-blue-600 font-semibold mt-1.5 group-hover:underline">Klik gambar untuk perbesar &rarr;</span>
+            </a>`;
+        } else {
+            box.innerHTML = `<span class="text-slate-400 italic text-[11px]">${emptyText}</span>`;
+        }
+    }
+
+    function openTaskDetailModal(btn) {
+        document.getElementById('tdTiket').textContent     = btn.dataset.tiket || '-';
+        document.getElementById('tdJudul').textContent     = btn.dataset.judul || '-';
+        document.getElementById('tdKategori').textContent  = btn.dataset.kategori || '-';
+        document.getElementById('tdLokasi').textContent    = (btn.dataset.unit || '-') + ' — ' + (btn.dataset.lokasi || '-');
+        document.getElementById('tdPelapor').textContent   = btn.dataset.pelapor || '-';
+        document.getElementById('tdPic').textContent       = btn.dataset.pic || '-';
+        document.getElementById('tdStatus').textContent    = btn.dataset.status || '-';
+        document.getElementById('tdDeskripsi').textContent = btn.dataset.deskripsi || '-';
+        document.getElementById('tdCatatan').textContent   = btn.dataset.catatan || '-';
+
+        renderDetailPhoto('tdFotoKeluhanBox', btn.dataset.fotoKeluhan, 'Tidak ada foto kondisi awal.');
+        renderDetailPhoto('tdFotoSelesaiBox', btn.dataset.fotoSelesai, 'Belum ada foto bukti penyelesaian.');
+
+        const modal = document.getElementById('taskDetailModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeTaskDetailModal() {
+        const modal = document.getElementById('taskDetailModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    function previewProgressPhoto(input) {
+        const file = input.files?.[0];
+        const wrap = document.getElementById('pmNewFotoPreviewWrap');
+        const img  = document.getElementById('pmNewFotoPreview');
+        if (!file || !wrap || !img) {
+            wrap?.classList.add('hidden');
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            img.src = e.target.result;
+            wrap.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+    }
+
     function openProgressModal(btn) {
         const modal = document.getElementById('progressModal');
         const form  = document.getElementById('progressModalForm');
@@ -382,6 +597,34 @@
         document.getElementById('pmMeta').textContent     = 'PIC: ' + btn.dataset.pic + ' | Deadline: ' + btn.dataset.deadline;
         document.getElementById('pmCatatan').value        = btn.dataset.catatan || '';
 
+        const deskBox = document.getElementById('pmDeskripsiBox');
+        if (btn.dataset.deskripsi) {
+            deskBox.textContent = 'Keluhan/Instruksi: ' + btn.dataset.deskripsi;
+            deskBox.classList.remove('hidden');
+        } else {
+            deskBox.classList.add('hidden');
+        }
+
+        const fotoAwalLink = document.getElementById('pmFotoAwalLink');
+        if (btn.dataset.fotoKeluhan) {
+            fotoAwalLink.innerHTML = `<a href="${btn.dataset.fotoKeluhan}" target="_blank" rel="noopener" class="text-[11px] font-semibold text-blue-600 hover:underline">Lihat Foto Kondisi Awal &rarr;</a>`;
+            fotoAwalLink.classList.remove('hidden');
+        } else {
+            fotoAwalLink.classList.add('hidden');
+        }
+
+        const existingInfo = document.getElementById('pmExistingFotoInfo');
+        currentHasExistingFinishPhoto = Boolean(btn.dataset.fotoSelesai);
+        if (currentHasExistingFinishPhoto) {
+            existingInfo.innerHTML = `Foto bukti selesai sudah tersimpan (<a href="${btn.dataset.fotoSelesai}" target="_blank" rel="noopener" class="underline">lihat foto</a>). Upload lagi jika ingin mengganti.`;
+            existingInfo.classList.remove('hidden');
+        } else {
+            existingInfo.classList.add('hidden');
+        }
+
+        document.getElementById('pmFotoSelesai').value = '';
+        document.getElementById('pmNewFotoPreviewWrap').classList.add('hidden');
+
         document.querySelectorAll('.pm-step-checkbox').forEach((cb) => {
             cb.checked = parseInt(cb.value, 10) <= doneSteps;
         });
@@ -391,19 +634,22 @@
         modal.classList.add('flex');
     }
 
-    // Menutup modal pembaruan progres
     function closeProgressModal() {
         const modal = document.getElementById('progressModal');
         modal.classList.add('hidden');
         modal.classList.remove('flex');
     }
 
-    // Menghitung pratinjau persentase dan status otomatis di dalam modal
     function recalcProgressPreview() {
         const checked = document.querySelectorAll('.pm-step-checkbox:checked').length;
         const pct = Math.min(4, checked) * 25;
         const badge = document.getElementById('pmStatusBadge');
         const fill  = document.getElementById('pmBarFill');
+        const fotoInput = document.getElementById('pmFotoSelesai');
+        const fotoBadge = document.getElementById('pmFotoReqBadge');
+        const catInput  = document.getElementById('pmCatatan');
+        const catBadge  = document.getElementById('pmCatatanReqBadge');
+        const wrap      = document.getElementById('pmEvidenceWrap');
 
         document.getElementById('pmPercentText').textContent = pct + '%';
         fill.style.width = pct + '%';
@@ -412,23 +658,45 @@
             badge.textContent = 'Selesai';
             badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700';
             fill.className = 'h-full rounded-full bg-emerald-500 transition-all duration-200';
-        } else if (pct > 0) {
-            badge.textContent = 'In Progress';
-            badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700';
-            fill.className = 'h-full rounded-full bg-blue-600 transition-all duration-200';
+            fotoInput.required = !currentHasExistingFinishPhoto;
+            catInput.required  = true;
+            fotoBadge.textContent = currentHasExistingFinishPhoto ? '(Sudah ada — opsional ganti)' : '* Wajib diisi untuk 100%';
+            fotoBadge.className = 'text-[10px] font-bold text-emerald-700';
+            catBadge.textContent = '* Wajib diisi untuk 100%';
+            catBadge.className = 'text-[10px] font-bold text-emerald-700';
+            wrap.className = 'rounded-xl border border-emerald-300 p-3.5 space-y-2 bg-emerald-50/40';
         } else {
-            badge.textContent = 'Pending';
-            badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600';
-            fill.className = 'h-full rounded-full bg-slate-300 transition-all duration-200';
+            fotoInput.required = false;
+            catInput.required  = false;
+            fotoBadge.textContent = '(Wajib saat 100% Selesai)';
+            fotoBadge.className = 'text-[10px] font-normal text-slate-400';
+            catBadge.textContent = '(Wajib saat 100% Selesai)';
+            catBadge.className = 'text-[10px] font-normal text-slate-400';
+            wrap.className = 'rounded-xl border border-slate-200 p-3.5 space-y-2 bg-slate-50/50';
+
+            if (pct > 0) {
+                badge.textContent = 'In Progress';
+                badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700';
+                fill.className = 'h-full rounded-full bg-blue-600 transition-all duration-200';
+            } else {
+                badge.textContent = 'Pending';
+                badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600';
+                fill.className = 'h-full rounded-full bg-slate-300 transition-all duration-200';
+            }
         }
     }
 
-    // Menutup modal saat area luar diklik atau tombol Esc ditekan
     document.getElementById('progressModal')?.addEventListener('click', (e) => {
         if (e.target.id === 'progressModal') closeProgressModal();
     });
+    document.getElementById('taskDetailModal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'taskDetailModal') closeTaskDetailModal();
+    });
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeProgressModal();
+        if (e.key === 'Escape') {
+            closeProgressModal();
+            closeTaskDetailModal();
+        }
     });
 </script>
 @endpush

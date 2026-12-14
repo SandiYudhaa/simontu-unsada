@@ -32,10 +32,11 @@ class DashboardController extends Controller
         $totalTask = $tasks->count();
         $doneTask  = $tasks->where('status', 'Selesai')->count();
         $progTask  = $tasks->whereIn('status', ['In Progress', 'Pending', 'Menunggu Penugasan'])->count();
-        $lateTask  = $tasks->where('status', 'Terlambat')->count();
-        $onTimePct = $totalTask === 0 ? 100 : (int) round((($totalTask - $lateTask) / $totalTask) * 100);
+        $doneLate  = $tasks->filter(fn ($t) => $t->status === 'Selesai' && $t->deadline && $t->completed_date && $t->completed_date->gt($t->deadline))->count();
+        $lateTask  = $tasks->where('status', 'Terlambat')->count() + $doneLate;
+        $onTimePct = $totalTask === 0 ? 100 : max(0, (int) round((($totalTask - $lateTask) / $totalTask) * 100));
 
-        $recentTasks = $tasks->take(5);
+        $recentTasks = $tasks->take(8);
         $performanceRows = $this->buildPerformanceData($user);
 
         return view('dashboard', compact(

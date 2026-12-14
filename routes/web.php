@@ -11,12 +11,15 @@ use App\Http\Controllers\AiAssistantController;
 Route::get('/', fn () => redirect()->route('login'));
 
 Route::middleware('guest')->group(function () {
-    Route::get('/login',            [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login',           [AuthController::class, 'login'])->name('login.post');
-    Route::get('/register',         [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register',        [AuthController::class, 'register'])->name('register.post');
-    Route::get('/forgot-password',  [AuthController::class, 'showForgot'])->name('password.request');
-    Route::post('/forgot-password', [AuthController::class, 'resetPassword'])->name('password.reset.post');
+    Route::get('/login',              [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login',             [AuthController::class, 'login'])->name('login.post');
+    Route::get('/register',           [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register',          [AuthController::class, 'register'])->name('register.post');
+    Route::get('/verify-otp',         [AuthController::class, 'showVerifyOtp'])->name('otp.form');
+    Route::post('/verify-otp',        [AuthController::class, 'verifyOtp'])->name('otp.verify');
+    Route::post('/verify-otp/resend', [AuthController::class, 'resendOtp'])->name('otp.resend');
+    Route::get('/forgot-password',    [AuthController::class, 'showForgot'])->name('password.request');
+    Route::post('/forgot-password',   [AuthController::class, 'resetPassword'])->name('password.reset.post');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
@@ -26,6 +29,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile',          [DashboardController::class, 'profile'])->name('profile.index');
     Route::put('/profile',          [DashboardController::class, 'updateProfile'])->name('profile.update');
     Route::put('/profile/password', [DashboardController::class, 'updatePassword'])->name('profile.password');
+    
+    // Notifikasi Laporan Masuk (Tandai Dibaca / Belum Dibaca)
+    Route::patch('/notifications/{task}/toggle-read', [TaskController::class, 'toggleNotificationRead'])->name('notifications.toggle');
+    Route::post('/notifications/mark-all-read',       [TaskController::class, 'markAllNotificationsRead'])->name('notifications.readAll');
 
     // Asisten AI SIMONTU (semua peran terautentikasi)
     Route::post('/ai-assistant', [AiAssistantController::class, 'chat'])->name('ai.chat');

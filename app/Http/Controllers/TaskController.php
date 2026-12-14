@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\{Satker, Task, User};
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\{Auth, Storage};
 
 class TaskController extends Controller
 {
@@ -39,7 +39,8 @@ class TaskController extends Controller
             $query->where(function ($sub) use ($q) {
                 $sub->where('judul', 'like', "%{$q}%")
                     ->orWhere('lokasi', 'like', "%{$q}%")
-                    ->orWhere('kode_tiket', 'like', "%{$q}%");
+                    ->orWhere('kode_tiket', 'like', "%{$q}%")
+                    ->orWhere('sub_kategori', 'like', "%{$q}%");
             });
         }
 
@@ -63,7 +64,9 @@ class TaskController extends Controller
             })
             ->values();
 
-        return view('tasks.index', compact('user', 'tasks', 'incomingTasks', 'picList', 'satkers'));
+        $subKategoriList = PelaporController::SUB_KATEGORI_LIST;
+
+        return view('tasks.index', compact('user', 'tasks', 'incomingTasks', 'picList', 'satkers', 'subKategoriList'));
     }
 
     public function store(Request $request)
@@ -74,14 +77,20 @@ class TaskController extends Controller
         $data = $request->validate([
             'tanggal'          => 'required|date',
             'jenis'            => 'required|in:Complain,Instruksi Pimpinan,Pemeliharaan Rutin,Pengembangan Sistem',
+            'sub_kategori'     => 'nullable|string|max:100',
             'judul'            => 'required|string|max:200',
+            'deskripsi'        => 'nullable|string|max:2000',
             'lokasi'           => 'required|string|max:150',
             'target_satker_id' => 'nullable|exists:satkers,id',
             'pic_user_id'      => 'required|exists:users,id',
             'deadline'         => 'required|date',
             'prioritas'        => 'required|in:Tinggi,Sedang,Rendah',
-            'status'           => 'required|in:Menunggu Penugasan,Pending,In Progress,Selesai,Terlambat',
-            'catatan'          => 'nullable|string',
+            'status'           => 'required|in:Pending,In Progress',
+            'catatan'          => 'nullable|string|max:2000',
+            'foto_keluhan'     => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ], [
+            'foto_keluhan.image' => 'Lampiran gambar harus berformat JPG, PNG, atau WEBP.',
+            'foto_keluhan.max'   => 'Ukuran foto lampiran maksimal 2 MB.',
         ]);
 
         $pic = User::with('roleUser')->findOrFail($data['pic_user_id']);
@@ -89,9 +98,15 @@ class TaskController extends Controller
             return back()->with('error', 'Kepala unit hanya dapat menugaskan staff di bawah unitnya.');
         }
 
+        if ($request->hasFile('foto_keluhan')) {
+            $data['foto_keluhan'] = $request->file('foto_keluhan')->store('tasks/keluhan', 'public');
+        } else {
+            unset($data['foto_keluhan']);
+        }
+
         $data['target_satker_id'] = $data['target_satker_id'] ?? $pic->satker_id ?? $user->satker_id;
-        $data['progres'] = $data['status'] === 'Selesai' ? 100 : ($data['status'] === 'In Progress' ? 50 : 0);
-        $data['completed_date'] = $data['status'] === 'Selesai' ? now()->toDateString() : null;
+        $data['progres'] = $data['status'] === 'In Progress' ? 25 : 0;
+        $data['completed_date'] = null;
 
         Task::create($data);
         return redirect()->route('tasks.index')->with('success', 'Tugas baru berhasil ditambahkan.');
@@ -117,6 +132,7 @@ class TaskController extends Controller
                 'prioritas'        => $data['prioritas'],
                 'deadline'         => $data['deadline'] ?? $task->deadline,
                 'status'           => 'Menunggu Penugasan',
+                'dibaca_at'        => null,
             ]);
             $unitName = $targetSatker ? $targetSatker->kode_satker : 'Unit Tujuan';
             return redirect()->route('tasks.index')->with('success', "Laporan {$task->kode_tiket} diteruskan ke {$unitName}.");
@@ -134,9 +150,58 @@ class TaskController extends Controller
             'prioritas'        => $data['prioritas'],
             'status'           => 'Pending',
             'progres'          => 0,
+            'dibaca_at'        => $task->dibaca_at ?? now(),
         ]);
 
         return redirect()->route('tasks.index')->with('success', "Laporan berhasil ditugaskan kepada {$pic->nama}.");
+    }
+
+    public function toggleNotificationRead(Request $request, Task $task)
+    {
+        $user = Auth::user()->load('roleUser.satker');
+        abort_if($user->isStaff() || $user->isPelapor(), 403);
+
+        if ($user->isKepala() && (int) $task->target_satker_id !== (int) $user->satker_id) {
+            abort(403);
+        }
+
+        $mode = $request->input('mode');
+        if ($mode === 'read') {
+            $newVal = now();
+        } elseif ($mode === 'unread') {
+            $newVal = null;
+        } else {
+            $newVal = $task->dibaca_at ? null : now();
+        }
+
+        $task->update(['dibaca_at' => $newVal]);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'ok'      => true,
+                'is_read' => $newVal !== null,
+            ]);
+        }
+
+        return back();
+    }
+
+    public function markAllNotificationsRead(Request $request)
+    {
+        $user = Auth::user()->load('roleUser.satker');
+        abort_if($user->isStaff() || $user->isPelapor(), 403);
+
+        $q = Task::where('status', 'Menunggu Penugasan')->whereNull('dibaca_at');
+        if ($user->isKepala()) {
+            $q->where('target_satker_id', $user->satker_id);
+        }
+        $q->update(['dibaca_at' => now()]);
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true]);
+        }
+
+        return back()->with('success', 'Semua notifikasi ditandai sudah dibaca.');
     }
 
     public function update(Request $request, Task $task)
@@ -146,14 +211,16 @@ class TaskController extends Controller
         $data = $request->validate([
             'tanggal'          => 'required|date',
             'jenis'            => 'required|in:Complain,Instruksi Pimpinan,Pemeliharaan Rutin,Pengembangan Sistem',
+            'sub_kategori'     => 'nullable|string|max:100',
             'judul'            => 'required|string|max:200',
+            'deskripsi'        => 'nullable|string|max:2000',
             'lokasi'           => 'required|string|max:150',
             'target_satker_id' => 'nullable|exists:satkers,id',
             'pic_user_id'      => 'required|exists:users,id',
             'deadline'         => 'required|date',
             'prioritas'        => 'required|in:Tinggi,Sedang,Rendah',
             'status'           => 'required|in:Menunggu Penugasan,Pending,In Progress,Selesai,Terlambat',
-            'catatan'          => 'nullable|string',
+            'catatan'          => 'nullable|string|max:2000',
         ]);
 
         if ($data['status'] === 'Selesai') {
@@ -173,10 +240,14 @@ class TaskController extends Controller
         }
 
         $data = $request->validate([
-            'steps'   => 'nullable|array',
-            'steps.*' => 'integer|between:1,4',
-            'progres' => 'nullable|integer|min:0|max:100',
-            'catatan' => 'nullable|string',
+            'steps'        => 'nullable|array',
+            'steps.*'      => 'integer|between:1,4',
+            'progres'      => 'nullable|integer|min:0|max:100',
+            'catatan'      => 'nullable|string|max:2000',
+            'foto_selesai' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ], [
+            'foto_selesai.image' => 'Bukti penyelesaian harus berupa file gambar (JPG, PNG, atau WEBP).',
+            'foto_selesai.max'   => 'Ukuran foto bukti penyelesaian maksimal 2 MB.',
         ]);
 
         if ($request->has('checklist_submitted') || $request->has('steps')) {
@@ -187,10 +258,28 @@ class TaskController extends Controller
 
         $status = $pct === 100 ? 'Selesai' : ($pct > 0 ? 'In Progress' : 'Pending');
 
+        if ($status === 'Selesai') {
+            if (!$request->hasFile('foto_selesai') && empty($task->foto_selesai)) {
+                return back()->with('error', 'Wajib mengunggah foto bukti penyelesaian sebelum menandai tugas 100% Selesai.');
+            }
+            if (trim((string) ($data['catatan'] ?? $task->catatan ?? '')) === '') {
+                return back()->with('error', 'Wajib mengisi catatan hasil penanganan sebelum menandai tugas 100% Selesai.');
+            }
+        }
+
+        $fotoSelesaiPath = $task->foto_selesai;
+        if ($request->hasFile('foto_selesai')) {
+            if ($task->foto_selesai) {
+                Storage::disk('public')->delete($task->foto_selesai);
+            }
+            $fotoSelesaiPath = $request->file('foto_selesai')->store('tasks/selesai', 'public');
+        }
+
         $task->update([
             'progres'        => $pct,
             'status'         => $status,
             'catatan'        => $data['catatan'] ?? $task->catatan,
+            'foto_selesai'   => $fotoSelesaiPath,
             'completed_date' => $status === 'Selesai' ? now()->toDateString() : null,
         ]);
 
@@ -200,6 +289,12 @@ class TaskController extends Controller
     public function destroy(Task $task)
     {
         abort_if(Auth::user()->isStaff(), 403);
+        if ($task->foto_keluhan) {
+            Storage::disk('public')->delete($task->foto_keluhan);
+        }
+        if ($task->foto_selesai) {
+            Storage::disk('public')->delete($task->foto_selesai);
+        }
         $task->delete();
         return redirect()->route('tasks.index')->with('success', 'Tugas berhasil dihapus.');
     }
@@ -214,18 +309,23 @@ class TaskController extends Controller
 
         $callback = function () use ($tasks) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['Tanggal', 'Kategori', 'Tugas', 'Lokasi', 'Unit', 'PIC', 'Deadline', 'Progres', 'Status']);
+            fputcsv($out, ['Kode Tiket', 'Tanggal', 'Kategori', 'Sub-Kategori', 'Tugas', 'Deskripsi', 'Lokasi', 'Unit', 'PIC', 'Deadline', 'Progres', 'Status', 'Bukti Foto Awal', 'Bukti Foto Selesai']);
             foreach ($tasks as $t) {
                 fputcsv($out, [
+                    $t->kode_tiket ?? 'TKT-' . $t->id,
                     optional($t->tanggal)->format('Y-m-d') ?? '-',
                     $t->jenis,
+                    $t->sub_kategori ?? '-',
                     $t->judul,
+                    $t->deskripsi ?? '-',
                     $t->lokasi,
                     $t->targetSatker->kode_satker ?? '-',
                     $t->pic->nama ?? '-',
                     $t->deadline ? $t->deadline->format('Y-m-d') : '-',
                     $t->progres . '%',
                     $t->status,
+                    $t->foto_keluhan ? 'Ada' : 'Tidak Ada',
+                    $t->foto_selesai ? 'Ada' : 'Belum Ada',
                 ]);
             }
             fclose($out);

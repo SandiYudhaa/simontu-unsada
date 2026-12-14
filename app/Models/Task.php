@@ -7,16 +7,30 @@ use Illuminate\Database\Eloquent\Model;
 class Task extends Model
 {
     protected $fillable = [
-        'tanggal', 'jenis', 'judul', 'lokasi', 'target_satker_id',
-        'kode_tiket', 'pic_user_id', 'pelapor_user_id', 'instansi_pelapor',
-        'deadline', 'prioritas', 'progres', 'status', 'completed_date', 'catatan'
+        'tanggal', 'jenis', 'sub_kategori', 'judul', 'deskripsi', 'lokasi',
+        'target_satker_id', 'kode_tiket', 'pic_user_id', 'pelapor_user_id',
+        'instansi_pelapor', 'deadline', 'prioritas', 'progres', 'status',
+        'completed_date', 'catatan', 'foto_keluhan', 'foto_selesai', 'dibaca_at',
     ];
 
     protected $casts = [
         'tanggal'        => 'date',
         'deadline'       => 'date',
         'completed_date' => 'date',
+        'dibaca_at'      => 'datetime',
     ];
+
+    protected $appends = ['foto_keluhan_url', 'foto_selesai_url'];
+
+    public function getFotoKeluhanUrlAttribute(): ?string
+    {
+        return $this->foto_keluhan ? asset('storage/' . ltrim($this->foto_keluhan, '/')) : null;
+    }
+
+    public function getFotoSelesaiUrlAttribute(): ?string
+    {
+        return $this->foto_selesai ? asset('storage/' . ltrim($this->foto_selesai, '/')) : null;
+    }
 
     public function targetSatker()
     {

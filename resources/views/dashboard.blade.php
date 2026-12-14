@@ -1,23 +1,18 @@
-{{-- Menggunakan template layout utama SIMONTU UNSADA --}}
 @extends('layouts.app')
 
-{{-- Menetapkan judul halaman Dashboard --}}
 @section('page_title', 'Dashboard')
 
-{{-- Memulai bagian konten utama Dashboard --}}
 @section('content')
 @php
-    // Pemetaan nama hari dan bulan dalam bahasa Indonesia
     $hariMap      = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
     $bulanMap     = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     $tanggalIndo  = $hariMap[(int) date('w')] . ', ' . date('d') . ' ' . $bulanMap[(int) date('n')] . ' ' . date('Y');
     $incomingList = $incomingTasks ?? collect();
 @endphp
 
-{{-- Banner sambutan pengguna dan tombol pintasan utama --}}
+{{-- Banner sambutan --}}
 <div class="hero-banner-grad rounded-2xl p-6 sm:p-7 text-white shadow-sm relative overflow-hidden">
     <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-        {{-- Informasi tanggal dan sapaan pengguna aktif --}}
         <div class="space-y-1.5">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-semibold tracking-wide text-blue-50">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
@@ -31,21 +26,15 @@
             </p>
         </div>
 
-        {{-- Kelompok tombol aksi cepat pada banner --}}
         <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-            {{-- Tombol menuju halaman Task Manager atau Tugas Saya --}}
             <a href="{{ route('tasks.index') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-blue-700 hover:bg-blue-50 font-semibold text-xs shadow-sm hover:shadow transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
                 <span>{{ $user->isStaff() ? 'Lihat Tugas Saya' : 'Kelola Tugas' }}</span>
             </a>
-
-            {{-- Tombol menuju halaman Monitoring Kinerja --}}
             <a href="{{ route('monitoring.index') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 font-semibold text-xs backdrop-blur-sm transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
                 <span>Monitoring Kinerja</span>
             </a>
-
-            {{-- Tombol pintasan unduh data CSV --}}
             <a href="{{ route('tasks.export') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 text-white border border-emerald-300/35 font-semibold text-xs backdrop-blur-sm transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                 <span>Export CSV</span>
@@ -54,7 +43,7 @@
     </div>
 </div>
 
-{{-- Panel pemberitahuan laporan masuk khusus Admin dan Kepala Unit --}}
+{{-- Panel pemberitahuan laporan masuk --}}
 @if(!$user->isStaff() && $incomingList->count() > 0)
 <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
     <div class="space-y-1">
@@ -68,8 +57,6 @@
             @endforeach
         </p>
     </div>
-
-    {{-- Tombol tindak lanjut penugasan laporan masuk --}}
     <a href="{{ route('tasks.index') }}" class="group inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs shadow-sm transition shrink-0">
         <span>Tugaskan Sekarang</span>
         <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
@@ -77,9 +64,8 @@
 </div>
 @endif
 
-{{-- Empat kartu ringkasan KPI yang terhubung ke halaman terkait --}}
+{{-- Empat kartu KPI --}}
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-    {{-- Kartu KPI total seluruh penugasan --}}
     <a href="{{ route('tasks.index') }}" class="group bg-white rounded-2xl p-5 border border-slate-200/70 hover:border-blue-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition block">
         <div class="flex items-center justify-between">
             <span class="text-xs font-medium text-slate-500">Total Tugas</span>
@@ -94,7 +80,6 @@
         </div>
     </a>
 
-    {{-- Kartu KPI jumlah tugas selesai --}}
     <a href="{{ route('tasks.index') }}" class="group bg-white rounded-2xl p-5 border border-slate-200/70 hover:border-emerald-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition block">
         <div class="flex items-center justify-between">
             <span class="text-xs font-medium text-slate-500">Tugas Selesai</span>
@@ -109,7 +94,6 @@
         </div>
     </a>
 
-    {{-- Kartu KPI jumlah tugas aktif dalam pengerjaan --}}
     <a href="{{ route('tasks.index') }}" class="group bg-white rounded-2xl p-5 border border-slate-200/70 hover:border-indigo-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition block">
         <div class="flex items-center justify-between">
             <span class="text-xs font-medium text-slate-500">Sedang Diproses</span>
@@ -124,7 +108,6 @@
         </div>
     </a>
 
-    {{-- Kartu KPI persentase ketepatan waktu --}}
     <a href="{{ route('monitoring.index') }}" class="group bg-white rounded-2xl p-5 border border-slate-200/70 hover:border-amber-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition block">
         <div class="flex items-center justify-between">
             <span class="text-xs font-medium text-slate-500">Ketepatan Waktu</span>
@@ -139,25 +122,24 @@
     </a>
 </div>
 
-{{-- Kartu tabel daftar penugasan terkini --}}
+{{-- Tabel daftar penugasan terkini --}}
 <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden">
-    {{-- Header tabel dengan filter status cepat dan tombol buka Task Manager --}}
     <div class="px-6 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100">
         <div>
             <h3 class="text-[15px] font-bold text-slate-800">Daftar Penugasan Terkini</h3>
-            <p class="text-xs text-slate-400 mt-0.5">Klik baris penugasan untuk melihat ringkasan detail</p>
+            <p class="text-xs text-slate-400 mt-0.5">Klik baris penugasan untuk melihat detail keluhan &amp; bukti foto</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            {{-- Tombol penyaring status penugasan terkini --}}
-            <div class="inline-flex items-center rounded-xl bg-slate-100 p-1 text-[11px] font-semibold">
+            <div class="inline-flex flex-wrap items-center rounded-xl bg-slate-100 p-1 text-[11px] font-semibold gap-0.5">
                 <button type="button" onclick="filterRecentTasks('', this)" class="dash-filter-btn px-2.5 py-1 rounded-lg bg-white text-blue-700 shadow-sm transition">Semua</button>
+                <button type="button" onclick="filterRecentTasks('Menunggu Penugasan', this)" class="dash-filter-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-800 transition">Masuk</button>
                 <button type="button" onclick="filterRecentTasks('Pending', this)" class="dash-filter-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-800 transition">Pending</button>
                 <button type="button" onclick="filterRecentTasks('In Progress', this)" class="dash-filter-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-800 transition">In Progress</button>
+                <button type="button" onclick="filterRecentTasks('Terlambat', this)" class="dash-filter-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-800 transition">Terlambat</button>
                 <button type="button" onclick="filterRecentTasks('Selesai', this)" class="dash-filter-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-800 transition">Selesai</button>
             </div>
 
-            {{-- Tombol interaktif menuju halaman Task Manager --}}
             <a href="{{ route('tasks.index') }}" class="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 hover:border-blue-600 font-semibold text-xs shadow-sm transition">
                 <span>Buka Task Manager</span>
                 <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
@@ -165,7 +147,6 @@
         </div>
     </div>
 
-    {{-- Tabel data penugasan terbaru --}}
     <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
             <thead>
@@ -183,7 +164,6 @@
             <tbody id="recentTaskBody" class="divide-y divide-slate-100 text-[13px]">
                 @forelse($recentTasks as $t)
                     @php
-                        // Menentukan kode unit, gaya warna badge status, dan warna progress bar
                         $unitKode = $t->targetSatker->kode_satker ?? $t->pic?->satker_kode ?? '-';
                         $badgeClass = match($t->status) {
                             'Selesai'            => 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70',
@@ -199,21 +179,30 @@
                         data-status="{{ $t->status }}"
                         data-tiket="{{ $t->kode_tiket ?? 'TKT-' . $t->id }}"
                         data-judul="{{ $t->judul }}"
-                        data-kategori="{{ $t->jenis ?? '-' }}"
+                        data-kategori="{{ ($t->jenis ?? '-') . ($t->sub_kategori ? ' • ' . $t->sub_kategori : '') }}"
                         data-unit="{{ $unitKode }}"
                         data-lokasi="{{ $t->lokasi }}"
+                        data-pelapor="{{ $t->pelapor->nama ?? 'Internal' }}{{ $t->instansi_pelapor ? ' (' . $t->instansi_pelapor . ')' : '' }}"
                         data-pic="{{ $t->pic->nama ?? 'Belum ditugaskan' }}"
                         data-tanggal="{{ optional($t->tanggal)->format('d/m/Y') ?? '-' }}"
                         data-deadline="{{ $t->deadline ? $t->deadline->format('d/m/Y') : '-' }}"
                         data-progres="{{ $t->progres }}"
-                        data-catatan="{{ $t->catatan ?: 'Tidak ada catatan tambahan.' }}"
+                        data-deskripsi="{{ $t->deskripsi ?: 'Tidak ada uraian keluhan tambahan.' }}"
+                        data-catatan="{{ $t->catatan ?: 'Belum ada catatan penanganan.' }}"
+                        data-foto-keluhan="{{ $t->foto_keluhan_url ?? '' }}"
+                        data-foto-selesai="{{ $t->foto_selesai_url ?? '' }}"
                         onclick="openTaskDetailModal(this)"
                     >
                         <td class="py-3.5 px-5 text-slate-500 tabular-nums whitespace-nowrap">{{ optional($t->tanggal)->format('d/m/Y') }}</td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
                             <span class="inline-block px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-semibold">{{ $unitKode }}</span>
                         </td>
-                        <td class="py-3.5 px-4 font-semibold text-slate-800">{{ $t->judul }}</td>
+                        <td class="py-3.5 px-4">
+                            <div class="font-semibold text-slate-800">{{ $t->judul }}</div>
+                            @if($t->sub_kategori)
+                                <div class="text-[11px] text-slate-400">{{ $t->sub_kategori }}</div>
+                            @endif
+                        </td>
                         <td class="py-3.5 px-4 text-slate-500">{{ $t->lokasi }}</td>
                         <td class="py-3.5 px-4 text-slate-700 font-medium whitespace-nowrap">{{ $t->pic->nama ?? 'Belum ditugaskan' }}</td>
                         <td class="py-3.5 px-4 whitespace-nowrap">
@@ -245,52 +234,66 @@
     </div>
 </div>
 
-{{-- Modal pratinjau ringkasan detail penugasan --}}
+{{-- Modal pratinjau detail penugasan + foto sebelum & sesudah --}}
 <div id="dashTaskDetailModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/55 backdrop-blur-[2px] p-4">
-    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
-        {{-- Header modal detail tugas --}}
-        <div class="hero-banner-grad px-5 py-4 text-white flex items-center justify-between gap-3">
+    <div class="bg-white w-full max-w-2xl max-h-[90vh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+        <div class="hero-banner-grad px-5 py-4 text-white flex items-center justify-between gap-3 shrink-0">
             <div class="min-w-0">
                 <div id="dtKode" class="text-[11px] font-mono text-blue-100">-</div>
-                <div class="font-display font-bold text-sm leading-tight truncate">Ringkasan Detail Penugasan</div>
+                <div class="font-display font-bold text-sm leading-tight truncate">Ringkasan Detail Penugasan &amp; Bukti Foto</div>
             </div>
             <button type="button" onclick="closeTaskDetailModal()" class="p-1 rounded-lg text-white/80 hover:text-white hover:bg-white/15 text-lg leading-none px-2 transition" aria-label="Tutup">&times;</button>
         </div>
 
-        {{-- Isi informasi detail tugas --}}
-        <div class="p-5 space-y-4 text-xs">
+        <div class="p-5 space-y-4 overflow-y-auto text-xs flex-1">
             <div class="rounded-xl bg-slate-50 border border-slate-200/70 p-4 space-y-1">
                 <div id="dtJudul" class="font-bold text-slate-800 text-sm leading-snug">-</div>
                 <div id="dtKategori" class="text-[11px] text-slate-500">-</div>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="rounded-xl border border-slate-100 p-3">
                     <div class="text-[10px] font-bold uppercase text-slate-400">Unit &amp; Lokasi</div>
                     <div id="dtLokasi" class="font-semibold text-slate-700 mt-1">-</div>
+                </div>
+                <div class="rounded-xl border border-slate-100 p-3">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Pelapor / Sumber</div>
+                    <div id="dtPelapor" class="font-semibold text-slate-700 mt-1">-</div>
                 </div>
                 <div class="rounded-xl border border-slate-100 p-3">
                     <div class="text-[10px] font-bold uppercase text-slate-400">Penanggung Jawab (PIC)</div>
                     <div id="dtPic" class="font-semibold text-slate-700 mt-1">-</div>
                 </div>
                 <div class="rounded-xl border border-slate-100 p-3">
-                    <div class="text-[10px] font-bold uppercase text-slate-400">Tanggal / Tenggat</div>
-                    <div id="dtTanggal" class="font-semibold text-slate-700 mt-1 tabular-nums">-</div>
-                </div>
-                <div class="rounded-xl border border-slate-100 p-3">
-                    <div class="text-[10px] font-bold uppercase text-slate-400">Status &amp; Progres</div>
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Tanggal / Status</div>
                     <div id="dtStatus" class="font-semibold text-blue-700 mt-1">-</div>
                 </div>
             </div>
 
-            <div class="rounded-xl border border-slate-100 p-3">
-                <div class="text-[10px] font-bold uppercase text-slate-400">Catatan Tugas</div>
-                <div id="dtCatatan" class="text-slate-600 mt-1 leading-relaxed">-</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="rounded-xl border border-slate-100 p-3">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Uraian Keluhan / Instruksi Awal</div>
+                    <div id="dtDeskripsi" class="text-slate-600 mt-1 leading-relaxed whitespace-pre-line">-</div>
+                </div>
+                <div class="rounded-xl border border-slate-100 p-3">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Catatan Hasil Penanganan</div>
+                    <div id="dtCatatan" class="text-slate-600 mt-1 leading-relaxed whitespace-pre-line">-</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="rounded-xl border border-slate-200/80 p-3 space-y-2">
+                    <div class="text-[10px] font-bold uppercase text-slate-500">Foto Kondisi Awal (Before)</div>
+                    <div id="dtFotoKeluhanBox" class="text-slate-400 italic text-[11px]">Tidak ada foto kondisi awal.</div>
+                </div>
+                <div class="rounded-xl border border-emerald-200/80 bg-emerald-50/30 p-3 space-y-2">
+                    <div class="text-[10px] font-bold uppercase text-emerald-700">Foto Bukti Selesai (After)</div>
+                    <div id="dtFotoSelesaiBox" class="text-slate-400 italic text-[11px]">Belum ada foto bukti penyelesaian.</div>
+                </div>
             </div>
         </div>
 
-        {{-- Footer tombol aksi modal --}}
-        <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2 text-xs">
+        <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2 text-xs shrink-0">
             <button type="button" onclick="closeTaskDetailModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 font-semibold transition">Tutup</button>
             <a href="{{ route('tasks.index') }}" class="px-4 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">Kelola di Task Manager &rarr;</a>
         </div>
@@ -298,10 +301,8 @@
 </div>
 @endsection
 
-{{-- Skrip penyaringan status dan modal pratinjau penugasan --}}
 @push('scripts')
 <script>
-    // Menyaring baris penugasan terkini berdasarkan status yang dipilih
     function filterRecentTasks(status, tombolAktif) {
         document.querySelectorAll('.dash-filter-btn').forEach((btn) => {
             btn.className = 'dash-filter-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-800 transition';
@@ -309,36 +310,49 @@
         if (tombolAktif) {
             tombolAktif.className = 'dash-filter-btn px-2.5 py-1 rounded-lg bg-white text-blue-700 shadow-sm transition';
         }
-
         document.querySelectorAll('#recentTaskBody .recent-task-row').forEach((row) => {
             row.classList.toggle('hidden', status !== '' && row.dataset.status !== status);
         });
     }
 
-    // Membuka modal detail penugasan dengan data dari baris terpilih
+    function renderDashPhoto(containerId, url, emptyText) {
+        const box = document.getElementById(containerId);
+        if (!box) return;
+        if (url) {
+            box.innerHTML = `<a href="${url}" target="_blank" rel="noopener" class="block group">
+                <img src="${url}" alt="Bukti foto" class="w-full h-40 object-cover rounded-lg border border-slate-200 group-hover:opacity-90 transition">
+                <span class="block text-[10px] text-blue-600 font-semibold mt-1.5 group-hover:underline">Klik gambar untuk perbesar &rarr;</span>
+            </a>`;
+        } else {
+            box.innerHTML = `<span class="text-slate-400 italic text-[11px]">${emptyText}</span>`;
+        }
+    }
+
     function openTaskDetailModal(row) {
         const modal = document.getElementById('dashTaskDetailModal');
-        document.getElementById('dtKode').textContent     = row.dataset.tiket || '-';
-        document.getElementById('dtJudul').textContent    = row.dataset.judul || '-';
-        document.getElementById('dtKategori').textContent = 'Kategori: ' + (row.dataset.kategori || '-');
-        document.getElementById('dtLokasi').textContent   = (row.dataset.unit || '-') + ' — ' + (row.dataset.lokasi || '-');
-        document.getElementById('dtPic').textContent      = row.dataset.pic || '-';
-        document.getElementById('dtTanggal').textContent  = (row.dataset.tanggal || '-') + ' s.d. ' + (row.dataset.deadline || '-');
-        document.getElementById('dtStatus').textContent   = (row.dataset.status || '-') + ' (' + (row.dataset.progres || '0') + '%)';
-        document.getElementById('dtCatatan').textContent  = row.dataset.catatan || '-';
+        document.getElementById('dtKode').textContent      = row.dataset.tiket || '-';
+        document.getElementById('dtJudul').textContent     = row.dataset.judul || '-';
+        document.getElementById('dtKategori').textContent  = 'Kategori: ' + (row.dataset.kategori || '-');
+        document.getElementById('dtLokasi').textContent    = (row.dataset.unit || '-') + ' — ' + (row.dataset.lokasi || '-');
+        document.getElementById('dtPelapor').textContent   = row.dataset.pelapor || '-';
+        document.getElementById('dtPic').textContent       = row.dataset.pic || '-';
+        document.getElementById('dtStatus').textContent    = (row.dataset.status || '-') + ' (' + (row.dataset.progres || '0') + '%) | ' + (row.dataset.tanggal || '-') + ' s.d. ' + (row.dataset.deadline || '-');
+        document.getElementById('dtDeskripsi').textContent = row.dataset.deskripsi || '-';
+        document.getElementById('dtCatatan').textContent   = row.dataset.catatan || '-';
+
+        renderDashPhoto('dtFotoKeluhanBox', row.dataset.fotoKeluhan, 'Tidak ada foto kondisi awal.');
+        renderDashPhoto('dtFotoSelesaiBox', row.dataset.fotoSelesai, 'Belum ada foto bukti penyelesaian.');
 
         modal.classList.remove('hidden');
         modal.classList.add('flex');
     }
 
-    // Menutup modal detail penugasan
     function closeTaskDetailModal() {
         const modal = document.getElementById('dashTaskDetailModal');
         modal.classList.add('hidden');
         modal.classList.remove('flex');
     }
 
-    // Menutup modal saat area luar kotak diklik atau tombol Esc ditekan
     document.getElementById('dashTaskDetailModal')?.addEventListener('click', (e) => {
         if (e.target.id === 'dashTaskDetailModal') closeTaskDetailModal();
     });
