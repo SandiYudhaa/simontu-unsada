@@ -12,4 +12,9 @@ class Satker extends Model
     {
         return $this->hasMany(RoleUser::class);
     }
+
+    public function tasks()
+    {
+        return $this->hasMany(Task::class, 'target_satker_id');
+    }
 }

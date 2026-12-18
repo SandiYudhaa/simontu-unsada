@@ -1,0 +1,1064 @@
+@extends('layouts.app')
+
+@section('page_title', 'Absensi Karyawan')
+
+@section('content')
+@php
+    $workingDays = $setting->workingDaysArray();
+    $batasTepat  = $setting->batasTepatWaktuLabel();
+    $bulanNames  = [
+        '01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April',
+        '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus',
+        '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember',
+    ];
+    [$bY, $bM] = explode('-', $bulan);
+    $bulanLabel = ($bulanNames[$bM] ?? $bM) . ' ' . $bY;
+    $tanggalLabel = \Carbon\Carbon::createFromFormat('Y-m-d', $tanggal)->translatedFormat('d F Y');
+@endphp
+
+<div class="space-y-5">
+    @if($canViewRecap)
+        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+            <div class="grid grid-cols-2 sm:inline-flex items-center gap-1.5">
+                <a
+                    href="{{ route('absensi.index', ['tab' => 'saya', 'bulan' => $bulan]) }}"
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition {{ $tab === 'saya' ? 'btn-primary-grad text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100' }}"
+                >
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                    </svg>
+                    <span>Absensi Saya</span>
+                </a>
+
+                <a
+                    href="{{ route('absensi.index', ['tab' => 'rekap', 'mode' => 'harian', 'tanggal' => $today]) }}"
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition {{ $tab === 'rekap' ? 'btn-primary-grad text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100' }}"
+                >
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <span>{{ $user->isAdmin() ? 'Rekap Karyawan' : 'Rekap Unit' }}</span>
+                </a>
+            </div>
+
+            @if($user->isAdmin())
+                <button
+                    type="button"
+                    onclick="openSettingJadwalModal()"
+                    class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 hover:border-blue-200 text-xs font-semibold transition"
+                >
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
+                    </svg>
+                    <span>Jadwal: {{ $setting->jam_masuk }} – {{ $setting->jam_pulang }} WIB</span>
+                </button>
+            @endif
+        </div>
+    @endif
+
+    @if($tab === 'saya')
+        <div class="hero-banner-grad rounded-2xl p-5 sm:p-6 text-white shadow-lg">
+            <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+                <div class="space-y-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-[11px] font-semibold">
+                            <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+                            <span>Masuk {{ $setting->jam_masuk }} WIB</span>
+                            @if($setting->toleransi_menit > 0)
+                                <span class="opacity-80">&bull; Toleransi {{ $setting->toleransi_menit }} mnt</span>
+                            @endif
+                        </span>
+                        <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/12 text-[11px] font-medium text-blue-100">
+                            Pulang {{ $setting->jam_pulang }} WIB &bull; {{ $setting->workingDaysLabel() }}
+                        </span>
+                    </div>
+
+                    <h2 class="text-xl sm:text-2xl font-display font-extrabold tracking-tight">{{ $user->nama }}</h2>
+                    <p class="text-xs text-blue-100">
+                        NIP: <span class="font-mono font-semibold text-white">{{ $user->karyawan?->nip ?: 'Belum diisi' }}</span>
+                        <span class="mx-1.5 opacity-50">|</span>
+                        {{ $user->karyawan?->jabatan ?: 'Staf Unit Kerja' }}
+                        @if($user->roleUser?->satker?->nama_satker)
+                            <span class="mx-1.5 opacity-50">|</span>
+                            {{ $user->roleUser->satker->nama_satker }}
+                        @endif
+                    </p>
+                </div>
+
+                <div class="bg-white/12 backdrop-blur-sm border border-white/20 rounded-2xl px-4 sm:px-5 py-3 text-left lg:text-right shrink-0">
+                    <div id="absensiLiveDate" class="text-[11px] text-blue-100 font-medium">Memuat...</div>
+                    <div id="absensiLiveClock" class="text-2xl font-display font-extrabold tabular-nums tracking-tight mt-0.5">--:--:-- WIB</div>
+                </div>
+            </div>
+
+            <div class="mt-5 pt-5 border-t border-white/15">
+                @if(!$todayAbsensi)
+                    <form action="{{ route('absensi.checkin') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+                        @csrf
+                        <div class="lg:col-span-5">
+                            <label class="block text-[11px] font-semibold text-blue-100 mb-1">Catatan Kehadiran</label>
+                            <input
+                                type="text"
+                                name="keterangan"
+                                placeholder="Opsional (mis. WFO / Dinas Luar)"
+                                class="w-full rounded-xl bg-white/95 text-slate-800 placeholder-slate-400 px-3.5 py-2.5 text-xs outline-none focus:ring-2 focus:ring-white/60"
+                            >
+                        </div>
+                        <div class="lg:col-span-3">
+                            <label class="block text-[11px] font-semibold text-blue-100 mb-1">Foto Bukti (Maks. 2MB)</label>
+                            <input
+                                type="file"
+                                name="foto_bukti"
+                                accept="image/*"
+                                class="w-full rounded-xl bg-white/95 text-slate-700 px-2.5 py-2 text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white file:text-[10px] file:font-semibold"
+                            >
+                        </div>
+                        <div class="lg:col-span-4 grid grid-cols-2 sm:flex items-center gap-2">
+                            <button
+                                type="submit"
+                                class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs shadow-md transition active:scale-[0.98]"
+                            >
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                <span>Absen Masuk</span>
+                            </button>
+                            <button
+                                type="button"
+                                onclick="openIzinModal()"
+                                class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-semibold text-xs transition active:scale-[0.98]"
+                            >
+                                <span>Izin / Sakit</span>
+                            </button>
+                        </div>
+                    </form>
+                @elseif(in_array($todayAbsensi->status, ['Hadir', 'Terlambat']) && !$todayAbsensi->jam_pulang)
+                    <form action="{{ route('absensi.checkout') }}" method="POST" class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 bg-white/10 border border-white/20 rounded-xl p-4">
+                        @csrf
+                        <div class="flex flex-wrap items-center gap-2.5 text-xs">
+                            <span class="px-3 py-1 rounded-full font-bold {{ $todayAbsensi->status === 'Hadir' ? 'bg-emerald-400/25 text-emerald-100 border border-emerald-300/40' : 'bg-amber-400/25 text-amber-100 border border-amber-300/40' }}">
+                                {{ $todayAbsensi->status }}
+                            </span>
+                            <span>Masuk: <strong class="tabular-nums">{{ substr($todayAbsensi->jam_masuk, 0, 5) }} WIB</strong></span>
+                            @if($todayAbsensi->keterangan)
+                                <span class="text-blue-100">&bull; {{ $todayAbsensi->keterangan }}</span>
+                            @endif
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+                            <input
+                                type="text"
+                                name="catatan_pulang"
+                                placeholder="{{ $isEarlyCheckout ? 'Alasan pulang awal (opsional)' : 'Catatan pulang (opsional)' }}"
+                                class="rounded-xl bg-white/95 text-slate-800 placeholder-slate-400 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-white/60 sm:w-56"
+                            >
+                            <button
+                                type="submit"
+                                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-bold text-xs shadow-md transition active:scale-[0.98]"
+                            >
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                                <span>Absen Pulang</span>
+                            </button>
+                        </div>
+                    </form>
+                @else
+                    <div class="flex flex-wrap items-center justify-between gap-3 bg-white/10 border border-white/20 rounded-xl p-4 text-xs">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <span class="px-3 py-1 rounded-full bg-white/20 text-white font-bold">{{ $todayAbsensi->status }}</span>
+                            @if($todayAbsensi->jam_masuk)
+                                <span>Masuk: <strong class="tabular-nums">{{ substr($todayAbsensi->jam_masuk, 0, 5) }} WIB</strong></span>
+                            @endif
+                            @if($todayAbsensi->jam_pulang)
+                                <span>Pulang: <strong class="tabular-nums">{{ substr($todayAbsensi->jam_pulang, 0, 5) }} WIB</strong></span>
+                                <span>Durasi: <strong class="tabular-nums">{{ $todayAbsensi->durasi_kerja }}</strong></span>
+                            @endif
+                        </div>
+                        <span class="text-[11px] text-emerald-200 font-semibold">Selesai</span>
+                    </div>
+                @endif
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+            @foreach([
+                ['key' => 'Hadir',     'val' => $myRekap['hadir'],     'color' => 'text-emerald-600', 'ring' => 'border-emerald-400 ring-2 ring-emerald-100'],
+                ['key' => 'Terlambat', 'val' => $myRekap['terlambat'], 'color' => 'text-amber-600',   'ring' => 'border-amber-400 ring-2 ring-amber-100'],
+                ['key' => 'Izin',      'val' => $myRekap['izin'],      'color' => 'text-sky-600',     'ring' => 'border-sky-400 ring-2 ring-sky-100'],
+                ['key' => 'Sakit',     'val' => $myRekap['sakit'],     'color' => 'text-rose-600',    'ring' => 'border-rose-400 ring-2 ring-rose-100'],
+                ['key' => 'Alpa',      'val' => $myRekap['alpa'],      'color' => 'text-slate-700',   'ring' => 'border-slate-500 ring-2 ring-slate-200'],
+            ] as $kpi)
+                <a href="{{ route('absensi.index', ['tab' => 'saya', 'bulan' => $bulan, 'status' => $statusFilter === $kpi['key'] ? '' : $kpi['key']]) }}"
+                   class="bg-white rounded-2xl border {{ $statusFilter === $kpi['key'] ? $kpi['ring'] : 'border-slate-200/70 hover:border-slate-300' }} shadow-sm p-4 sm:p-5 transition">
+                    <div class="text-xs font-medium text-slate-500">{{ $kpi['key'] }}</div>
+                    <div class="text-2xl font-extrabold {{ $kpi['color'] }} tabular-nums mt-1">{{ $kpi['val'] }}</div>
+                </a>
+            @endforeach
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+                <div>
+                    <h3 class="text-sm font-bold text-slate-800">Riwayat Absensi Saya</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">{{ $bulanLabel }}</p>
+                </div>
+                <a
+                    href="{{ route('absensi.export', ['tab' => 'saya', 'bulan' => $bulan, 'status' => $statusFilter]) }}"
+                    class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 hover:border-emerald-600 text-xs font-semibold transition"
+                >
+                    <span>Export CSV</span>
+                </a>
+            </div>
+
+            <form method="GET" action="{{ route('absensi.index') }}" class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 text-xs bg-slate-50/80 border border-slate-100 rounded-xl p-3">
+                <input type="hidden" name="tab" value="saya">
+                <input type="month" name="bulan" value="{{ $bulan }}" class="w-full sm:w-auto rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
+                <select name="status" class="w-full sm:w-auto rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
+                    <option value="">Semua Status</option>
+                    @foreach(['Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa'] as $st)
+                        <option value="{{ $st }}" {{ $statusFilter === $st ? 'selected' : '' }}>{{ $st }}</option>
+                    @endforeach
+                </select>
+                <div class="flex items-center gap-2">
+                    <button type="submit" class="flex-1 sm:flex-none px-4 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">Terapkan</button>
+                    @if($statusFilter !== '')
+                        <a href="{{ route('absensi.index', ['tab' => 'saya', 'bulan' => $bulan]) }}" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 font-semibold">Reset</a>
+                    @endif
+                </div>
+            </form>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold text-slate-400">
+                            <th class="py-3 px-3">Tanggal</th>
+                            <th class="py-3 px-3">Masuk</th>
+                            <th class="py-3 px-3">Pulang</th>
+                            <th class="py-3 px-3">Durasi</th>
+                            <th class="py-3 px-3">Status</th>
+                            <th class="py-3 px-3">Keterangan</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-xs">
+                        @forelse($myAbsensis as $row)
+                            @php
+                                $isPresent = in_array($row->status, ['Hadir', 'Terlambat'], true);
+                                $badgeClass = match($row->status) {
+                                    'Hadir'     => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                    'Terlambat' => 'bg-amber-50 text-amber-700 border-amber-200',
+                                    'Izin'      => 'bg-sky-50 text-sky-700 border-sky-200',
+                                    'Sakit'     => 'bg-rose-50 text-rose-700 border-rose-200',
+                                    'Alpa'      => 'bg-slate-100 text-slate-700 border-slate-300',
+                                    default     => 'bg-slate-50 text-slate-700 border-slate-200',
+                                };
+                            @endphp
+                            <tr class="hover:bg-slate-50/80 transition">
+                                <td class="py-3 px-3 font-semibold text-slate-700 whitespace-nowrap tabular-nums">{{ $row->tanggal?->translatedFormat('d M Y') }}</td>
+                                <td class="py-3 px-3 whitespace-nowrap">
+                                    @if($row->jam_masuk)
+                                        <span class="font-mono tabular-nums text-slate-700 font-medium">{{ substr($row->jam_masuk, 0, 5) }}</span>
+                                    @else
+                                        <span class="text-[11px] text-slate-400 italic">{{ $isPresent ? 'Belum tercatat' : 'Tidak hadir' }}</span>
+                                    @endif
+                                </td>
+                                <td class="py-3 px-3 whitespace-nowrap">
+                                    @if($row->jam_pulang)
+                                        <span class="font-mono tabular-nums text-slate-700 font-medium">{{ substr($row->jam_pulang, 0, 5) }}</span>
+                                    @elseif($isPresent)
+                                        <span class="text-[11px] text-amber-600 font-medium">Belum pulang</span>
+                                    @else
+                                        <span class="text-[11px] text-slate-400 italic">Tidak hadir</span>
+                                    @endif
+                                </td>
+                                <td class="py-3 px-3 whitespace-nowrap">
+                                    @if($row->jam_masuk && $row->jam_pulang)
+                                        <span class="tabular-nums text-slate-700 font-medium">{{ $row->durasi_kerja }}</span>
+                                    @elseif($isPresent)
+                                        <span class="text-[11px] text-slate-400 italic">Menunggu pulang</span>
+                                    @else
+                                        <span class="text-[11px] text-slate-400 italic">Tidak hadir</span>
+                                    @endif
+                                </td>
+                                <td class="py-3 px-3 whitespace-nowrap">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-[10px] font-semibold {{ $badgeClass }}">{{ $row->status }}</span>
+                                </td>
+                                <td class="py-3 px-3 text-slate-600 max-w-md">
+                                    @if($row->keterangan)
+                                        <div>{{ $row->keterangan }}</div>
+                                    @else
+                                        <span class="text-[11px] text-slate-400 italic">Tidak ada catatan</span>
+                                    @endif
+                                    @if($row->foto_bukti_url)
+                                        <a href="{{ $row->foto_bukti_url }}" target="_blank" class="inline-flex items-center gap-1 mt-1 text-[11px] font-semibold text-blue-600 hover:underline">Lihat Bukti</a>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="py-10 text-center text-slate-400">Belum ada data absensi pada periode ini.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    @endif
+
+    @if($canViewRecap && $tab === 'rekap')
+        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-5 sm:p-6 space-y-5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-slate-100 pb-4">
+                <div>
+                    <h3 class="text-base font-bold text-slate-800">
+                        {{ $user->isAdmin() ? 'Rekap Absensi Karyawan' : 'Rekap Absensi Unit ' . ($user->roleUser?->satker?->nama_satker ?? '') }}
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-0.5">
+                        @if($mode === 'harian')
+                            {{ $tanggalLabel }}
+                        @elseif($mode === 'bulanan')
+                            {{ $bulanLabel }}
+                        @else
+                            Tahun {{ $tahun }}
+                        @endif
+                    </p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2 shrink-0">
+                    <div class="grid grid-cols-3 sm:inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/70 text-xs font-semibold">
+                        <a href="{{ route('absensi.index', ['tab' => 'rekap', 'mode' => 'harian', 'tanggal' => $tanggal, 'satker_id' => $satkerFilter, 'q' => $search]) }}"
+                           class="text-center px-3.5 py-1.5 rounded-lg transition {{ $mode === 'harian' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-800' }}">
+                            Harian
+                        </a>
+                        <a href="{{ route('absensi.index', ['tab' => 'rekap', 'mode' => 'bulanan', 'bulan' => $bulan, 'satker_id' => $satkerFilter, 'q' => $search]) }}"
+                           class="text-center px-3.5 py-1.5 rounded-lg transition {{ $mode === 'bulanan' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-800' }}">
+                            Bulanan
+                        </a>
+                        <a href="{{ route('absensi.index', ['tab' => 'rekap', 'mode' => 'tahunan', 'tahun' => $tahun, 'satker_id' => $satkerFilter, 'q' => $search]) }}"
+                           class="text-center px-3.5 py-1.5 rounded-lg transition {{ $mode === 'tahunan' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-800' }}">
+                            Tahunan
+                        </a>
+                    </div>
+
+                    <a
+                        href="{{ route('absensi.export', request()->query()) }}"
+                        class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 hover:border-emerald-600 text-xs font-semibold transition"
+                    >
+                        <span>Export CSV</span>
+                    </a>
+                </div>
+            </div>
+
+            @if($selectedUser)
+                @php
+                    $backParams = ['tab' => 'rekap', 'mode' => $fromMode, 'satker_id' => $satkerFilter, 'q' => $search];
+                    if ($fromMode === 'harian') $backParams['tanggal'] = $tanggal;
+                    elseif ($fromMode === 'bulanan') $backParams['bulan'] = $bulan;
+                    else $backParams['tahun'] = $tahun;
+                @endphp
+
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 bg-blue-50/70 border border-blue-200/70 rounded-xl p-4">
+                    <div class="flex items-center gap-3">
+                        <a href="{{ route('absensi.index', $backParams) }}"
+                           class="px-3 py-1.5 rounded-lg bg-white hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 text-xs font-semibold transition shrink-0">
+                            &larr; Kembali
+                        </a>
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-800 text-sm truncate">{{ $selectedUser->nama }}</div>
+                            <div class="text-[11px] text-slate-500">
+                                NIP: {{ $selectedUser->karyawan?->nip ?: 'Belum diisi' }} &bull;
+                                {{ $selectedUser->roleUser?->satker?->nama_satker ?: 'Unit belum diatur' }} &bull;
+                                {{ $mode === 'tahunan' ? 'Tahun ' . $tahun : $bulanLabel }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">Hadir: {{ $detailRekap['hadir'] }}</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200">Terlambat: {{ $detailRekap['terlambat'] }}</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200">Izin: {{ $detailRekap['izin'] }}</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">Sakit: {{ $detailRekap['sakit'] }}</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-300">Alpa: {{ $detailRekap['alpa'] }}</span>
+                    </div>
+                </div>
+
+                <form method="GET" action="{{ route('absensi.index') }}" class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 text-xs bg-slate-50/80 border border-slate-100 rounded-xl p-3">
+                    <input type="hidden" name="tab" value="rekap">
+                    <input type="hidden" name="mode" value="{{ $mode }}">
+                    <input type="hidden" name="from" value="{{ $fromMode }}">
+                    <input type="hidden" name="detail_user_id" value="{{ $selectedUser->id }}">
+                    <input type="hidden" name="tanggal" value="{{ $tanggal }}">
+                    <input type="hidden" name="satker_id" value="{{ $satkerFilter }}">
+                    <input type="hidden" name="q" value="{{ $search }}">
+
+                    <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">
+                        @if($mode === 'tahunan')
+                            <input type="number" name="tahun" min="2000" max="2100" value="{{ $tahun }}" class="w-full sm:w-28 rounded-xl border border-slate-200 bg-white px-3 py-2 font-semibold outline-none focus:border-blue-500">
+                            <select name="detail_bulan" class="w-full sm:w-auto rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
+                                <option value="">Semua Bulan</option>
+                                @foreach($bulanNames as $mNum => $mLabel)
+                                    <option value="{{ $mNum }}" {{ $detailBulan === $mNum ? 'selected' : '' }}>{{ $mLabel }}</option>
+                                @endforeach
+                            </select>
+                        @else
+                            <input type="month" name="bulan" value="{{ $mode === 'harian' ? substr($tanggal, 0, 7) : $bulan }}" class="w-full sm:w-auto rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
+                        @endif
+
+                        <select name="status" class="w-full sm:w-auto rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
+                            <option value="">Semua Status</option>
+                            @foreach(['Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa'] as $st)
+                                <option value="{{ $st }}" {{ $statusFilter === $st ? 'selected' : '' }}>{{ $st }}</option>
+                            @endforeach
+                        </select>
+
+                        <button type="submit" class="w-full sm:w-auto px-4 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">Terapkan</button>
+                    </div>
+
+                    <select id="detailPageSize" onchange="renderPaginatedTable('detailTableBody', 'detailPagination', 'detailPageSize', 1, 'catatan')"
+                            class="w-full sm:w-auto rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-slate-600 font-medium">
+                        <option value="10">10 / hal</option>
+                        <option value="25">25 / hal</option>
+                        <option value="all">Semua ({{ $detailAbsensis->count() }})</option>
+                    </select>
+                </form>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold text-slate-400">
+                                <th class="py-3 px-3">Tanggal</th>
+                                <th class="py-3 px-3">Masuk</th>
+                                <th class="py-3 px-3">Pulang</th>
+                                <th class="py-3 px-3">Durasi</th>
+                                <th class="py-3 px-3">Status</th>
+                                <th class="py-3 px-3">Keterangan</th>
+                                @if($user->isAdmin())
+                                    <th class="py-3 px-3 text-right">Aksi</th>
+                                @endif
+                            </tr>
+                        </thead>
+                        <tbody id="detailTableBody" class="divide-y divide-slate-100 text-xs">
+                            @forelse($detailAbsensis as $row)
+                                @php
+                                    $isPresent = in_array($row->status, ['Hadir', 'Terlambat'], true);
+                                    $badgeClass = match($row->status) {
+                                        'Hadir'     => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                        'Terlambat' => 'bg-amber-50 text-amber-700 border-amber-200',
+                                        'Izin'      => 'bg-sky-50 text-sky-700 border-sky-200',
+                                        'Sakit'     => 'bg-rose-50 text-rose-700 border-rose-200',
+                                        'Alpa'      => 'bg-slate-100 text-slate-700 border-slate-300',
+                                        default     => 'bg-slate-50 text-slate-700 border-slate-200',
+                                    };
+                                @endphp
+                                <tr class="paginated-row hover:bg-slate-50/80 transition">
+                                    <td class="py-3 px-3 font-semibold text-slate-700 whitespace-nowrap tabular-nums">{{ $row->tanggal?->translatedFormat('d M Y') }}</td>
+                                    <td class="py-3 px-3 whitespace-nowrap">
+                                        @if($row->jam_masuk)
+                                            <span class="font-mono tabular-nums text-slate-700 font-medium">{{ substr($row->jam_masuk, 0, 5) }}</span>
+                                        @else
+                                            <span class="text-[11px] text-slate-400 italic">{{ $isPresent ? 'Belum tercatat' : 'Tidak hadir' }}</span>
+                                        @endif
+                                    </td>
+                                    <td class="py-3 px-3 whitespace-nowrap">
+                                        @if($row->jam_pulang)
+                                            <span class="font-mono tabular-nums text-slate-700 font-medium">{{ substr($row->jam_pulang, 0, 5) }}</span>
+                                        @elseif($isPresent)
+                                            <span class="text-[11px] text-amber-600 font-medium">Belum pulang</span>
+                                        @else
+                                            <span class="text-[11px] text-slate-400 italic">Tidak hadir</span>
+                                        @endif
+                                    </td>
+                                    <td class="py-3 px-3 whitespace-nowrap">
+                                        @if($row->jam_masuk && $row->jam_pulang)
+                                            <span class="tabular-nums text-slate-700 font-medium">{{ $row->durasi_kerja }}</span>
+                                        @elseif($isPresent)
+                                            <span class="text-[11px] text-slate-400 italic">Menunggu pulang</span>
+                                        @else
+                                            <span class="text-[11px] text-slate-400 italic">Tidak hadir</span>
+                                        @endif
+                                    </td>
+                                    <td class="py-3 px-3 whitespace-nowrap">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-[10px] font-semibold {{ $badgeClass }}">{{ $row->status }}</span>
+                                    </td>
+                                    <td class="py-3 px-3 text-slate-600 max-w-xs">
+                                        @if($row->keterangan)
+                                            <div>{{ $row->keterangan }}</div>
+                                        @else
+                                            <span class="text-[11px] text-slate-400 italic">Tidak ada catatan</span>
+                                        @endif
+                                        @if($row->foto_bukti_url)
+                                            <a href="{{ $row->foto_bukti_url }}" target="_blank" class="inline-flex items-center gap-1 mt-1 text-[11px] font-semibold text-blue-600 hover:underline">Lihat Bukti</a>
+                                        @endif
+                                    </td>
+                                    @if($user->isAdmin())
+                                        <td class="py-3 px-3 text-right whitespace-nowrap">
+                                            <button
+                                                type="button"
+                                                onclick="openAdjustModal(this)"
+                                                data-action="{{ route('absensi.adjust', $row) }}"
+                                                data-nama="{{ $selectedUser->nama }}"
+                                                data-tanggal="{{ $row->tanggal?->translatedFormat('d M Y') ?? '' }}"
+                                                data-status="{{ $row->status }}"
+                                                data-jam_masuk="{{ $row->jam_masuk ? substr($row->jam_masuk, 0, 5) : '' }}"
+                                                data-jam_pulang="{{ $row->jam_pulang ? substr($row->jam_pulang, 0, 5) : '' }}"
+                                                data-keterangan="{{ $row->keterangan ?? '' }}"
+                                                class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 font-semibold text-[11px] transition"
+                                            >
+                                                Sesuaikan
+                                            </button>
+                                        </td>
+                                    @endif
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="{{ $user->isAdmin() ? 7 : 6 }}" class="py-10 text-center text-slate-400">Belum ada data absensi pada periode ini.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="detailPagination" class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs text-slate-500"></div>
+
+            @elseif($mode === 'harian')
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                    @foreach([
+                        ['key' => 'Hadir',       'val' => $dailySummary['hadir'],       'cls' => 'text-emerald-600', 'act' => 'border-emerald-400 bg-emerald-50/40'],
+                        ['key' => 'Terlambat',   'val' => $dailySummary['terlambat'],   'cls' => 'text-amber-600',   'act' => 'border-amber-400 bg-amber-50/40'],
+                        ['key' => 'Izin',        'val' => $dailySummary['izin'],        'cls' => 'text-sky-600',     'act' => 'border-sky-400 bg-sky-50/40'],
+                        ['key' => 'Sakit',       'val' => $dailySummary['sakit'],       'cls' => 'text-rose-600',    'act' => 'border-rose-400 bg-rose-50/40'],
+                        ['key' => 'Alpa',        'val' => $dailySummary['alpa'],        'cls' => 'text-slate-700',   'act' => 'border-slate-500 bg-slate-100/70'],
+                        ['key' => 'Belum Absen', 'val' => $dailySummary['belum_absen'], 'cls' => 'text-indigo-600',  'act' => 'border-indigo-400 bg-indigo-50/40'],
+                    ] as $ds)
+                        <a href="{{ route('absensi.index', array_merge(request()->query(), ['tab' => 'rekap', 'mode' => 'harian', 'status' => $statusFilter === $ds['key'] ? '' : $ds['key']])) }}"
+                           class="rounded-xl border p-3.5 transition {{ $statusFilter === $ds['key'] ? $ds['act'] : 'border-slate-200/80 hover:border-slate-300 bg-white' }}">
+                            <div class="text-[11px] font-medium text-slate-500">{{ $ds['key'] }}</div>
+                            <div class="text-xl font-extrabold {{ $ds['cls'] }} tabular-nums mt-0.5">{{ $ds['val'] }}</div>
+                        </a>
+                    @endforeach
+                </div>
+
+                <form method="GET" action="{{ route('absensi.index') }}" class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5 text-xs bg-slate-50/80 border border-slate-100 rounded-xl p-3">
+                    <input type="hidden" name="tab" value="rekap">
+                    <input type="hidden" name="mode" value="harian">
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a href="{{ route('absensi.index', ['tab' => 'rekap', 'mode' => 'harian', 'tanggal' => $prevDate, 'satker_id' => $satkerFilter, 'q' => $search]) }}"
+                           class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-semibold">&lsaquo;</a>
+
+                        <input type="date" name="tanggal" value="{{ $tanggal }}" onchange="this.form.submit()"
+                               class="flex-1 sm:flex-none rounded-xl border border-slate-200 bg-white px-3 py-2 font-semibold text-slate-700 outline-none focus:border-blue-500">
+
+                        <a href="{{ route('absensi.index', ['tab' => 'rekap', 'mode' => 'harian', 'tanggal' => $nextDate, 'satker_id' => $satkerFilter, 'q' => $search]) }}"
+                           class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-semibold">&rsaquo;</a>
+
+                        @if($tanggal !== $today)
+                            <a href="{{ route('absensi.index', ['tab' => 'rekap', 'mode' => 'harian', 'tanggal' => $today]) }}"
+                               class="px-3 py-2 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 font-semibold">Hari Ini</a>
+                        @endif
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">
+                        @if($user->isAdmin())
+                            <select name="satker_id" class="w-full sm:w-auto rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
+                                <option value="">Semua Unit</option>
+                                @foreach($satkers as $s)
+                                    <option value="{{ $s->id }}" {{ (string) $satkerFilter === (string) $s->id ? 'selected' : '' }}>{{ $s->nama_satker }}</option>
+                                @endforeach
+                            </select>
+                        @endif
+
+                        <select name="status" class="w-full sm:w-auto rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
+                            <option value="">Semua Status</option>
+                            @foreach(['Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa', 'Belum Absen'] as $st)
+                                <option value="{{ $st }}" {{ $statusFilter === $st ? 'selected' : '' }}>{{ $st }}</option>
+                            @endforeach
+                        </select>
+
+                        <input type="text" name="q" value="{{ $search }}" placeholder="Cari nama / NIP..."
+                               class="w-full sm:w-44 rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
+
+                        <div class="flex items-center gap-2">
+                            <button type="submit" class="flex-1 sm:flex-none px-4 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">Terapkan</button>
+                            <select id="dailyPageSize" onchange="renderPaginatedTable('dailyTableBody', 'dailyPagination', 'dailyPageSize', 1, 'karyawan')"
+                                    class="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-slate-600 font-medium">
+                                <option value="10">10 / hal</option>
+                                <option value="25">25 / hal</option>
+                                <option value="all">Semua ({{ $dailyRows->count() }})</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold text-slate-400">
+                                <th class="py-3 px-3 w-10">No</th>
+                                <th class="py-3 px-3">Karyawan</th>
+                                <th class="py-3 px-3">Unit &amp; Jabatan</th>
+                                <th class="py-3 px-3">Masuk</th>
+                                <th class="py-3 px-3">Pulang</th>
+                                <th class="py-3 px-3">Durasi</th>
+                                <th class="py-3 px-3">Status</th>
+                                <th class="py-3 px-3">Keterangan</th>
+                                <th class="py-3 px-3 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dailyTableBody" class="divide-y divide-slate-100 text-xs">
+                            @forelse($dailyRows as $idx => $item)
+                                @php
+                                    $emp = $item->user;
+                                    $rec = $item->absensi;
+                                    $st  = $item->effective_status;
+                                    $isPresent = in_array($st, ['Hadir', 'Terlambat'], true);
+                                    $badgeClass = match($st) {
+                                        'Hadir'          => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                        'Terlambat'      => 'bg-amber-50 text-amber-700 border-amber-200',
+                                        'Izin'           => 'bg-sky-50 text-sky-700 border-sky-200',
+                                        'Sakit'          => 'bg-rose-50 text-rose-700 border-rose-200',
+                                        'Alpa'           => 'bg-slate-100 text-slate-700 border-slate-300',
+                                        'Belum Absen'    => 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                                        'Belum Berjalan' => 'bg-slate-50 text-slate-500 border-slate-200',
+                                        'Hari Libur'     => 'bg-slate-50 text-slate-500 border-slate-200',
+                                        default          => 'bg-slate-50 text-slate-600 border-slate-200',
+                                    };
+                                @endphp
+                                <tr class="paginated-row hover:bg-slate-50/80 transition">
+                                    <td class="py-3 px-3 font-semibold text-slate-400 tabular-nums">{{ $idx + 1 }}</td>
+                                    <td class="py-3 px-3">
+                                        <div class="font-semibold text-slate-800">{{ $emp->nama }}</div>
+                                        <div class="text-[11px] font-mono text-slate-400">{{ $emp->karyawan?->nip ?: 'NIP belum diisi' }}</div>
+                                    </td>
+                                    <td class="py-3 px-3">
+                                        <div class="text-slate-700 font-medium">{{ $emp->roleUser?->satker?->nama_satker ?: 'Unit belum diatur' }}</div>
+                                        <div class="text-[11px] text-slate-400">{{ $emp->karyawan?->jabatan ?: 'Staf Unit Kerja' }}</div>
+                                    </td>
+                                    <td class="py-3 px-3 whitespace-nowrap">
+                                        @if($rec?->jam_masuk)
+                                            <span class="font-mono tabular-nums text-slate-700 font-medium">{{ substr($rec->jam_masuk, 0, 5) }}</span>
+                                        @else
+                                            <span class="text-[11px] text-slate-400 italic">{{ $isPresent ? 'Belum tercatat' : ($st === 'Belum Absen' ? 'Menunggu' : ($st === 'Belum Berjalan' ? 'Terjadwal' : 'Tidak hadir')) }}</span>
+                                        @endif
+                                    </td>
+                                    <td class="py-3 px-3 whitespace-nowrap">
+                                        @if($rec?->jam_pulang)
+                                            <span class="font-mono tabular-nums text-slate-700 font-medium">{{ substr($rec->jam_pulang, 0, 5) }}</span>
+                                        @elseif($isPresent)
+                                            <span class="text-[11px] text-amber-600 font-medium">Belum pulang</span>
+                                        @else
+                                            <span class="text-[11px] text-slate-400 italic">{{ $st === 'Belum Absen' ? 'Menunggu' : ($st === 'Belum Berjalan' ? 'Terjadwal' : 'Tidak hadir') }}</span>
+                                        @endif
+                                    </td>
+                                    <td class="py-3 px-3 whitespace-nowrap">
+                                        @if($rec?->jam_masuk && $rec?->jam_pulang)
+                                            <span class="tabular-nums text-slate-700 font-medium">{{ $rec->durasi_kerja }}</span>
+                                        @elseif($isPresent)
+                                            <span class="text-[11px] text-slate-400 italic">Menunggu pulang</span>
+                                        @else
+                                            <span class="text-[11px] text-slate-400 italic">{{ $st === 'Belum Absen' ? 'Menunggu' : ($st === 'Belum Berjalan' ? 'Terjadwal' : 'Tidak hadir') }}</span>
+                                        @endif
+                                    </td>
+                                    <td class="py-3 px-3 whitespace-nowrap">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-[10px] font-semibold {{ $badgeClass }}">{{ $st }}</span>
+                                    </td>
+                                    <td class="py-3 px-3 text-slate-600 max-w-xs">
+                                        @if($rec?->keterangan)
+                                            <div>{{ $rec->keterangan }}</div>
+                                        @elseif($st === 'Belum Absen')
+                                            <span class="text-[11px] text-slate-400 italic">Belum absen</span>
+                                        @elseif($st === 'Belum Berjalan')
+                                            <span class="text-[11px] text-slate-400 italic">Jadwal mendatang</span>
+                                        @else
+                                            <span class="text-[11px] text-slate-400 italic">Tidak ada catatan</span>
+                                        @endif
+                                        @if($rec?->foto_bukti_url)
+                                            <a href="{{ $rec->foto_bukti_url }}" target="_blank" class="inline-flex items-center gap-1 mt-1 text-[11px] font-semibold text-blue-600 hover:underline">Lihat Bukti</a>
+                                        @endif
+                                    </td>
+                                    <td class="py-3 px-3 text-right whitespace-nowrap">
+                                        <div class="inline-flex items-center gap-1.5">
+                                            @if($user->isAdmin() && $rec)
+                                                <button
+                                                    type="button"
+                                                    onclick="openAdjustModal(this)"
+                                                    data-action="{{ route('absensi.adjust', $rec) }}"
+                                                    data-nama="{{ $emp->nama }}"
+                                                    data-tanggal="{{ $rec->tanggal?->translatedFormat('d M Y') ?? $tanggal }}"
+                                                    data-status="{{ $rec->status }}"
+                                                    data-jam_masuk="{{ $rec->jam_masuk ? substr($rec->jam_masuk, 0, 5) : '' }}"
+                                                    data-jam_pulang="{{ $rec->jam_pulang ? substr($rec->jam_pulang, 0, 5) : '' }}"
+                                                    data-keterangan="{{ $rec->keterangan ?? '' }}"
+                                                    class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 font-semibold text-[11px] transition"
+                                                >
+                                                    Sesuaikan
+                                                </button>
+                                            @endif
+                                            <a href="{{ route('absensi.index', ['tab' => 'rekap', 'mode' => 'harian', 'from' => 'harian', 'tanggal' => $tanggal, 'satker_id' => $satkerFilter, 'q' => $search, 'detail_user_id' => $emp->id]) }}"
+                                               class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 font-semibold text-[11px] transition">
+                                                Lihat Detail
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="9" class="py-10 text-center text-slate-400">Tidak ada data karyawan sesuai filter.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="dailyPagination" class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs text-slate-500"></div>
+
+            @else
+                <form method="GET" action="{{ route('absensi.index') }}" class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 text-xs bg-slate-50/80 border border-slate-100 rounded-xl p-3">
+                    <input type="hidden" name="tab" value="rekap">
+                    <input type="hidden" name="mode" value="{{ $mode }}">
+
+                    <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">
+                        @if($mode === 'bulanan')
+                            <input type="month" name="bulan" value="{{ $bulan }}" onchange="this.form.submit()"
+                                   class="w-full sm:w-auto rounded-xl border border-slate-200 bg-white px-3 py-2 font-semibold text-slate-700 outline-none focus:border-blue-500">
+                        @else
+                            <div class="flex items-center gap-1.5">
+                                <a href="{{ route('absensi.index', ['tab' => 'rekap', 'mode' => 'tahunan', 'tahun' => $tahun - 1, 'satker_id' => $satkerFilter, 'q' => $search]) }}"
+                                   class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-semibold">&lsaquo;</a>
+                                <input type="number" name="tahun" min="2000" max="2100" value="{{ $tahun }}" onchange="this.form.submit()"
+                                       class="w-24 text-center rounded-xl border border-slate-200 bg-white px-3 py-2 font-bold text-slate-700 outline-none focus:border-blue-500">
+                                <a href="{{ route('absensi.index', ['tab' => 'rekap', 'mode' => 'tahunan', 'tahun' => $tahun + 1, 'satker_id' => $satkerFilter, 'q' => $search]) }}"
+                                   class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-semibold">&rsaquo;</a>
+                            </div>
+                        @endif
+
+                        @if($user->isAdmin())
+                            <select name="satker_id" class="w-full sm:w-auto rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
+                                <option value="">Semua Unit</option>
+                                @foreach($satkers as $s)
+                                    <option value="{{ $s->id }}" {{ (string) $satkerFilter === (string) $s->id ? 'selected' : '' }}>{{ $s->nama_satker }}</option>
+                                @endforeach
+                            </select>
+                        @endif
+
+                        <input type="text" name="q" value="{{ $search }}" placeholder="Cari nama / NIP / jabatan..."
+                               class="w-full sm:w-52 rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
+
+                        <button type="submit" class="w-full sm:w-auto px-4 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">Terapkan</button>
+                    </div>
+
+                    <select id="empPageSize" onchange="renderPaginatedTable('empSummaryBody', 'empPagination', 'empPageSize', 1, 'karyawan')"
+                            class="w-full sm:w-auto rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-slate-600 font-medium">
+                        <option value="10">10 / hal</option>
+                        <option value="25">25 / hal</option>
+                        <option value="all">Semua ({{ $employeeSummaries->count() }})</option>
+                    </select>
+                </form>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold text-slate-400">
+                                <th class="py-3 px-3 w-10">No</th>
+                                <th class="py-3 px-3">Karyawan &amp; NIP</th>
+                                <th class="py-3 px-3">Unit &amp; Role</th>
+                                <th class="py-3 px-3 text-center">Hadir</th>
+                                <th class="py-3 px-3 text-center">Terlambat</th>
+                                <th class="py-3 px-3 text-center">Izin</th>
+                                <th class="py-3 px-3 text-center">Sakit</th>
+                                <th class="py-3 px-3 text-center">Alpa</th>
+                                <th class="py-3 px-3 text-center">Kehadiran</th>
+                                <th class="py-3 px-3 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="empSummaryBody" class="divide-y divide-slate-100 text-xs">
+                            @forelse($employeeSummaries as $idx => $sum)
+                                @php
+                                    $emp = $sum->user;
+                                    $detailUrlParams = [
+                                        'tab'            => 'rekap',
+                                        'mode'           => $mode,
+                                        'from'           => $mode,
+                                        'satker_id'      => $satkerFilter,
+                                        'q'              => $search,
+                                        'detail_user_id' => $emp->id,
+                                    ];
+                                    if ($mode === 'bulanan') $detailUrlParams['bulan'] = $bulan;
+                                    else $detailUrlParams['tahun'] = $tahun;
+                                @endphp
+                                <tr class="paginated-row hover:bg-slate-50/80 transition">
+                                    <td class="py-3 px-3 font-semibold text-slate-400 tabular-nums">{{ $idx + 1 }}</td>
+                                    <td class="py-3 px-3">
+                                        <div class="font-semibold text-slate-800">{{ $emp->nama }}</div>
+                                        <div class="text-[11px] font-mono text-slate-400">{{ $emp->karyawan?->nip ?: 'NIP belum diisi' }}</div>
+                                    </td>
+                                    <td class="py-3 px-3">
+                                        <div class="text-slate-700 font-medium">{{ $emp->roleUser?->satker?->nama_satker ?: 'Unit belum diatur' }}</div>
+                                        <div class="text-[11px] text-slate-400">{{ $emp->roleUser?->role?->nama_role ?: 'Staff' }}</div>
+                                    </td>
+                                    <td class="py-3 px-3 text-center font-bold text-emerald-600 tabular-nums">{{ $sum->hadir }}</td>
+                                    <td class="py-3 px-3 text-center font-bold text-amber-600 tabular-nums">{{ $sum->terlambat }}</td>
+                                    <td class="py-3 px-3 text-center font-bold text-sky-600 tabular-nums">{{ $sum->izin }}</td>
+                                    <td class="py-3 px-3 text-center font-bold text-rose-600 tabular-nums">{{ $sum->sakit }}</td>
+                                    <td class="py-3 px-3 text-center font-bold text-slate-700 tabular-nums">{{ $sum->alpa }}</td>
+                                    <td class="py-3 px-3 text-center whitespace-nowrap">
+                                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums {{ $sum->persen >= 80 ? 'bg-emerald-50 text-emerald-700' : ($sum->persen >= 50 ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-600') }}">
+                                            {{ $sum->persen }}%
+                                        </span>
+                                    </td>
+                                    <td class="py-3 px-3 text-right whitespace-nowrap">
+                                        <a href="{{ route('absensi.index', $detailUrlParams) }}"
+                                           class="inline-flex items-center px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 font-semibold text-[11px] transition">
+                                            Lihat Detail
+                                        </a>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="10" class="py-10 text-center text-slate-400">Tidak ada data karyawan sesuai filter.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="empPagination" class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs text-slate-500"></div>
+            @endif
+        </div>
+    @endif
+</div>
+
+<div id="izinModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="hero-banner-grad px-6 py-4 text-white flex items-center justify-between">
+            <div class="font-display font-bold text-sm">Pengajuan Izin / Sakit</div>
+            <button type="button" onclick="closeIzinModal()" class="text-white/80 hover:text-white text-xl leading-none px-1">&times;</button>
+        </div>
+
+        <form action="{{ route('absensi.izin') }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-4 text-xs">
+            @csrf
+            <div>
+                <label class="block font-semibold text-slate-700 mb-1">Jenis *</label>
+                <select name="status" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 bg-white outline-none focus:border-blue-500">
+                    <option value="Izin">Izin</option>
+                    <option value="Sakit">Sakit</option>
+                </select>
+            </div>
+            <div>
+                <label class="block font-semibold text-slate-700 mb-1">Keterangan *</label>
+                <textarea name="keterangan" rows="3" required placeholder="Alasan izin atau keterangan sakit..." class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 outline-none focus:border-blue-500"></textarea>
+            </div>
+            <div>
+                <label class="block font-semibold text-slate-700 mb-1">Lampiran Bukti (Opsional, maks. 2MB)</label>
+                <input type="file" name="foto_bukti" accept="image/*" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-[11px]">
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeIzinModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold">Batal</button>
+                <button type="submit" class="px-5 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if($user->isAdmin())
+<div id="settingJadwalModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="hero-banner-grad px-6 py-4 text-white flex items-center justify-between">
+            <div class="font-display font-bold text-sm">Pengaturan Jadwal Kerja</div>
+            <button type="button" onclick="closeSettingJadwalModal()" class="text-white/80 hover:text-white text-xl leading-none px-1">&times;</button>
+        </div>
+
+        <form action="{{ route('absensi.settings.update') }}" method="POST" class="p-6 space-y-4 text-xs">
+            @csrf
+            @method('PUT')
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Jam Masuk (WIB) *</label>
+                    <input type="time" name="jam_masuk" value="{{ $setting->jam_masuk }}" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Jam Pulang (WIB) *</label>
+                    <input type="time" name="jam_pulang" value="{{ $setting->jam_pulang }}" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500">
+                </div>
+            </div>
+
+            <div>
+                <label class="block font-semibold text-slate-700 mb-1">Toleransi Keterlambatan (Menit) *</label>
+                <input type="number" name="toleransi_menit" min="0" max="180" value="{{ $setting->toleransi_menit }}" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 outline-none focus:border-blue-500">
+            </div>
+
+            <div>
+                <label class="block font-semibold text-slate-700 mb-1.5">Hari Kerja Aktif *</label>
+                <div class="grid grid-cols-4 gap-2">
+                    @foreach([1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu', 7 => 'Minggu'] as $dNum => $dName)
+                        <label class="flex items-center gap-1.5 px-2.5 py-2 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer">
+                            <input type="checkbox" name="hari_kerja[]" value="{{ $dNum }}" {{ in_array($dNum, $workingDays, true) ? 'checked' : '' }} class="rounded text-blue-600">
+                            <span>{{ $dName }}</span>
+                        </label>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeSettingJadwalModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold">Batal</button>
+                <button type="submit" class="px-5 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="adjustAbsensiModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="hero-banner-grad px-6 py-4 text-white flex items-center justify-between">
+            <div>
+                <div class="font-display font-bold text-sm">Sesuaikan Absensi</div>
+                <div id="adjSubtitle" class="text-[11px] text-blue-100 mt-0.5"></div>
+            </div>
+            <button type="button" onclick="closeAdjustModal()" class="text-white/80 hover:text-white text-xl leading-none px-1">&times;</button>
+        </div>
+
+        <form id="adjustAbsensiForm" method="POST" class="p-6 space-y-4 text-xs">
+            @csrf
+            @method('PUT')
+
+            <div>
+                <label for="adjStatus" class="block font-semibold text-slate-700 mb-1">Status *</label>
+                <select id="adjStatus" name="status" onchange="toggleAdjustTimeFields()" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 bg-white outline-none focus:border-blue-500">
+                    <option value="Hadir">Hadir</option>
+                    <option value="Terlambat">Terlambat</option>
+                    <option value="Izin">Izin</option>
+                    <option value="Sakit">Sakit</option>
+                    <option value="Alpa">Alpa</option>
+                </select>
+            </div>
+
+            <div id="adjTimeFields" class="grid grid-cols-2 gap-3">
+                <div>
+                    <label for="adjJamMasuk" class="block font-semibold text-slate-700 mb-1">Jam Masuk (WIB)</label>
+                    <input id="adjJamMasuk" type="time" name="jam_masuk" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500">
+                </div>
+                <div>
+                    <label for="adjJamPulang" class="block font-semibold text-slate-700 mb-1">Jam Pulang (WIB)</label>
+                    <input id="adjJamPulang" type="time" name="jam_pulang" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500">
+                </div>
+            </div>
+
+            <div>
+                <label for="adjKeterangan" class="block font-semibold text-slate-700 mb-1">Keterangan</label>
+                <textarea id="adjKeterangan" name="keterangan" rows="3" placeholder="Catatan penyesuaian..." class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 outline-none focus:border-blue-500"></textarea>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeAdjustModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold">Batal</button>
+                <button type="submit" class="px-5 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+@endif
+@endsection
+
+@push('scripts')
+<script>
+    function updateAbsensiClock() {
+        const now = new Date();
+        const dateEl = document.getElementById('absensiLiveDate');
+        const clockEl = document.getElementById('absensiLiveClock');
+        if (dateEl) {
+            dateEl.textContent = new Intl.DateTimeFormat('id-ID', {
+                weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta'
+            }).format(now);
+        }
+        if (clockEl) {
+            const t = new Intl.DateTimeFormat('id-ID', {
+                hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'Asia/Jakarta'
+            }).format(now).replace(/\./g, ':');
+            clockEl.textContent = `${t} WIB`;
+        }
+    }
+    updateAbsensiClock();
+    setInterval(updateAbsensiClock, 1000);
+
+    function renderPaginatedTable(tbodyId, pagerId, sizeSelectId, page = 1, unitLabel = 'data') {
+        const tbody = document.getElementById(tbodyId);
+        const pager = document.getElementById(pagerId);
+        if (!tbody || !pager) return;
+
+        const rows = Array.from(tbody.querySelectorAll('tr.paginated-row'));
+        const total = rows.length;
+        const rawSize = document.getElementById(sizeSelectId)?.value || '10';
+        const pageSize = rawSize === 'all' ? Math.max(1, total) : parseInt(rawSize, 10);
+        const totalPages = Math.max(1, Math.ceil(total / pageSize));
+        const currentPage = Math.min(Math.max(1, page), totalPages);
+
+        const startIdx = (currentPage - 1) * pageSize;
+        const endIdx = startIdx + pageSize;
+
+        rows.forEach((row, i) => {
+            row.classList.toggle('hidden', !(i >= startIdx && i < endIdx));
+        });
+
+        if (total === 0) {
+            pager.innerHTML = '';
+            return;
+        }
+
+        pager.innerHTML = `
+            <div>Menampilkan <strong>${startIdx + 1}–${Math.min(endIdx, total)}</strong> dari <strong>${total}</strong> ${unitLabel}</div>
+            <div class="flex items-center gap-1.5">
+                <button type="button" ${currentPage <= 1 ? 'disabled' : ''} onclick="renderPaginatedTable('${tbodyId}', '${pagerId}', '${sizeSelectId}', ${currentPage - 1}, '${unitLabel}')"
+                    class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold disabled:opacity-40 disabled:cursor-not-allowed">
+                    &lsaquo; Sebelumnya
+                </button>
+                <span class="px-2.5 py-1 font-semibold text-slate-600">Hal ${currentPage} / ${totalPages}</span>
+                <button type="button" ${currentPage >= totalPages ? 'disabled' : ''} onclick="renderPaginatedTable('${tbodyId}', '${pagerId}', '${sizeSelectId}', ${currentPage + 1}, '${unitLabel}')"
+                    class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold disabled:opacity-40 disabled:cursor-not-allowed">
+                    Berikutnya &rsaquo;
+                </button>
+            </div>
+        `;
+    }
+
+    renderPaginatedTable('dailyTableBody', 'dailyPagination', 'dailyPageSize', 1, 'karyawan');
+    renderPaginatedTable('empSummaryBody', 'empPagination', 'empPageSize', 1, 'karyawan');
+    renderPaginatedTable('detailTableBody', 'detailPagination', 'detailPageSize', 1, 'catatan');
+
+    function openIzinModal() { const m = document.getElementById('izinModal'); m?.classList.remove('hidden'); m?.classList.add('flex'); }
+    function closeIzinModal() { const m = document.getElementById('izinModal'); m?.classList.add('hidden'); m?.classList.remove('flex'); }
+
+    function openSettingJadwalModal() { const m = document.getElementById('settingJadwalModal'); m?.classList.remove('hidden'); m?.classList.add('flex'); }
+    function closeSettingJadwalModal() { const m = document.getElementById('settingJadwalModal'); m?.classList.add('hidden'); m?.classList.remove('flex'); }
+
+    function toggleAdjustTimeFields() {
+        const st = document.getElementById('adjStatus')?.value || '';
+        const box = document.getElementById('adjTimeFields');
+        if (box) box.classList.toggle('hidden', !(st === 'Hadir' || st === 'Terlambat'));
+    }
+
+    function openAdjustModal(btn) {
+        const m = document.getElementById('adjustAbsensiModal');
+        document.getElementById('adjustAbsensiForm').action = btn.dataset.action;
+        document.getElementById('adjSubtitle').textContent   = `${btn.dataset.nama} • ${btn.dataset.tanggal}`;
+        document.getElementById('adjStatus').value           = btn.dataset.status || 'Hadir';
+        document.getElementById('adjJamMasuk').value         = btn.dataset.jam_masuk || '';
+        document.getElementById('adjJamPulang').value        = btn.dataset.jam_pulang || '';
+        document.getElementById('adjKeterangan').value       = btn.dataset.keterangan || '';
+        toggleAdjustTimeFields();
+        m?.classList.remove('hidden'); m?.classList.add('flex');
+    }
+    function closeAdjustModal() { const m = document.getElementById('adjustAbsensiModal'); m?.classList.add('hidden'); m?.classList.remove('flex'); }
+
+    ['izinModal', 'settingJadwalModal', 'adjustAbsensiModal'].forEach((id) => {
+        document.getElementById(id)?.addEventListener('click', (e) => {
+            if (e.target.id !== id) return;
+            if (id === 'izinModal') closeIzinModal();
+            if (id === 'settingJadwalModal') closeSettingJadwalModal();
+            if (id === 'adjustAbsensiModal') closeAdjustModal();
+        });
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeIzinModal();
+            closeSettingJadwalModal();
+            closeAdjustModal();
+        }
+    });
+</script>
+@endpush

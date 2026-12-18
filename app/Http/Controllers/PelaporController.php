@@ -44,10 +44,10 @@ class PelaporController extends Controller
             'deskripsi'        => 'required|string|min:15|max:2000',
             'foto_keluhan'     => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ], [
-            'sub_kategori.required' => 'Pilih topik/jenis keluhan agar laporan jelas.',
-            'deskripsi.min'         => 'Uraian detail keluhan minimal 15 karakter agar mudah dipahami petugas.',
-            'foto_keluhan.image'    => 'Lampiran bukti harus berupa file gambar (JPG, PNG, atau WEBP).',
-            'foto_keluhan.max'      => 'Ukuran foto bukti maksimal 2 MB.',
+            'sub_kategori.required' => 'Topik keluhan wajib dipilih.',
+            'deskripsi.min'         => 'Uraian keluhan minimal 15 karakter.',
+            'foto_keluhan.image'    => 'Lampiran harus berformat JPG, PNG, atau WEBP.',
+            'foto_keluhan.max'      => 'Ukuran foto maksimal 2 MB.',
         ]);
 
         $fotoPath = null;
@@ -56,21 +56,21 @@ class PelaporController extends Controller
         }
 
         $nextNum = (Task::max('id') ?? 0) + 1;
-        $kode = 'TKT-' . date('Y') . '-' . str_pad((string) $nextNum, 3, '0', STR_PAD_LEFT);
-        $satker = Satker::find($data['target_satker_id']);
+        $kode    = 'TKT-' . now('Asia/Jakarta')->format('Y') . '-' . str_pad((string) $nextNum, 3, '0', STR_PAD_LEFT);
+        $satker  = Satker::find($data['target_satker_id']);
 
         Task::create([
             'kode_tiket'       => $kode,
-            'tanggal'          => now()->toDateString(),
+            'tanggal'          => now('Asia/Jakarta')->toDateString(),
             'jenis'            => $data['jenis'],
             'sub_kategori'     => $data['sub_kategori'],
-            'judul'            => $data['judul'],
-            'deskripsi'        => $data['deskripsi'],
-            'lokasi'           => $data['lokasi'],
+            'judul'            => trim($data['judul']),
+            'deskripsi'        => trim($data['deskripsi']),
+            'lokasi'           => trim($data['lokasi']),
             'target_satker_id' => $data['target_satker_id'],
             'pic_user_id'      => null,
             'pelapor_user_id'  => $user->id,
-            'instansi_pelapor' => $data['instansi_pelapor'] ?: 'Pihak Eksternal',
+            'instansi_pelapor' => trim((string) ($data['instansi_pelapor'] ?? '')) ?: 'Pihak Eksternal',
             'deadline'         => null,
             'prioritas'        => 'Sedang',
             'progres'          => 0,
@@ -80,6 +80,9 @@ class PelaporController extends Controller
         ]);
 
         $unitLabel = $satker ? $satker->kode_satker : 'Unit Tujuan';
-        return redirect()->route('pelapor.index')->with('success', "Laporan {$kode} berhasil dikirim ke {$unitLabel}.");
+
+        return redirect()
+            ->route('pelapor.index')
+            ->with('success', "Laporan {$kode} berhasil dikirim ke {$unitLabel}.");
     }
 }

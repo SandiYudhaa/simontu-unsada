@@ -27,7 +27,7 @@
         .btn-primary-grad:disabled { opacity: 0.7; cursor: not-allowed; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col lg:flex-row">
+<body class="min-h-screen flex flex-col lg:flex-row bg-[#f8fafc]">
     @php
         $pendingReg = session('pending_registration', []);
         $targetEmail = $email ?? ($pendingReg['email'] ?? 'email Anda');
@@ -46,8 +46,7 @@
             : max(0, (int) ($pendingReg['expires_at'] ?? 0) - $nowTs);
     @endphp
 
-    {{-- Panel kiri: latar belakang gedung UNSADA serasi dengan halaman Login & Register --}}
-    <div class="relative lg:w-1/2 bg-[#090d16] text-white p-8 sm:p-12 lg:p-16 flex flex-col justify-between overflow-hidden">
+    <div class="relative lg:w-1/2 bg-[#090d16] text-white px-6 py-6 sm:px-10 sm:py-8 lg:p-16 flex flex-col justify-between overflow-hidden shrink-0">
         <img
             src="{{ asset('images/unsada.png') }}"
             onerror="this.onerror=null;this.src='{{ asset('image/unsada.png') }}'"
@@ -57,8 +56,8 @@
         <div class="absolute inset-0 bg-gradient-to-br from-[#0b1224]/90 via-[#0f172a]/75 to-[#090d16]/90 pointer-events-none"></div>
 
         <div class="relative z-10 flex flex-col justify-between h-full">
-            <div class="flex items-center gap-4">
-                <div class="w-16 h-16 lg:w-[74px] lg:h-[74px] flex items-center justify-center shrink-0">
+            <div class="flex items-center gap-3.5 sm:gap-4">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 lg:w-[74px] lg:h-[74px] flex items-center justify-center shrink-0">
                     <img
                         id="logoUnsadaImg"
                         src="{{ asset('images/logo-unsada.png') }}"
@@ -67,24 +66,24 @@
                         class="w-full h-full object-contain drop-shadow-[0_6px_16px_rgba(0,0,0,0.55)]"
                     >
                 </div>
-                <div>
-                    <div class="font-display text-xl lg:text-2xl font-bold tracking-tight text-white leading-snug drop-shadow-sm">
+                <div class="min-w-0">
+                    <div class="font-display text-lg sm:text-xl lg:text-2xl font-bold tracking-tight text-white leading-snug drop-shadow-sm truncate">
                         Universitas Darma Persada
                     </div>
-                    <div class="text-sm text-slate-200 font-medium mt-0.5">
+                    <div class="text-xs sm:text-sm text-slate-200 font-medium mt-0.5 truncate">
                         Sistem Monitoring Tugas &amp; Kinerja (SIMONTU)
                     </div>
                 </div>
             </div>
 
-            <div class="my-10 space-y-6 max-w-lg">
+            <div class="hidden lg:block my-10 space-y-6 max-w-lg">
                 <div class="space-y-4">
                     <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 backdrop-blur-sm border border-blue-400/30 text-blue-200 text-[11px] font-semibold tracking-wider uppercase">
                         <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
-                        Keamanan Pendaftaran Akun
+                        Verifikasi Email
                     </span>
 
-                    <h1 class="font-display text-3xl sm:text-[34px] lg:text-[38px] font-bold tracking-[-0.015em] leading-[1.28] text-white drop-shadow-sm">
+                    <h1 class="font-display text-[38px] font-bold tracking-[-0.015em] leading-[1.28] text-white drop-shadow-sm">
                         Verifikasi Email<br>
                         <span class="bg-gradient-to-r from-sky-300 via-blue-300 to-indigo-300 bg-clip-text text-transparent">
                             dengan Kode OTP
@@ -92,33 +91,24 @@
                     </h1>
 
                     <p class="text-[14.5px] text-slate-200/95 leading-7 max-w-md">
-                        Masukkan 6 digit kode OTP yang telah kami kirimkan ke kotak masuk email Anda untuk menyelesaikan proses pendaftaran.
-                    </p>
-                </div>
-
-                <div class="p-4 rounded-2xl bg-slate-950/45 backdrop-blur-sm border border-white/10 space-y-1.5">
-                    <div class="font-semibold text-sm text-white">Tips jika email belum terlihat</div>
-                    <p class="text-xs text-slate-200/90 leading-relaxed">
-                        Periksa folder <strong>Spam</strong> atau <strong>Promosi</strong> di email Anda. Kode OTP berlaku selama <strong>5 menit</strong>, dan kode baru dapat dikirim ulang setelah jeda <strong>3 menit</strong>.
+                        Kode berlaku 5 menit. Periksa folder Spam jika email belum terlihat di kotak masuk.
                     </p>
                 </div>
             </div>
 
-            <div class="text-xs text-slate-300/80">&copy; {{ date('Y') }} Universitas Darma Persada</div>
+            <div class="hidden lg:block text-xs text-slate-300/80">&copy; {{ date('Y') }} Universitas Darma Persada</div>
         </div>
     </div>
 
-    {{-- Panel kanan: form input kode OTP + timer jeda 3 menit --}}
-    <div class="lg:w-1/2 bg-[#f8fafc] flex items-center justify-center p-6 sm:p-10 lg:p-14">
-        <div class="w-full max-w-[450px] bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 p-7 sm:p-9 space-y-5">
+    <div class="flex-1 lg:w-1/2 bg-[#f8fafc] flex flex-col items-center justify-center p-5 sm:p-10 lg:p-14">
+        <div class="w-full max-w-[450px] bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 p-6 sm:p-9 space-y-5">
             <div class="space-y-1.5">
-                <div class="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center mb-3">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                <div class="w-11 h-11 rounded-2xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center mb-3">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                 </div>
                 <h2 class="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-slate-900">Masukkan Kode OTP</h2>
                 <p class="text-sm text-slate-500 leading-relaxed">
-                    Kode verifikasi 6 digit telah dikirim ke
-                    <span class="font-semibold text-slate-800 break-all">{{ $targetEmail }}</span>.
+                    Kode 6 digit dikirim ke <span class="font-semibold text-slate-800 break-all">{{ $targetEmail }}</span>.
                 </p>
             </div>
 
@@ -142,7 +132,7 @@
                 @csrf
                 <div>
                     <div class="flex items-center justify-between mb-2">
-                        <label for="otpInput" class="block text-[13px] font-semibold text-slate-700">Kode OTP (6 Digit)</label>
+                        <label for="otpInput" class="block text-[13px] font-semibold text-slate-700">Kode OTP</label>
                         <span id="expiryBadge" class="text-[11px] font-semibold text-slate-500 tabular-nums">
                             Berlaku: <span id="expiryTimerText">05:00</span>
                         </span>
@@ -163,16 +153,15 @@
                 </div>
 
                 <button id="btnVerifyOtp" type="submit" class="w-full py-3.5 rounded-xl btn-primary-grad text-white font-semibold text-sm shadow-lg shadow-blue-600/20">
-                    Verifikasi &amp; Buat Akun
+                    Verifikasi
                 </button>
             </form>
 
-            {{-- Kotak timer jeda 3 menit & tombol kirim ulang OTP --}}
             <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 space-y-3">
                 <div class="flex items-center justify-between gap-2 text-xs">
                     <div class="flex items-center gap-2 text-slate-600 font-medium">
                         <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        <span id="resendStatusText">Jeda kirim ulang kode OTP</span>
+                        <span id="resendStatusText">Jeda kirim ulang</span>
                     </div>
                     <span id="resendCountdownBadge" class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-700 font-bold text-xs tabular-nums">
                         03:00
@@ -189,17 +178,19 @@
                                border-slate-200 bg-white text-slate-400 cursor-not-allowed
                                enabled:border-blue-600 enabled:bg-blue-50 enabled:text-blue-700 enabled:hover:bg-blue-100 enabled:cursor-pointer"
                     >
-                        Kirim Ulang Kode OTP Baru
+                        Kirim Ulang OTP
                     </button>
                 </form>
             </div>
 
             <div class="text-center pt-1">
                 <a href="{{ route('register') }}" class="text-xs text-slate-500 hover:text-slate-700 font-medium hover:underline">
-                    &larr; Ganti email atau kembali ke halaman Daftar
+                    &larr; Kembali ke halaman Daftar
                 </a>
             </div>
         </div>
+
+        <div class="lg:hidden text-xs text-slate-400 mt-6">&copy; {{ date('Y') }} Universitas Darma Persada</div>
     </div>
 
     <script>
@@ -216,7 +207,7 @@
         if (otpForm && btnVerify) {
             otpForm.addEventListener('submit', () => {
                 btnVerify.disabled = true;
-                btnVerify.textContent = 'Memverifikasi OTP...';
+                btnVerify.textContent = 'Memverifikasi...';
             });
         }
 
@@ -227,7 +218,6 @@
             return String(m).padStart(2, '0') + ':' + String(rem).padStart(2, '0');
         }
 
-        // Timer masa berlaku OTP (5 menit)
         const expiryTimerText = document.getElementById('expiryTimerText');
         const expiryBadge = document.getElementById('expiryBadge');
         let expiresSeconds = Number(@json($computedExpiresWait));
@@ -246,7 +236,6 @@
         }
         tickExpiryTimer();
 
-        // Timer jeda kirim ulang OTP (3 menit / 180 detik)
         const btnResend = document.getElementById('btnResendOtp');
         const resendBadge = document.getElementById('resendCountdownBadge');
         const resendStatusText = document.getElementById('resendStatusText');
@@ -258,18 +247,18 @@
             if (waitSeconds > 0) {
                 const formatted = formatMMSS(waitSeconds);
                 btnResend.disabled = true;
-                btnResend.textContent = `Tunggu ${formatted} untuk kirim ulang`;
+                btnResend.textContent = `Tunggu ${formatted}`;
                 resendBadge.textContent = formatted;
                 resendBadge.className = 'px-2.5 py-1 rounded-lg bg-blue-100 text-blue-700 font-bold text-xs tabular-nums';
-                resendStatusText.textContent = 'Jeda kirim ulang kode OTP';
+                resendStatusText.textContent = 'Jeda kirim ulang';
                 waitSeconds--;
                 setTimeout(tickResendTimer, 1000);
             } else {
                 btnResend.disabled = false;
-                btnResend.textContent = 'Kirim Ulang Kode OTP Baru';
+                btnResend.textContent = 'Kirim Ulang OTP';
                 resendBadge.textContent = 'Siap';
                 resendBadge.className = 'px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 font-bold text-xs';
-                resendStatusText.textContent = 'Anda dapat mengirim kode OTP baru sekarang';
+                resendStatusText.textContent = 'Kirim ulang tersedia';
             }
         }
         tickResendTimer();
@@ -277,11 +266,10 @@
         if (resendOtpForm && btnResend) {
             resendOtpForm.addEventListener('submit', () => {
                 btnResend.disabled = true;
-                btnResend.textContent = 'Mengirim Kode OTP Baru...';
+                btnResend.textContent = 'Mengirim...';
             });
         }
 
-        // Penghapusan latar belakang putih di tepi luar logo secara otomatis
         function makeLogoOuterTransparent(img) {
             if (!img || img.dataset.bgCleaned === '1' || !img.naturalWidth) return;
             try {
@@ -296,7 +284,6 @@
                 const data = imgData.data;
                 const visited = new Uint8Array(w * h);
                 const queue = [];
-
                 const isNearWhite = (idx) => {
                     const p = idx * 4;
                     return data[p + 3] > 0 && data[p] >= 225 && data[p + 1] >= 225 && data[p + 2] >= 225;
@@ -310,7 +297,6 @@
                 };
                 for (let x = 0; x < w; x++) { pushEdge(x, 0); pushEdge(x, h - 1); }
                 for (let y = 0; y < h; y++) { pushEdge(0, y); pushEdge(w - 1, y); }
-
                 let head = 0;
                 while (head < queue.length) {
                     const idx = queue[head++];
@@ -325,7 +311,8 @@
                 ctx.putImageData(imgData, 0, 0);
                 img.dataset.bgCleaned = '1';
                 img.src = canvas.toDataURL('image/png');
-            } catch (err) {}
+            } catch (err) {
+            }
         }
 
         document.addEventListener('DOMContentLoaded', () => {

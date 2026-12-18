@@ -8,11 +8,8 @@ use Illuminate\Support\Facades\{Auth, Storage};
 
 class TaskController extends Controller
 {
-    public function index(Request $request)
+    private function scopedTaskQuery(User $user, Request $request)
     {
-        Task::syncOverdueTasks();
-        $user = Auth::user()->load('roleUser.satker');
-
         $query = Task::with(['pic.roleUser.satker', 'targetSatker', 'pelapor'])->latest('id');
 
         if ($user->isStaff()) {
@@ -35,7 +32,7 @@ class TaskController extends Controller
             $query->where('status', $request->status);
         }
         if ($request->filled('q')) {
-            $q = $request->q;
+            $q = trim((string) $request->q);
             $query->where(function ($sub) use ($q) {
                 $sub->where('judul', 'like', "%{$q}%")
                     ->orWhere('lokasi', 'like', "%{$q}%")
@@ -44,7 +41,29 @@ class TaskController extends Controller
             });
         }
 
-        $tasks = $query->get();
+        return $query;
+    }
+
+    private function canManageUnitTask(User $user, Task $task): bool
+    {
+        if ($user->isAdmin()) {
+            return true;
+        }
+        if (!$user->isKepala()) {
+            return false;
+        }
+
+        $task->loadMissing('pic.roleUser');
+        return (int) $task->target_satker_id === (int) $user->satker_id
+            || (int) ($task->pic?->satker_id ?? 0) === (int) $user->satker_id;
+    }
+
+    public function index(Request $request)
+    {
+        Task::syncOverdueTasks();
+        $user = Auth::user()->load('roleUser.satker');
+
+        $tasks = $this->scopedTaskQuery($user, $request)->get();
         $incomingTasks = !$user->isStaff()
             ? $tasks->where('status', 'Menunggu Penugasan')->values()
             : collect();
@@ -89,13 +108,13 @@ class TaskController extends Controller
             'catatan'          => 'nullable|string|max:2000',
             'foto_keluhan'     => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ], [
-            'foto_keluhan.image' => 'Lampiran gambar harus berformat JPG, PNG, atau WEBP.',
-            'foto_keluhan.max'   => 'Ukuran foto lampiran maksimal 2 MB.',
+            'foto_keluhan.image' => 'Lampiran harus berformat JPG, PNG, atau WEBP.',
+            'foto_keluhan.max'   => 'Ukuran foto maksimal 2 MB.',
         ]);
 
         $pic = User::with('roleUser')->findOrFail($data['pic_user_id']);
         if ($user->isKepala() && (int) $pic->satker_id !== (int) $user->satker_id) {
-            return back()->with('error', 'Kepala unit hanya dapat menugaskan staff di bawah unitnya.');
+            return back()->with('error', 'Kepala unit hanya dapat menugaskan staff di unitnya.');
         }
 
         if ($request->hasFile('foto_keluhan')) {
@@ -104,18 +123,23 @@ class TaskController extends Controller
             unset($data['foto_keluhan']);
         }
 
+        $nextNum = (Task::max('id') ?? 0) + 1;
+        $data['kode_tiket']       = 'TKT-' . now('Asia/Jakarta')->format('Y') . '-' . str_pad((string) $nextNum, 3, '0', STR_PAD_LEFT);
+        $data['judul']            = trim($data['judul']);
+        $data['lokasi']           = trim($data['lokasi']);
         $data['target_satker_id'] = $data['target_satker_id'] ?? $pic->satker_id ?? $user->satker_id;
-        $data['progres'] = $data['status'] === 'In Progress' ? 25 : 0;
-        $data['completed_date'] = null;
+        $data['progres']          = $data['status'] === 'In Progress' ? 25 : 0;
+        $data['completed_date']   = null;
 
         Task::create($data);
+
         return redirect()->route('tasks.index')->with('success', 'Tugas baru berhasil ditambahkan.');
     }
 
     public function assign(Request $request, Task $task)
     {
         $user = Auth::user()->load('roleUser.satker');
-        abort_if($user->isStaff(), 403);
+        abort_unless($this->canManageUnitTask($user, $task), 403);
 
         $data = $request->validate([
             'target_satker_id' => 'required|exists:satkers,id',
@@ -135,25 +159,26 @@ class TaskController extends Controller
                 'dibaca_at'        => null,
             ]);
             $unitName = $targetSatker ? $targetSatker->kode_satker : 'Unit Tujuan';
+
             return redirect()->route('tasks.index')->with('success', "Laporan {$task->kode_tiket} diteruskan ke {$unitName}.");
         }
 
         $pic = User::with('roleUser')->findOrFail($data['pic_user_id']);
         if ($user->isKepala() && (int) $pic->satker_id !== (int) $user->satker_id) {
-            return back()->with('error', 'Pilih staff di bawah unit Anda, atau kosongkan PIC untuk meneruskan ke unit lain.');
+            return back()->with('error', 'PIC harus berasal dari unit Anda.');
         }
 
         $task->update([
             'target_satker_id' => $pic->satker_id ?? $data['target_satker_id'],
             'pic_user_id'      => $pic->id,
-            'deadline'         => $data['deadline'] ?: now()->addDays(2)->toDateString(),
+            'deadline'         => $data['deadline'] ?: now('Asia/Jakarta')->addDays(2)->toDateString(),
             'prioritas'        => $data['prioritas'],
             'status'           => 'Pending',
             'progres'          => 0,
             'dibaca_at'        => $task->dibaca_at ?? now(),
         ]);
 
-        return redirect()->route('tasks.index')->with('success', "Laporan berhasil ditugaskan kepada {$pic->nama}.");
+        return redirect()->route('tasks.index')->with('success', "Laporan ditugaskan kepada {$pic->nama}.");
     }
 
     public function toggleNotificationRead(Request $request, Task $task)
@@ -206,7 +231,8 @@ class TaskController extends Controller
 
     public function update(Request $request, Task $task)
     {
-        abort_if(Auth::user()->isStaff(), 403);
+        $user = Auth::user()->load('roleUser.satker');
+        abort_unless($this->canManageUnitTask($user, $task), 403);
 
         $data = $request->validate([
             'tanggal'          => 'required|date',
@@ -223,20 +249,35 @@ class TaskController extends Controller
             'catatan'          => 'nullable|string|max:2000',
         ]);
 
+        $pic = User::with('roleUser')->findOrFail($data['pic_user_id']);
+        if ($user->isKepala() && (int) $pic->satker_id !== (int) $user->satker_id) {
+            return back()->with('error', 'Kepala unit hanya dapat menugaskan staff di unitnya.');
+        }
+
+        $data['judul']            = trim($data['judul']);
+        $data['lokasi']           = trim($data['lokasi']);
+        $data['target_satker_id'] = $data['target_satker_id'] ?? $pic->satker_id ?? $task->target_satker_id;
+
         if ($data['status'] === 'Selesai') {
-            $data['progres'] = 100;
-            $data['completed_date'] = $task->completed_date ?? now()->toDateString();
+            $data['progres']        = 100;
+            $data['completed_date'] = $task->completed_date ?? now('Asia/Jakarta')->toDateString();
+        } else {
+            $data['completed_date'] = null;
         }
 
         $task->update($data);
+
         return redirect()->route('tasks.index')->with('success', 'Data tugas berhasil diperbarui.');
     }
 
     public function updateProgress(Request $request, Task $task)
     {
-        $user = Auth::user();
+        $user = Auth::user()->load('roleUser.satker');
         if ($user->isStaff() && (int) $task->pic_user_id !== (int) $user->id) {
-            abort(403, 'Anda hanya dapat memperbarui tugas milik sendiri.');
+            abort(403, 'Akses ditolak.');
+        }
+        if ($user->isKepala() && !$this->canManageUnitTask($user, $task)) {
+            abort(403, 'Akses ditolak.');
         }
 
         $data = $request->validate([
@@ -246,8 +287,8 @@ class TaskController extends Controller
             'catatan'      => 'nullable|string|max:2000',
             'foto_selesai' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ], [
-            'foto_selesai.image' => 'Bukti penyelesaian harus berupa file gambar (JPG, PNG, atau WEBP).',
-            'foto_selesai.max'   => 'Ukuran foto bukti penyelesaian maksimal 2 MB.',
+            'foto_selesai.image' => 'Bukti penyelesaian harus berformat JPG, PNG, atau WEBP.',
+            'foto_selesai.max'   => 'Ukuran foto maksimal 2 MB.',
         ]);
 
         if ($request->has('checklist_submitted') || $request->has('steps')) {
@@ -260,10 +301,10 @@ class TaskController extends Controller
 
         if ($status === 'Selesai') {
             if (!$request->hasFile('foto_selesai') && empty($task->foto_selesai)) {
-                return back()->with('error', 'Wajib mengunggah foto bukti penyelesaian sebelum menandai tugas 100% Selesai.');
+                return back()->with('error', 'Foto bukti penyelesaian wajib diunggah untuk status Selesai.');
             }
             if (trim((string) ($data['catatan'] ?? $task->catatan ?? '')) === '') {
-                return back()->with('error', 'Wajib mengisi catatan hasil penanganan sebelum menandai tugas 100% Selesai.');
+                return back()->with('error', 'Catatan hasil penanganan wajib diisi untuk status Selesai.');
             }
         }
 
@@ -280,35 +321,42 @@ class TaskController extends Controller
             'status'         => $status,
             'catatan'        => $data['catatan'] ?? $task->catatan,
             'foto_selesai'   => $fotoSelesaiPath,
-            'completed_date' => $status === 'Selesai' ? now()->toDateString() : null,
+            'completed_date' => $status === 'Selesai' ? now('Asia/Jakarta')->toDateString() : null,
         ]);
 
-        return redirect()->route('tasks.index')->with('success', "Progres diperbarui otomatis menjadi {$pct}% ({$status}).");
+        return redirect()->route('tasks.index')->with('success', "Progres diperbarui menjadi {$pct}% ({$status}).");
     }
 
     public function destroy(Task $task)
     {
-        abort_if(Auth::user()->isStaff(), 403);
+        $user = Auth::user()->load('roleUser.satker');
+        abort_unless($this->canManageUnitTask($user, $task), 403);
+
         if ($task->foto_keluhan) {
             Storage::disk('public')->delete($task->foto_keluhan);
         }
         if ($task->foto_selesai) {
             Storage::disk('public')->delete($task->foto_selesai);
         }
+
         $task->delete();
+
         return redirect()->route('tasks.index')->with('success', 'Tugas berhasil dihapus.');
     }
 
-    public function exportCsv()
+    public function exportCsv(Request $request)
     {
-        $tasks = Task::with(['pic', 'targetSatker'])->latest('tanggal')->get();
+        $user  = Auth::user()->load('roleUser.satker');
+        $tasks = $this->scopedTaskQuery($user, $request)->get();
+
         $headers = [
-            'Content-Type'        => 'text/csv',
+            'Content-Type'        => 'text/csv; charset=UTF-8',
             'Content-Disposition' => 'attachment; filename="Task_Manager_SIMONTU_UNSADA.csv"',
         ];
 
         $callback = function () use ($tasks) {
             $out = fopen('php://output', 'w');
+            fprintf($out, chr(0xEF) . chr(0xBB) . chr(0xBF));
             fputcsv($out, ['Kode Tiket', 'Tanggal', 'Kategori', 'Sub-Kategori', 'Tugas', 'Deskripsi', 'Lokasi', 'Unit', 'PIC', 'Deadline', 'Progres', 'Status', 'Bukti Foto Awal', 'Bukti Foto Selesai']);
             foreach ($tasks as $t) {
                 fputcsv($out, [

@@ -3,31 +3,30 @@
 
 @section('content')
 <div class="space-y-6">
-    {{-- Ringkasan KPI Pelapor --}}
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-5">
+
+    <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3.5 sm:p-5">
             <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Laporan</span>
             <div class="font-display text-2xl font-extrabold text-slate-800 mt-1 tabular-nums">{{ $reports->count() }}</div>
             <div class="text-[11px] text-slate-400 mt-0.5">Seluruh tiket yang pernah dikirim</div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-5">
+        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3.5 sm:p-5">
             <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Sedang Diproses</span>
             <div class="font-display text-2xl font-extrabold text-blue-600 mt-1 tabular-nums">{{ $reports->where('status', '!=', 'Selesai')->count() }}</div>
             <div class="text-[11px] text-slate-400 mt-0.5">Menunggu penugasan / dalam pengerjaan</div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-5">
+        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3.5 sm:p-5">
             <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Selesai Ditangani</span>
             <div class="font-display text-2xl font-extrabold text-emerald-600 mt-1 tabular-nums">{{ $reports->where('status', 'Selesai')->count() }}</div>
             <div class="text-[11px] text-slate-400 mt-0.5">Tuntas beserta foto bukti penanganan</div>
         </div>
     </div>
 
-    {{-- Form Pengaduan / Pelaporan Terstruktur + Upload Foto Bukti --}}
     <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
                 <h3 class="text-sm font-bold text-slate-800">Buat Laporan / Pengaduan Baru</h3>
-                <p class="text-xs text-slate-400 mt-0.5">Jelaskan kendala secara spesifik dan lampirkan foto kondisi awal agar cepat ditangani</p>
+                <p class="text-xs text-slate-400 mt-0.5">Isi rincian kendala dan lampirkan foto kondisi awal.</p>
             </div>
         </div>
 
@@ -104,12 +103,11 @@
         </form>
     </div>
 
-    {{-- Tabel Riwayat Laporan & Tindak Lanjut --}}
     <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 space-y-4">
         <div class="flex items-center justify-between">
             <div>
                 <h3 class="text-sm font-bold text-slate-800">Status Laporan &amp; Bukti Penanganan</h3>
-                <p class="text-xs text-slate-400 mt-0.5">Klik tombol Detail untuk melihat foto kondisi awal dan bukti selesai ditangani</p>
+                <p class="text-xs text-slate-400 mt-0.5">Riwayat laporan dan status penanganan.</p>
             </div>
         </div>
 
@@ -185,7 +183,6 @@
     </div>
 </div>
 
-{{-- Modal Detail Laporan & Perbandingan Foto Sebelum vs Sesudah --}}
 <div id="pelaporDetailModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/55 backdrop-blur-[2px] p-4">
     <div class="bg-white w-full max-w-2xl max-h-[90vh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
         <div class="hero-banner-grad px-5 py-4 text-white flex items-center justify-between gap-3 shrink-0">
@@ -228,7 +225,6 @@
                 </div>
             </div>
 
-            {{-- Foto Sebelum vs Sesudah --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="rounded-xl border border-slate-200/80 p-3 space-y-2">
                     <div class="text-[10px] font-bold uppercase text-slate-500">Foto Kondisi Awal (Before)</div>
@@ -272,7 +268,7 @@
         if (url) {
             box.innerHTML = `<a href="${url}" target="_blank" rel="noopener" class="block group">
                 <img src="${url}" alt="Bukti foto" class="w-full h-40 object-cover rounded-lg border border-slate-200 group-hover:opacity-90 transition">
-                <span class="block text-[10px] text-blue-600 font-semibold mt-1.5 group-hover:underline">Klik gambar untuk perbesar &rarr;</span>
+                <span class="block text-[10px] text-blue-600 font-semibold mt-1.5 group-hover:underline">Perbesar gambar &rarr;</span>
             </a>`;
         } else {
             box.innerHTML = `<span class="text-slate-400 italic text-[11px]">${emptyText}</span>`;

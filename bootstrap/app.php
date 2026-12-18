@@ -17,19 +17,31 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => RoleMiddleware::class,
         ]);
+
+        $middleware->redirectGuestsTo(fn () => route('login'));
+        $middleware->redirectUsersTo(function (Request $request) {
+            return $request->user()?->isPelapor()
+                ? route('pelapor.index')
+                : route('dashboard');
+        });
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->respond(function (Response $response, \Throwable $exception, Request $request) {
             if ($response->getStatusCode() === 419) {
                 if ($request->expectsJson()) {
                     return response()->json([
-                        'message' => 'Sesi halaman kedaluwarsa. Silakan muat ulang halaman dan coba lagi.',
+                        'message' => 'Sesi halaman kedaluwarsa. Muat ulang halaman lalu coba lagi.',
                     ], 419);
+                }
+
+                if ($request->is('logout')) {
+                    return redirect()->route('login')
+                        ->with('info', 'Sesi Anda telah berakhir. Silakan masuk kembali.');
                 }
 
                 return redirect()->back()
                     ->withInput($request->except('password', 'password_confirmation', '_token'))
-                    ->with('error', 'Sesi halaman kedaluwarsa. Silakan coba kirim ulang.');
+                    ->with('error', 'Sesi halaman kedaluwarsa. Silakan coba lagi.');
             }
 
             return $response;

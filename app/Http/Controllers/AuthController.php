@@ -4,38 +4,127 @@ namespace App\Http\Controllers;
 
 use App\Models\{Karyawan, Role, RoleUser, Satker, User};
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\{Auth, DB, Hash, Log, Mail};
+use Illuminate\Support\Facades\{Auth, DB, Hash, Log, Mail, RateLimiter};
 
 class AuthController extends Controller
 {
-    private const OTP_EXPIRES_MINUTES = 5;
-    private const OTP_RESEND_SECONDS  = 180; // Jeda kirim ulang 3 menit (180 detik)
-    private const OTP_MAX_ATTEMPTS    = 5;
+    private const OTP_EXPIRES_MINUTES       = 5;
+    private const OTP_RESEND_SECONDS        = 180;
+    private const OTP_MAX_ATTEMPTS          = 5;
 
-    public function showLogin()
+    private const LOGIN_MAX_ATTEMPTS        = 3;
+    private const LOGIN_LOCKOUT_SECONDS     = 60;
+
+    private const FORGOT_MAX_ATTEMPTS       = 3;
+    private const FORGOT_LOCKOUT_SECONDS    = 60;
+    private const FORGOT_OTP_EXPIRES_MIN    = 5;
+    private const FORGOT_OTP_RESEND_SECONDS = 60;
+
+    private function loginThrottleKey(Request $request): string
     {
-        return view('auth.login');
+        return 'simontu-login:' . sha1((string) $request->ip());
+    }
+
+    private function forgotThrottleKey(Request $request): string
+    {
+        return 'simontu-forgot:' . sha1((string) $request->ip());
+    }
+
+    private function maskEmail(string $email): string
+    {
+        $parts = explode('@', $email);
+        if (count($parts) !== 2) {
+            return $email;
+        }
+        [$local, $domain] = $parts;
+        $visible = mb_substr($local, 0, min(2, mb_strlen($local)));
+
+        return $visible . str_repeat('*', max(3, mb_strlen($local) - mb_strlen($visible))) . '@' . $domain;
+    }
+
+    private function greetingByTime(): string
+    {
+        $hour = (int) now('Asia/Jakarta')->format('G');
+        if ($hour >= 4 && $hour < 11) {
+            return 'Selamat pagi';
+        }
+        if ($hour >= 11 && $hour < 15) {
+            return 'Selamat siang';
+        }
+        if ($hour >= 15 && $hour < 18) {
+            return 'Selamat sore';
+        }
+
+        return 'Selamat malam';
+    }
+
+    public function showLogin(Request $request)
+    {
+        $key = $this->loginThrottleKey($request);
+        $lockoutSeconds = RateLimiter::tooManyAttempts($key, self::LOGIN_MAX_ATTEMPTS)
+            ? max(0, (int) RateLimiter::availableIn($key))
+            : 0;
+
+        return view('auth.login', [
+            'lockoutSeconds' => $lockoutSeconds,
+        ]);
     }
 
     public function login(Request $request)
     {
+        $key = $this->loginThrottleKey($request);
+
+        if (RateLimiter::tooManyAttempts($key, self::LOGIN_MAX_ATTEMPTS)) {
+            $seconds = max(1, (int) RateLimiter::availableIn($key));
+
+            return back()
+                ->with('lockout_seconds', $seconds)
+                ->withErrors(['uname' => 'Terlalu banyak percobaan masuk gagal. Silakan tunggu hingga timer selesai.'])
+                ->onlyInput('uname');
+        }
+
         $credentials = $request->validate([
             'uname'    => 'required|string',
             'password' => 'required|string',
         ]);
 
-        $user = User::where('uname', $credentials['uname'])->first();
+        $uname = trim($credentials['uname']);
+        $user  = User::where('uname', $uname)->first();
+
         if ($user && $user->status !== 'Aktif' && Hash::check($credentials['password'], $user->password)) {
-            return back()->withErrors(['uname' => 'Akun belum aktif. Menunggu persetujuan Admin.'])->onlyInput('uname');
+            return back()
+                ->withErrors(['uname' => 'Akun belum aktif. Menunggu persetujuan Admin.'])
+                ->onlyInput('uname');
         }
 
-        if (Auth::attempt(['uname' => $credentials['uname'], 'password' => $credentials['password'], 'status' => 'Aktif'])) {
+        if (Auth::attempt(['uname' => $uname, 'password' => $credentials['password'], 'status' => 'Aktif'])) {
+            RateLimiter::clear($key);
             $request->session()->regenerate();
-            $target = Auth::user()->isPelapor() ? 'pelapor.index' : 'dashboard';
-            return redirect()->route($target)->with('success', 'Selamat datang, ' . Auth::user()->nama);
+            $authUser = Auth::user();
+            $target   = $authUser->isPelapor() ? 'pelapor.index' : 'dashboard';
+            $sapaan   = $this->greetingByTime();
+
+            return redirect()
+                ->route($target)
+                ->with('success', "{$sapaan}, {$authUser->nama}.");
         }
 
-        return back()->withErrors(['uname' => 'Username atau password salah.'])->onlyInput('uname');
+        RateLimiter::hit($key, self::LOGIN_LOCKOUT_SECONDS);
+
+        if (RateLimiter::tooManyAttempts($key, self::LOGIN_MAX_ATTEMPTS)) {
+            $seconds = max(1, (int) RateLimiter::availableIn($key));
+
+            return back()
+                ->with('lockout_seconds', $seconds)
+                ->withErrors(['uname' => 'Percobaan masuk gagal 3 kali. Silakan tunggu 1 menit untuk mencoba lagi.'])
+                ->onlyInput('uname');
+        }
+
+        $remaining = max(1, RateLimiter::remaining($key, self::LOGIN_MAX_ATTEMPTS));
+
+        return back()
+            ->withErrors(['uname' => "Username atau kata sandi salah. Sisa percobaan: {$remaining}."])
+            ->onlyInput('uname');
     }
 
     public function showRegister()
@@ -60,7 +149,7 @@ class AuthController extends Controller
         $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
         try {
-            $this->sendOtpEmail($data['email'], $data['nama'], $otp);
+            $this->sendOtpEmail($data['email'], $data['nama'], $otp, 'register');
         } catch (\Throwable $e) {
             Log::error('Gagal mengirim email OTP saat registrasi', [
                 'email' => $data['email'],
@@ -68,18 +157,17 @@ class AuthController extends Controller
             ]);
 
             return back()
-                ->withErrors(['email' => 'Gagal mengirim email OTP: ' . $e->getMessage()])
+                ->withErrors(['email' => 'Gagal mengirim email OTP. Silakan coba lagi atau hubungi Admin.'])
                 ->withInput($request->except('password', 'password_confirmation'));
         }
 
         $now = now()->timestamp;
 
-        // Simpan data sementara di session (password & OTP sudah di-hash)
         $request->session()->put('pending_registration', [
             'tipe_akun'  => $data['tipe_akun'],
-            'nama'       => $data['nama'],
-            'uname'      => $data['uname'],
-            'email'      => $data['email'],
+            'nama'       => trim($data['nama']),
+            'uname'      => trim($data['uname']),
+            'email'      => trim($data['email']),
             'instansi'   => $data['instansi'] ?? null,
             'jabatan'    => $data['jabatan'] ?? null,
             'satker_id'  => $data['satker_id'] ?? null,
@@ -91,7 +179,7 @@ class AuthController extends Controller
         ]);
 
         return redirect()->route('otp.form')
-            ->with('success', 'Kode OTP 6 digit telah dikirim ke ' . $data['email'] . '. Berlaku selama 5 menit.');
+            ->with('success', 'Kode OTP 6 digit telah dikirim ke ' . $data['email'] . '.');
     }
 
     public function showVerifyOtp(Request $request)
@@ -99,10 +187,10 @@ class AuthController extends Controller
         $pending = $request->session()->get('pending_registration');
         if (!$pending) {
             return redirect()->route('register')
-                ->withErrors(['email' => 'Sesi pendaftaran tidak ditemukan. Silakan daftar ulang.']);
+                ->withErrors(['email' => 'Sesi pendaftaran tidak ditemukan.']);
         }
 
-        $now = now()->timestamp;
+        $now         = now()->timestamp;
         $resendWait  = max(0, (int) ($pending['resend_at'] - $now));
         $expiresWait = max(0, (int) ($pending['expires_at'] - $now));
 
@@ -126,17 +214,17 @@ class AuthController extends Controller
         $pending = $request->session()->get('pending_registration');
         if (!$pending) {
             return redirect()->route('register')
-                ->withErrors(['email' => 'Sesi pendaftaran telah berakhir. Silakan daftar ulang.']);
+                ->withErrors(['email' => 'Sesi pendaftaran telah berakhir.']);
         }
 
         if (now()->timestamp > $pending['expires_at']) {
-            return back()->withErrors(['otp' => 'Kode OTP sudah kedaluwarsa. Silakan kirim ulang kode OTP baru.']);
+            return back()->withErrors(['otp' => 'Kode OTP sudah kedaluwarsa.']);
         }
 
         if (($pending['attempts'] ?? 0) >= self::OTP_MAX_ATTEMPTS) {
             $request->session()->forget('pending_registration');
             return redirect()->route('register')
-                ->withErrors(['email' => 'Terlalu banyak percobaan OTP gagal. Silakan daftar ulang.']);
+                ->withErrors(['email' => 'Batas percobaan OTP tercapai. Silakan daftar ulang.']);
         }
 
         if (!Hash::check($request->input('otp'), $pending['otp_hash'])) {
@@ -144,10 +232,9 @@ class AuthController extends Controller
             $request->session()->put('pending_registration', $pending);
             $sisa = self::OTP_MAX_ATTEMPTS - $pending['attempts'];
 
-            return back()->withErrors(['otp' => "Kode OTP tidak sesuai. Sisa percobaan: {$sisa} kali."]);
+            return back()->withErrors(['otp' => "Kode OTP tidak sesuai. Sisa percobaan: {$sisa}."]);
         }
 
-        // Cek ulang keunikan username/email sebelum menyimpan
         if (User::where('uname', $pending['uname'])->orWhere('email', $pending['email'])->exists()) {
             $request->session()->forget('pending_registration');
             return redirect()->route('register')
@@ -167,9 +254,10 @@ class AuthController extends Controller
 
             if (!$isPelapor) {
                 Karyawan::create([
-                    'user_id' => $user->id,
-                    'nama'    => $pending['nama'],
-                    'jabatan' => $pending['jabatan'] ?: 'Staf Unit Kerja',
+                    'user_id'            => $user->id,
+                    'nama'               => $pending['nama'],
+                    'jabatan'            => $pending['jabatan'] ?: 'Staf Unit Kerja',
+                    'status_kepegawaian' => 'Tetap',
                 ]);
             }
 
@@ -190,8 +278,8 @@ class AuthController extends Controller
         $request->session()->forget('pending_registration');
 
         $msg = $isPelapor
-            ? 'Verifikasi email berhasil! Akun Pelapor Anda sudah aktif, silakan masuk.'
-            : 'Verifikasi email berhasil! Akun Staff Anda kini menunggu aktivasi Admin.';
+            ? 'Verifikasi berhasil. Akun Pelapor sudah aktif.'
+            : 'Verifikasi berhasil. Akun Staff menunggu aktivasi Admin.';
 
         return redirect()->route('login')->with('success', $msg);
     }
@@ -201,7 +289,7 @@ class AuthController extends Controller
         $pending = $request->session()->get('pending_registration');
         if (!$pending) {
             return redirect()->route('register')
-                ->withErrors(['email' => 'Sesi pendaftaran berakhir. Silakan daftar ulang.']);
+                ->withErrors(['email' => 'Sesi pendaftaran berakhir.']);
         }
 
         $now = now()->timestamp;
@@ -211,20 +299,20 @@ class AuthController extends Controller
             $detik = $sisa % 60;
             $label = $menit > 0 ? "{$menit} menit {$detik} detik" : "{$detik} detik";
 
-            return back()->withErrors(['otp' => "Tunggu {$label} sebelum mengirim ulang kode OTP."]);
+            return back()->withErrors(['otp' => "Tunggu {$label} untuk mengirim ulang OTP."]);
         }
 
         $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
         try {
-            $this->sendOtpEmail($pending['email'], $pending['nama'], $otp);
+            $this->sendOtpEmail($pending['email'], $pending['nama'], $otp, 'register');
         } catch (\Throwable $e) {
             Log::error('Gagal mengirim ulang email OTP', [
                 'email' => $pending['email'],
                 'error' => $e->getMessage(),
             ]);
 
-            return back()->withErrors(['otp' => 'Gagal mengirim ulang email OTP: ' . $e->getMessage()]);
+            return back()->withErrors(['otp' => 'Gagal mengirim ulang email OTP. Silakan coba lagi.']);
         }
 
         $pending['otp_hash']   = Hash::make($otp);
@@ -234,63 +322,321 @@ class AuthController extends Controller
         $request->session()->put('pending_registration', $pending);
 
         return redirect()->route('otp.form')
-            ->with('success', 'Kode OTP baru telah dikirim ke ' . $pending['email'] . '.');
+            ->with('success', 'Kode OTP baru dikirim ke ' . $pending['email'] . '.');
     }
 
-    private function sendOtpEmail(string $email, string $nama, string $otp): void
+    private function sendOtpEmail(string $email, string $nama, string $otp, string $purpose = 'register'): void
     {
-        // Cegah pengiriman diam-diam ke log ketika seharusnya mengirim email sungguhan via SMTP
         if (config('mail.default') === 'log') {
-            throw new \RuntimeException(
-                'MAIL_MAILER masih terbaca sebagai "log". Jalankan "php artisan optimize:clear" lalu restart "php artisan serve".'
-            );
+            throw new \RuntimeException('SMTP mailer tidak aktif.');
         }
 
-        $html = "
-            <div style='font-family: Arial, sans-serif; max-width: 480px; margin: auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px; background: #ffffff;'>
-                <h2 style='color: #0f172a; margin-top: 0;'>Verifikasi Email SIMONTU UNSADA</h2>
-                <p style='color: #334155;'>Halo <strong>" . e($nama) . "</strong>,</p>
-                <p style='color: #334155;'>Gunakan kode OTP berikut untuk menyelesaikan pendaftaran akun Anda:</p>
-                <div style='font-size: 32px; font-weight: bold; letter-spacing: 8px; text-align: center; padding: 16px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; color: #1d4ed8; margin: 20px 0;'>
-                    {$otp}
-                </div>
-                <p style='color: #64748b; font-size: 13px;'>Kode ini berlaku selama <strong>5 menit</strong>. Jangan bagikan kode ini kepada siapa pun.</p>
-            </div>
-        ";
+        $isReset      = $purpose === 'reset';
+        $badge        = $isReset ? 'ATUR ULANG KATA SANDI' : 'VERIFIKASI AKUN BARU';
+        $heading      = $isReset ? 'Kode Verifikasi Atur Ulang Kata Sandi' : 'Verifikasi Alamat Email Anda';
+        $intro        = $isReset
+            ? 'Kami menerima permintaan untuk mengatur ulang kata sandi akun SIMONTU UNSADA Anda. Masukkan kode OTP berikut untuk melanjutkan:'
+            : 'Terima kasih telah mendaftar di SIMONTU UNSADA. Masukkan kode OTP berikut untuk menyelesaikan verifikasi email akun Anda:';
+        $subject      = $isReset
+            ? 'Kode OTP Atur Ulang Kata Sandi — SIMONTU UNSADA'
+            : 'Kode OTP Verifikasi Email — SIMONTU UNSADA';
+        $validMinutes = $isReset ? self::FORGOT_OTP_EXPIRES_MIN : self::OTP_EXPIRES_MINUTES;
+        $waktuWib     = now('Asia/Jakarta')->format('d M Y, H:i') . ' WIB';
+        $tahun        = now('Asia/Jakarta')->format('Y');
+        $safeNama     = e($nama);
 
-        Mail::mailer('smtp')->html($html, function ($message) use ($email, $nama) {
+        $html = "<!DOCTYPE html>
+<html lang='id'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1.0'>
+<title>{$subject}</title>
+</head>
+<body style='margin:0;padding:0;background-color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif;color:#1e293b;'>
+<table role='presentation' width='100%' cellspacing='0' cellpadding='0' border='0' style='background-color:#f1f5f9;padding:32px 16px;'>
+    <tr>
+        <td align='center'>
+            <table role='presentation' width='100%' cellspacing='0' cellpadding='0' border='0' style='max-width:520px;background-color:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 4px 16px rgba(15,23,42,0.06);'>
+                <tr>
+                    <td style='background:linear-gradient(135deg,#0f172a 0%,#1d4ed8 100%);background-color:#0f172a;padding:28px 32px;text-align:left;'>
+                        <div style='display:inline-block;padding:4px 10px;border-radius:999px;background-color:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.22);color:#bfdbfe;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:12px;'>
+                            {$badge}
+                        </div>
+                        <div style='font-size:20px;font-weight:800;color:#ffffff;letter-spacing:-0.2px;line-height:1.3;'>
+                            SIMONTU UNSADA
+                        </div>
+                        <div style='font-size:12px;color:#cbd5e1;margin-top:4px;'>
+                            Sistem Monitoring Kinerja &amp; Manajemen Tugas &bull; Universitas Darma Persada
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td style='padding:32px;'>
+                        <h1 style='margin:0 0 12px 0;font-size:18px;font-weight:700;color:#0f172a;line-height:1.4;'>
+                            {$heading}
+                        </h1>
+                        <p style='margin:0 0 10px 0;font-size:14px;line-height:1.65;color:#334155;'>
+                            Halo <strong style='color:#0f172a;'>{$safeNama}</strong>,
+                        </p>
+                        <p style='margin:0 0 24px 0;font-size:14px;line-height:1.65;color:#475569;'>
+                            {$intro}
+                        </p>
+                        <table role='presentation' width='100%' cellspacing='0' cellpadding='0' border='0' style='margin:0 0 22px 0;'>
+                            <tr>
+                                <td align='center' style='background-color:#f8fafc;border:1.5px dashed #93c5fd;border-radius:14px;padding:22px 16px;'>
+                                    <div style='font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#64748b;margin-bottom:8px;'>
+                                        Kode OTP Anda
+                                    </div>
+                                    <div style='font-family:\"Courier New\",Courier,monospace;font-size:36px;font-weight:800;letter-spacing:10px;color:#1d4ed8;line-height:1.2;padding-left:10px;'>
+                                        {$otp}
+                                    </div>
+                                    <div style='font-size:12px;color:#64748b;margin-top:10px;'>
+                                        Berlaku selama <strong style='color:#0f172a;'>{$validMinutes} menit</strong> &bull; Diminta pada {$waktuWib}
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                        <table role='presentation' width='100%' cellspacing='0' cellpadding='0' border='0' style='background-color:#fffbeb;border:1px solid #fde68a;border-radius:12px;'>
+                            <tr>
+                                <td style='padding:14px 16px;font-size:12px;line-height:1.6;color:#92400e;'>
+                                    <strong>Demi keamanan akun Anda:</strong> jangan bagikan kode ini kepada siapa pun, termasuk pihak yang mengatasnamakan admin atau kampus. Abaikan email ini jika Anda tidak merasa melakukan permintaan ini.
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td style='background-color:#f8fafc;border-top:1px solid #e2e8f0;padding:18px 32px;text-align:center;font-size:11px;color:#94a3b8;line-height:1.6;'>
+                        Email ini dikirim otomatis oleh sistem <strong style='color:#64748b;'>SIMONTU UNSADA</strong>.<br>
+                        &copy; {$tahun} Universitas Darma Persada &bull; Jakarta
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>";
+
+        Mail::mailer('smtp')->html($html, function ($message) use ($email, $nama, $subject) {
             $message->to($email, $nama)
-                    ->subject('Kode OTP Pendaftaran Akun — SIMONTU UNSADA');
+                    ->subject($subject);
         });
     }
 
     public function logout(Request $request)
     {
+        $nama = Auth::user()?->nama;
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        return redirect()->route('login');
+
+        $msg = $nama
+            ? "Sampai jumpa, {$nama}. Anda telah keluar dari sistem."
+            : 'Anda telah keluar dari sistem.';
+
+        return redirect()->route('login')->with('success', $msg);
     }
 
-    public function showForgot()
+    public function showForgot(Request $request)
     {
-        return view('auth.forgot');
+        $key = $this->forgotThrottleKey($request);
+        $lockoutSeconds = RateLimiter::tooManyAttempts($key, self::FORGOT_MAX_ATTEMPTS)
+            ? max(0, (int) RateLimiter::availableIn($key))
+            : 0;
+
+        $pending     = $request->session()->get('pending_password_reset');
+        $now         = now()->timestamp;
+        $resendWait  = $pending ? max(0, (int) ($pending['resend_at'] - $now)) : 0;
+        $expiresWait = $pending ? max(0, (int) ($pending['expires_at'] - $now)) : 0;
+
+        return view('auth.forgot', [
+            'lockoutSeconds' => $lockoutSeconds,
+            'hasOtpSession'  => (bool) $pending,
+            'maskedEmail'    => $pending ? $this->maskEmail($pending['email']) : null,
+            'pendingUname'   => $pending['uname'] ?? null,
+            'resendWait'     => $resendWait,
+            'expiresWait'    => $expiresWait,
+        ]);
+    }
+
+    public function sendForgotOtp(Request $request)
+    {
+        $key = $this->forgotThrottleKey($request);
+
+        if (RateLimiter::tooManyAttempts($key, self::FORGOT_MAX_ATTEMPTS)) {
+            $seconds = max(1, (int) RateLimiter::availableIn($key));
+
+            return back()
+                ->with('lockout_seconds', $seconds)
+                ->withErrors(['uname' => 'Terlalu banyak percobaan gagal. Silakan tunggu hingga timer selesai.'])
+                ->onlyInput('uname', 'email');
+        }
+
+        $data = $request->validate([
+            'uname' => 'required|string',
+            'email' => 'required|email',
+        ]);
+
+        $user = User::where('uname', trim($data['uname']))
+            ->where('email', trim($data['email']))
+            ->first();
+
+        if (!$user) {
+            RateLimiter::hit($key, self::FORGOT_LOCKOUT_SECONDS);
+
+            if (RateLimiter::tooManyAttempts($key, self::FORGOT_MAX_ATTEMPTS)) {
+                $seconds = max(1, (int) RateLimiter::availableIn($key));
+
+                return back()
+                    ->with('lockout_seconds', $seconds)
+                    ->withErrors(['uname' => 'Verifikasi akun gagal 3 kali. Silakan tunggu 1 menit untuk mencoba lagi.'])
+                    ->onlyInput('uname', 'email');
+            }
+
+            $remaining = max(1, RateLimiter::remaining($key, self::FORGOT_MAX_ATTEMPTS));
+
+            return back()
+                ->withErrors(['uname' => "Username dan email tidak sesuai. Sisa percobaan: {$remaining}."])
+                ->onlyInput('uname', 'email');
+        }
+
+        $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+        try {
+            $this->sendOtpEmail($user->email, $user->nama, $otp, 'reset');
+        } catch (\Throwable $e) {
+            Log::error('Gagal mengirim email OTP reset sandi', [
+                'email' => $user->email,
+                'error' => $e->getMessage(),
+            ]);
+
+            return back()
+                ->withErrors(['email' => 'Gagal mengirim email OTP. Silakan coba lagi atau hubungi Admin.'])
+                ->onlyInput('uname', 'email');
+        }
+
+        RateLimiter::clear($key);
+        $now = now()->timestamp;
+
+        $request->session()->put('pending_password_reset', [
+            'user_id'    => $user->id,
+            'uname'      => $user->uname,
+            'nama'       => $user->nama,
+            'email'      => $user->email,
+            'otp_hash'   => Hash::make($otp),
+            'expires_at' => $now + (self::FORGOT_OTP_EXPIRES_MIN * 60),
+            'resend_at'  => $now + self::FORGOT_OTP_RESEND_SECONDS,
+        ]);
+
+        return redirect()->route('password.request')
+            ->with('success', 'Kode OTP 6 digit telah dikirim ke ' . $this->maskEmail($user->email) . '.');
+    }
+
+    public function resendForgotOtp(Request $request)
+    {
+        $pending = $request->session()->get('pending_password_reset');
+        if (!$pending) {
+            return redirect()->route('password.request')
+                ->withErrors(['uname' => 'Sesi atur ulang kata sandi tidak ditemukan.']);
+        }
+
+        $now = now()->timestamp;
+        if ($now < $pending['resend_at']) {
+            $sisa = max(1, (int) ($pending['resend_at'] - $now));
+
+            return back()->withErrors(['otp' => "Tunggu {$sisa} detik untuk mengirim ulang kode OTP."]);
+        }
+
+        $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+        try {
+            $this->sendOtpEmail($pending['email'], $pending['nama'], $otp, 'reset');
+        } catch (\Throwable $e) {
+            Log::error('Gagal mengirim ulang email OTP reset sandi', [
+                'email' => $pending['email'],
+                'error' => $e->getMessage(),
+            ]);
+
+            return back()->withErrors(['otp' => 'Gagal mengirim ulang email OTP. Silakan coba lagi.']);
+        }
+
+        $pending['otp_hash']   = Hash::make($otp);
+        $pending['expires_at'] = $now + (self::FORGOT_OTP_EXPIRES_MIN * 60);
+        $pending['resend_at']  = $now + self::FORGOT_OTP_RESEND_SECONDS;
+        $request->session()->put('pending_password_reset', $pending);
+
+        return redirect()->route('password.request')
+            ->with('success', 'Kode OTP baru telah dikirim ke ' . $this->maskEmail($pending['email']) . '.');
+    }
+
+    public function cancelForgotOtp(Request $request)
+    {
+        $request->session()->forget('pending_password_reset');
+
+        return redirect()->route('password.request');
     }
 
     public function resetPassword(Request $request)
     {
+        $key = $this->forgotThrottleKey($request);
+
+        if (RateLimiter::tooManyAttempts($key, self::FORGOT_MAX_ATTEMPTS)) {
+            $seconds = max(1, (int) RateLimiter::availableIn($key));
+
+            return back()
+                ->with('lockout_seconds', $seconds)
+                ->withErrors(['otp' => 'Terlalu banyak percobaan gagal. Silakan tunggu hingga timer selesai.']);
+        }
+
+        $pending = $request->session()->get('pending_password_reset');
+        if (!$pending) {
+            return redirect()->route('password.request')
+                ->withErrors(['uname' => 'Sesi OTP telah berakhir. Silakan kirim ulang kode OTP.']);
+        }
+
         $data = $request->validate([
-            'uname'    => 'required|string',
-            'email'    => 'required|email',
+            'otp'      => 'required|digits:6',
             'password' => 'required|string|min:6|confirmed',
+        ], [
+            'otp.required' => 'Kode OTP wajib diisi.',
+            'otp.digits'   => 'Kode OTP harus terdiri dari 6 angka.',
         ]);
 
-        $user = User::where('uname', $data['uname'])->where('email', $data['email'])->first();
+        if (now()->timestamp > $pending['expires_at']) {
+            return back()->withErrors(['otp' => 'Kode OTP sudah kedaluwarsa. Silakan kirim ulang kode OTP.']);
+        }
+
+        if (!Hash::check($data['otp'], $pending['otp_hash'])) {
+            RateLimiter::hit($key, self::FORGOT_LOCKOUT_SECONDS);
+
+            if (RateLimiter::tooManyAttempts($key, self::FORGOT_MAX_ATTEMPTS)) {
+                $seconds = max(1, (int) RateLimiter::availableIn($key));
+
+                return back()
+                    ->with('lockout_seconds', $seconds)
+                    ->withErrors(['otp' => 'Kode OTP salah 3 kali. Silakan tunggu 1 menit untuk mencoba lagi.']);
+            }
+
+            $remaining = max(1, RateLimiter::remaining($key, self::FORGOT_MAX_ATTEMPTS));
+
+            return back()->withErrors(['otp' => "Kode OTP tidak sesuai. Sisa percobaan: {$remaining}."]);
+        }
+
+        $user = User::find($pending['user_id']);
         if (!$user) {
-            return back()->withErrors(['uname' => 'Username dan email tidak ditemukan.'])->onlyInput('uname', 'email');
+            $request->session()->forget('pending_password_reset');
+
+            return redirect()->route('password.request')
+                ->withErrors(['uname' => 'Akun tidak ditemukan.']);
         }
 
         $user->update(['password' => Hash::make($data['password'])]);
-        return redirect()->route('login')->with('success', 'Kata sandi berhasil diperbarui. Silakan masuk.');
+        $request->session()->forget('pending_password_reset');
+        RateLimiter::clear($key);
+
+        return redirect()->route('login')
+            ->with('success', 'Kata sandi berhasil diperbarui. Silakan masuk dengan kata sandi baru.');
     }
 }

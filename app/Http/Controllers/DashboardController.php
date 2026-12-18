@@ -50,6 +50,7 @@ class DashboardController extends Controller
         Task::syncOverdueTasks();
         $user = Auth::user()->load('roleUser.satker');
         $performanceRows = $this->buildPerformanceData($user);
+
         return view('monitoring.index', compact('user', 'performanceRows'));
     }
 
@@ -61,7 +62,9 @@ class DashboardController extends Controller
 
     private function buildPerformanceData(User $authUser): array
     {
-        $staffUsers = User::with(['karyawan', 'roleUser.role', 'roleUser.satker', 'tasks'])->get()
+        $staffUsers = User::with(['karyawan', 'roleUser.role', 'roleUser.satker', 'tasks'])
+            ->where('status', 'Aktif')
+            ->get()
             ->filter(fn ($u) => $u->isStaff());
 
         if ($authUser->isStaff()) {
@@ -72,8 +75,8 @@ class DashboardController extends Controller
 
         $rows = [];
         foreach ($staffUsers as $u) {
-            $myTasks = $u->tasks;
-            $total = $myTasks->count();
+            $myTasks    = $u->tasks;
+            $total      = $myTasks->count();
             $doneOnTime = $myTasks->filter(fn ($t) => $t->status === 'Selesai' && (!$t->deadline || !$t->completed_date || $t->completed_date->lte($t->deadline)))->count();
             $doneLate   = $myTasks->filter(fn ($t) => $t->status === 'Selesai' && $t->deadline && $t->completed_date && $t->completed_date->gt($t->deadline))->count();
             $overdue    = $myTasks->where('status', 'Terlambat')->count() + $doneLate;
@@ -83,10 +86,15 @@ class DashboardController extends Controller
 
             $predikat = 'Belum Ada Tugas';
             if ($total > 0) {
-                if ($score >= 85)      $predikat = 'Sangat Baik (A)';
-                elseif ($score >= 70)  $predikat = 'Baik (B)';
-                elseif ($score >= 55)  $predikat = 'Cukup (C)';
-                else                   $predikat = 'Perlu Pembinaan (D)';
+                if ($score >= 85) {
+                    $predikat = 'Sangat Baik (A)';
+                } elseif ($score >= 70) {
+                    $predikat = 'Baik (B)';
+                } elseif ($score >= 55) {
+                    $predikat = 'Cukup (C)';
+                } else {
+                    $predikat = 'Perlu Pembinaan (D)';
+                }
             }
 
             $rows[] = [
@@ -115,15 +123,18 @@ class DashboardController extends Controller
             'jabatan' => 'nullable|string|max:150',
         ]);
 
+        $nama  = trim($data['nama']);
+        $email = trim($data['email']);
+
         $user->update([
-            'nama'  => $data['nama'],
-            'email' => $data['email'],
+            'nama'  => $nama,
+            'email' => $email,
         ]);
 
         if ($user->karyawan) {
             $user->karyawan->update([
-                'nama'    => $data['nama'],
-                'jabatan' => $data['jabatan'] ?: $user->karyawan->jabatan,
+                'nama'    => $nama,
+                'jabatan' => trim((string) ($data['jabatan'] ?? '')) ?: $user->karyawan->jabatan,
             ]);
         }
 

@@ -2,14 +2,14 @@
 @section('page_title', $user->isStaff() ? 'Tugas Saya' : 'Task Manager')
 @section('content')
 @if(!$user->isStaff() && $incomingTasks->count() > 0)
-    {{-- Panel laporan masuk menunggu penugasan --}}
+
     <div id="panel-laporan-masuk" class="bg-amber-50 border border-amber-200/90 rounded-2xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-3">
             <div class="flex items-center gap-2.5">
                 <span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-bold tabular-nums">{{ $incomingTasks->count() }} Masuk</span>
                 <h3 class="text-sm font-bold text-amber-950">Laporan Masuk Menunggu Penugasan</h3>
             </div>
-            <span class="text-xs font-medium text-amber-800">Tinjau detail &amp; foto keluhan, lalu tugaskan ke Staff atau teruskan ke unit lain</span>
+            <span class="text-xs font-medium text-amber-800">Tugaskan ke Staff atau teruskan ke unit terkait</span>
         </div>
 
         <div class="space-y-3.5">
@@ -18,7 +18,6 @@
                     @csrf
                     @method('PATCH')
 
-                    {{-- Baris 1: Detail lengkap laporan & tombol lihat foto --}}
                     <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                         <div class="space-y-1.5 min-w-0">
                             <div class="flex flex-wrap items-center gap-1.5">
@@ -54,7 +53,6 @@
                         @endif
                     </div>
 
-                    {{-- Baris 2: Form penugasan proporsional (Prioritas tidak lagi terpotong) --}}
                     <div class="pt-3.5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
                         <div class="lg:col-span-2">
                             <label class="block text-[11px] font-semibold text-slate-600 mb-1">Unit Tujuan</label>
@@ -77,7 +75,7 @@
 
                         <div class="lg:col-span-2">
                             <label class="block text-[11px] font-semibold text-slate-600 mb-1">Deadline</label>
-                            <input type="date" name="deadline" value="{{ date('Y-m-d', strtotime('+2 days')) }}" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                            <input type="date" name="deadline" value="{{ now('Asia/Jakarta')->addDays(2)->toDateString() }}" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                         </div>
 
                         <div class="lg:col-span-2">
@@ -100,18 +98,18 @@
 @endif
 
 @if(!$user->isStaff())
-    {{-- Form tambah tugas baru + upload lampiran foto awal --}}
+
     <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <h3 class="text-sm font-bold text-slate-800">Tambah Tugas Baru</h3>
-            <span class="text-xs text-slate-400">Lengkapi rincian penugasan &amp; foto referensi (opsional)</span>
+
         </div>
 
         <form action="{{ route('tasks.store') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs">
             @csrf
             <div>
                 <label class="block font-semibold text-slate-700 mb-1.5">Tanggal *</label>
-                <input type="date" name="tanggal" value="{{ old('tanggal', date('Y-m-d')) }}" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                <input type="date" name="tanggal" value="{{ old('tanggal', now('Asia/Jakarta')->toDateString()) }}" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
             </div>
             <div>
                 <label class="block font-semibold text-slate-700 mb-1.5">Kategori *</label>
@@ -135,7 +133,7 @@
                 <label class="block font-semibold text-slate-700 mb-1.5">Lokasi *</label>
                 <input type="text" name="lokasi" value="{{ old('lokasi') }}" required placeholder="Contoh: R. Dosen FT Lt. 2" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
             </div>
-            <div class="lg:col-span-2">
+            <div class="sm:col-span-2 lg:col-span-2">
                 <label class="block font-semibold text-slate-700 mb-1.5">Judul Tugas *</label>
                 <input type="text" name="judul" value="{{ old('judul') }}" required placeholder="Contoh: Perbaikan jaringan ruang dosen" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
             </div>
@@ -149,9 +147,9 @@
             </div>
             <div>
                 <label class="block font-semibold text-slate-700 mb-1.5">Deadline *</label>
-                <input type="date" name="deadline" value="{{ old('deadline', date('Y-m-d', strtotime('+2 days'))) }}" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                <input type="date" name="deadline" value="{{ old('deadline', now('Asia/Jakarta')->addDays(2)->toDateString()) }}" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
             </div>
-            <div class="lg:col-span-2">
+            <div class="sm:col-span-2 lg:col-span-2">
                 <label class="block font-semibold text-slate-700 mb-1.5">Uraian Detail Tugas / Instruksi</label>
                 <input type="text" name="deskripsi" value="{{ old('deskripsi') }}" placeholder="Jelaskan detail kendala atau instruksi pengerjaan..." class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
             </div>
@@ -173,30 +171,35 @@
                     </select>
                 </div>
             </div>
-            <div class="lg:col-span-4 flex justify-end pt-1">
+            <div class="sm:col-span-2 lg:col-span-4 flex justify-end pt-1">
                 <button type="submit" class="px-6 py-2.5 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">+ Simpan Tugas</button>
             </div>
         </form>
     </div>
 @endif
 
-{{-- Daftar tugas dan filter --}}
-<div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 space-y-5">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2.5">
+<div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-5">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex items-center gap-2.5">
             <h3 class="text-sm font-bold text-slate-800">Daftar Penugasan</h3>
-            <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold tabular-nums">{{ $tasks->count() }} Tugas</span>
+            <span id="taskCountBadge" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold tabular-nums">{{ $tasks->count() }} Tugas</span>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-            <input
-                id="taskSearchInput"
-                type="text"
-                oninput="filterTaskRows()"
-                placeholder="Cari tugas, tiket, atau PIC..."
-                class="rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 w-52"
-            >
-            <select id="taskStatusFilter" onchange="filterTaskRows()" class="rounded-xl border border-slate-200 px-3 py-2 bg-white text-xs font-medium text-slate-700 outline-none focus:border-blue-500">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
+            <div class="relative w-full sm:w-56">
+                <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="8"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.3-4.3"/>
+                </svg>
+                <input
+                    id="taskSearchInput"
+                    type="text"
+                    oninput="filterTaskRows()"
+                    placeholder="Cari tugas, tiket, atau PIC..."
+                    class="rounded-xl border border-slate-200 pl-8 pr-3 py-2 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 w-full transition"
+                >
+            </div>
+            <select id="taskStatusFilter" onchange="filterTaskRows()" class="rounded-xl border border-slate-200 px-3 py-2 bg-white text-xs font-medium text-slate-700 outline-none focus:border-blue-500 w-full sm:w-auto">
                 <option value="">Semua Status</option>
                 <option value="Menunggu Penugasan">Menunggu Penugasan</option>
                 <option value="Pending">Pending</option>
@@ -204,150 +207,159 @@
                 <option value="Selesai">Selesai</option>
                 <option value="Terlambat">Terlambat</option>
             </select>
-            <a href="{{ route('tasks.export') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm transition">
+            <a id="taskExportCsvBtn" data-base-url="{{ route('tasks.export') }}" href="{{ route('tasks.export') }}" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm transition w-full sm:w-auto shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+                </svg>
                 <span>Export CSV</span>
             </a>
         </div>
     </div>
 
-    <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-            <thead>
-                <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold text-slate-400">
-                    <th class="py-3 px-3">Tanggal</th>
-                    <th class="py-3 px-3">Unit</th>
-                    <th class="py-3 px-3">Tugas &amp; Keluhan</th>
-                    <th class="py-3 px-3">Lokasi</th>
-                    <th class="py-3 px-3">PIC</th>
-                    <th class="py-3 px-3">Deadline</th>
-                    <th class="py-3 px-3 min-w-[175px]">Progres &amp; Status</th>
-                    <th class="py-3 px-3 text-right">Aksi</th>
-                </tr>
-            </thead>
-            <tbody id="taskTableBody" class="divide-y divide-slate-100 text-xs">
-                @forelse($tasks as $t)
-                    @php
-                        $barColor = match($t->status) {
-                            'Selesai'            => 'bg-emerald-500',
-                            'Terlambat'          => 'bg-rose-500',
-                            'In Progress'        => 'bg-blue-600',
-                            'Menunggu Penugasan' => 'bg-amber-400',
-                            default              => 'bg-slate-300',
-                        };
-                        $badgeClass = match($t->status) {
-                            'Selesai'            => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                            'Terlambat'          => 'bg-rose-50 text-rose-700 border-rose-200',
-                            'In Progress'        => 'bg-blue-50 text-blue-700 border-blue-200',
-                            'Menunggu Penugasan' => 'bg-amber-50 text-amber-700 border-amber-200',
-                            default              => 'bg-slate-100 text-slate-600 border-slate-200',
-                        };
-                        $searchBlob = mb_strtolower(
-                            ($t->kode_tiket ?? '') . ' ' . $t->judul . ' ' . ($t->sub_kategori ?? '') . ' ' . $t->lokasi . ' ' . ($t->pic->nama ?? '') . ' ' . ($t->targetSatker->kode_satker ?? '')
-                        );
-                    @endphp
-                    <tr class="task-row hover:bg-slate-50/80 transition" data-search="{{ $searchBlob }}" data-status="{{ $t->status }}">
-                        <td class="py-3.5 px-3 font-mono text-slate-600 tabular-nums whitespace-nowrap">{{ optional($t->tanggal)->format('d/m/Y') }}</td>
-                        <td class="py-3.5 px-3 whitespace-nowrap">
-                            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold text-[11px]">{{ $t->targetSatker->kode_satker ?? '-' }}</span>
-                        </td>
-                        <td class="py-3.5 px-3 max-w-xs">
-                            <div class="font-semibold text-slate-800 leading-snug">
-                                @if($t->kode_tiket)
-                                    <span class="font-mono text-[10px] font-bold text-blue-600 mr-1">{{ $t->kode_tiket }}</span>
-                                @endif
-                                {{ $t->judul }}
-                            </div>
-                            <div class="text-[11px] text-slate-400 mt-0.5 line-clamp-2">
-                                {{ $t->jenis }}{{ $t->sub_kategori ? ' • ' . $t->sub_kategori : '' }}{{ $t->deskripsi ? ' — ' . $t->deskripsi : ($t->catatan ? ' — ' . $t->catatan : '') }}
-                            </div>
-                            @if($t->foto_keluhan_url || $t->foto_selesai_url)
-                                <div class="flex flex-wrap items-center gap-1.5 mt-1">
+    <div class="overflow-x-auto -mx-4 sm:mx-0">
+        <div class="inline-block min-w-full align-middle px-4 sm:px-0">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold text-slate-400">
+                        <th class="py-3 pr-3 min-w-[240px]">Tugas &amp; Keluhan</th>
+                        <th class="py-3 px-3">Lokasi</th>
+                        <th class="py-3 px-3 whitespace-nowrap">PIC</th>
+                        <th class="py-3 px-3 whitespace-nowrap">Jadwal</th>
+                        <th class="py-3 px-3 w-[195px]">Progres &amp; Status</th>
+                        <th class="py-3 pl-3 text-right whitespace-nowrap w-[1%]">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="taskTableBody" class="divide-y divide-slate-100 text-xs">
+                    @forelse($tasks as $t)
+                        @php
+                            $barColor = match($t->status) {
+                                'Selesai'            => 'bg-emerald-500',
+                                'Terlambat'          => 'bg-rose-500',
+                                'In Progress'        => 'bg-blue-600',
+                                'Menunggu Penugasan' => 'bg-amber-400',
+                                default              => 'bg-slate-300',
+                            };
+                            $badgeClass = match($t->status) {
+                                'Selesai'            => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                'Terlambat'          => 'bg-rose-50 text-rose-700 border-rose-200',
+                                'In Progress'        => 'bg-blue-50 text-blue-700 border-blue-200',
+                                'Menunggu Penugasan' => 'bg-amber-50 text-amber-700 border-amber-200',
+                                default              => 'bg-slate-100 text-slate-600 border-slate-200',
+                            };
+                            $searchBlob = mb_strtolower(
+                                ($t->kode_tiket ?? ('TKT-' . $t->id)) . ' ' . $t->judul . ' ' . ($t->sub_kategori ?? '') . ' ' . $t->lokasi . ' ' . ($t->pic->nama ?? '') . ' ' . ($t->targetSatker->kode_satker ?? '')
+                            );
+                        @endphp
+                        <tr class="task-row hover:bg-slate-50/80 transition align-top" data-search="{{ $searchBlob }}" data-status="{{ $t->status }}">
+                            <td class="py-3.5 pr-3">
+                                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                    <span class="font-mono text-[10px] font-bold text-blue-600">{{ $t->kode_tiket ?? 'TKT-' . $t->id }}</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-[10px]">{{ $t->targetSatker->kode_satker ?? '-' }}</span>
                                     @if($t->foto_keluhan_url)
-                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-semibold">Foto Awal</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-semibold">Foto Awal</span>
                                     @endif
                                     @if($t->foto_selesai_url)
-                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-semibold">Bukti Selesai</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-semibold">Bukti Selesai</span>
                                     @endif
                                 </div>
-                            @endif
-                        </td>
-                        <td class="py-3.5 px-3 text-slate-600">{{ $t->lokasi }}</td>
-                        <td class="py-3.5 px-3 font-medium text-slate-700 whitespace-nowrap">{{ $t->pic->nama ?? 'Belum ditugaskan' }}</td>
-                        <td class="py-3.5 px-3 font-mono text-slate-600 tabular-nums whitespace-nowrap">{{ $t->deadline ? $t->deadline->format('d/m/Y') : '-' }}</td>
-                        <td class="py-3.5 px-3">
-                            <div class="space-y-1.5">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="px-2 py-0.5 rounded-full border text-[10px] font-semibold {{ $badgeClass }}">{{ $t->status }}</span>
-                                    <span class="font-bold text-slate-700 tabular-nums text-[11px]">{{ $t->progres }}%</span>
+                                <div class="font-semibold text-slate-800 leading-snug">{{ $t->judul }}</div>
+                                <div class="text-[11px] text-slate-400 mt-0.5 line-clamp-1">
+                                    {{ $t->jenis }}{{ $t->sub_kategori ? ' • ' . $t->sub_kategori : '' }}{{ $t->deskripsi ? ' — ' . $t->deskripsi : ($t->catatan ? ' — ' . $t->catatan : '') }}
                                 </div>
-                                <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-                                    <div class="h-full rounded-full transition-all duration-300 {{ $barColor }}" style="width: {{ $t->progres }}%"></div>
+                            </td>
+                            <td class="py-3.5 px-3 text-slate-600 max-w-[140px]">
+                                <div class="truncate" title="{{ $t->lokasi }}">{{ $t->lokasi }}</div>
+                            </td>
+                            <td class="py-3.5 px-3 whitespace-nowrap">
+                                @if($t->pic)
+                                    <span class="font-medium text-slate-700">{{ $t->pic->nama }}</span>
+                                @else
+                                    <span class="text-slate-400 italic">Belum ditugaskan</span>
+                                @endif
+                            </td>
+                            <td class="py-3.5 px-3 whitespace-nowrap">
+                                <div class="font-mono text-[11px] text-slate-600 tabular-nums">{{ optional($t->tanggal)->format('d/m/Y') }}</div>
+                                <div class="font-mono text-[11px] tabular-nums mt-0.5 {{ $t->status === 'Terlambat' ? 'text-rose-600 font-semibold' : 'text-slate-400' }}">
+                                    Batas: {{ $t->deadline ? $t->deadline->format('d/m/Y') : '-' }}
                                 </div>
-                            </div>
-                        </td>
-                        <td class="py-3.5 px-3 text-right whitespace-nowrap">
-                            <div class="inline-flex items-center justify-end gap-1.5">
-                                <button
-                                    type="button"
-                                    onclick="openTaskDetailModal(this)"
-                                    data-tiket="{{ $t->kode_tiket ?? 'TKT-' . $t->id }}"
-                                    data-judul="{{ $t->judul }}"
-                                    data-kategori="{{ $t->jenis }}{{ $t->sub_kategori ? ' • ' . $t->sub_kategori : '' }}"
-                                    data-unit="{{ $t->targetSatker->kode_satker ?? '-' }}"
-                                    data-lokasi="{{ $t->lokasi }}"
-                                    data-pelapor="{{ $t->pelapor->nama ?? 'Internal' }}{{ $t->instansi_pelapor ? ' (' . $t->instansi_pelapor . ')' : '' }}"
-                                    data-pic="{{ $t->pic->nama ?? 'Belum ditugaskan' }}"
-                                    data-status="{{ $t->status }} ({{ $t->progres }}%)"
-                                    data-deskripsi="{{ $t->deskripsi ?: 'Tidak ada uraian keluhan tambahan.' }}"
-                                    data-catatan="{{ $t->catatan ?: 'Belum ada catatan penanganan.' }}"
-                                    data-foto-keluhan="{{ $t->foto_keluhan_url ?? '' }}"
-                                    data-foto-selesai="{{ $t->foto_selesai_url ?? '' }}"
-                                    class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px] transition"
-                                >
-                                    Detail
-                                </button>
-
-                                @if($t->status !== 'Menunggu Penugasan')
+                            </td>
+                            <td class="py-3.5 px-3">
+                                <div class="space-y-1.5 min-w-[175px]">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="px-2 py-0.5 rounded-full border text-[10px] font-semibold whitespace-nowrap {{ $badgeClass }}">{{ $t->status }}</span>
+                                        <span class="font-bold text-slate-700 tabular-nums text-[11px] shrink-0">{{ $t->progres }}%</span>
+                                    </div>
+                                    <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                                        <div class="h-full rounded-full transition-all duration-300 {{ $barColor }}" style="width: {{ $t->progres }}%"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3.5 pl-3 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center justify-end gap-1.5">
                                     <button
                                         type="button"
-                                        onclick="openProgressModal(this)"
-                                        data-action="{{ route('tasks.progress', $t) }}"
-                                        data-judul="{{ $t->judul }}"
+                                        onclick="openTaskDetailModal(this)"
                                         data-tiket="{{ $t->kode_tiket ?? 'TKT-' . $t->id }}"
-                                        data-pic="{{ $t->pic->nama ?? '-' }}"
-                                        data-deadline="{{ $t->deadline ? $t->deadline->format('d/m/Y') : '-' }}"
-                                        data-progres="{{ $t->progres }}"
-                                        data-deskripsi="{{ $t->deskripsi ?: '' }}"
-                                        data-catatan="{{ $t->catatan ?? '' }}"
+                                        data-judul="{{ $t->judul }}"
+                                        data-kategori="{{ $t->jenis }}{{ $t->sub_kategori ? ' • ' . $t->sub_kategori : '' }}"
+                                        data-unit="{{ $t->targetSatker->kode_satker ?? '-' }}"
+                                        data-lokasi="{{ $t->lokasi }}"
+                                        data-pelapor="{{ $t->pelapor->nama ?? 'Internal' }}{{ $t->instansi_pelapor ? ' (' . $t->instansi_pelapor . ')' : '' }}"
+                                        data-pic="{{ $t->pic->nama ?? 'Belum ditugaskan' }}"
+                                        data-status="{{ $t->status }} ({{ $t->progres }}%)"
+                                        data-deskripsi="{{ $t->deskripsi ?: 'Tidak ada uraian keluhan tambahan.' }}"
+                                        data-catatan="{{ $t->catatan ?: 'Belum ada catatan penanganan.' }}"
                                         data-foto-keluhan="{{ $t->foto_keluhan_url ?? '' }}"
                                         data-foto-selesai="{{ $t->foto_selesai_url ?? '' }}"
-                                        class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold text-[11px] transition"
+                                        class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px] transition"
                                     >
-                                        Update Progres
+                                        Detail
                                     </button>
-                                @endif
 
-                                @if(!$user->isStaff())
-                                    <form action="{{ route('tasks.destroy', $t) }}" method="POST" onsubmit="return confirm('Hapus tugas ini secara permanen?')" class="inline">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-semibold text-[11px] transition">Hapus</button>
-                                    </form>
-                                @endif
-                            </div>
-                        </td>
+                                    @if($t->status !== 'Menunggu Penugasan')
+                                        <button
+                                            type="button"
+                                            onclick="openProgressModal(this)"
+                                            data-action="{{ route('tasks.progress', $t) }}"
+                                            data-judul="{{ $t->judul }}"
+                                            data-tiket="{{ $t->kode_tiket ?? 'TKT-' . $t->id }}"
+                                            data-pic="{{ $t->pic->nama ?? '-' }}"
+                                            data-deadline="{{ $t->deadline ? $t->deadline->format('d/m/Y') : '-' }}"
+                                            data-progres="{{ $t->progres }}"
+                                            data-deskripsi="{{ $t->deskripsi ?: '' }}"
+                                            data-catatan="{{ $t->catatan ?? '' }}"
+                                            data-foto-keluhan="{{ $t->foto_keluhan_url ?? '' }}"
+                                            data-foto-selesai="{{ $t->foto_selesai_url ?? '' }}"
+                                            class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold text-[11px] transition"
+                                        >
+                                            Progres
+                                        </button>
+                                    @endif
+
+                                    @if(!$user->isStaff())
+                                        <form action="{{ route('tasks.destroy', $t) }}" method="POST" onsubmit="return confirm('Hapus tugas ini secara permanen?')" class="inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-semibold text-[11px] transition">Hapus</button>
+                                        </form>
+                                    @endif
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="py-10 text-center text-slate-400 text-xs">Belum ada data penugasan tercatat.</td>
+                        </tr>
+                    @endforelse
+                    <tr id="taskFilterEmptyRow" class="hidden">
+                        <td colspan="6" class="py-10 text-center text-slate-400 text-xs">Tidak ada tugas yang sesuai pencarian atau filter.</td>
                     </tr>
-                @empty
-                    <tr>
-                        <td colspan="8" class="py-10 text-center text-slate-400 text-xs">Belum ada data penugasan tercatat.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 
-{{-- Modal Detail Tugas + Bukti Foto Sebelum & Sesudah --}}
 <div id="taskDetailModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/55 backdrop-blur-[2px] p-4">
     <div class="bg-white w-full max-w-2xl max-h-[90vh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
         <div class="hero-banner-grad px-5 py-4 text-white flex items-center justify-between gap-3 shrink-0">
@@ -412,7 +424,6 @@
     </div>
 </div>
 
-{{-- Modal pembaruan progres 4 tahap + upload foto bukti selesai --}}
 <div id="progressModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/55 backdrop-blur-[2px] p-4">
     <div class="bg-white w-full max-w-xl max-h-[92vh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
         <div class="hero-banner-grad px-5 py-3.5 text-white flex items-center justify-between gap-3 shrink-0">
@@ -478,7 +489,6 @@
                     </div>
                 </div>
 
-                {{-- Upload Foto Bukti Penyelesaian --}}
                 <div id="pmEvidenceWrap" class="rounded-xl border border-slate-200 p-3.5 space-y-2 bg-slate-50/50">
                     <div class="flex items-center justify-between gap-2">
                         <label for="pmFotoSelesai" class="font-semibold text-slate-700">
@@ -521,14 +531,40 @@
     let currentHasExistingFinishPhoto = false;
 
     function filterTaskRows() {
-        const keyword = (document.getElementById('taskSearchInput')?.value || '').trim().toLowerCase();
+        const keyword = (document.getElementById('taskSearchInput')?.value || '').toLowerCase().trim();
         const status  = document.getElementById('taskStatusFilter')?.value || '';
+        const rows    = document.querySelectorAll('#taskTableBody .task-row');
+        let visible   = 0;
 
-        document.querySelectorAll('#taskTableBody .task-row').forEach((row) => {
+        rows.forEach((row) => {
             const matchText   = !keyword || (row.dataset.search || '').includes(keyword);
-            const matchStatus = !status || row.dataset.status === status;
-            row.classList.toggle('hidden', !(matchText && matchStatus));
+            const matchStatus = !status || (row.dataset.status || '') === status;
+            const show        = matchText && matchStatus;
+            row.style.display = show ? '' : 'none';
+            if (show) visible++;
         });
+
+        const badge = document.getElementById('taskCountBadge');
+        if (badge) {
+            badge.textContent = (keyword || status)
+                ? `${visible} dari ${rows.length} Tugas`
+                : `${rows.length} Tugas`;
+        }
+
+        const emptyRow = document.getElementById('taskFilterEmptyRow');
+        if (emptyRow) {
+            emptyRow.classList.toggle('hidden', rows.length === 0 || visible > 0);
+        }
+
+        const exportBtn = document.getElementById('taskExportCsvBtn');
+        if (exportBtn) {
+            const baseUrl = exportBtn.dataset.baseUrl || exportBtn.getAttribute('href');
+            const params = new URLSearchParams();
+            if (keyword) params.set('search', keyword);
+            if (status) params.set('status', status);
+            const qs = params.toString();
+            exportBtn.href = qs ? `${baseUrl}?${qs}` : baseUrl;
+        }
     }
 
     function renderDetailPhoto(containerId, url, emptyText) {
@@ -537,7 +573,7 @@
         if (url) {
             box.innerHTML = `<a href="${url}" target="_blank" rel="noopener" class="block group">
                 <img src="${url}" alt="Bukti foto" class="w-full h-40 object-cover rounded-lg border border-slate-200 group-hover:opacity-90 transition">
-                <span class="block text-[10px] text-blue-600 font-semibold mt-1.5 group-hover:underline">Klik gambar untuk perbesar &rarr;</span>
+                <span class="block text-[10px] text-blue-600 font-semibold mt-1.5 group-hover:underline">Perbesar gambar &rarr;</span>
             </a>`;
         } else {
             box.innerHTML = `<span class="text-slate-400 italic text-[11px]">${emptyText}</span>`;

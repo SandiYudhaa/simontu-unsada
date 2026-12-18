@@ -16,6 +16,16 @@ class RoleMiddleware
             return redirect()->route('login');
         }
 
+        if ($user->status !== 'Aktif') {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login')->withErrors([
+                'uname' => 'Akun Anda sedang nonaktif. Silakan hubungi Admin.',
+            ]);
+        }
+
         $userRole = $user->role_name;
         if (!in_array($userRole, $roles, true)) {
             abort(403, 'Akses ditolak untuk peran Anda.');

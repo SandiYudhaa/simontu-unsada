@@ -3,7 +3,7 @@
 
 @section('content')
 @php
-    // Perhitungan ringkasan statistik kinerja untuk kartu KPI
+
     $rowsCollection = collect($performanceRows);
     $totalKaryawan  = $rowsCollection->count();
     $rataSkor       = $totalKaryawan > 0 ? round($rowsCollection->avg('score'), 1) : 0;
@@ -11,12 +11,11 @@
     $totalTerlambat = $rowsCollection->sum('overdue');
 @endphp
 
-{{-- Kartu judul halaman dan tombol cetak laporan PDF --}}
 <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 flex flex-wrap items-center justify-between gap-4">
     <div>
         <h3 class="text-base font-bold text-slate-800">Rekapitulasi Monitoring Kinerja Karyawan</h3>
         <p class="text-xs text-slate-500 mt-1">
-            Penilaian dihitung otomatis dari bobot persentase progres (60%) dan ketepatan waktu penyelesaian (40%).
+            Bobot penilaian: progres 60% dan ketepatan waktu 40%.
         </p>
     </div>
     <button
@@ -29,8 +28,7 @@
     </button>
 </div>
 
-{{-- Ringkasan KPI monitoring kinerja --}}
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
     <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-5 space-y-1.5">
         <div class="text-xs font-medium text-slate-500">Karyawan Dinilai</div>
         <div class="text-2xl font-extrabold text-slate-800 tabular-nums">{{ $totalKaryawan }}</div>
@@ -56,7 +54,6 @@
     </div>
 </div>
 
-{{-- Tabel peringkat dan rincian kinerja karyawan --}}
 <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -64,16 +61,15 @@
             <p class="text-xs text-slate-400 mt-0.5">Diurutkan berdasarkan skor kinerja tertinggi</p>
         </div>
 
-        {{-- Pencarian dan filter predikat --}}
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <input
                 id="perfSearchInput"
                 type="text"
                 oninput="filterPerformanceRows()"
                 placeholder="Cari nama karyawan atau unit..."
-                class="rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 w-56"
+                class="rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 w-full sm:w-56"
             >
-            <select id="perfGradeFilter" onchange="filterPerformanceRows()" class="rounded-xl border border-slate-200 px-3 py-2 bg-white text-xs font-medium text-slate-700 outline-none focus:border-blue-500">
+            <select id="perfGradeFilter" onchange="filterPerformanceRows()" class="rounded-xl border border-slate-200 px-3 py-2 bg-white text-xs font-medium text-slate-700 outline-none focus:border-blue-500 w-full sm:w-auto">
                 <option value="">Semua Predikat</option>
                 <option value="A">Sangat Baik (A)</option>
                 <option value="B">Baik (B)</option>
@@ -167,7 +163,6 @@
         </table>
     </div>
 
-    {{-- Keterangan skala predikat --}}
     <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
         <span class="font-semibold text-slate-600">Skala Predikat:</span>
         <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-medium">A (85 - 100) Sangat Baik</span>
@@ -182,7 +177,6 @@
 <script>
     const performanceReportData = @json($performanceRows);
 
-    // Filter baris tabel berdasarkan pencarian nama/unit dan predikat
     function filterPerformanceRows() {
         const keyword = (document.getElementById('perfSearchInput')?.value || '').trim().toLowerCase();
         const grade   = document.getElementById('perfGradeFilter')?.value || '';
@@ -194,7 +188,6 @@
         });
     }
 
-    // Pembuatan dan pengunduhan dokumen laporan kinerja dalam format PDF
     function downloadLaporanKinerjaPdf() {
         if (!window.jspdf || !window.jspdf.jsPDF) {
             alert('Pustaka PDF belum siap. Pastikan koneksi internet aktif lalu muat ulang halaman.');
@@ -204,12 +197,12 @@
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
         const tanggalCetak = new Intl.DateTimeFormat('id-ID', {
+            timeZone: 'Asia/Jakarta',
             day: '2-digit',
             month: 'long',
             year: 'numeric',
         }).format(new Date());
 
-        // Kop dokumen laporan
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(14);
         doc.text('UNIVERSITAS DARMA PERSADA', 14, 15);

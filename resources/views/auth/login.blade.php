@@ -3,13 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login — SIMONTU UNSADA</title>
+    <title>Masuk — SIMONTU UNSADA</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        /* Pengaturan font utama dan gaya tombol */
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
             -webkit-font-smoothing: antialiased;
@@ -24,27 +23,22 @@
         }
         .btn-primary-grad:hover { opacity: 0.94; }
         .btn-primary-grad:active { transform: scale(0.99); }
+        .btn-primary-grad:disabled { opacity: 0.7; cursor: not-allowed; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col lg:flex-row">
-    {{-- Panel kiri: latar belakang gedung UNSADA dengan overlay gelap transparan --}}
-    <div class="relative lg:w-1/2 bg-[#090d16] text-white p-8 sm:p-12 lg:p-16 flex flex-col justify-between overflow-hidden">
-        {{-- Lapisan gambar latar belakang gedung kampus (khusus panel kiri) --}}
+<body class="min-h-screen flex flex-col lg:flex-row bg-[#f8fafc]">
+    <div class="relative lg:w-1/2 bg-[#090d16] text-white px-6 py-6 sm:px-10 sm:py-8 lg:p-16 flex flex-col justify-between overflow-hidden shrink-0">
         <img
             src="{{ asset('images/unsada.png') }}"
             onerror="this.onerror=null;this.src='{{ asset('image/unsada.png') }}'"
             alt="Gedung Universitas Darma Persada"
             class="absolute inset-0 w-full h-full object-cover object-center opacity-40 select-none pointer-events-none"
         >
-
-        {{-- Lapisan gradasi gelap transparan agar teks tetap kontras dan mudah dibaca --}}
         <div class="absolute inset-0 bg-gradient-to-br from-[#0b1224]/90 via-[#0f172a]/75 to-[#090d16]/90 pointer-events-none"></div>
 
-        {{-- Konten utama panel kiri --}}
         <div class="relative z-10 flex flex-col justify-between h-full">
-            {{-- Logo transparan dan nama instansi --}}
-            <div class="flex items-center gap-4">
-                <div class="w-16 h-16 lg:w-[74px] lg:h-[74px] flex items-center justify-center shrink-0">
+            <div class="flex items-center gap-3.5 sm:gap-4">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 lg:w-[74px] lg:h-[74px] flex items-center justify-center shrink-0">
                     <img
                         id="logoUnsadaImg"
                         src="{{ asset('images/logo-unsada.png') }}"
@@ -53,24 +47,23 @@
                         class="w-full h-full object-contain drop-shadow-[0_6px_16px_rgba(0,0,0,0.55)]"
                     >
                 </div>
-                <div>
-                    <div class="font-display text-xl lg:text-2xl font-bold tracking-tight text-white leading-snug drop-shadow-sm">
+                <div class="min-w-0">
+                    <div class="font-display text-lg sm:text-xl lg:text-2xl font-bold tracking-tight text-white leading-snug drop-shadow-sm truncate">
                         Universitas Darma Persada
                     </div>
-                    <div class="text-sm text-slate-200 font-medium mt-0.5">
+                    <div class="text-xs sm:text-sm text-slate-200 font-medium mt-0.5 truncate">
                         Sistem Monitoring Tugas &amp; Kinerja (SIMONTU)
                     </div>
                 </div>
             </div>
 
-            {{-- Judul utama dan daftar fitur unggulan --}}
-            <div class="my-10 space-y-6 max-w-lg">
+            <div class="hidden lg:block my-10 space-y-6 max-w-lg">
                 <div class="space-y-4">
                     <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 backdrop-blur-sm border border-blue-400/30 text-blue-200 text-[11px] font-semibold tracking-wider uppercase">
                         Portal Monitoring Kinerja
                     </span>
 
-                    <h1 class="font-display text-3xl sm:text-[34px] lg:text-[38px] font-bold tracking-[-0.015em] leading-[1.28] text-white drop-shadow-sm">
+                    <h1 class="font-display text-[38px] font-bold tracking-[-0.015em] leading-[1.28] text-white drop-shadow-sm">
                         Kelola Tugas dengan<br>
                         <span class="bg-gradient-to-r from-sky-300 via-blue-300 to-indigo-300 bg-clip-text text-transparent">
                             Lebih Efisien
@@ -78,11 +71,10 @@
                     </h1>
 
                     <p class="text-[14.5px] text-slate-200/95 leading-7 max-w-md">
-                        Sistem terintegrasi untuk mengelola penugasan, memantau progres kerja, dan menyusun laporan kinerja karyawan.
+                        Sistem terintegrasi untuk penugasan, absensi, dan evaluasi kinerja karyawan.
                     </p>
                 </div>
 
-                {{-- Daftar fitur utama dengan efek kaca transparan --}}
                 <div class="space-y-3 pt-1">
                     <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-slate-950/45 backdrop-blur-sm border border-white/10">
                         <div class="w-10 h-10 rounded-xl bg-blue-500/25 border border-blue-400/35 text-blue-300 flex items-center justify-center shrink-0">
@@ -90,7 +82,7 @@
                         </div>
                         <div>
                             <div class="font-semibold text-[14.5px] text-white leading-snug">Task Management</div>
-                            <div class="text-xs text-slate-200/90 mt-1 leading-relaxed">Mengelola penugasan dan progres kerja dengan mudah dan terstruktur</div>
+                            <div class="text-xs text-slate-200/90 mt-1 leading-relaxed">Penugasan dan pemantauan progres kerja secara terstruktur</div>
                         </div>
                     </div>
 
@@ -99,45 +91,61 @@
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
                         </div>
                         <div>
-                            <div class="font-semibold text-[14.5px] text-white leading-snug">Performance Monitoring</div>
-                            <div class="text-xs text-slate-200/90 mt-1 leading-relaxed">Pantau ketepatan waktu dan laporan kinerja yang terintegrasi</div>
+                            <div class="font-semibold text-[14.5px] text-white leading-snug">Absensi &amp; Kinerja</div>
+                            <div class="text-xs text-slate-200/90 mt-1 leading-relaxed">Rekap kehadiran dan laporan kinerja terintegrasi per unit kerja</div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            {{-- Keterangan hak cipta --}}
-            <div class="text-xs text-slate-300/80">&copy; {{ date('Y') }} Universitas Darma Persada</div>
+            <div class="hidden lg:block text-xs text-slate-300/80">&copy; {{ date('Y') }} Universitas Darma Persada</div>
         </div>
     </div>
 
-    {{-- Panel kanan: formulir login (tetap putih bersih) --}}
-    <div class="lg:w-1/2 bg-[#f8fafc] flex items-center justify-center p-6 sm:p-10 lg:p-14">
-        <div class="w-full max-w-[440px] bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 p-8 sm:p-10 space-y-6">
+    <div class="flex-1 lg:w-1/2 bg-[#f8fafc] flex flex-col items-center justify-center p-5 sm:p-10 lg:p-14">
+        <div class="w-full max-w-[440px] bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 p-6 sm:p-9 space-y-5">
             <div>
-                <h2 class="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-slate-900">Selamat Datang</h2>
-                <p class="text-sm text-slate-500 mt-1">Silahkan masuk untuk mengakses sistem SIMONTU</p>
+                <h2 class="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-slate-900">Masuk Akun</h2>
+                <p class="text-sm text-slate-500 mt-1">Masuk untuk mengakses SIMONTU UNSADA</p>
             </div>
 
-            {{-- Notifikasi status login & pendaftaran --}}
             @if(session('success'))
-                <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs px-4 py-3 rounded-xl font-semibold">
-                    {{ session('success') }}
+                <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs px-4 py-3 rounded-xl font-semibold flex items-center gap-2">
+                    <svg class="w-4 h-4 shrink-0 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span>{{ session('success') }}</span>
+                </div>
+            @endif
+            @if(session('info'))
+                <div class="bg-blue-50 border border-blue-200 text-blue-700 text-xs px-4 py-3 rounded-xl font-semibold flex items-center gap-2">
+                    <svg class="w-4 h-4 shrink-0 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span>{{ session('info') }}</span>
                 </div>
             @endif
             @if(session('error'))
-                <div class="bg-rose-50 border border-rose-200 text-rose-700 text-xs px-4 py-3 rounded-xl font-semibold">
-                    {{ session('error') }}
+                <div class="bg-rose-50 border border-rose-200 text-rose-700 text-xs px-4 py-3 rounded-xl font-semibold flex items-center gap-2">
+                    <svg class="w-4 h-4 shrink-0 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span>{{ session('error') }}</span>
                 </div>
             @endif
-            @if($errors->any())
-                <div class="bg-rose-50 border border-rose-200 text-rose-700 text-xs px-4 py-3 rounded-xl font-semibold">
-                    {{ $errors->first() }}
+            @php
+                $lockoutRemaining = max((int) ($lockoutSeconds ?? 0), (int) session('lockout_seconds', 0));
+            @endphp
+            @if($lockoutRemaining > 0)
+                <div id="loginLockoutBox" class="bg-amber-50 border border-amber-200 text-amber-900 text-xs px-4 py-3.5 rounded-xl flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <svg class="w-4 h-4 shrink-0 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/></svg>
+                        <span class="font-semibold leading-snug">Percobaan masuk gagal 3 kali. Coba lagi dalam</span>
+                    </div>
+                    <span id="loginLockoutTimer" class="font-mono font-extrabold text-sm text-amber-800 bg-amber-100 border border-amber-200 px-2.5 py-1 rounded-lg tabular-nums shrink-0">--:--</span>
+                </div>
+            @elseif($errors->any())
+                <div class="bg-rose-50 border border-rose-200 text-rose-700 text-xs px-4 py-3 rounded-xl font-semibold flex items-center gap-2">
+                    <svg class="w-4 h-4 shrink-0 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span>{{ $errors->first() }}</span>
                 </div>
             @endif
 
-            {{-- Formulir autentikasi akun --}}
-            <form action="{{ route('login.post') }}" method="POST" class="space-y-4">
+            <form id="loginForm" action="{{ route('login.post') }}" method="POST" class="space-y-4">
                 @csrf
                 <div>
                     <label for="loginUname" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Username</label>
@@ -145,11 +153,12 @@
                         id="loginUname"
                         type="text"
                         name="uname"
-                        value="{{ old('uname', 'admin') }}"
+                        value="{{ old('uname') }}"
                         required
                         autofocus
+                        autocomplete="username"
                         placeholder="Masukkan username"
-                        class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition"
                     >
                 </div>
 
@@ -163,10 +172,10 @@
                             id="loginPassword"
                             type="password"
                             name="password"
-                            value="123456"
                             required
+                            autocomplete="current-password"
                             placeholder="Masukkan kata sandi"
-                            class="w-full px-4 py-3.5 pr-11 rounded-xl border border-slate-200 text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition"
+                            class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-200 text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition"
                         >
                         <button
                             type="button"
@@ -179,20 +188,20 @@
                     </div>
                 </div>
 
-                <button type="submit" class="w-full py-3.5 rounded-xl btn-primary-grad text-white font-semibold text-sm shadow-lg shadow-blue-600/20">
-                    Masuk ke Dashboard
+                <button id="btnLoginSubmit" type="submit" class="w-full py-3.5 rounded-xl btn-primary-grad text-white font-semibold text-sm shadow-lg shadow-blue-600/20">
+                    Masuk
                 </button>
             </form>
 
-            {{-- Tautan pendaftaran akun baru --}}
             <div class="text-center text-[13px] text-slate-500 pt-1">
                 Belum memiliki akun? <a href="{{ route('register') }}" class="font-semibold text-blue-600 hover:underline">Daftar Akun</a>
             </div>
         </div>
+
+        <div class="lg:hidden text-xs text-slate-400 mt-6">&copy; {{ date('Y') }} Universitas Darma Persada</div>
     </div>
 
     <script>
-        // Fungsi tampil atau sembunyikan kata sandi
         function togglePassword(inputId) {
             const input = document.getElementById(inputId);
             if (input) {
@@ -200,7 +209,65 @@
             }
         }
 
-        // Penghapusan latar belakang putih di tepi luar logo secara otomatis
+        const loginForm = document.getElementById('loginForm');
+        const loginBtn = document.getElementById('btnLoginSubmit');
+        const loginUname = document.getElementById('loginUname');
+        const loginPassword = document.getElementById('loginPassword');
+        let loginLockoutSec = {{ $lockoutRemaining }};
+
+        function formatCountdown(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function applyLoginLockoutState() {
+            const box = document.getElementById('loginLockoutBox');
+            const timerEl = document.getElementById('loginLockoutTimer');
+            if (loginLockoutSec > 0) {
+                const formatted = formatCountdown(loginLockoutSec);
+                if (timerEl) timerEl.textContent = formatted;
+                if (loginUname) loginUname.disabled = true;
+                if (loginPassword) loginPassword.disabled = true;
+                if (loginBtn) {
+                    loginBtn.disabled = true;
+                    loginBtn.classList.add('opacity-60', 'cursor-not-allowed');
+                    loginBtn.textContent = `Tunggu ${formatted}`;
+                }
+            } else {
+                if (box) box.classList.add('hidden');
+                if (loginUname) loginUname.disabled = false;
+                if (loginPassword) loginPassword.disabled = false;
+                if (loginBtn) {
+                    loginBtn.disabled = false;
+                    loginBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+                    loginBtn.textContent = 'Masuk';
+                }
+            }
+        }
+
+        if (loginLockoutSec > 0) {
+            applyLoginLockoutState();
+            const loginTimerInterval = setInterval(() => {
+                loginLockoutSec -= 1;
+                applyLoginLockoutState();
+                if (loginLockoutSec <= 0) {
+                    clearInterval(loginTimerInterval);
+                }
+            }, 1000);
+        }
+
+        if (loginForm && loginBtn) {
+            loginForm.addEventListener('submit', (e) => {
+                if (loginLockoutSec > 0) {
+                    e.preventDefault();
+                    return;
+                }
+                loginBtn.disabled = true;
+                loginBtn.textContent = 'Memproses...';
+            });
+        }
+
         function makeLogoOuterTransparent(img) {
             if (!img || img.dataset.bgCleaned === '1' || !img.naturalWidth) return;
             try {
@@ -258,7 +325,6 @@
                 img.dataset.bgCleaned = '1';
                 img.src = canvas.toDataURL('image/png');
             } catch (err) {
-                // Gunakan gambar asli jika pembacaan kanvas dibatasi browser
             }
         }
 

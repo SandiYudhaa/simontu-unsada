@@ -6,18 +6,15 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('page_title', 'Dashboard') — SIMONTU UNSADA</title>
 
-    {{-- Font Inter dan Plus Jakarta Sans --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
-    {{-- Tailwind CSS dan pustaka jsPDF untuk ekspor laporan --}}
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
     <style>
-        /* Pengaturan font, warna latar belakang, dan scrollbar halus */
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
             background: #f4f6fb;
@@ -31,13 +28,11 @@
         }
         .tabular-nums { font-variant-numeric: tabular-nums; }
 
-        /* Scrollbar rapi untuk sidebar dan panel asisten */
         .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
         .custom-scroll::-webkit-scrollbar-track { background: transparent; }
         .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
         .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
 
-        /* Gaya sidebar navigasi */
         .sidebar-dark {
             background: linear-gradient(180deg, #090f1e 0%, #0f172a 55%, #111c33 100%);
             border-right: 1px solid rgba(148, 163, 184, 0.12);
@@ -45,7 +40,7 @@
         .sidebar-item {
             position: relative;
             display: flex; align-items: center; gap: 0.75rem;
-            padding: 0.7rem 0.95rem; border-radius: 0.85rem;
+            padding: 0.72rem 0.95rem; border-radius: 0.85rem;
             font-size: 0.84rem; font-weight: 500; color: #94a3b8;
             transition: all 0.2s ease; width: 100%;
             white-space: nowrap; overflow: hidden;
@@ -68,7 +63,6 @@
             background: rgba(255, 255, 255, 0.9);
         }
 
-        /* Pengaturan sidebar saat dilipat pada layar desktop */
         #appSidebar.is-collapsed { width: 5.25rem; }
         #appSidebar.is-collapsed .side-text { display: none; }
         #appSidebar.is-collapsed .side-heading { text-align: center; padding-left: 0; padding-right: 0; font-size: 9px; }
@@ -76,7 +70,6 @@
         #appSidebar.is-collapsed .side-badge { position: absolute; top: 4px; right: 6px; padding: 1px 5px; font-size: 9px; }
         #appSidebar.is-collapsed #collapseIcon { transform: rotate(180deg); }
 
-        /* Gradasi banner dan tombol utama serasi dengan halaman autentikasi */
         .hero-banner-grad { background: linear-gradient(115deg, #1d4ed8 0%, #4f46e5 55%, #6d28d9 100%); }
         .btn-primary-grad {
             background: linear-gradient(90deg, #2563eb 0%, #6d28d9 100%);
@@ -85,7 +78,6 @@
         .btn-primary-grad:hover { opacity: 0.94; }
         .btn-primary-grad:active { transform: scale(0.99); }
 
-        /* Animasi halus lonceng saat ada notifikasi belum dibaca */
         @keyframes bellRing {
             0%, 82%, 100% { transform: rotate(0deg); }
             85% { transform: rotate(12deg); }
@@ -94,13 +86,20 @@
             97% { transform: rotate(-4deg); }
         }
         .bell-has-unread { animation: bellRing 3.6s ease-in-out infinite; transform-origin: top center; }
+
+        .flash-alert {
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+        .flash-alert.is-hiding {
+            opacity: 0;
+            transform: translateY(-6px);
+        }
     </style>
 
     @stack('styles')
 </head>
-<body class="min-h-screen flex bg-[#f4f6fb] text-slate-800">
+<body class="min-h-screen flex bg-[#f4f6fb] text-slate-800 overflow-x-hidden">
     @php
-        // Data pengguna aktif, inisial nama, laporan menunggu penugasan, dan daftar notifikasi
         $authUser = Auth::user()->loadMissing('roleUser.role', 'roleUser.satker');
         $userInitials = collect(explode(' ', trim($authUser->nama ?? 'U')))
             ->filter()
@@ -122,39 +121,35 @@
             $notifItems       = (clone $baseNotifQuery)->with(['targetSatker', 'pelapor'])->latest('id')->take(10)->get();
         }
 
-        // Daftar rekomendasi pertanyaan awal berdasarkan peran pengguna
         if ($authUser->isPelapor()) {
             $initialAiSuggestions = [
-                'Status tiket laporan saya saat ini',
-                'Cara mengirim laporan kendala baru',
-                'Berapa laporan saya yang sudah selesai?',
+                'Status tiket laporan saya',
+                'Jumlah laporan selesai',
+                'Laporan yang sedang diproses',
             ];
         } elseif ($authUser->isStaff()) {
             $initialAiSuggestions = [
-                'Ringkasan tugas aktif dan tenggat saya',
-                'Apakah ada tugas terlambat saat ini?',
-                'Nilai kinerja dan cara update progres 4 tahap',
+                'Ringkasan tugas aktif saya',
+                'Tugas terlambat saya',
+                'Skor dan predikat kinerja saya',
             ];
         } else {
             $initialAiSuggestions = [
-                'Daftar laporan masuk yang belum ditugaskan',
-                'Tugas terlambat beserta nama PIC-nya',
-                'Rekomendasi Staff dengan beban paling ringan',
-                'Ringkasan skor kinerja dan ketepatan waktu',
+                'Laporan masuk belum ditugaskan',
+                'Tugas terlambat dan PIC-nya',
+                'Staff dengan beban paling ringan',
+                'Ringkasan skor kinerja',
             ];
         }
     @endphp
 
-    {{-- Overlay latar belakang saat menu dibuka pada layar kecil --}}
-    <div id="mobileOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-40 hidden lg:hidden"></div>
+    <div id="mobileOverlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-40 hidden lg:hidden"></div>
 
-    {{-- Sidebar navigasi --}}
-    <aside id="appSidebar" class="fixed lg:sticky lg:top-0 inset-y-0 left-0 z-50 h-screen w-64 sidebar-dark text-white flex flex-col justify-between shrink-0 select-none transform -translate-x-full lg:translate-x-0 transition-all duration-200">
+    <aside id="appSidebar" class="fixed lg:sticky lg:top-0 inset-y-0 left-0 z-50 h-screen w-[272px] lg:w-64 sidebar-dark text-white flex flex-col justify-between shrink-0 select-none transform -translate-x-full lg:translate-x-0 transition-all duration-200">
         <div class="flex-1 flex flex-col min-h-0">
-            {{-- Logo transparan instansi dan tombol lipat sidebar --}}
-            <div class="h-[72px] px-4 flex items-center justify-between border-b border-slate-800/80 gap-2 shrink-0">
+            <div class="h-[68px] lg:h-[72px] px-4 flex items-center justify-between border-b border-slate-800/80 gap-2 shrink-0">
                 <a href="{{ $authUser->isPelapor() ? route('pelapor.index') : route('dashboard') }}" class="flex items-center gap-3 min-w-0">
-                    <div class="w-11 h-11 flex items-center justify-center shrink-0">
+                    <div class="w-10 h-10 lg:w-11 lg:h-11 flex items-center justify-center shrink-0">
                         <img
                             id="sidebarLogoUnsada"
                             src="{{ asset('images/logo-unsada.png') }}"
@@ -165,22 +160,19 @@
                     </div>
                     <div class="side-text min-w-0">
                         <div class="font-display font-extrabold text-[16px] tracking-wide text-white leading-tight">SIMONTU</div>
-                        <div class="text-[11.5px] text-slate-300 font-medium mt-0.5 truncate">Kinerja &amp; Tugas</div>
+                        <div class="text-[11px] text-slate-300 font-medium mt-0.5 truncate">Kinerja &amp; Tugas</div>
                     </div>
                 </a>
 
-                {{-- Tombol lipat sidebar desktop --}}
-                <button type="button" onclick="toggleCollapseSidebar()" title="Perluas sidebar" class="hidden lg:inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition shrink-0">
+                <button type="button" onclick="toggleCollapseSidebar()" title="Lipat sidebar" class="hidden lg:inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition shrink-0">
                     <svg id="collapseIcon" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
                 </button>
 
-                {{-- Tombol tutup sidebar mobile --}}
-                <button type="button" onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1" aria-label="Tutup menu">
+                <button type="button" onclick="toggleSidebar(false)" class="lg:hidden text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800/80 transition" aria-label="Tutup menu">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
 
-            {{-- Area menu navigasi --}}
             <div class="flex-1 overflow-y-auto custom-scroll py-2">
                 <div class="px-3 pt-3 pb-2">
                     <div class="side-heading px-3 pb-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">MENU UTAMA</div>
@@ -206,6 +198,10 @@
                                 <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
                                 <span class="side-text">Monitoring Kinerja</span>
                             </a>
+                            <a href="{{ route('absensi.index') }}" title="Absensi" class="sidebar-item {{ request()->routeIs('absensi.*') ? 'active' : '' }}">
+                                <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <span class="side-text">Absensi</span>
+                            </a>
                         @endif
                         <a href="{{ route('profile.index') }}" title="Profil Saya" class="sidebar-item {{ request()->routeIs('profile.*') ? 'active' : '' }}">
                             <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
@@ -222,9 +218,9 @@
                             <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                             <span class="side-text">Pengguna</span>
                         </a>
-                        <a href="{{ route('mgmt.roles') }}" title="Hak Akses" class="sidebar-item {{ request()->routeIs('mgmt.roles') ? 'active' : '' }}">
+                        <a href="{{ route('mgmt.roles') }}" title="Role" class="sidebar-item {{ request()->routeIs('mgmt.roles') ? 'active' : '' }}">
                             <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                            <span class="side-text">Hak Akses</span>
+                            <span class="side-text">Role</span>
                         </a>
                         <a href="{{ route('mgmt.satker') }}" title="Unit" class="sidebar-item {{ request()->routeIs('mgmt.satker') ? 'active' : '' }}">
                             <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
@@ -236,8 +232,12 @@
             </div>
         </div>
 
-        {{-- Informasi sesi aktif dan tombol keluar --}}
         <div class="p-3.5 border-t border-slate-800/80 space-y-2.5 shrink-0">
+            <div class="md:hidden side-text rounded-xl bg-slate-800/40 border border-slate-700/40 px-3 py-2 flex items-center justify-between text-[11px] tabular-nums">
+                <span id="mobileDateShort" class="text-slate-400">--</span>
+                <span id="mobileClockWib" class="font-semibold text-blue-300">--:--:-- WIB</span>
+            </div>
+
             <div class="side-text rounded-xl bg-slate-800/55 border border-slate-700/50 px-3 py-2.5 flex items-center gap-2.5">
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 ring-4 ring-emerald-400/20 shrink-0"></span>
                 <div class="min-w-0">
@@ -246,33 +246,27 @@
                 </div>
             </div>
 
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-                <button type="submit" title="Keluar dari sistem" class="sidebar-item !text-rose-400 hover:!text-rose-300 hover:!bg-rose-500/10">
-                    <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                    <span class="side-text font-semibold">Keluar</span>
-                </button>
-            </form>
+            <button type="button" onclick="openLogoutModal()" title="Keluar" class="sidebar-item !text-rose-400 hover:!text-rose-300 hover:!bg-rose-500/10">
+                <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                <span class="side-text font-semibold">Keluar</span>
+            </button>
             <div class="side-text text-[10px] text-slate-500 px-2">&copy; {{ date('Y') }} Universitas Darma Persada</div>
         </div>
     </aside>
 
-    {{-- Konten utama halaman --}}
     <div class="flex-1 flex flex-col min-w-0 min-h-screen">
-        {{-- Header halaman --}}
-        <header class="h-[72px] bg-white/95 backdrop-blur border-b border-slate-200/80 px-4 sm:px-5 lg:px-7 flex flex-nowrap items-center justify-between gap-3 sticky top-0 z-30">
-            <div class="flex items-center gap-3 min-w-0">
-                <button type="button" onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition" aria-label="Buka menu">
+        <header class="h-[68px] lg:h-[72px] bg-white/95 backdrop-blur border-b border-slate-200/80 px-3.5 sm:px-5 lg:px-7 flex flex-nowrap items-center justify-between gap-2.5 sticky top-0 z-30">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <button type="button" onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 active:bg-slate-200/70 transition shrink-0" aria-label="Buka menu">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
                 <div class="min-w-0">
-                    <h1 class="text-[16px] sm:text-[17px] font-bold text-slate-800 leading-tight truncate">@yield('page_title', 'Dashboard')</h1>
+                    <h1 class="text-[15px] sm:text-[17px] font-bold text-slate-800 leading-tight truncate">@yield('page_title', 'Dashboard')</h1>
                     <p class="hidden sm:block text-xs text-slate-400 truncate mt-0.5">Universitas Darma Persada</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-                {{-- Widget Jam & Tanggal Live WIB --}}
+            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
                 <div class="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-50/90 to-indigo-50/90 border border-blue-200/70 shadow-sm">
                     <span class="relative flex h-2 w-2 shrink-0">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -285,58 +279,58 @@
                     </div>
                 </div>
 
-                {{-- Grup Kontrol Tampilan: Ukuran Layar + Layar Penuh + Notifikasi --}}
+                @if($authUser->isAdmin() || $authUser->isKepala())
                 <div class="flex items-center gap-1 p-1 rounded-xl bg-slate-100/90 border border-slate-200/70">
-                    {{-- Dropdown Ukuran Tampilan & Mode Fokus --}}
+                @else
+                <div class="hidden sm:flex items-center gap-1 p-1 rounded-xl bg-slate-100/90 border border-slate-200/70">
+                @endif
                     <div id="displayMenuWrapper" class="relative hidden sm:block">
                         <button
                             type="button"
                             onclick="toggleDisplayMenu(event)"
-                            title="Ukuran Tampilan & Mode Fokus"
+                            title="Ukuran Tampilan"
                             class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-slate-600 hover:bg-white hover:text-blue-600 hover:shadow-sm text-[11px] font-bold transition"
                         >
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
                             <span id="displayScaleLabel" class="tabular-nums">100%</span>
                         </button>
 
-                        <div id="displayMenuPanel" class="hidden absolute right-0 mt-3 w-56 bg-white rounded-2xl shadow-xl border border-slate-200/90 p-3 space-y-2.5 z-50 text-xs">
+                        <div id="displayMenuPanel" class="hidden absolute right-0 mt-3 w-52 bg-white rounded-2xl shadow-xl border border-slate-200/90 p-3 space-y-2.5 z-50 text-xs">
                             <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1">Ukuran Tampilan</div>
                             <div class="grid grid-cols-3 gap-1.5">
                                 <button type="button" onclick="setDisplayScale('90')" data-scale="90" class="scale-opt-btn py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:border-blue-300 transition">90%</button>
                                 <button type="button" onclick="setDisplayScale('100')" data-scale="100" class="scale-opt-btn py-1.5 rounded-lg border border-blue-500 bg-blue-50 text-blue-700 text-[11px] font-semibold transition">100%</button>
                                 <button type="button" onclick="setDisplayScale('110')" data-scale="110" class="scale-opt-btn py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:border-blue-300 transition">110%</button>
                             </div>
-                            <div class="pt-2 border-t border-slate-100">
+                            <div class="pt-2 border-t border-slate-100 hidden lg:block">
                                 <button type="button" onclick="toggleCollapseSidebar(); closeAllHeaderMenus();" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-slate-50 text-slate-700 font-medium text-[11px] transition">
-                                    <span>Perluas Sidebar</span>
+                                    <span>Lipat Sidebar</span>
                                     <span class="text-[10px] text-blue-600 font-semibold">Toggle</span>
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    {{-- Tombol Layar Penuh / Minimize Dinamis --}}
                     <button
                         id="fullscreenToggleBtn"
                         type="button"
                         onclick="toggleFullscreenMode()"
-                        title="Mode Layar Penuh"
+                        title="Layar Penuh"
                         class="hidden sm:inline-flex items-center justify-center p-1.5 rounded-lg text-slate-600 hover:bg-white hover:text-blue-600 hover:shadow-sm transition"
                     >
                         <svg id="fsEnterIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
                         <svg id="fsExitIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4H4m0 0l5 5m6-5h5v5m0-5l-5 5M9 15v5H4m0 0l5-5m6 5h5v-5m0 5l-5-5"/></svg>
                     </button>
 
-                    {{-- Dropdown Notifikasi Laporan Masuk --}}
                     @if($authUser->isAdmin() || $authUser->isKepala())
                         <div id="notifDropdownWrapper" class="relative">
                             <button
                                 id="notifBellBtn"
                                 type="button"
                                 onclick="toggleNotifDropdown(event)"
-                                title="Notifikasi laporan masuk"
+                                title="Notifikasi"
                                 class="relative p-1.5 rounded-lg text-slate-600 hover:bg-white hover:text-blue-600 hover:shadow-sm transition"
-                                aria-label="Buka notifikasi"
+                                aria-label="Notifikasi"
                             >
                                 <svg id="notifBellIcon" class="w-4 h-4 {{ $unreadNotifCount > 0 ? 'bell-has-unread text-blue-600' : '' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.676 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
                                 <span
@@ -345,10 +339,10 @@
                                 >{{ $unreadNotifCount }}</span>
                             </button>
 
-                            <div id="notifDropdownPanel" class="hidden absolute right-0 mt-3 w-[330px] sm:w-[400px] bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden z-50">
+                            <div id="notifDropdownPanel" class="hidden fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-[74px] sm:top-auto sm:mt-3 w-auto sm:w-[390px] bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden z-50">
                                 <div class="hero-banner-grad px-4 py-3 text-white flex items-center justify-between gap-2">
                                     <div>
-                                        <div class="font-display text-xs font-bold">Notifikasi Laporan Masuk</div>
+                                        <div class="font-display text-xs font-bold">Laporan Masuk</div>
                                         <div id="notifHeaderUnread" class="text-[11px] text-blue-100 mt-0.5 tabular-nums">{{ $unreadNotifCount }} belum dibaca</div>
                                     </div>
                                     <button
@@ -357,7 +351,7 @@
                                         onclick="markAllNotifRead()"
                                         class="{{ $unreadNotifCount > 0 ? '' : 'hidden' }} px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10.5px] font-semibold text-white transition"
                                     >
-                                        Tandai semua dibaca
+                                        Tandai dibaca
                                     </button>
                                 </div>
 
@@ -367,7 +361,7 @@
                                     <button type="button" onclick="filterNotifItems('read', this)" class="notif-tab-btn px-2.5 py-1 rounded-lg text-slate-500 hover:bg-slate-100 transition">Sudah Dibaca</button>
                                 </div>
 
-                                <div id="notifListBody" class="max-h-80 overflow-y-auto custom-scroll divide-y divide-slate-100">
+                                <div id="notifListBody" class="max-h-[55vh] sm:max-h-80 overflow-y-auto custom-scroll divide-y divide-slate-100">
                                     @forelse($notifItems as $nf)
                                         @php $isRead = !is_null($nf->dibaca_at); @endphp
                                         <div
@@ -412,14 +406,14 @@
                                         </div>
                                     @empty
                                         <div class="p-6 text-center text-xs text-slate-400">
-                                            Belum ada laporan masuk yang menunggu penugasan.
+                                            Tidak ada laporan menunggu penugasan.
                                         </div>
                                     @endforelse
                                 </div>
 
                                 <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 text-center">
                                     <a href="{{ route('tasks.index') }}#panel-laporan-masuk" class="text-[11px] font-semibold text-blue-600 hover:text-blue-700 hover:underline">
-                                        Buka Semua di Task Manager &rarr;
+                                        Lihat di Task Manager &rarr;
                                     </a>
                                 </div>
                             </div>
@@ -427,12 +421,11 @@
                     @endif
                 </div>
 
-                {{-- Kartu Profil Pengguna Modern + Dropdown Menu Cepat --}}
                 <div id="profileMenuWrapper" class="relative">
                     <button
                         type="button"
                         onclick="toggleProfileMenu(event)"
-                        class="group flex items-center gap-2.5 pl-2.5 pr-2 py-1.5 rounded-2xl bg-white hover:bg-blue-50/50 border border-slate-200/85 hover:border-blue-300 shadow-sm transition"
+                        class="group flex items-center gap-2 sm:gap-2.5 pl-1.5 sm:pl-2.5 pr-1.5 sm:pr-2 py-1 sm:py-1.5 rounded-2xl bg-white hover:bg-blue-50/50 border border-slate-200/85 hover:border-blue-300 shadow-sm transition"
                     >
                         <div class="hidden sm:block text-right leading-tight">
                             <div class="text-[12.5px] font-bold text-slate-800 group-hover:text-blue-700 transition max-w-[140px] truncate">{{ $authUser->nama }}</div>
@@ -442,7 +435,7 @@
                             </div>
                         </div>
                         <div class="relative shrink-0">
-                            <div class="w-9 h-9 rounded-xl btn-primary-grad text-white font-display font-bold text-xs flex items-center justify-center shadow-sm ring-2 ring-blue-100">
+                            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl btn-primary-grad text-white font-display font-bold text-xs flex items-center justify-center shadow-sm ring-2 ring-blue-100">
                                 {{ $userInitials }}
                             </div>
                             <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
@@ -450,8 +443,7 @@
                         <svg id="profileChevron" class="hidden sm:block w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                     </button>
 
-                    {{-- Panel Dropdown Profil --}}
-                    <div id="profileMenuPanel" class="hidden absolute right-0 mt-2.5 w-64 bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden z-50 text-xs">
+                    <div id="profileMenuPanel" class="hidden absolute right-0 mt-2.5 w-[calc(100vw-1.5rem)] max-w-[17rem] sm:w-64 bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden z-50 text-xs">
                         <div class="hero-banner-grad p-4 text-white">
                             <div class="flex items-center gap-3">
                                 <div class="w-10 h-10 rounded-xl bg-white/20 border border-white/30 font-display font-extrabold text-sm flex items-center justify-center shrink-0">
@@ -459,7 +451,7 @@
                                 </div>
                                 <div class="min-w-0">
                                     <div class="font-display font-bold text-xs truncate">{{ $authUser->nama }}</div>
-                                    <div class="text-[10.5px] text-blue-100 truncate">{{ $authUser->email ?? $authUser->username }}</div>
+                                    <div class="text-[10.5px] text-blue-100 truncate">{{ $authUser->email ?? $authUser->uname }}</div>
                                     <div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-semibold">
                                         <span>{{ $authUser->role_name }}</span>
                                         <span>&bull;</span>
@@ -472,52 +464,60 @@
                         <div class="p-2 space-y-1">
                             <a href="{{ route('profile.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 hover:bg-blue-50 hover:text-blue-700 font-medium transition">
                                 <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                                <span>Profil &amp; Ubah Password</span>
+                                <span>Profil &amp; Password</span>
                             </a>
                             <a href="{{ $authUser->isPelapor() ? route('pelapor.index') : route('dashboard') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 hover:bg-blue-50 hover:text-blue-700 font-medium transition">
                                 <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                                <span>{{ $authUser->isPelapor() ? 'Portal Laporan Saya' : 'Kembali ke Dashboard' }}</span>
+                                <span>{{ $authUser->isPelapor() ? 'Laporan Saya' : 'Dashboard' }}</span>
                             </a>
                         </div>
 
                         <div class="p-2 border-t border-slate-100 bg-slate-50/70">
-                            <form action="{{ route('logout') }}" method="POST">
-                                @csrf
-                                <button type="submit" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 font-semibold transition">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                                    <span>Keluar dari Sistem</span>
-                                </button>
-                            </form>
+                            <button type="button" onclick="closeAllHeaderMenus(); openLogoutModal();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 font-semibold transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                                <span>Keluar</span>
+                            </button>
                         </div>
                     </div>
                 </div>
             </div>
         </header>
 
-        {{-- Isi halaman dan pesan notifikasi --}}
-        <main class="flex-1 p-4 sm:p-5 lg:p-8 max-w-7xl w-full mx-auto space-y-6 text-[13.5px] leading-relaxed">
+        <main class="flex-1 px-3.5 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-24 max-w-[1380px] w-full mx-auto space-y-5 sm:space-y-6 text-[13.5px] leading-relaxed">
             @if(session('error'))
                 <div class="flash-alert bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl font-medium text-xs flex items-center justify-between gap-3 shadow-sm">
-                    <span>{{ session('error') }}</span>
-                    <button type="button" onclick="this.closest('.flash-alert').remove()" class="text-rose-500 hover:text-rose-700 font-bold text-base leading-none" aria-label="Tutup">&times;</button>
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <svg class="w-4 h-4 shrink-0 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>{{ session('error') }}</span>
+                    </div>
+                    <button type="button" onclick="dismissFlash(this)" class="text-rose-500 hover:text-rose-700 font-bold text-base leading-none shrink-0" aria-label="Tutup">&times;</button>
                 </div>
             @endif
             @if(session('success'))
-                <div class="flash-alert bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl font-medium text-xs flex items-center justify-between gap-3 shadow-sm">
-                    <span>{{ session('success') }}</span>
-                    <button type="button" onclick="this.closest('.flash-alert').remove()" class="text-emerald-500 hover:text-emerald-700 font-bold text-base leading-none" aria-label="Tutup">&times;</button>
+                <div class="flash-alert flash-auto bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl font-medium text-xs flex items-center justify-between gap-3 shadow-sm">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <svg class="w-4 h-4 shrink-0 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>{{ session('success') }}</span>
+                    </div>
+                    <button type="button" onclick="dismissFlash(this)" class="text-emerald-500 hover:text-emerald-700 font-bold text-base leading-none shrink-0" aria-label="Tutup">&times;</button>
                 </div>
             @endif
             @if(session('info'))
-                <div class="flash-alert bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded-xl font-medium text-xs flex items-center justify-between gap-3 shadow-sm">
-                    <span>{{ session('info') }}</span>
-                    <button type="button" onclick="this.closest('.flash-alert').remove()" class="text-blue-500 hover:text-blue-700 font-bold text-base leading-none" aria-label="Tutup">&times;</button>
+                <div class="flash-alert flash-auto bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded-xl font-medium text-xs flex items-center justify-between gap-3 shadow-sm">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <svg class="w-4 h-4 shrink-0 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>{{ session('info') }}</span>
+                    </div>
+                    <button type="button" onclick="dismissFlash(this)" class="text-blue-500 hover:text-blue-700 font-bold text-base leading-none shrink-0" aria-label="Tutup">&times;</button>
                 </div>
             @endif
             @if($errors->any())
                 <div class="flash-alert bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl font-medium text-xs flex items-center justify-between gap-3 shadow-sm">
-                    <span>{{ $errors->first() }}</span>
-                    <button type="button" onclick="this.closest('.flash-alert').remove()" class="text-rose-500 hover:text-rose-700 font-bold text-base leading-none" aria-label="Tutup">&times;</button>
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <svg class="w-4 h-4 shrink-0 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>{{ $errors->first() }}</span>
+                    </div>
+                    <button type="button" onclick="dismissFlash(this)" class="text-rose-500 hover:text-rose-700 font-bold text-base leading-none shrink-0" aria-label="Tutup">&times;</button>
                 </div>
             @endif
 
@@ -525,21 +525,47 @@
         </main>
     </div>
 
-    {{-- Widget Asisten AI --}}
-    <div id="aiWidgetWrapper" class="fixed bottom-4 right-4 sm:right-5 z-50 flex flex-col items-end">
-        <div id="aiChatPanel" class="hidden mb-2.5 w-[calc(100vw-2rem)] sm:w-[380px] max-h-[calc(100vh-110px)] bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden flex flex-col">
+    <div id="logoutModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-[2px]">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200/90 w-full max-w-sm overflow-hidden">
+            <div class="p-5">
+                <div class="flex items-start gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="font-display font-bold text-slate-800 text-sm">Keluar dari SIMONTU?</h3>
+                        <p class="text-xs text-slate-500 mt-1">Sesi aktif <span class="font-semibold text-slate-700">{{ $authUser->nama }}</span> ({{ $authUser->role_name }}) akan diakhiri.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
+                <button type="button" onclick="closeLogoutModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+                    Batal
+                </button>
+                <form id="logoutConfirmForm" action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition">
+                        Ya, Keluar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="aiWidgetWrapper" class="fixed bottom-4 right-3.5 sm:right-5 z-50 flex flex-col items-end">
+        <div id="aiChatPanel" class="hidden fixed inset-x-3 bottom-16 sm:static sm:inset-auto sm:mb-2.5 sm:w-[380px] max-h-[75vh] sm:max-h-[calc(100vh-120px)] bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden flex flex-col">
             <div class="hero-banner-grad px-4 py-3 text-white flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                     </div>
                     <div class="min-w-0">
-                        <div class="font-display font-bold text-xs leading-tight truncate">Asisten AI SIMONTU</div>
-                        <div id="aiModeBadge" class="text-[10px] text-blue-100 truncate">Siap membantu data &amp; panduan web</div>
+                        <div class="font-display font-bold text-xs leading-tight truncate">Asisten SIMONTU</div>
+                        <div id="aiModeBadge" class="text-[10px] text-blue-100 truncate">Aktif</div>
                     </div>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" onclick="resetAiChat()" title="Mulai obrolan baru" class="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/15 transition" aria-label="Reset obrolan">
+                    <button type="button" onclick="resetAiChat()" title="Obrolan baru" class="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/15 transition" aria-label="Reset obrolan">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                     </button>
                     <button type="button" onclick="toggleAiPanel()" class="p-1 rounded-lg text-white/80 hover:text-white hover:bg-white/15 text-lg leading-none px-1.5 transition" aria-label="Tutup asisten">&times;</button>
@@ -548,29 +574,27 @@
 
             <div id="aiMessages" class="p-3.5 space-y-2.5 h-60 overflow-y-auto custom-scroll bg-slate-50/70 text-xs leading-relaxed flex-1">
                 <div class="bg-white border border-slate-200/80 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-slate-700 shadow-sm">
-                    Halo, <strong>{{ $authUser->nama }}</strong>. Silakan ajukan pertanyaan mengenai data tugas, laporan masuk, nilai kinerja, atau penggunaan fitur SIMONTU UNSADA.
+                    Halo, <strong>{{ $authUser->nama }}</strong>. Ada yang bisa dibantu?
                 </div>
             </div>
 
             <div class="px-3.5 py-2 bg-white border-t border-slate-100 shrink-0">
-                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Rekomendasi Pertanyaan</div>
-                <div id="aiSuggestions" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto custom-scroll"></div>
+                <div id="aiSuggestions" class="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto custom-scroll"></div>
             </div>
 
             <form id="aiChatForm" onsubmit="submitAiMessage(event)" class="p-2.5 bg-white border-t border-slate-100 flex items-center gap-2 shrink-0">
-                <input id="aiInput" type="text" required autocomplete="off" placeholder="Tulis pertanyaan Anda..." class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                <input id="aiInput" type="text" required autocomplete="off" placeholder="Tulis pesan..." class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                 <button id="aiSendBtn" type="submit" class="px-3.5 py-2 rounded-xl btn-primary-grad text-white font-semibold text-xs shadow-sm shrink-0 hover:opacity-95 transition">Kirim</button>
             </form>
         </div>
 
-        <button type="button" onclick="toggleAiPanel()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full btn-primary-grad text-white font-semibold text-xs shadow-lg shadow-blue-600/30 hover:opacity-95 transition">
+        <button type="button" onclick="toggleAiPanel()" class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-full btn-primary-grad text-white font-semibold text-xs shadow-lg shadow-blue-600/30 hover:opacity-95 transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
-            <span>Asisten AI</span>
+            <span class="hidden sm:inline">Asisten AI</span>
         </button>
     </div>
 
     <script>
-        // --- Kontrol Terpadu Dropdown Header (Notifikasi, Tampilan, Profil) ---
         let currentNotifFilter = 'all';
 
         function closeAllHeaderMenus(exceptId = null) {
@@ -605,6 +629,26 @@
             document.getElementById('profileChevron')?.classList.toggle('rotate-180', !isHidden);
         }
 
+        function openLogoutModal() {
+            toggleSidebar(false);
+            const modal = document.getElementById('logoutModal');
+            modal?.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeLogoutModal() {
+            const modal = document.getElementById('logoutModal');
+            modal?.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function dismissFlash(btn) {
+            const el = btn?.closest ? btn.closest('.flash-alert') : btn;
+            if (!el) return;
+            el.classList.add('is-hiding');
+            setTimeout(() => el.remove(), 350);
+        }
+
         function setDisplayScale(scale) {
             const val = ['90', '100', '110'].includes(String(scale)) ? String(scale) : '100';
             document.documentElement.style.fontSize = val + '%';
@@ -627,7 +671,7 @@
             document.getElementById('fsEnterIcon')?.classList.toggle('hidden', isFs);
             document.getElementById('fsExitIcon')?.classList.toggle('hidden', !isFs);
             if (btn) {
-                btn.title = isFs ? 'Keluar Layar Penuh (Minimize)' : 'Mode Layar Penuh';
+                btn.title = isFs ? 'Keluar Layar Penuh' : 'Layar Penuh';
                 btn.classList.toggle('bg-blue-600', isFs);
                 btn.classList.toggle('text-white', isFs);
             }
@@ -770,57 +814,52 @@
             }
         }
 
-        document.addEventListener('fullscreenchange', updateFullscreenButtonState);
-        document.addEventListener('click', (e) => {
-            const insideHeaderMenu = ['notifDropdownWrapper', 'displayMenuWrapper', 'profileMenuWrapper']
-                .some((id) => document.getElementById(id)?.contains(e.target));
-            if (!insideHeaderMenu) closeAllHeaderMenus();
-        });
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeAllHeaderMenus();
-        });
-
-        // Kontrol buka tutup sidebar pada layar kecil
-        function toggleSidebar() {
+        function toggleSidebar(forceOpen = null) {
             const sidebar = document.getElementById('appSidebar');
             const overlay = document.getElementById('mobileOverlay');
-            sidebar.classList.toggle('-translate-x-full');
-            overlay.classList.toggle('hidden');
+            if (!sidebar || !overlay) return;
+
+            const shouldOpen = forceOpen !== null ? forceOpen : sidebar.classList.contains('-translate-x-full');
+            sidebar.classList.toggle('-translate-x-full', !shouldOpen);
+            overlay.classList.toggle('hidden', !shouldOpen);
+            if (window.innerWidth < 1024) {
+                document.body.classList.toggle('overflow-hidden', shouldOpen);
+            }
         }
 
-        // Kontrol lipat sidebar desktop dengan penyimpanan status di localStorage
         function toggleCollapseSidebar() {
             const sidebar = document.getElementById('appSidebar');
             const isCollapsed = sidebar.classList.toggle('is-collapsed');
             localStorage.setItem('simontu_sidebar_collapsed', isCollapsed ? '1' : '0');
         }
 
-        // Pembaruan jam & tanggal singkat WIB setiap detik
         function updateLiveClockWib() {
-            const clockEl = document.getElementById('liveClockWib');
-            const dateEl  = document.getElementById('liveDateShort');
             const now = new Date();
-            if (clockEl) {
-                const jam = new Intl.DateTimeFormat('id-ID', {
-                    timeZone: 'Asia/Jakarta',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    second: '2-digit',
-                    hour12: false,
-                }).format(now).replaceAll('.', ':');
-                clockEl.textContent = jam + ' WIB';
-            }
-            if (dateEl) {
-                dateEl.textContent = new Intl.DateTimeFormat('id-ID', {
-                    timeZone: 'Asia/Jakarta',
-                    weekday: 'short',
-                    day: '2-digit',
-                    month: 'short',
-                }).format(now);
-            }
+            const jam = new Intl.DateTimeFormat('id-ID', {
+                timeZone: 'Asia/Jakarta',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false,
+            }).format(now).replaceAll('.', ':') + ' WIB';
+
+            const tanggal = new Intl.DateTimeFormat('id-ID', {
+                timeZone: 'Asia/Jakarta',
+                weekday: 'short',
+                day: '2-digit',
+                month: 'short',
+            }).format(now);
+
+            ['liveClockWib', 'mobileClockWib'].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = jam;
+            });
+            ['liveDateShort', 'mobileDateShort'].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = tanggal;
+            });
         }
 
-        // Penghapusan latar belakang putih di tepi luar logo secara otomatis
         function makeLogoOuterTransparent(img) {
             if (!img || img.dataset.bgCleaned === '1' || !img.naturalWidth) return;
             try {
@@ -878,11 +917,9 @@
                 img.dataset.bgCleaned = '1';
                 img.src = canvas.toDataURL('image/png');
             } catch (err) {
-                // Gunakan gambar asli jika pembacaan kanvas dibatasi browser
             }
         }
 
-        // Penyimpanan sementara riwayat obrolan Asisten AI
         let aiConversationHistory = [];
         const initialAiSuggestions = @json($initialAiSuggestions);
 
@@ -951,7 +988,7 @@
             const box = document.getElementById('aiMessages');
             box.innerHTML = `
                 <div class="bg-white border border-slate-200/80 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-slate-700 shadow-sm">
-                    Obrolan dimulai ulang. Silakan ajukan pertanyaan baru terkait data penugasan, kinerja, atau panduan SIMONTU UNSADA.
+                    Obrolan baru dimulai.
                 </div>
             `;
             renderAiSuggestions(initialAiSuggestions);
@@ -976,7 +1013,7 @@
             input.disabled = true;
             btn.disabled = true;
 
-            const loadingBubble = appendAiBubble('Sedang menganalisis data...', false);
+            const loadingBubble = appendAiBubble('Memproses...', false);
 
             try {
                 const res = await fetch('{{ route('ai.chat') }}', {
@@ -995,7 +1032,7 @@
                 const data = await res.json();
                 loadingBubble.remove();
 
-                const replyText = data.reply || 'Maaf, permintaan belum dapat diproses saat ini.';
+                const replyText = data.reply || 'Permintaan belum dapat diproses.';
                 appendAiBubble(replyText, false);
 
                 aiConversationHistory.push({ role: 'user', text: msg });
@@ -1005,9 +1042,7 @@
                 }
 
                 if (badge) {
-                    badge.textContent = data.mode === 'gemini'
-                        ? 'Aktif dengan Gemini AI'
-                        : 'Mode Lokal Basis Data';
+                    badge.textContent = data.mode === 'gemini' ? 'Gemini AI' : 'Mode Lokal';
                 }
 
                 if (Array.isArray(data.suggestions) && data.suggestions.length > 0) {
@@ -1015,7 +1050,7 @@
                 }
             } catch (err) {
                 loadingBubble.remove();
-                appendAiBubble('Koneksi ke layanan asisten terganggu. Silakan coba kembali beberapa saat lagi.', false);
+                appendAiBubble('Koneksi terganggu. Silakan coba lagi.', false);
             } finally {
                 input.disabled = false;
                 btn.disabled = false;
@@ -1023,7 +1058,31 @@
             }
         }
 
-        // Inisialisasi status sidebar, ukuran tampilan, fullscreen, logo, jam WIB, dan rekomendasi pertanyaan
+        document.addEventListener('fullscreenchange', updateFullscreenButtonState);
+        document.addEventListener('click', (e) => {
+            const insideHeaderMenu = ['notifDropdownWrapper', 'displayMenuWrapper', 'profileMenuWrapper']
+                .some((id) => document.getElementById(id)?.contains(e.target));
+            if (!insideHeaderMenu) closeAllHeaderMenus();
+
+            const logoutModal = document.getElementById('logoutModal');
+            if (logoutModal && !logoutModal.classList.contains('hidden') && e.target === logoutModal) {
+                closeLogoutModal();
+            }
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeAllHeaderMenus();
+                closeLogoutModal();
+                toggleSidebar(false);
+            }
+        });
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 1024) {
+                document.getElementById('mobileOverlay')?.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+            }
+        });
+
         document.addEventListener('DOMContentLoaded', () => {
             if (localStorage.getItem('simontu_sidebar_collapsed') === '1' && window.innerWidth >= 1024) {
                 document.getElementById('appSidebar')?.classList.add('is-collapsed');
@@ -1044,6 +1103,10 @@
             updateLiveClockWib();
             setInterval(updateLiveClockWib, 1000);
             renderAiSuggestions(initialAiSuggestions);
+
+            document.querySelectorAll('.flash-auto').forEach((el) => {
+                setTimeout(() => dismissFlash(el), 5000);
+            });
         });
     </script>
 

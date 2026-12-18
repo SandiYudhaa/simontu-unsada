@@ -6,11 +6,11 @@
 @php
     $hariMap      = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
     $bulanMap     = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-    $tanggalIndo  = $hariMap[(int) date('w')] . ', ' . date('d') . ' ' . $bulanMap[(int) date('n')] . ' ' . date('Y');
+    $wibNow       = now('Asia/Jakarta');
+    $tanggalIndo  = $hariMap[(int) $wibNow->dayOfWeek] . ', ' . $wibNow->format('d') . ' ' . $bulanMap[(int) $wibNow->month] . ' ' . $wibNow->year;
     $incomingList = $incomingTasks ?? collect();
 @endphp
 
-{{-- Banner sambutan --}}
 <div class="hero-banner-grad rounded-2xl p-6 sm:p-7 text-white shadow-sm relative overflow-hidden">
     <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div class="space-y-1.5">
@@ -22,7 +22,7 @@
                 Selamat datang, {{ $user->nama }}
             </h2>
             <p class="text-[13px] text-blue-100/90">
-                Pantau progres pekerjaan dan ketepatan waktu tim secara ringkas hari ini.
+                Ringkasan progres pekerjaan dan ketepatan waktu tim.
             </p>
         </div>
 
@@ -43,7 +43,6 @@
     </div>
 </div>
 
-{{-- Panel pemberitahuan laporan masuk --}}
 @if(!$user->isStaff() && $incomingList->count() > 0)
 <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
     <div class="space-y-1">
@@ -64,8 +63,7 @@
 </div>
 @endif
 
-{{-- Empat kartu KPI --}}
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
     <a href="{{ route('tasks.index') }}" class="group bg-white rounded-2xl p-5 border border-slate-200/70 hover:border-blue-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition block">
         <div class="flex items-center justify-between">
             <span class="text-xs font-medium text-slate-500">Total Tugas</span>
@@ -122,12 +120,11 @@
     </a>
 </div>
 
-{{-- Tabel daftar penugasan terkini --}}
 <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden">
     <div class="px-6 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100">
         <div>
             <h3 class="text-[15px] font-bold text-slate-800">Daftar Penugasan Terkini</h3>
-            <p class="text-xs text-slate-400 mt-0.5">Klik baris penugasan untuk melihat detail keluhan &amp; bukti foto</p>
+            <p class="text-xs text-slate-400 mt-0.5">Pilih baris untuk melihat detail dan bukti foto</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -234,7 +231,6 @@
     </div>
 </div>
 
-{{-- Modal pratinjau detail penugasan + foto sebelum & sesudah --}}
 <div id="dashTaskDetailModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/55 backdrop-blur-[2px] p-4">
     <div class="bg-white w-full max-w-2xl max-h-[90vh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
         <div class="hero-banner-grad px-5 py-4 text-white flex items-center justify-between gap-3 shrink-0">
@@ -321,7 +317,7 @@
         if (url) {
             box.innerHTML = `<a href="${url}" target="_blank" rel="noopener" class="block group">
                 <img src="${url}" alt="Bukti foto" class="w-full h-40 object-cover rounded-lg border border-slate-200 group-hover:opacity-90 transition">
-                <span class="block text-[10px] text-blue-600 font-semibold mt-1.5 group-hover:underline">Klik gambar untuk perbesar &rarr;</span>
+                <span class="block text-[10px] text-blue-600 font-semibold mt-1.5 group-hover:underline">Perbesar gambar &rarr;</span>
             </a>`;
         } else {
             box.innerHTML = `<span class="text-slate-400 italic text-[11px]">${emptyText}</span>`;

@@ -1,0 +1,702 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\{Absensi, AbsensiSetting, Satker, User};
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class AbsensiController extends Controller
+{
+    private function ensureInternal(): void
+    {
+        abort_if(Auth::user()->isPelapor(), 403, 'Akses ditolak.');
+    }
+
+    private function syncAlpaOtomatis(string $bulan, AbsensiSetting $setting): void
+    {
+        if (!preg_match('/^\d{4}-\d{2}$/', $bulan)) {
+            return;
+        }
+
+        [$year, $month] = explode('-', $bulan);
+        $today = now('Asia/Jakarta')->startOfDay();
+
+        $monthStart = Carbon::create((int) $year, (int) $month, 1, 0, 0, 0, 'Asia/Jakarta')->startOfDay();
+        $monthEnd   = $monthStart->copy()->endOfMonth()->startOfDay();
+
+        if ($monthStart->greaterThanOrEqualTo($today)) {
+            return;
+        }
+
+        $lastCheckDate = $monthEnd->lessThan($today)
+            ? $monthEnd
+            : $today->copy()->subDay();
+
+        $workingDays = $setting->workingDaysArray();
+        if (empty($workingDays)) {
+            return;
+        }
+
+        $internalUsers = User::where('status', 'Aktif')
+            ->whereDoesntHave('roleUser.role', fn ($r) => $r->where('nama_role', 'Pelapor'))
+            ->get(['id', 'created_at']);
+
+        if ($internalUsers->isEmpty()) {
+            return;
+        }
+
+        $candidateDates = [];
+        for ($d = $monthStart->copy(); $d->lessThanOrEqualTo($lastCheckDate); $d->addDay()) {
+            if (in_array($d->dayOfWeekIso, $workingDays, true)) {
+                $candidateDates[] = $d->toDateString();
+            }
+        }
+
+        if (empty($candidateDates)) {
+            return;
+        }
+
+        $existingKeys = Absensi::whereIn('user_id', $internalUsers->pluck('id'))
+            ->whereIn('tanggal', $candidateDates)
+            ->get(['user_id', 'tanggal'])
+            ->map(fn ($a) => $a->user_id . '|' . $a->tanggal->toDateString())
+            ->flip();
+
+        $toInsert  = [];
+        $timestamp = now();
+
+        foreach ($internalUsers as $u) {
+            $userStart = $u->created_at
+                ? $u->created_at->copy()->timezone('Asia/Jakarta')->startOfDay()->toDateString()
+                : $lastCheckDate->toDateString();
+
+            foreach ($candidateDates as $dateStr) {
+                if ($dateStr < $userStart) {
+                    continue;
+                }
+                if (!$existingKeys->has($u->id . '|' . $dateStr)) {
+                    $toInsert[] = [
+                        'user_id'    => $u->id,
+                        'tanggal'    => $dateStr,
+                        'jam_masuk'  => null,
+                        'jam_pulang' => null,
+                        'status'     => 'Alpa',
+                        'keterangan' => 'Tidak hadir tanpa keterangan',
+                        'foto_bukti' => null,
+                        'created_at' => $timestamp,
+                        'updated_at' => $timestamp,
+                    ];
+                }
+            }
+        }
+
+        if (!empty($toInsert)) {
+            Absensi::insertOrIgnore($toInsert);
+        }
+    }
+
+    private function getScopedEmployees($authUser, string $satkerFilter = '', string $search = '')
+    {
+        $query = User::with(['karyawan', 'roleUser.role', 'roleUser.satker'])
+            ->where('status', 'Aktif')
+            ->whereDoesntHave('roleUser.role', fn ($r) => $r->where('nama_role', 'Pelapor'))
+            ->orderBy('nama');
+
+        if ($authUser->isAdmin()) {
+            if ($satkerFilter !== '') {
+                $query->whereHas('roleUser', fn ($q) => $q->where('satker_id', (int) $satkerFilter));
+            }
+        } elseif ($authUser->isKepala()) {
+            $mySatkerId = $authUser->roleUser?->satker_id;
+            if ($mySatkerId) {
+                $query->whereHas('roleUser', fn ($q) => $q->where('satker_id', $mySatkerId));
+            } else {
+                $query->where('id', $authUser->id);
+            }
+        } else {
+            $query->where('id', $authUser->id);
+        }
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('nama', 'like', '%' . $search . '%')
+                  ->orWhere('uname', 'like', '%' . $search . '%')
+                  ->orWhereHas('karyawan', function ($k) use ($search) {
+                      $k->where('nip', 'like', '%' . $search . '%')
+                        ->orWhere('jabatan', 'like', '%' . $search . '%');
+                  });
+            });
+        }
+
+        return $query->get();
+    }
+
+    public function index(Request $request)
+    {
+        $this->ensureInternal();
+
+        $user         = Auth::user()->load(['karyawan', 'roleUser.role', 'roleUser.satker']);
+        $canViewRecap = $user->isAdmin() || $user->isKepala();
+        $setting      = AbsensiSetting::current();
+        $now          = now('Asia/Jakarta');
+        $today        = $now->toDateString();
+
+        $tab = (string) $request->input('tab', 'saya');
+        if (!$canViewRecap || !in_array($tab, ['saya', 'rekap'], true)) {
+            $tab = 'saya';
+        }
+
+        $rawMode = (string) $request->input('mode', 'harian');
+        $mode = match ($rawMode) {
+            'tanggal', 'harian'   => 'harian',
+            'karyawan', 'bulanan' => 'bulanan',
+            'tahunan'             => 'tahunan',
+            default               => 'harian',
+        };
+
+        $fromMode = (string) $request->input('from', $mode);
+        if (!in_array($fromMode, ['harian', 'bulanan', 'tahunan'], true)) {
+            $fromMode = $mode;
+        }
+
+        $bulan = (string) $request->input('bulan', $now->format('Y-m'));
+        if (!preg_match('/^\d{4}-\d{2}$/', $bulan)) {
+            $bulan = $now->format('Y-m');
+        }
+
+        $tanggal = (string) $request->input('tanggal', $today);
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)) {
+            $tanggal = $today;
+        }
+
+        $tahun = (int) $request->input('tahun', $now->year);
+        if ($tahun < 2000 || $tahun > 2100) {
+            $tahun = $now->year;
+        }
+
+        $detailBulan = (string) $request->input('detail_bulan', '');
+        if ($detailBulan !== '' && !preg_match('/^(0[1-9]|1[0-2])$/', $detailBulan)) {
+            $detailBulan = '';
+        }
+
+        $this->syncAlpaOtomatis($bulan, $setting);
+        if ($tab === 'rekap' && $mode === 'harian') {
+            $this->syncAlpaOtomatis(substr($tanggal, 0, 7), $setting);
+        } elseif ($tab === 'rekap' && $mode === 'tahunan' && $tahun <= $now->year) {
+            $maxM = ($tahun === $now->year) ? $now->month : 12;
+            for ($m = 1; $m <= $maxM; $m++) {
+                $this->syncAlpaOtomatis(sprintf('%04d-%02d', $tahun, $m), $setting);
+            }
+        }
+
+        $statusFilter = (string) $request->input('status', '');
+        $satkerFilter = $user->isAdmin() ? (string) $request->input('satker_id', '') : '';
+        $search       = trim((string) $request->input('q', ''));
+        $detailUserId = (int) $request->input('detail_user_id', 0);
+
+        $todayAbsensi = Absensi::where('user_id', $user->id)
+            ->whereDate('tanggal', $today)
+            ->first();
+
+        $isEarlyCheckout = $now->format('H:i') < $setting->jam_pulang;
+
+        [$myYear, $myMonth] = explode('-', $bulan);
+        $myBaseQuery = Absensi::where('user_id', $user->id)
+            ->whereYear('tanggal', (int) $myYear)
+            ->whereMonth('tanggal', (int) $myMonth);
+
+        $mySummaryRows = (clone $myBaseQuery)->select('status')->get();
+        $myRekap = [
+            'hadir'     => $mySummaryRows->where('status', 'Hadir')->count(),
+            'terlambat' => $mySummaryRows->where('status', 'Terlambat')->count(),
+            'izin'      => $mySummaryRows->where('status', 'Izin')->count(),
+            'sakit'     => $mySummaryRows->where('status', 'Sakit')->count(),
+            'alpa'      => $mySummaryRows->where('status', 'Alpa')->count(),
+        ];
+
+        $myAbsensiQuery = clone $myBaseQuery;
+        if ($tab === 'saya' && $statusFilter !== '' && in_array($statusFilter, ['Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa'], true)) {
+            $myAbsensiQuery->where('status', $statusFilter);
+        }
+        $myAbsensis = $myAbsensiQuery->orderByDesc('tanggal')->orderByDesc('jam_masuk')->get();
+
+        $satkers           = $user->isAdmin() ? Satker::orderBy('nama_satker')->get() : collect();
+        $dailyRows         = collect();
+        $dailySummary      = ['hadir' => 0, 'terlambat' => 0, 'izin' => 0, 'sakit' => 0, 'alpa' => 0, 'belum_absen' => 0];
+        $employeeSummaries = collect();
+        $selectedUser      = null;
+        $detailAbsensis    = collect();
+        $detailRekap       = ['hadir' => 0, 'terlambat' => 0, 'izin' => 0, 'sakit' => 0, 'alpa' => 0];
+
+        $selectedDateCarbon = Carbon::createFromFormat('Y-m-d', $tanggal, 'Asia/Jakarta');
+        $prevDate           = $selectedDateCarbon->copy()->subDay()->toDateString();
+        $nextDate           = $selectedDateCarbon->copy()->addDay()->toDateString();
+        $isSelectedWorkday  = in_array($selectedDateCarbon->dayOfWeekIso, $setting->workingDaysArray(), true);
+
+        if ($canViewRecap && $tab === 'rekap') {
+            $scopedEmployees = $this->getScopedEmployees($user, $satkerFilter, $search);
+            $scopedIds       = $scopedEmployees->pluck('id');
+
+            if ($detailUserId > 0) {
+                $allAllowed   = $this->getScopedEmployees($user, '', '');
+                $selectedUser = $allAllowed->firstWhere('id', $detailUserId);
+
+                if ($selectedUser) {
+                    $detailBase = Absensi::where('user_id', $selectedUser->id);
+
+                    if ($mode === 'tahunan') {
+                        $detailBase->whereYear('tanggal', $tahun);
+                        if ($detailBulan !== '') {
+                            $detailBase->whereMonth('tanggal', (int) $detailBulan);
+                        }
+                    } else {
+                        $targetMonth = $mode === 'harian' ? substr($tanggal, 0, 7) : $bulan;
+                        [$dy, $dm]   = explode('-', $targetMonth);
+                        $detailBase->whereYear('tanggal', (int) $dy)->whereMonth('tanggal', (int) $dm);
+                    }
+
+                    $dSum = (clone $detailBase)->select('status')->get();
+                    $detailRekap = [
+                        'hadir'     => $dSum->where('status', 'Hadir')->count(),
+                        'terlambat' => $dSum->where('status', 'Terlambat')->count(),
+                        'izin'      => $dSum->where('status', 'Izin')->count(),
+                        'sakit'     => $dSum->where('status', 'Sakit')->count(),
+                        'alpa'      => $dSum->where('status', 'Alpa')->count(),
+                    ];
+
+                    if ($statusFilter !== '' && in_array($statusFilter, ['Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa'], true)) {
+                        $detailBase->where('status', $statusFilter);
+                    }
+                    $detailAbsensis = $detailBase->orderByDesc('tanggal')->orderByDesc('jam_masuk')->get();
+                }
+            } elseif ($mode === 'harian') {
+                $dateRecords = Absensi::whereIn('user_id', $scopedIds)
+                    ->whereDate('tanggal', $tanggal)
+                    ->get()
+                    ->keyBy('user_id');
+
+                $allDailyRows = $scopedEmployees->map(function ($emp) use ($dateRecords, $tanggal, $today, $isSelectedWorkday) {
+                    $rec = $dateRecords->get($emp->id);
+                    if ($rec) {
+                        $effStatus = $rec->status;
+                    } elseif ($tanggal > $today) {
+                        $effStatus = $isSelectedWorkday ? 'Belum Berjalan' : 'Hari Libur';
+                    } elseif ($tanggal === $today) {
+                        $effStatus = $isSelectedWorkday ? 'Belum Absen' : 'Hari Libur';
+                    } else {
+                        $effStatus = $isSelectedWorkday ? 'Belum Tercatat' : 'Hari Libur';
+                    }
+
+                    return (object) [
+                        'user'             => $emp,
+                        'absensi'          => $rec,
+                        'effective_status' => $effStatus,
+                    ];
+                });
+
+                $dailySummary = [
+                    'hadir'       => $allDailyRows->where('effective_status', 'Hadir')->count(),
+                    'terlambat'   => $allDailyRows->where('effective_status', 'Terlambat')->count(),
+                    'izin'        => $allDailyRows->where('effective_status', 'Izin')->count(),
+                    'sakit'       => $allDailyRows->where('effective_status', 'Sakit')->count(),
+                    'alpa'        => $allDailyRows->where('effective_status', 'Alpa')->count(),
+                    'belum_absen' => $allDailyRows->whereIn('effective_status', ['Belum Absen', 'Belum Tercatat', 'Belum Berjalan'])->count(),
+                ];
+
+                $dailyRows = $statusFilter !== ''
+                    ? $allDailyRows->filter(function ($r) use ($statusFilter) {
+                        if ($statusFilter === 'Belum Absen') {
+                            return in_array($r->effective_status, ['Belum Absen', 'Belum Tercatat', 'Belum Berjalan'], true);
+                        }
+                        return $r->effective_status === $statusFilter;
+                    })->values()
+                    : $allDailyRows;
+            } elseif ($mode === 'bulanan') {
+                [$rYear, $rMonth] = explode('-', $bulan);
+                $records = Absensi::whereIn('user_id', $scopedIds)
+                    ->whereYear('tanggal', (int) $rYear)
+                    ->whereMonth('tanggal', (int) $rMonth)
+                    ->get()
+                    ->groupBy('user_id');
+
+                $employeeSummaries = $scopedEmployees->map(function ($emp) use ($records) {
+                    $rows = $records->get($emp->id, collect());
+                    $hadir = $rows->where('status', 'Hadir')->count();
+                    $telat = $rows->where('status', 'Terlambat')->count();
+                    $total = $rows->count();
+                    return (object) [
+                        'user'      => $emp,
+                        'hadir'     => $hadir,
+                        'terlambat' => $telat,
+                        'izin'      => $rows->where('status', 'Izin')->count(),
+                        'sakit'     => $rows->where('status', 'Sakit')->count(),
+                        'alpa'      => $rows->where('status', 'Alpa')->count(),
+                        'persen'    => $total > 0 ? round((($hadir + $telat) / $total) * 100) : 0,
+                    ];
+                });
+            } else {
+                $records = Absensi::whereIn('user_id', $scopedIds)
+                    ->whereYear('tanggal', $tahun)
+                    ->get()
+                    ->groupBy('user_id');
+
+                $employeeSummaries = $scopedEmployees->map(function ($emp) use ($records) {
+                    $rows = $records->get($emp->id, collect());
+                    $hadir = $rows->where('status', 'Hadir')->count();
+                    $telat = $rows->where('status', 'Terlambat')->count();
+                    $total = $rows->count();
+                    return (object) [
+                        'user'      => $emp,
+                        'hadir'     => $hadir,
+                        'terlambat' => $telat,
+                        'izin'      => $rows->where('status', 'Izin')->count(),
+                        'sakit'     => $rows->where('status', 'Sakit')->count(),
+                        'alpa'      => $rows->where('status', 'Alpa')->count(),
+                        'persen'    => $total > 0 ? round((($hadir + $telat) / $total) * 100) : 0,
+                    ];
+                });
+            }
+        }
+
+        return view('absensi.index', compact(
+            'user',
+            'canViewRecap',
+            'setting',
+            'tab',
+            'mode',
+            'fromMode',
+            'bulan',
+            'tanggal',
+            'tahun',
+            'detailBulan',
+            'today',
+            'prevDate',
+            'nextDate',
+            'statusFilter',
+            'satkerFilter',
+            'search',
+            'todayAbsensi',
+            'isEarlyCheckout',
+            'myRekap',
+            'myAbsensis',
+            'satkers',
+            'dailyRows',
+            'dailySummary',
+            'employeeSummaries',
+            'selectedUser',
+            'detailAbsensis',
+            'detailRekap'
+        ));
+    }
+
+    public function checkIn(Request $request)
+    {
+        $this->ensureInternal();
+
+        $data = $request->validate([
+            'keterangan' => 'nullable|string|max:500',
+            'foto_bukti' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ]);
+
+        $setting = AbsensiSetting::current();
+        $now     = now('Asia/Jakarta');
+        $today   = $now->toDateString();
+
+        if (Absensi::where('user_id', Auth::id())->whereDate('tanggal', $today)->exists()) {
+            return back()->with('error', 'Absensi hari ini sudah tercatat.');
+        }
+
+        [$hMasuk, $mMasuk] = array_map('intval', explode(':', $setting->jam_masuk));
+        $jadwalMasuk    = $now->copy()->setTime($hMasuk, $mMasuk, 0);
+        $batasToleransi = $jadwalMasuk->copy()->addMinutes((int) $setting->toleransi_menit)->setSecond(59);
+
+        $catatanUser = trim((string) ($data['keterangan'] ?? ''));
+
+        if ($now->lessThanOrEqualTo($batasToleransi)) {
+            $status     = 'Hadir';
+            $keterangan = $catatanUser;
+            if ($now->greaterThan($jadwalMasuk) && (int) $setting->toleransi_menit > 0) {
+                $tolNote    = 'Dalam batas toleransi';
+                $keterangan = $keterangan !== '' ? "{$keterangan} ({$tolNote})" : $tolNote;
+            }
+        } else {
+            $status      = 'Terlambat';
+            $lateMinutes = max(1, (int) $jadwalMasuk->diffInMinutes($now));
+            $jamTelat    = intdiv($lateMinutes, 60);
+            $menitTelat  = $lateMinutes % 60;
+            $durasiTelat = $jamTelat > 0
+                ? ($menitTelat > 0 ? "{$jamTelat} jam {$menitTelat} menit" : "{$jamTelat} jam")
+                : "{$menitTelat} menit";
+            $lateNote    = "Terlambat {$durasiTelat}";
+            $keterangan  = $catatanUser !== '' ? "{$lateNote} — {$catatanUser}" : $lateNote;
+        }
+
+        $fotoPath = $request->hasFile('foto_bukti')
+            ? $request->file('foto_bukti')->store('absensi/bukti', 'public')
+            : null;
+
+        Absensi::create([
+            'user_id'    => Auth::id(),
+            'tanggal'    => $today,
+            'jam_masuk'  => $now->format('H:i:s'),
+            'status'     => $status,
+            'keterangan' => $keterangan !== '' ? $keterangan : null,
+            'foto_bukti' => $fotoPath,
+        ]);
+
+        return redirect()->route('absensi.index', ['tab' => 'saya'])
+            ->with('success', "Absen masuk tercatat pukul {$now->format('H:i')} WIB ({$status}).");
+    }
+
+    public function checkOut(Request $request)
+    {
+        $this->ensureInternal();
+
+        $data = $request->validate([
+            'catatan_pulang' => 'nullable|string|max:300',
+        ]);
+
+        $setting = AbsensiSetting::current();
+        $now     = now('Asia/Jakarta');
+        $today   = $now->toDateString();
+
+        $absensi = Absensi::where('user_id', Auth::id())
+            ->whereDate('tanggal', $today)
+            ->first();
+
+        if (!$absensi) {
+            return back()->with('error', 'Anda belum melakukan absen masuk hari ini.');
+        }
+
+        if (!in_array($absensi->status, ['Hadir', 'Terlambat'], true)) {
+            return back()->with('error', 'Status hari ini adalah ' . $absensi->status . '.');
+        }
+
+        if ($absensi->jam_pulang) {
+            return back()->with('error', 'Absen pulang hari ini sudah tercatat.');
+        }
+
+        $keterangan    = trim((string) ($absensi->keterangan ?? ''));
+        $catatanPulang = trim((string) ($data['catatan_pulang'] ?? ''));
+
+        if ($now->format('H:i') < $setting->jam_pulang) {
+            $earlyNote = "Pulang lebih awal sebelum {$setting->jam_pulang} WIB";
+            if ($catatanPulang !== '') {
+                $earlyNote .= " ({$catatanPulang})";
+            }
+            $keterangan = $keterangan !== '' ? "{$keterangan} | {$earlyNote}" : $earlyNote;
+        } elseif ($catatanPulang !== '') {
+            $keterangan = $keterangan !== '' ? "{$keterangan} | Pulang: {$catatanPulang}" : "Pulang: {$catatanPulang}";
+        }
+
+        $absensi->update([
+            'jam_pulang' => $now->format('H:i:s'),
+            'keterangan' => $keterangan !== '' ? $keterangan : null,
+        ]);
+
+        return redirect()->route('absensi.index', ['tab' => 'saya'])
+            ->with('success', "Absen pulang tercatat pukul {$now->format('H:i')} WIB.");
+    }
+
+    public function submitIzin(Request $request)
+    {
+        $this->ensureInternal();
+
+        $data = $request->validate([
+            'status'     => 'required|in:Izin,Sakit',
+            'keterangan' => 'required|string|max:500',
+            'foto_bukti' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ]);
+
+        $now   = now('Asia/Jakarta');
+        $today = $now->toDateString();
+
+        if (Absensi::where('user_id', Auth::id())->whereDate('tanggal', $today)->exists()) {
+            return back()->with('error', 'Absensi hari ini sudah tercatat.');
+        }
+
+        $fotoPath = $request->hasFile('foto_bukti')
+            ? $request->file('foto_bukti')->store('absensi/bukti', 'public')
+            : null;
+
+        Absensi::create([
+            'user_id'    => Auth::id(),
+            'tanggal'    => $today,
+            'jam_masuk'  => null,
+            'jam_pulang' => null,
+            'status'     => $data['status'],
+            'keterangan' => $data['keterangan'],
+            'foto_bukti' => $fotoPath,
+        ]);
+
+        return redirect()->route('absensi.index', ['tab' => 'saya'])
+            ->with('success', "Pengajuan {$data['status']} berhasil disimpan.");
+    }
+
+    public function updateSettings(Request $request)
+    {
+        abort_unless(Auth::user()->isAdmin(), 403);
+
+        $data = $request->validate([
+            'jam_masuk'       => 'required|date_format:H:i',
+            'toleransi_menit' => 'required|integer|min:0|max:180',
+            'jam_pulang'      => 'required|date_format:H:i',
+            'hari_kerja'      => 'required|array|min:1',
+            'hari_kerja.*'    => 'in:1,2,3,4,5,6,7',
+        ]);
+
+        $setting = AbsensiSetting::current();
+        $setting->update([
+            'jam_masuk'       => $data['jam_masuk'],
+            'toleransi_menit' => (int) $data['toleransi_menit'],
+            'jam_pulang'      => $data['jam_pulang'],
+            'hari_kerja'      => collect($data['hari_kerja'])->map(fn ($d) => (int) $d)->unique()->sort()->implode(','),
+        ]);
+
+        return back()->with('success', "Jadwal kerja diperbarui ({$setting->jam_masuk} – {$setting->jam_pulang} WIB).");
+    }
+
+    public function adjust(Request $request, Absensi $absensi)
+    {
+        abort_unless(Auth::user()->isAdmin(), 403);
+
+        $data = $request->validate([
+            'status'     => 'required|in:Hadir,Terlambat,Izin,Sakit,Alpa',
+            'jam_masuk'  => 'nullable|date_format:H:i',
+            'jam_pulang' => 'nullable|date_format:H:i',
+            'keterangan' => 'nullable|string|max:500',
+        ]);
+
+        $isPresentStatus = in_array($data['status'], ['Hadir', 'Terlambat'], true);
+        $keterangan      = trim((string) ($data['keterangan'] ?? ''));
+
+        $staleNotes = [
+            'Tidak hadir tanpa keterangan',
+            'Tidak hadir tanpa keterangan (otomatis oleh sistem)',
+        ];
+        if ($data['status'] !== 'Alpa' && (in_array($keterangan, $staleNotes, true) || $keterangan === '')) {
+            $keterangan = 'Disesuaikan oleh Admin';
+        }
+
+        $absensi->update([
+            'status'     => $data['status'],
+            'jam_masuk'  => $isPresentStatus && !empty($data['jam_masuk']) ? $data['jam_masuk'] . ':00' : null,
+            'jam_pulang' => $isPresentStatus && !empty($data['jam_pulang']) ? $data['jam_pulang'] . ':00' : null,
+            'keterangan' => $keterangan !== '' ? $keterangan : null,
+        ]);
+
+        return back()->with('success', 'Data absensi berhasil diperbarui.');
+    }
+
+    public function exportCsv(Request $request)
+    {
+        $this->ensureInternal();
+
+        $user         = Auth::user()->load('roleUser');
+        $canViewRecap = $user->isAdmin() || $user->isKepala();
+        $now          = now('Asia/Jakarta');
+        $today        = $now->toDateString();
+
+        $tab = (string) $request->input('tab', 'saya');
+        if (!$canViewRecap || !in_array($tab, ['saya', 'rekap'], true)) {
+            $tab = 'saya';
+        }
+
+        $rawMode      = (string) $request->input('mode', 'harian');
+        $mode         = match ($rawMode) {
+            'tanggal', 'harian'   => 'harian',
+            'karyawan', 'bulanan' => 'bulanan',
+            'tahunan'             => 'tahunan',
+            default               => 'harian',
+        };
+        $bulan        = (string) $request->input('bulan', $now->format('Y-m'));
+        $tanggal      = (string) $request->input('tanggal', $today);
+        $tahun        = (int) $request->input('tahun', $now->year);
+        $statusFilter = (string) $request->input('status', '');
+        $satkerFilter = $user->isAdmin() ? (string) $request->input('satker_id', '') : '';
+        $search       = trim((string) $request->input('q', ''));
+        $detailUserId = (int) $request->input('detail_user_id', 0);
+
+        if (!preg_match('/^\d{4}-\d{2}$/', $bulan)) {
+            $bulan = $now->format('Y-m');
+        }
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)) {
+            $tanggal = $today;
+        }
+
+        if ($tab === 'saya') {
+            [$y, $m] = explode('-', $bulan);
+            $q = Absensi::with(['user.karyawan', 'user.roleUser.satker'])
+                ->where('user_id', $user->id)
+                ->whereYear('tanggal', (int) $y)
+                ->whereMonth('tanggal', (int) $m);
+            if ($statusFilter !== '' && in_array($statusFilter, ['Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa'], true)) {
+                $q->where('status', $statusFilter);
+            }
+            $rows     = $q->orderBy('tanggal')->get();
+            $filename = "absensi-saya-{$bulan}.csv";
+        } else {
+            $scopedIds = $this->getScopedEmployees($user, $satkerFilter, $search)->pluck('id');
+            $q = Absensi::with(['user.karyawan', 'user.roleUser.satker'])
+                ->whereIn('user_id', $scopedIds);
+
+            if ($mode === 'harian' && $detailUserId === 0) {
+                $q->whereDate('tanggal', $tanggal);
+                $filename = "rekap-absensi-{$tanggal}.csv";
+            } elseif ($mode === 'tahunan') {
+                $q->whereYear('tanggal', $tahun);
+                if ($detailUserId > 0 && $scopedIds->contains($detailUserId)) {
+                    $q->where('user_id', $detailUserId);
+                    $filename = "rekap-absensi-{$detailUserId}-{$tahun}.csv";
+                } else {
+                    $filename = "rekap-absensi-tahunan-{$tahun}.csv";
+                }
+            } else {
+                $targetM = $mode === 'harian' ? substr($tanggal, 0, 7) : $bulan;
+                [$y, $m] = explode('-', $targetM);
+                $q->whereYear('tanggal', (int) $y)->whereMonth('tanggal', (int) $m);
+                if ($detailUserId > 0 && $scopedIds->contains($detailUserId)) {
+                    $q->where('user_id', $detailUserId);
+                    $filename = "rekap-absensi-{$detailUserId}-{$targetM}.csv";
+                } else {
+                    $filename = "rekap-absensi-{$targetM}.csv";
+                }
+            }
+
+            if ($statusFilter !== '' && in_array($statusFilter, ['Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa'], true)) {
+                $q->where('status', $statusFilter);
+            }
+            $rows = $q->orderBy('tanggal')->orderBy('user_id')->get();
+        }
+
+        return response()->streamDownload(function () use ($rows) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+
+            fputcsv($out, [
+                'Tanggal', 'NIP', 'Nama Karyawan', 'Unit / Satker', 'Jabatan',
+                'Jam Masuk', 'Jam Pulang', 'Durasi Kerja', 'Status', 'Keterangan',
+            ]);
+
+            foreach ($rows as $row) {
+                $isPresent = in_array($row->status, ['Hadir', 'Terlambat'], true);
+                fputcsv($out, [
+                    $row->tanggal ? $row->tanggal->format('Y-m-d') : '',
+                    $row->user?->karyawan?->nip ?: 'Belum diisi',
+                    $row->user?->nama ?: '',
+                    $row->user?->roleUser?->satker?->nama_satker ?: 'Belum diatur',
+                    $row->user?->karyawan?->jabatan ?: 'Staf Unit Kerja',
+                    $row->jam_masuk ? substr($row->jam_masuk, 0, 5) : ($isPresent ? 'Belum tercatat' : 'Tidak hadir'),
+                    $row->jam_pulang ? substr($row->jam_pulang, 0, 5) : ($isPresent ? 'Belum pulang' : 'Tidak hadir'),
+                    $row->jam_masuk && $row->jam_pulang ? $row->durasi_kerja : ($isPresent ? 'Menunggu pulang' : 'Tidak hadir'),
+                    $row->status,
+                    $row->keterangan ?: 'Tidak ada catatan',
+                ]);
+            }
+
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+}

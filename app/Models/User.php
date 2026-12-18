@@ -27,6 +27,16 @@ class User extends Authenticatable
         return $this->hasMany(Task::class, 'pic_user_id');
     }
 
+    public function reportedTasks()
+    {
+        return $this->hasMany(Task::class, 'pelapor_user_id');
+    }
+
+    public function absensis()
+    {
+        return $this->hasMany(Absensi::class);
+    }
+
     public function getRoleNameAttribute(): string
     {
         return $this->roleUser?->role?->nama_role ?? 'Staff';
@@ -39,12 +49,12 @@ class User extends Authenticatable
 
     public function getSatkerNameAttribute(): string
     {
-        return $this->roleUser?->satker?->nama_satker ?? 'UPT IJK';
+        return $this->roleUser?->satker?->nama_satker ?? 'Unit belum diatur';
     }
 
     public function getSatkerKodeAttribute(): string
     {
-        return $this->roleUser?->satker?->kode_satker ?? 'UPT IJK';
+        return $this->roleUser?->satker?->kode_satker ?? 'Unit belum diatur';
     }
 
     public function isAdmin(): bool

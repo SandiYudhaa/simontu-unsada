@@ -18,6 +18,7 @@ class Task extends Model
         'deadline'       => 'date',
         'completed_date' => 'date',
         'dibaca_at'      => 'datetime',
+        'progres'        => 'integer',
     ];
 
     protected $appends = ['foto_keluhan_url', 'foto_selesai_url'];
@@ -51,7 +52,7 @@ class Task extends Model
     {
         return static::whereIn('status', ['Pending', 'In Progress'])
             ->whereNotNull('deadline')
-            ->whereDate('deadline', '<', now()->toDateString())
+            ->whereDate('deadline', '<', now('Asia/Jakarta')->toDateString())
             ->update(['status' => 'Terlambat']);
     }
 }

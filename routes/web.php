@@ -1,55 +1,71 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\{Auth, Route};
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PelaporController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\ManagementUserController;
 use App\Http\Controllers\AiAssistantController;
+use App\Http\Controllers\AbsensiController;
 
-Route::get('/', fn () => redirect()->route('login'));
+Route::get('/', function () {
+    if (Auth::check()) {
+        return redirect()->route(Auth::user()->isPelapor() ? 'pelapor.index' : 'dashboard');
+    }
+
+    return redirect()->route('login');
+});
 
 Route::middleware('guest')->group(function () {
-    Route::get('/login',              [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login',             [AuthController::class, 'login'])->name('login.post');
-    Route::get('/register',           [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register',          [AuthController::class, 'register'])->name('register.post');
-    Route::get('/verify-otp',         [AuthController::class, 'showVerifyOtp'])->name('otp.form');
-    Route::post('/verify-otp',        [AuthController::class, 'verifyOtp'])->name('otp.verify');
-    Route::post('/verify-otp/resend', [AuthController::class, 'resendOtp'])->name('otp.resend');
-    Route::get('/forgot-password',    [AuthController::class, 'showForgot'])->name('password.request');
-    Route::post('/forgot-password',   [AuthController::class, 'resetPassword'])->name('password.reset.post');
+    Route::get('/login',                   [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login',                  [AuthController::class, 'login'])->name('login.post');
+    Route::get('/register',                [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register',               [AuthController::class, 'register'])->name('register.post');
+    Route::get('/verify-otp',              [AuthController::class, 'showVerifyOtp'])->name('otp.form');
+    Route::post('/verify-otp',             [AuthController::class, 'verifyOtp'])->name('otp.verify');
+    Route::post('/verify-otp/resend',      [AuthController::class, 'resendOtp'])->name('otp.resend');
+    Route::get('/forgot-password',         [AuthController::class, 'showForgot'])->name('password.request');
+    Route::post('/forgot-password/otp',    [AuthController::class, 'sendForgotOtp'])->name('password.otp.send');
+    Route::post('/forgot-password/resend', [AuthController::class, 'resendForgotOtp'])->name('password.otp.resend');
+    Route::post('/forgot-password/cancel', [AuthController::class, 'cancelForgotOtp'])->name('password.otp.cancel');
+    Route::post('/forgot-password',        [AuthController::class, 'resetPassword'])->name('password.reset.post');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
 Route::middleware('auth')->group(function () {
-    // Profil (semua peran)
     Route::get('/profile',          [DashboardController::class, 'profile'])->name('profile.index');
     Route::put('/profile',          [DashboardController::class, 'updateProfile'])->name('profile.update');
     Route::put('/profile/password', [DashboardController::class, 'updatePassword'])->name('profile.password');
-    
-    // Notifikasi Laporan Masuk (Tandai Dibaca / Belum Dibaca)
+
     Route::patch('/notifications/{task}/toggle-read', [TaskController::class, 'toggleNotificationRead'])->name('notifications.toggle');
     Route::post('/notifications/mark-all-read',       [TaskController::class, 'markAllNotificationsRead'])->name('notifications.readAll');
 
-    // Asisten AI SIMONTU (semua peran terautentikasi)
     Route::post('/ai-assistant', [AiAssistantController::class, 'chat'])->name('ai.chat');
 
-    // Portal Pelapor Eksternal
     Route::middleware('role:Pelapor')->prefix('pelapor')->name('pelapor.')->group(function () {
         Route::get('/',  [PelaporController::class, 'index'])->name('index');
         Route::post('/', [PelaporController::class, 'store'])->name('store');
     });
 
-    // Portal Internal (Admin, Kepala, Staff)
     Route::middleware('role:Admin,Kepala,Staff')->group(function () {
         Route::get('/dashboard',              [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/monitoring',             [DashboardController::class, 'monitoring'])->name('monitoring.index');
         Route::get('/tasks',                  [TaskController::class, 'index'])->name('tasks.index');
         Route::patch('/tasks/{task}/progres', [TaskController::class, 'updateProgress'])->name('tasks.progress');
         Route::get('/tasks/export-csv',       [TaskController::class, 'exportCsv'])->name('tasks.export');
+
+        Route::get('/absensi',                [AbsensiController::class, 'index'])->name('absensi.index');
+        Route::post('/absensi/check-in',      [AbsensiController::class, 'checkIn'])->name('absensi.checkin');
+        Route::post('/absensi/check-out',     [AbsensiController::class, 'checkOut'])->name('absensi.checkout');
+        Route::post('/absensi/izin',          [AbsensiController::class, 'submitIzin'])->name('absensi.izin');
+        Route::get('/absensi/export-csv',     [AbsensiController::class, 'exportCsv'])->name('absensi.export');
+
+        Route::middleware('role:Admin')->group(function () {
+            Route::put('/absensi/settings',   [AbsensiController::class, 'updateSettings'])->name('absensi.settings.update');
+            Route::put('/absensi/{absensi}',  [AbsensiController::class, 'adjust'])->name('absensi.adjust');
+        });
     });
 
     Route::middleware('role:Admin,Kepala')->group(function () {
@@ -64,6 +80,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/users',                   [ManagementUserController::class, 'storeUser'])->name('users.store');
         Route::put('/users/{user}',             [ManagementUserController::class, 'updateUser'])->name('users.update');
         Route::delete('/users/{user}',          [ManagementUserController::class, 'destroyUser'])->name('users.destroy');
+        Route::put('/karyawan/{karyawan}',      [ManagementUserController::class, 'updateKaryawan'])->name('karyawan.update');
 
         Route::get('/roles',                    [ManagementUserController::class, 'roles'])->name('roles');
         Route::post('/roles',                   [ManagementUserController::class, 'storeRole'])->name('roles.store');
