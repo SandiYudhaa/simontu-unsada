@@ -45,8 +45,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/ai-assistant', [AiAssistantController::class, 'chat'])->name('ai.chat');
 
     Route::middleware('role:Pelapor')->prefix('pelapor')->name('pelapor.')->group(function () {
-        Route::get('/',  [PelaporController::class, 'index'])->name('index');
-        Route::post('/', [PelaporController::class, 'store'])->name('store');
+        Route::get('/',              [PelaporController::class, 'index'])->name('index');
+        Route::post('/',             [PelaporController::class, 'store'])->name('store');
+        Route::post('/{task}/foto',  [PelaporController::class, 'updateFoto'])->name('foto.update');
     });
 
     Route::middleware('role:Admin,Kepala,Staff')->group(function () {

@@ -76,29 +76,96 @@
             </div>
 
             <div class="md:col-span-2">
-                <label class="block font-semibold text-slate-700 mb-1.5">Uraian Detail Keluhan (Min. 15 karakter) *</label>
-                <textarea name="deskripsi" rows="3" required minlength="15" placeholder="Jelaskan kronologi kendala, perangkat/fasilitas yang bermasalah, dan dampaknya secara jelas..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">{{ old('deskripsi') }}</textarea>
+                <label class="block font-semibold text-slate-700 mb-1.5">Uraian Detail Keluhan *</label>
+                <textarea name="deskripsi" rows="3" required placeholder="Jelaskan kronologi kendala, perangkat/fasilitas yang bermasalah, atau kondisi di lokasi..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">{{ old('deskripsi') }}</textarea>
             </div>
 
-            <div class="md:col-span-2">
-                <label class="block font-semibold text-slate-700 mb-1.5">Upload Foto Bukti Kendala (JPG/PNG/WEBP, maks. 2 MB)</label>
-                <div class="flex flex-col sm:flex-row sm:items-center gap-3">
-                    <input
-                        id="pelaporFotoInput"
-                        type="file"
-                        name="foto_keluhan"
-                        accept="image/jpeg,image/png,image/webp"
-                        onchange="previewImageFile(this, 'pelaporFotoPreview', 'pelaporFotoPreviewWrap')"
-                        class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-200 rounded-xl p-1.5 bg-slate-50/50"
-                    >
+            <div class="md:col-span-2 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-1">
+                    <label for="pelaporFotoInput" class="block font-semibold text-slate-700">Foto Bukti Kendala <span class="font-normal text-slate-400">(Opsional • JPG, PNG, WEBP maks. 2 MB)</span></label>
                 </div>
-                <div id="pelaporFotoPreviewWrap" class="hidden mt-3">
-                    <img id="pelaporFotoPreview" src="" alt="Pratinjau foto keluhan" class="h-36 rounded-xl border border-slate-200 object-cover shadow-sm">
+
+                <input
+                    id="pelaporFotoInput"
+                    type="file"
+                    name="foto_keluhan"
+                    accept="image/jpeg,image/png,image/webp"
+                    onchange="handlePelaporFotoChange(this)"
+                    class="hidden"
+                >
+
+                <div
+                    id="pelaporFotoDropzone"
+                    onclick="document.getElementById('pelaporFotoInput').click()"
+                    ondragover="handleDropzoneDragOver(event)"
+                    ondragleave="handleDropzoneDragLeave(event)"
+                    ondrop="handleDropzoneDrop(event)"
+                    class="group rounded-2xl border-2 border-dashed border-slate-200 hover:border-blue-400 bg-slate-50/60 hover:bg-blue-50/30 p-4 sm:p-5 transition cursor-pointer"
+                >
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0 group-hover:bg-blue-100 transition">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+                                </svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="font-semibold text-slate-700 text-xs sm:text-[13px]">Pilih foto kondisi awal atau tarik file ke sini</div>
+                                <div class="text-[11px] text-slate-400 mt-0.5">Foto otomatis tersimpan saat laporan dikirim.</div>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-white border border-slate-200 text-blue-700 font-semibold text-xs shadow-xs group-hover:border-blue-300 group-hover:bg-blue-50 transition shrink-0">
+                            Pilih Foto
+                        </span>
+                    </div>
                 </div>
+
+                <div id="pelaporFotoPreviewCard" class="hidden rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 sm:p-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3.5 sm:gap-4">
+                        <button
+                            type="button"
+                            onclick="openImageLightbox(document.getElementById('pelaporFotoPreview').src)"
+                            class="relative w-full sm:w-28 h-44 sm:h-28 rounded-xl border border-slate-200 bg-white overflow-hidden shrink-0 group focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                        >
+                            <img id="pelaporFotoPreview" src="" alt="Pratinjau foto keluhan" class="w-full h-full object-contain p-1">
+                            <span class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-md bg-slate-900/70 text-white text-[10px] font-medium">Perbesar</span>
+                        </button>
+
+                        <div class="flex-1 min-w-0 space-y-1.5">
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                Foto siap dilampirkan
+                            </div>
+                            <div id="pelaporFotoName" class="font-semibold text-slate-800 text-xs truncate">-</div>
+                            <div id="pelaporFotoMeta" class="text-[11px] text-slate-500">-</div>
+                            <p class="text-[11px] text-slate-400">Foto akan tersimpan otomatis ketika Anda menekan tombol <span class="font-semibold text-slate-600">Kirim Laporan</span>.</p>
+                        </div>
+
+                        <div class="flex items-center gap-2 sm:flex-col sm:items-stretch sm:w-28 shrink-0">
+                            <button
+                                type="button"
+                                onclick="document.getElementById('pelaporFotoInput').click()"
+                                class="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-white hover:bg-blue-50 text-blue-700 border border-slate-200 hover:border-blue-300 font-semibold text-[11px] transition text-center"
+                            >
+                                Ganti Foto
+                            </button>
+                            <button
+                                type="button"
+                                onclick="clearPelaporFoto()"
+                                class="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 hover:border-rose-200 font-semibold text-[11px] transition text-center"
+                            >
+                                Hapus
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="pelaporFotoError" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-[11px] font-medium text-rose-700"></div>
             </div>
 
-            <div class="md:col-span-2 flex justify-end pt-1">
-                <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl btn-primary-grad text-white font-semibold text-xs shadow-sm">Kirim Laporan</button>
+            <div class="md:col-span-2 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-slate-100 pt-4 mt-1">
+                <p class="text-[11px] text-slate-400 text-center sm:text-left">Pastikan lokasi dan detail kendala sudah sesuai sebelum mengirim laporan.</p>
+                <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl btn-primary-grad text-white font-semibold text-xs shadow-sm shrink-0">Kirim Laporan</button>
             </div>
         </form>
     </div>
@@ -107,14 +174,77 @@
         <div class="flex items-center justify-between">
             <div>
                 <h3 class="text-sm font-bold text-slate-800">Status Laporan &amp; Bukti Penanganan</h3>
-                <p class="text-xs text-slate-400 mt-0.5">Riwayat laporan dan status penanganan.</p>
+                <p class="text-xs text-slate-400 mt-0.5">Riwayat laporan, progres pengerjaan, dan lampiran foto bukti.</p>
             </div>
         </div>
 
-        <div class="overflow-x-auto">
+        <div class="md:hidden space-y-3">
+            @forelse($reports as $r)
+                @php
+                    $badgeClass = match($r->status) {
+                        'Selesai'            => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                        'Terlambat'          => 'bg-rose-50 text-rose-700 border-rose-200',
+                        'In Progress'        => 'bg-blue-50 text-blue-700 border-blue-200',
+                        'Menunggu Penugasan' => 'bg-amber-50 text-amber-700 border-amber-200',
+                        default              => 'bg-slate-100 text-slate-600 border-slate-200',
+                    };
+                @endphp
+                <div class="rounded-2xl border border-slate-200/80 bg-slate-50/40 p-3.5 space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="font-mono font-bold text-blue-600 text-xs">{{ $r->kode_tiket ?? 'TKT-' . $r->id }}</span>
+                            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold text-[10px]">{{ $r->targetSatker->kode_satker ?? '-' }}</span>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-semibold whitespace-nowrap shrink-0 {{ $badgeClass }}">{{ $r->status }}</span>
+                    </div>
+
+                    <div>
+                        <div class="font-semibold text-slate-800 text-xs leading-snug">{{ $r->judul }}</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">{{ $r->sub_kategori ?: $r->jenis }} • {{ $r->lokasi }}</div>
+                    </div>
+
+                    <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1 border-t border-slate-200/70">
+                        <div>
+                            <span class="text-slate-400">PIC:</span>
+                            <span class="font-medium text-slate-700">{{ $r->pic->nama ?? 'Menunggu' }}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="tabular-nums text-slate-400">{{ optional($r->tanggal)->format('d/m/Y') }}</span>
+                            <span class="font-bold text-blue-600 tabular-nums">{{ $r->progres }}%</span>
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        onclick="openPelaporDetailModal(this)"
+                        data-id="{{ $r->id }}"
+                        data-foto-action="{{ route('pelapor.foto.update', $r) }}"
+                        data-can-upload="{{ $r->status !== 'Selesai' ? '1' : '0' }}"
+                        data-tiket="{{ $r->kode_tiket ?? 'TKT-' . $r->id }}"
+                        data-judul="{{ $r->judul }}"
+                        data-kategori="{{ $r->jenis }}{{ $r->sub_kategori ? ' • ' . $r->sub_kategori : '' }}"
+                        data-unit="{{ $r->targetSatker->kode_satker ?? '-' }}"
+                        data-lokasi="{{ $r->lokasi }}"
+                        data-pic="{{ $r->pic->nama ?? 'Menunggu penugasan' }}"
+                        data-status="{{ $r->status }} ({{ $r->progres }}%)"
+                        data-deskripsi="{{ $r->deskripsi ?: ($r->catatan ?: '-') }}"
+                        data-catatan="{{ $r->catatan ?: 'Belum ada catatan penanganan dari petugas.' }}"
+                        data-foto-keluhan="{{ $r->foto_keluhan_url ?? '' }}"
+                        data-foto-selesai="{{ $r->foto_selesai_url ?? '' }}"
+                        class="w-full py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold text-xs transition"
+                    >
+                        Detail &amp; Foto Bukti
+                    </button>
+                </div>
+            @empty
+                <div class="py-8 text-center text-xs text-slate-400">Belum ada laporan dikirim.</div>
+            @endforelse
+        </div>
+
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-xs border-collapse">
                 <thead>
-                    <tr class="bg-slate-50 text-slate-500 uppercase text-[10px] tracking-wider border-y border-slate-200">
+                    <tr class="bg-slate-50 text-slate-500 uppercase text-[10px] tracking-wider border-y border-slate-200 whitespace-nowrap">
                         <th class="py-3 px-3">Kode Tiket</th>
                         <th class="py-3 px-3">Tanggal</th>
                         <th class="py-3 px-3">Unit Tujuan</th>
@@ -157,6 +287,9 @@
                                 <button
                                     type="button"
                                     onclick="openPelaporDetailModal(this)"
+                                    data-id="{{ $r->id }}"
+                                    data-foto-action="{{ route('pelapor.foto.update', $r) }}"
+                                    data-can-upload="{{ $r->status !== 'Selesai' ? '1' : '0' }}"
                                     data-tiket="{{ $r->kode_tiket ?? 'TKT-' . $r->id }}"
                                     data-judul="{{ $r->judul }}"
                                     data-kategori="{{ $r->jenis }}{{ $r->sub_kategori ? ' • ' . $r->sub_kategori : '' }}"
@@ -183,9 +316,9 @@
     </div>
 </div>
 
-<div id="pelaporDetailModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/55 backdrop-blur-[2px] p-4">
+<div id="pelaporDetailModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/55 backdrop-blur-[2px] p-3 sm:p-4">
     <div class="bg-white w-full max-w-2xl max-h-[90vh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
-        <div class="hero-banner-grad px-5 py-4 text-white flex items-center justify-between gap-3 shrink-0">
+        <div class="hero-banner-grad px-4 sm:px-5 py-4 text-white flex items-center justify-between gap-3 shrink-0">
             <div class="min-w-0">
                 <div id="pdTiket" class="text-[11px] font-mono text-blue-100">-</div>
                 <div class="font-display font-bold text-sm truncate">Detail Laporan &amp; Bukti Penanganan</div>
@@ -193,8 +326,8 @@
             <button type="button" onclick="closePelaporDetailModal()" class="p-1 rounded-lg text-white/80 hover:text-white hover:bg-white/15 text-lg leading-none px-2">&times;</button>
         </div>
 
-        <div class="p-5 space-y-4 overflow-y-auto text-xs flex-1">
-            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 space-y-1">
+        <div class="p-4 sm:p-5 space-y-4 overflow-y-auto text-xs flex-1">
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 sm:p-4 space-y-1">
                 <div id="pdJudul" class="font-bold text-slate-800 text-sm">-</div>
                 <div id="pdKategori" class="text-[11px] text-slate-500">-</div>
             </div>
@@ -226,10 +359,51 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="rounded-xl border border-slate-200/80 p-3 space-y-2">
-                    <div class="text-[10px] font-bold uppercase text-slate-500">Foto Kondisi Awal (Before)</div>
-                    <div id="pdFotoKeluhanBox" class="text-slate-400 italic text-[11px]">Tidak ada lampiran foto awal.</div>
+                <div class="rounded-xl border border-slate-200/80 p-3 space-y-2.5 flex flex-col justify-between">
+                    <div class="space-y-2">
+                        <div class="text-[10px] font-bold uppercase text-slate-500">Foto Kondisi Awal (Before)</div>
+                        <div id="pdFotoKeluhanBox" class="text-slate-400 italic text-[11px]">Tidak ada lampiran foto awal.</div>
+                    </div>
+
+                    <form id="pdUploadFotoForm" method="POST" enctype="multipart/form-data" class="hidden pt-2.5 border-t border-slate-100 space-y-2">
+                        @csrf
+                        <input
+                            id="pdUploadFotoInput"
+                            type="file"
+                            name="foto_keluhan"
+                            accept="image/jpeg,image/png,image/webp"
+                            onchange="handleModalFotoChange(this)"
+                            class="hidden"
+                        >
+                        <div id="pdUploadFotoPreviewWrap" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-2 flex items-center gap-2.5">
+                            <img id="pdUploadFotoPreview" src="" alt="Pratinjau foto baru" class="w-12 h-12 rounded-lg object-contain bg-white border border-slate-200 shrink-0">
+                            <div class="min-w-0 flex-1">
+                                <div id="pdUploadFotoName" class="text-[11px] font-semibold text-slate-700 truncate">-</div>
+                                <div id="pdUploadFotoSize" class="text-[10px] text-slate-400">-</div>
+                            </div>
+                            <button type="button" onclick="clearModalFoto()" class="text-[11px] font-semibold text-rose-600 hover:underline shrink-0">Batal</button>
+                        </div>
+                        <div id="pdUploadFotoError" class="hidden text-[11px] text-rose-600 font-medium"></div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button
+                                id="pdChooseFotoBtn"
+                                type="button"
+                                onclick="document.getElementById('pdUploadFotoInput').click()"
+                                class="flex-1 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px] transition text-center"
+                            >
+                                Upload Foto Bukti
+                            </button>
+                            <button
+                                id="pdSubmitFotoBtn"
+                                type="submit"
+                                class="hidden flex-1 px-3 py-1.5 rounded-lg btn-primary-grad text-white font-semibold text-[11px] shadow-xs text-center"
+                            >
+                                Simpan Foto
+                            </button>
+                        </div>
+                    </form>
                 </div>
+
                 <div class="rounded-xl border border-emerald-200/80 bg-emerald-50/30 p-3 space-y-2">
                     <div class="text-[10px] font-bold uppercase text-emerald-700">Foto Bukti Selesai (After)</div>
                     <div id="pdFotoSelesaiBox" class="text-slate-400 italic text-[11px]">Belum ada foto bukti penyelesaian.</div>
@@ -237,39 +411,195 @@
             </div>
         </div>
 
-        <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end shrink-0">
+        <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end shrink-0">
             <button type="button" onclick="closePelaporDetailModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 font-semibold text-xs">Tutup</button>
         </div>
+    </div>
+</div>
+
+<div id="pelaporImageLightbox" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/80 backdrop-blur-xs p-4" onclick="closeImageLightbox()">
+    <div class="relative max-w-3xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
+        <button type="button" onclick="closeImageLightbox()" class="self-end mb-2 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">Tutup &times;</button>
+        <img id="pelaporLightboxImg" src="" alt="Pratinjau gambar penuh" class="max-h-[80vh] w-auto max-w-full rounded-2xl bg-white p-1.5 shadow-2xl object-contain">
     </div>
 </div>
 @endsection
 
 @push('scripts')
 <script>
-    function previewImageFile(input, imgId, wrapId) {
+    const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+    const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+
+    function formatBytes(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function validateImageFile(file) {
+        if (!file) return null;
+        if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+            return 'Format file tidak didukung. Gunakan foto JPG, PNG, atau WEBP.';
+        }
+        if (file.size > MAX_IMAGE_BYTES) {
+            return 'Ukuran foto melebihi 2 MB. Pilih file dengan ukuran lebih kecil.';
+        }
+        return null;
+    }
+
+    function handlePelaporFotoChange(input) {
         const file = input.files?.[0];
-        const img = document.getElementById(imgId);
-        const wrap = document.getElementById(wrapId);
-        if (!file || !img || !wrap) {
-            wrap?.classList.add('hidden');
+        const dropzone = document.getElementById('pelaporFotoDropzone');
+        const previewCard = document.getElementById('pelaporFotoPreviewCard');
+        const previewImg = document.getElementById('pelaporFotoPreview');
+        const nameEl = document.getElementById('pelaporFotoName');
+        const metaEl = document.getElementById('pelaporFotoMeta');
+        const errEl = document.getElementById('pelaporFotoError');
+
+        errEl.classList.add('hidden');
+        errEl.textContent = '';
+
+        if (!file) {
+            previewCard.classList.add('hidden');
+            dropzone.classList.remove('hidden');
             return;
         }
+
+        const errorMsg = validateImageFile(file);
+        if (errorMsg) {
+            input.value = '';
+            previewCard.classList.add('hidden');
+            dropzone.classList.remove('hidden');
+            errEl.textContent = errorMsg;
+            errEl.classList.remove('hidden');
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            previewImg.src = e.target.result;
+            nameEl.textContent = file.name;
+            metaEl.textContent = formatBytes(file.size) + ' • ' + file.type.replace('image/', '').toUpperCase();
+            dropzone.classList.add('hidden');
+            previewCard.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function clearPelaporFoto() {
+        const input = document.getElementById('pelaporFotoInput');
+        const dropzone = document.getElementById('pelaporFotoDropzone');
+        const previewCard = document.getElementById('pelaporFotoPreviewCard');
+        const previewImg = document.getElementById('pelaporFotoPreview');
+        const errEl = document.getElementById('pelaporFotoError');
+
+        if (input) input.value = '';
+        if (previewImg) previewImg.src = '';
+        previewCard?.classList.add('hidden');
+        dropzone?.classList.remove('hidden');
+        errEl?.classList.add('hidden');
+    }
+
+    function handleDropzoneDragOver(event) {
+        event.preventDefault();
+        const dz = document.getElementById('pelaporFotoDropzone');
+        dz?.classList.add('border-blue-500', 'bg-blue-50/60');
+    }
+
+    function handleDropzoneDragLeave(event) {
+        event.preventDefault();
+        const dz = document.getElementById('pelaporFotoDropzone');
+        dz?.classList.remove('border-blue-500', 'bg-blue-50/60');
+    }
+
+    function handleDropzoneDrop(event) {
+        event.preventDefault();
+        const dz = document.getElementById('pelaporFotoDropzone');
+        dz?.classList.remove('border-blue-500', 'bg-blue-50/60');
+
+        const files = event.dataTransfer?.files;
+        const input = document.getElementById('pelaporFotoInput');
+        if (files && files.length > 0 && input) {
+            const dt = new DataTransfer();
+            dt.items.add(files[0]);
+            input.files = dt.files;
+            handlePelaporFotoChange(input);
+        }
+    }
+
+    function handleModalFotoChange(input) {
+        const file = input.files?.[0];
+        const wrap = document.getElementById('pdUploadFotoPreviewWrap');
+        const img = document.getElementById('pdUploadFotoPreview');
+        const nameEl = document.getElementById('pdUploadFotoName');
+        const sizeEl = document.getElementById('pdUploadFotoSize');
+        const submitBtn = document.getElementById('pdSubmitFotoBtn');
+        const errEl = document.getElementById('pdUploadFotoError');
+
+        errEl.classList.add('hidden');
+        errEl.textContent = '';
+
+        if (!file) {
+            wrap.classList.add('hidden');
+            submitBtn.classList.add('hidden');
+            return;
+        }
+
+        const errorMsg = validateImageFile(file);
+        if (errorMsg) {
+            input.value = '';
+            wrap.classList.add('hidden');
+            submitBtn.classList.add('hidden');
+            errEl.textContent = errorMsg;
+            errEl.classList.remove('hidden');
+            return;
+        }
+
         const reader = new FileReader();
         reader.onload = (e) => {
             img.src = e.target.result;
+            nameEl.textContent = file.name;
+            sizeEl.textContent = formatBytes(file.size);
             wrap.classList.remove('hidden');
+            submitBtn.classList.remove('hidden');
         };
         reader.readAsDataURL(file);
+    }
+
+    function clearModalFoto() {
+        const input = document.getElementById('pdUploadFotoInput');
+        const wrap = document.getElementById('pdUploadFotoPreviewWrap');
+        const submitBtn = document.getElementById('pdSubmitFotoBtn');
+        const errEl = document.getElementById('pdUploadFotoError');
+        if (input) input.value = '';
+        wrap?.classList.add('hidden');
+        submitBtn?.classList.add('hidden');
+        errEl?.classList.add('hidden');
+    }
+
+    function openImageLightbox(src) {
+        if (!src) return;
+        const box = document.getElementById('pelaporImageLightbox');
+        const img = document.getElementById('pelaporLightboxImg');
+        img.src = src;
+        box.classList.remove('hidden');
+        box.classList.add('flex');
+    }
+
+    function closeImageLightbox() {
+        const box = document.getElementById('pelaporImageLightbox');
+        box?.classList.add('hidden');
+        box?.classList.remove('flex');
     }
 
     function renderEvidencePhoto(containerId, url, emptyText) {
         const box = document.getElementById(containerId);
         if (!box) return;
         if (url) {
-            box.innerHTML = `<a href="${url}" target="_blank" rel="noopener" class="block group">
-                <img src="${url}" alt="Bukti foto" class="w-full h-40 object-cover rounded-lg border border-slate-200 group-hover:opacity-90 transition">
+            box.innerHTML = `<button type="button" onclick="openImageLightbox('${url}')" class="block w-full text-left group">
+                <img src="${url}" alt="Bukti foto" class="w-full h-40 object-contain bg-white rounded-lg border border-slate-200 p-1 group-hover:opacity-90 transition">
                 <span class="block text-[10px] text-blue-600 font-semibold mt-1.5 group-hover:underline">Perbesar gambar &rarr;</span>
-            </a>`;
+            </button>`;
         } else {
             box.innerHTML = `<span class="text-slate-400 italic text-[11px]">${emptyText}</span>`;
         }
@@ -285,8 +615,21 @@
         document.getElementById('pdDeskripsi').textContent = btn.dataset.deskripsi || '-';
         document.getElementById('pdCatatan').textContent   = btn.dataset.catatan || '-';
 
+        const hasKeluhanFoto = Boolean(btn.dataset.fotoKeluhan);
         renderEvidencePhoto('pdFotoKeluhanBox', btn.dataset.fotoKeluhan, 'Tidak ada lampiran foto awal.');
         renderEvidencePhoto('pdFotoSelesaiBox', btn.dataset.fotoSelesai, 'Belum ada foto bukti penyelesaian.');
+
+        const uploadForm = document.getElementById('pdUploadFotoForm');
+        const chooseBtn = document.getElementById('pdChooseFotoBtn');
+        clearModalFoto();
+
+        if (btn.dataset.canUpload === '1' && btn.dataset.fotoAction) {
+            uploadForm.action = btn.dataset.fotoAction;
+            chooseBtn.textContent = hasKeluhanFoto ? 'Ganti Foto Bukti' : 'Upload Foto Bukti';
+            uploadForm.classList.remove('hidden');
+        } else {
+            uploadForm.classList.add('hidden');
+        }
 
         const modal = document.getElementById('pelaporDetailModal');
         modal.classList.remove('hidden');
@@ -303,7 +646,10 @@
         if (e.target.id === 'pelaporDetailModal') closePelaporDetailModal();
     });
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closePelaporDetailModal();
+        if (e.key === 'Escape') {
+            closeImageLightbox();
+            closePelaporDetailModal();
+        }
     });
 </script>
 @endpush
