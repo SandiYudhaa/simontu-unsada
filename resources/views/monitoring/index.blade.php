@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('page_title', 'Monitoring Kinerja Karyawan')
+@section('page_title', 'Monitoring Kinerja')
 
 @section('content')
 @php
@@ -13,21 +13,21 @@
     $totalTerlambat = $rowsCollection->sum('overdue');
 @endphp
 
-<div class="space-y-6">
-    <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-            <h3 class="text-base font-bold text-slate-800">Rekapitulasi Poin Kinerja Karyawan</h3>
-            <p class="text-xs text-slate-500 mt-1">
-                Akumulasi poin gabungan dari penyelesaian tugas (sesuai prioritas) dan kedisiplinan absensi &bull; Periode: <span class="font-semibold text-slate-700">{{ $periodeLabel }}</span>.
+<div class="space-y-5 sm:space-y-6">
+    <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3.5">
+        <div class="min-w-0">
+            <h3 class="text-sm sm:text-base font-bold text-slate-800">Rekapitulasi Poin Kinerja Karyawan</h3>
+            <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                Akumulasi poin tugas (sesuai prioritas) dan absensi &bull; Periode <span class="font-semibold text-slate-700">{{ $periodeLabel }}</span>
             </p>
         </div>
 
-        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 shrink-0">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 shrink-0">
             <form method="GET" action="{{ route('monitoring.index') }}" class="w-full sm:w-auto">
                 <select
                     name="periode"
                     onchange="this.form.submit()"
-                    class="w-full sm:w-44 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-semibold text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                    class="w-full sm:w-40 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                 >
                     @foreach($periodeOptions as $val => $label)
                         <option value="{{ $val }}" @selected($selectedPeriode === $val)>{{ $label }}</option>
@@ -38,54 +38,54 @@
             <button
                 type="button"
                 onclick="downloadLaporanKinerjaPdf()"
-                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm transition shrink-0"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm transition shrink-0"
             >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                <span>Cetak Laporan PDF</span>
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span>Cetak PDF</span>
             </button>
         </div>
     </div>
 
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3.5 sm:p-5 space-y-1">
-            <div class="text-xs font-medium text-slate-500">Karyawan Dinilai</div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3.5 sm:p-4 space-y-1">
+            <div class="text-[11px] sm:text-xs font-medium text-slate-500">Karyawan Dinilai</div>
             <div class="text-2xl font-extrabold text-slate-800 tabular-nums">{{ $totalKaryawan }}</div>
-            <div class="hidden sm:block text-[11px] text-slate-400">{{ $aktifRows->count() }} memiliki aktivitas periode ini</div>
+            <div class="text-[10.5px] text-slate-400 truncate">{{ $aktifRows->count() }} aktif periode ini</div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3.5 sm:p-5 space-y-1">
-            <div class="text-xs font-medium text-slate-500">Rata-rata Poin</div>
+        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3.5 sm:p-4 space-y-1">
+            <div class="text-[11px] sm:text-xs font-medium text-slate-500">Rata-rata Poin</div>
             <div class="text-2xl font-extrabold text-blue-600 tabular-nums">{{ $rataPoin }} <span class="text-xs font-semibold text-blue-400">pt</span></div>
-            <div class="hidden sm:block text-[11px] text-slate-400">Dihitung dari karyawan yang aktif</div>
+            <div class="text-[10.5px] text-slate-400 truncate">Dari karyawan aktif</div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3.5 sm:p-5 space-y-1">
-            <div class="text-xs font-medium text-slate-500">Poin Tertinggi</div>
+        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3.5 sm:p-4 space-y-1">
+            <div class="text-[11px] sm:text-xs font-medium text-slate-500">Poin Tertinggi</div>
             <div class="text-2xl font-extrabold text-emerald-600 tabular-nums">{{ $poinTertinggi }} <span class="text-xs font-semibold text-emerald-400">pt</span></div>
-            <div class="text-[11px] text-slate-500 truncate">{{ $topNama }}</div>
+            <div class="text-[10.5px] text-slate-500 truncate">{{ $topNama }}</div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3.5 sm:p-5 space-y-1">
-            <div class="text-xs font-medium text-slate-500">Tugas Terlambat</div>
+        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3.5 sm:p-4 space-y-1">
+            <div class="text-[11px] sm:text-xs font-medium text-slate-500">Tugas Terlambat</div>
             <div class="text-2xl font-extrabold text-rose-600 tabular-nums">{{ $totalTerlambat }}</div>
-            <div class="hidden sm:block text-[11px] text-slate-400">Melewati batas waktu pengerjaan</div>
+            <div class="text-[10.5px] text-slate-400 truncate">Melewati deadline</div>
         </div>
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
                 <h4 class="text-sm font-bold text-slate-800">Peringkat Poin Kinerja</h4>
-                <p class="text-xs text-slate-400 mt-0.5">Diurutkan berdasarkan total poin tertinggi</p>
+                <p class="text-xs text-slate-400 mt-0.5">Diurutkan dari total poin tertinggi</p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
                 <input
                     id="perfSearchInput"
                     type="text"
                     oninput="filterPerformanceRows()"
                     placeholder="Cari nama karyawan atau unit..."
-                    class="rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 w-full sm:w-56"
+                    class="rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 w-full sm:w-52"
                 >
                 <select id="perfGradeFilter" onchange="filterPerformanceRows()" class="rounded-xl border border-slate-200 px-3 py-2 bg-white text-xs font-medium text-slate-700 outline-none focus:border-blue-500 w-full sm:w-auto">
                     <option value="">Semua Predikat</option>
@@ -113,18 +113,25 @@
                         ->filter()->take(2)
                         ->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
                     $searchKey = mb_strtolower(($r['nama'] ?? '') . ' ' . ($r['satker_kode'] ?? '') . ' ' . ($r['jabatan'] ?? ''));
+                    $rankBadge = ($i === 0 && ($r['total_poin'] ?? 0) > 0)
+                        ? 'bg-amber-100 text-amber-800 border border-amber-200'
+                        : 'bg-slate-200/70 text-slate-700';
+                    $ptTugas = (int) ($r['poin_tugas'] ?? 0);
+                    $ptAbsen = (int) ($r['poin_absensi'] ?? 0);
                 @endphp
                 <div class="perf-row rounded-2xl border border-slate-200/80 bg-slate-50/40 p-3.5 space-y-3" data-search="{{ $searchKey }}" data-grade="{{ $gradeCode }}">
                     <div class="flex items-start justify-between gap-2.5">
                         <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="w-6 h-6 rounded-lg bg-slate-200/70 text-slate-700 font-bold text-[11px] flex items-center justify-center shrink-0 tabular-nums">#{{ $i + 1 }}</span>
+                            <span class="w-6 h-6 rounded-lg font-bold text-[11px] flex items-center justify-center shrink-0 tabular-nums {{ $rankBadge }}">#{{ $i + 1 }}</span>
                             <div class="w-8 h-8 rounded-full bg-blue-50 border border-blue-100 text-blue-700 font-bold text-[11px] flex items-center justify-center shrink-0">{{ $inisial }}</div>
                             <div class="min-w-0">
-                                <div class="font-bold text-slate-800 text-xs truncate">{{ $r['nama'] }}</div>
-                                <div class="text-[11px] text-slate-500 truncate">{{ $r['satker_kode'] }} &bull; {{ $r['jabatan'] }}</div>
+                                <div class="font-bold text-slate-800 text-xs leading-snug">{{ $r['nama'] }}</div>
+                                <div class="text-[11px] text-slate-500 leading-snug mt-0.5">
+                                    <span class="font-semibold text-slate-600">{{ $r['satker_kode'] }}</span> &bull; {{ $r['jabatan'] }}
+                                </div>
                             </div>
                         </div>
-                        <div class="text-right shrink-0">
+                        <div class="text-right shrink-0 pl-1">
                             <div class="font-display text-lg font-extrabold text-blue-700 leading-none tabular-nums">{{ $r['total_poin'] }}</div>
                             <div class="text-[10px] text-slate-400 mt-0.5">poin</div>
                         </div>
@@ -133,17 +140,17 @@
                     <div class="grid grid-cols-2 gap-2 text-[11px]">
                         <div class="rounded-xl bg-white border border-slate-200/70 px-2.5 py-2">
                             <div class="text-[10px] text-slate-400 font-semibold uppercase">Poin Tugas</div>
-                            <div class="font-bold {{ ($r['poin_tugas'] ?? 0) >= 0 ? 'text-slate-800' : 'text-rose-600' }} mt-0.5 tabular-nums">{{ ($r['poin_tugas'] ?? 0) > 0 ? '+' : '' }}{{ $r['poin_tugas'] ?? 0 }} pt</div>
+                            <div class="font-bold {{ $ptTugas > 0 ? 'text-emerald-600' : ($ptTugas < 0 ? 'text-rose-600' : 'text-slate-700') }} mt-0.5 tabular-nums">{{ $ptTugas > 0 ? '+' : '' }}{{ $ptTugas }} pt</div>
                             <div class="text-[10px] text-slate-400 mt-0.5">{{ $r['done_ontime'] }} tepat &bull; {{ $r['overdue'] }} telat</div>
                         </div>
                         <div class="rounded-xl bg-white border border-slate-200/70 px-2.5 py-2">
                             <div class="text-[10px] text-slate-400 font-semibold uppercase">Poin Absensi</div>
-                            <div class="font-bold {{ ($r['poin_absensi'] ?? 0) >= 0 ? 'text-slate-800' : 'text-rose-600' }} mt-0.5 tabular-nums">{{ ($r['poin_absensi'] ?? 0) > 0 ? '+' : '' }}{{ $r['poin_absensi'] ?? 0 }} pt</div>
+                            <div class="font-bold {{ $ptAbsen > 0 ? 'text-blue-600' : ($ptAbsen < 0 ? 'text-rose-600' : 'text-slate-700') }} mt-0.5 tabular-nums">{{ $ptAbsen > 0 ? '+' : '' }}{{ $ptAbsen }} pt</div>
                             <div class="text-[10px] text-slate-400 mt-0.5">{{ $r['hadir_tepat'] }} hadir &bull; {{ $r['alpa'] }} alpa</div>
                         </div>
                     </div>
 
-                    <div class="flex items-center justify-between pt-1 border-t border-slate-200/70">
+                    <div class="flex items-center justify-between pt-1.5 border-t border-slate-200/70">
                         <span class="text-[11px] text-slate-400">Total Tugas: <strong class="text-slate-700">{{ $r['total'] }}</strong></span>
                         <span class="px-2.5 py-0.5 rounded-full border text-[10.5px] font-semibold {{ $gradeClass }}">{{ $r['predikat'] }}</span>
                     </div>
@@ -156,16 +163,13 @@
         <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
-                    <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold text-slate-400 whitespace-nowrap">
-                        <th class="py-3 px-3 w-12">No</th>
-                        <th class="py-3 px-3">Karyawan</th>
-                        <th class="py-3 px-3 min-w-[165px]">Unit &amp; Jabatan</th>
-                        <th class="py-3 px-3 text-center">Tugas (Tepat / Telat)</th>
-                        <th class="py-3 px-3 text-center">Absensi (Hadir / Alpa)</th>
+                    <tr class="border-b border-slate-200 bg-slate-50/70 text-[10.5px] uppercase tracking-wider font-bold text-slate-500 whitespace-nowrap">
+                        <th class="py-3 px-3 w-11 text-center">#</th>
+                        <th class="py-3 px-3">Karyawan &amp; Unit</th>
                         <th class="py-3 px-3 text-center">Poin Tugas</th>
                         <th class="py-3 px-3 text-center">Poin Absensi</th>
                         <th class="py-3 px-3 text-center">Total Poin</th>
-                        <th class="py-3 px-3">Predikat</th>
+                        <th class="py-3 px-3 text-right">Predikat</th>
                     </tr>
                 </thead>
                 <tbody id="perfTableBody" class="divide-y divide-slate-100 text-xs">
@@ -185,79 +189,82 @@
                             $searchKey = mb_strtolower(($r['nama'] ?? '') . ' ' . ($r['satker_kode'] ?? '') . ' ' . ($r['jabatan'] ?? ''));
                             $ptTugas = (int) ($r['poin_tugas'] ?? 0);
                             $ptAbsen = (int) ($r['poin_absensi'] ?? 0);
+                            $rankBadge = ($i === 0 && ($r['total_poin'] ?? 0) > 0)
+                                ? 'bg-amber-100 text-amber-800 border border-amber-200'
+                                : 'bg-slate-100 text-slate-600';
                         @endphp
                         <tr class="perf-row hover:bg-slate-50/80 transition" data-search="{{ $searchKey }}" data-grade="{{ $gradeCode }}">
-                            <td class="py-3.5 px-3 font-semibold text-slate-500 tabular-nums">{{ $i + 1 }}</td>
+                            <td class="py-3.5 px-3 text-center">
+                                <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg font-bold text-[11px] tabular-nums {{ $rankBadge }}">{{ $i + 1 }}</span>
+                            </td>
                             <td class="py-3.5 px-3">
-                                <div class="flex items-center gap-2.5">
-                                    <div class="w-8 h-8 rounded-full bg-blue-50 border border-blue-100 text-blue-700 font-bold text-[11px] flex items-center justify-center shrink-0">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-9 h-9 rounded-full bg-blue-50 border border-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center shrink-0">
                                         {{ $inisial }}
                                     </div>
-                                    <div class="font-semibold text-slate-800 whitespace-nowrap">{{ $r['nama'] }}</div>
+                                    <div class="min-w-0">
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            <span class="font-semibold text-slate-800">{{ $r['nama'] }}</span>
+                                            <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold text-[10px]">{{ $r['satker_kode'] }}</span>
+                                        </div>
+                                        <div class="text-[11px] text-slate-500 mt-0.5">{{ $r['jabatan'] }}</div>
+                                    </div>
                                 </div>
                             </td>
-                            <td class="py-3.5 px-3">
-                                <span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold text-[10px]">{{ $r['satker_kode'] }}</span>
-                                <div class="text-[11px] text-slate-500 mt-0.5">{{ $r['jabatan'] }}</div>
+                            <td class="py-3.5 px-3 text-center whitespace-nowrap tabular-nums">
+                                <div class="font-bold text-xs {{ $ptTugas > 0 ? 'text-emerald-600' : ($ptTugas < 0 ? 'text-rose-600' : 'text-slate-600') }}">
+                                    {{ $ptTugas > 0 ? '+' : '' }}{{ $ptTugas }} pt
+                                </div>
+                                <div class="text-[10.5px] text-slate-400 mt-0.5">
+                                    {{ $r['done_ontime'] }} tepat &bull; {{ $r['overdue'] }} telat ({{ $r['total'] }})
+                                </div>
                             </td>
                             <td class="py-3.5 px-3 text-center whitespace-nowrap tabular-nums">
-                                <span class="font-bold text-emerald-600">{{ $r['done_ontime'] }}</span>
-                                <span class="text-slate-300 mx-1">/</span>
-                                <span class="font-bold {{ ($r['overdue'] ?? 0) > 0 ? 'text-rose-600' : 'text-slate-400' }}">{{ $r['overdue'] }}</span>
-                                <div class="text-[10px] text-slate-400">dari {{ $r['total'] }} tugas</div>
-                            </td>
-                            <td class="py-3.5 px-3 text-center whitespace-nowrap tabular-nums">
-                                <span class="font-bold text-blue-600">{{ $r['hadir_tepat'] }}</span>
-                                <span class="text-slate-300 mx-1">/</span>
-                                <span class="font-bold {{ ($r['alpa'] ?? 0) > 0 ? 'text-rose-600' : 'text-slate-400' }}">{{ $r['alpa'] }}</span>
-                                <div class="text-[10px] text-slate-400">{{ $r['hadir_telat'] }} telat &bull; {{ $r['izin_sakit'] }} izin</div>
-                            </td>
-                            <td class="py-3.5 px-3 text-center font-bold tabular-nums {{ $ptTugas > 0 ? 'text-emerald-600' : ($ptTugas < 0 ? 'text-rose-600' : 'text-slate-400') }}">
-                                {{ $ptTugas > 0 ? '+' : '' }}{{ $ptTugas }}
-                            </td>
-                            <td class="py-3.5 px-3 text-center font-bold tabular-nums {{ $ptAbsen > 0 ? 'text-blue-600' : ($ptAbsen < 0 ? 'text-rose-600' : 'text-slate-400') }}">
-                                {{ $ptAbsen > 0 ? '+' : '' }}{{ $ptAbsen }}
+                                <div class="font-bold text-xs {{ $ptAbsen > 0 ? 'text-blue-600' : ($ptAbsen < 0 ? 'text-rose-600' : 'text-slate-600') }}">
+                                    {{ $ptAbsen > 0 ? '+' : '' }}{{ $ptAbsen }} pt
+                                </div>
+                                <div class="text-[10.5px] text-slate-400 mt-0.5">
+                                    {{ $r['hadir_tepat'] }} hadir &bull; {{ $r['hadir_telat'] }} telat &bull; {{ $r['alpa'] }} alpa
+                                </div>
                             </td>
                             <td class="py-3.5 px-3 text-center whitespace-nowrap">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-xl bg-blue-50 text-blue-700 font-extrabold text-sm tabular-nums">{{ $r['total_poin'] }} pt</span>
+                                <span class="inline-flex items-center px-3 py-1 rounded-xl bg-blue-50 border border-blue-100 text-blue-700 font-extrabold text-xs tabular-nums">
+                                    {{ $r['total_poin'] }} pt
+                                </span>
                             </td>
-                            <td class="py-3.5 px-3 whitespace-nowrap">
-                                <span class="px-2.5 py-1 rounded-full border text-[11px] font-semibold {{ $gradeClass }}">
+                            <td class="py-3.5 px-3 text-right whitespace-nowrap">
+                                <span class="inline-block px-2.5 py-1 rounded-full border text-[11px] font-semibold {{ $gradeClass }}">
                                     {{ $r['predikat'] }}
                                 </span>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" class="py-10 text-center text-slate-400 text-xs">Belum ada data kinerja karyawan untuk ditampilkan.</td>
+                            <td colspan="6" class="py-10 text-center text-slate-400 text-xs">Belum ada data kinerja karyawan untuk ditampilkan.</td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
 
-        <div class="pt-3.5 border-t border-slate-100 space-y-2 text-[11px] text-slate-500">
-            <div class="flex flex-wrap items-center gap-2">
-                <span class="font-semibold text-slate-600">Aturan Poin Tugas:</span>
-                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">Prioritas Tinggi +15</span>
-                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">Sedang +10</span>
-                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">Rendah +5</span>
-                <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700">Selesai Terlambat +5</span>
-                <span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700">Menunggak -5</span>
+        <div class="pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-3 gap-3 text-[11px]">
+            <div class="rounded-xl bg-slate-50/80 border border-slate-200/70 p-3 space-y-1.5">
+                <div class="font-bold text-slate-700 text-[11px]">Aturan Poin Tugas</div>
+                <div class="text-slate-500 leading-relaxed">
+                    Tepat waktu: <strong class="text-slate-700">Tinggi +15</strong>, <strong class="text-slate-700">Sedang +10</strong>, <strong class="text-slate-700">Rendah +5</strong>. Selesai telat <strong class="text-amber-700">+5</strong>, menunggak <strong class="text-rose-600">-5</strong>.
+                </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <span class="font-semibold text-slate-600">Aturan Poin Absensi:</span>
-                <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700">Hadir Tepat Waktu +2</span>
-                <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700">Terlambat Masuk +1</span>
-                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">Izin / Sakit 0</span>
-                <span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700">Alpa -3</span>
+            <div class="rounded-xl bg-slate-50/80 border border-slate-200/70 p-3 space-y-1.5">
+                <div class="font-bold text-slate-700 text-[11px]">Aturan Poin Absensi</div>
+                <div class="text-slate-500 leading-relaxed">
+                    Hadir tepat waktu <strong class="text-blue-700">+2</strong>, terlambat masuk <strong class="text-amber-700">+1</strong>, izin/sakit <strong class="text-slate-700">0</strong>, alpa <strong class="text-rose-600">-3</strong>.
+                </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <span class="font-semibold text-slate-600">Skala Predikat:</span>
-                <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-medium">A (&ge; 100 pt) Sangat Baik</span>
-                <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-medium">B (70 - 99 pt) Baik</span>
-                <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-medium">C (40 - 69 pt) Cukup</span>
-                <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-medium">D (&lt; 40 pt) Perlu Pembinaan</span>
+            <div class="rounded-xl bg-slate-50/80 border border-slate-200/70 p-3 space-y-1.5">
+                <div class="font-bold text-slate-700 text-[11px]">Skala Predikat</div>
+                <div class="text-slate-500 leading-relaxed">
+                    <strong class="text-emerald-700">A</strong> (&ge;100), <strong class="text-blue-700">B</strong> (70–99), <strong class="text-amber-700">C</strong> (40–69), <strong class="text-rose-600">D</strong> (&lt;40 pt).
+                </div>
             </div>
         </div>
     </div>
