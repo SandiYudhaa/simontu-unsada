@@ -101,6 +101,7 @@
 <body class="min-h-screen flex bg-[#f4f6fb] text-slate-800 overflow-x-hidden">
     @php
         $authUser = Auth::user()->loadMissing('roleUser.role', 'roleUser.satker');
+        $roleSelected = (bool) session('role_selected');
         $userInitials = collect(explode(' ', trim($authUser->nama ?? 'U')))
             ->filter()
             ->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))
@@ -148,7 +149,7 @@
     <aside id="appSidebar" class="fixed lg:sticky lg:top-0 inset-y-0 left-0 z-50 h-[100dvh] max-h-[100dvh] lg:h-screen w-[272px] lg:w-64 sidebar-dark text-white flex flex-col justify-between shrink-0 overflow-hidden select-none transform -translate-x-full lg:translate-x-0 transition-all duration-200">
         <div class="flex-1 flex flex-col min-h-0">
             <div class="h-[68px] lg:h-[72px] px-4 flex items-center justify-between border-b border-slate-800/80 gap-2 shrink-0">
-                <a href="{{ $authUser->isPelapor() ? route('pelapor.index') : route('dashboard') }}" class="flex items-center gap-3 min-w-0">
+                <a href="{{ !$roleSelected ? route('role.select') : ($authUser->isPelapor() ? route('pelapor.index') : route('dashboard')) }}" class="flex items-center gap-3 min-w-0">
                     <div class="w-10 h-10 lg:w-11 lg:h-11 flex items-center justify-center shrink-0">
                         <img
                             id="sidebarLogoUnsada"
@@ -177,7 +178,12 @@
                 <div class="px-3 pt-3 pb-2">
                     <div class="side-heading px-3 pb-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">MENU UTAMA</div>
                     <nav class="space-y-1.5">
-                        @if($authUser->isPelapor())
+                        @if(!$roleSelected)
+                            <a href="{{ route('role.select') }}" title="Daftar Role" class="sidebar-item">
+                                <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
+                                <span class="side-text">Daftar Role</span>
+                            </a>
+                        @elseif($authUser->isPelapor())
                             <a href="{{ route('pelapor.index') }}" title="Laporan Saya" class="sidebar-item {{ request()->routeIs('pelapor.*') ? 'active' : '' }}">
                                 <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                 <span class="side-text">Laporan Saya</span>
@@ -210,7 +216,7 @@
                     </nav>
                 </div>
 
-                @if($authUser->isAdmin())
+                @if($roleSelected && $authUser->isAdmin())
                 <div class="px-3 pt-4 pb-2">
                     <div class="side-heading px-3 pb-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">MASTER DATA</div>
                     <nav class="space-y-1.5">
@@ -279,7 +285,7 @@
                     </div>
                 </div>
 
-                @if($authUser->isAdmin() || $authUser->isKepala())
+                @if($roleSelected && ($authUser->isAdmin() || $authUser->isKepala()))
                 <div class="flex items-center gap-1 p-1 rounded-xl bg-slate-100/90 border border-slate-200/70">
                 @else
                 <div class="hidden sm:flex items-center gap-1 p-1 rounded-xl bg-slate-100/90 border border-slate-200/70">
@@ -322,7 +328,7 @@
                         <svg id="fsExitIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4H4m0 0l5 5m6-5h5v5m0-5l-5 5M9 15v5H4m0 0l5-5m6 5h5v-5m0 5l-5-5"/></svg>
                     </button>
 
-                    @if($authUser->isAdmin() || $authUser->isKepala())
+                    @if($roleSelected && ($authUser->isAdmin() || $authUser->isKepala()))
                         <div id="notifDropdownWrapper" class="relative">
                             <button
                                 id="notifBellBtn"

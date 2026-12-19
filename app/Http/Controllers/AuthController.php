@@ -137,10 +137,10 @@ class AuthController extends Controller
             $satkerKode = $ru->satker?->kode_satker;
             $satkerNama = $ru->satker?->nama_satker;
 
-            if ($satkerKode && $satkerNama && $satkerKode !== $satkerNama) {
+            if ($satkerKode && $satkerNama && strcasecmp($satkerKode, $satkerNama) !== 0) {
                 $unitLabel = "{$satkerKode} — {$satkerNama}";
             } else {
-                $unitLabel = $satkerKode ?: ($satkerNama ?: 'Unit belum diatur');
+                $unitLabel = $satkerNama ?: ($satkerKode ?: 'Unit belum diatur');
             }
 
             $isEksternal = $rawRole === 'Pelapor' || strtoupper((string) $satkerKode) === 'EKSTERNAL';

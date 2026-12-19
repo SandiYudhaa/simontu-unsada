@@ -14,6 +14,21 @@
 
 <div class="space-y-6">
 
+    @if(!session('role_selected'))
+        <div class="bg-white rounded-2xl border border-blue-200/80 shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <a
+                href="{{ route('role.select') }}"
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold transition"
+            >
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
+                </svg>
+                <span>Kembali ke Daftar Role</span>
+            </a>
+            <span class="text-[11px] text-slate-500">Pilih role terlebih dahulu untuk masuk ke portal utama.</span>
+        </div>
+    @endif
+
     <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden">
 
         <div class="hero-banner-grad px-6 py-7 text-white flex flex-wrap items-center justify-between gap-4">

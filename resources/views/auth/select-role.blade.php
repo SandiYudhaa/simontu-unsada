@@ -98,15 +98,9 @@
                 </div>
             @endif
 
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                    <h1 class="font-display text-base sm:text-lg font-bold text-slate-800 leading-tight">Daftar Role</h1>
-                    <p class="text-xs text-slate-500 mt-0.5">SIMONTU UNSADA &bull; {{ $user->nama }}</p>
-                </div>
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-600">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    Terdeteksi Otomatis
-                </span>
+            <div>
+                <h1 class="font-display text-base sm:text-lg font-bold text-slate-800 leading-tight">Daftar Role</h1>
+                <p class="text-xs text-slate-500 mt-0.5">{{ $user->nama }}</p>
             </div>
 
             <div class="space-y-2.5">
@@ -118,14 +112,9 @@
                             type="submit"
                             class="role-card w-full text-left bg-white rounded-xl border border-slate-200/90 px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3 cursor-pointer"
                         >
-                            <div class="min-w-0 space-y-1">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="font-display font-bold text-sm sm:text-[15px] text-[#0a4d94]">
-                                        {{ $opt['label'] }}
-                                    </span>
-                                    <span class="px-2 py-0.5 rounded-full border text-[10px] font-semibold {{ $opt['badge_class'] }}">
-                                        {{ $opt['kategori'] }}
-                                    </span>
+                            <div class="min-w-0 space-y-0.5">
+                                <div class="font-display font-bold text-sm sm:text-[15px] text-[#0a4d94]">
+                                    {{ $opt['label'] }}
                                 </div>
                                 <div class="text-xs text-slate-500 truncate">
                                     <span class="font-semibold text-slate-700">{{ $user->uname }}</span>
@@ -142,11 +131,6 @@
                         </button>
                     </form>
                 @endforeach
-            </div>
-
-            <div class="pt-1 flex items-center justify-between text-[11px] text-slate-400">
-                <span>Klik role di atas untuk masuk ke portal.</span>
-                <span>&copy; {{ date('Y') }} UNSADA</span>
             </div>
         </div>
     </div>
