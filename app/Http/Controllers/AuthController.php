@@ -123,9 +123,15 @@ class AuthController extends Controller
             ->onlyInput('uname');
     }
 
-    public function showSelectRole()
+    public function showSelectRole(Request $request)
     {
         $user = Auth::user()->load(['roleUsers.role', 'roleUsers.satker', 'roleUser.role', 'roleUser.satker']);
+
+        if ($request->boolean('ganti')) {
+            $request->session()->forget('role_selected');
+        } elseif ($request->session()->get('role_selected')) {
+            return redirect()->route($user->isPelapor() ? 'pelapor.index' : 'dashboard');
+        }
         $assignments = $user->roleUsers;
 
         if ($assignments->isEmpty() && $user->roleUser) {
