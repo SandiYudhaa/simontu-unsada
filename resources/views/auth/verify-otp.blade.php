@@ -27,7 +27,8 @@
         .btn-primary-grad:disabled { opacity: 0.7; cursor: not-allowed; }
     </style>
 </head>
-<body class="min-h-[100dvh] flex flex-col lg:flex-row bg-[#f8fafc] overflow-x-hidden">
+<body class="min-h-[100dvh] flex flex-col md:items-center md:justify-center md:p-6 lg:p-0 lg:items-stretch lg:justify-start bg-[#eef2f7] lg:bg-[#f8fafc] overflow-x-hidden">
+    <div class="w-full flex-1 flex flex-col md:flex-none md:flex-row md:max-w-[920px] md:rounded-3xl md:overflow-hidden md:shadow-2xl md:shadow-slate-300/70 md:border md:border-slate-200/80 md:bg-white lg:flex-1 lg:max-w-none lg:min-h-[100dvh] lg:rounded-none lg:shadow-none lg:border-0 lg:bg-[#f8fafc]">
     @php
         $pendingReg = session('pending_registration', []);
         $targetEmail = $email ?? ($pendingReg['email'] ?? 'email Anda');
@@ -46,7 +47,7 @@
             : max(0, (int) ($pendingReg['expires_at'] ?? 0) - $nowTs);
     @endphp
 
-    <div class="relative lg:w-1/2 bg-[#090d16] text-white px-5 pt-6 pb-10 sm:px-10 sm:pt-8 sm:pb-12 lg:p-16 flex flex-col justify-between overflow-hidden shrink-0">
+    <div class="relative md:w-1/2 bg-[#090d16] text-white px-5 pt-6 pb-10 sm:px-10 sm:pt-8 sm:pb-12 md:p-9 lg:p-16 flex flex-col justify-between overflow-hidden shrink-0">
         <img
             src="{{ asset('images/unsada.png') }}"
             onerror="this.onerror=null;this.src='{{ asset('image/unsada.png') }}'"
@@ -57,7 +58,7 @@
 
         <div class="relative z-10 flex flex-col justify-between h-full">
             <div class="flex items-center gap-3.5 sm:gap-4">
-                <div class="w-12 h-12 sm:w-14 sm:h-14 lg:w-[74px] lg:h-[74px] flex items-center justify-center shrink-0">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 md:w-14 md:h-14 lg:w-[74px] lg:h-[74px] flex items-center justify-center shrink-0">
                     <img
                         id="logoUnsadaImg"
                         src="{{ asset('images/logo-unsada.png') }}"
@@ -76,13 +77,13 @@
                 </div>
             </div>
 
-            <div class="mt-5 lg:my-10 space-y-4 lg:space-y-6 max-w-lg">
+            <div class="mt-5 md:my-7 lg:my-10 space-y-4 md:space-y-5 lg:space-y-6 max-w-lg">
                 <div class="space-y-2.5 lg:space-y-4">
                     <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 backdrop-blur-sm border border-blue-400/30 text-blue-200 text-[10.5px] lg:text-[11px] font-semibold tracking-wider uppercase">
                         Verifikasi Email
                     </span>
 
-                    <h1 class="font-display text-[24px] sm:text-[30px] lg:text-[38px] font-bold tracking-[-0.015em] leading-[1.24] lg:leading-[1.28] text-white drop-shadow-sm">
+                    <h1 class="font-display text-[24px] sm:text-[28px] md:text-[30px] lg:text-[38px] font-bold tracking-[-0.015em] leading-[1.24] lg:leading-[1.28] text-white drop-shadow-sm">
                         Verifikasi Email<br>
                         <span class="bg-gradient-to-r from-sky-300 via-blue-300 to-indigo-300 bg-clip-text text-transparent">
                             dengan Kode OTP
@@ -94,7 +95,7 @@
                     </p>
                 </div>
 
-                <div class="hidden lg:block space-y-3 pt-1">
+                <div class="hidden md:block space-y-3 pt-1">
                     <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-slate-950/45 backdrop-blur-sm border border-white/10">
                         <div class="w-10 h-10 rounded-xl bg-blue-500/25 border border-blue-400/35 text-blue-300 flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -117,12 +118,12 @@
                 </div>
             </div>
 
-            <div class="hidden lg:block text-xs text-slate-300/80">&copy; {{ date('Y') }} Universitas Darma Persada</div>
+            <div class="hidden md:block text-xs text-slate-300/80">&copy; {{ date('Y') }} Universitas Darma Persada</div>
         </div>
     </div>
 
-    <div class="flex-1 lg:w-1/2 bg-[#f8fafc] flex flex-col items-center justify-center px-4 pb-8 pt-0 sm:px-8 lg:p-14 -mt-5 lg:mt-0 relative z-20">
-        <div class="w-full max-w-[450px] bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 p-6 sm:p-9 space-y-5">
+    <div class="flex-1 md:w-1/2 bg-[#f8fafc] md:bg-white lg:bg-[#f8fafc] flex flex-col items-center justify-center px-4 pb-8 pt-0 sm:px-8 md:p-8 lg:p-14 -mt-5 md:mt-0 relative z-20">
+        <div class="w-full max-w-[450px] bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 md:rounded-none md:shadow-none md:border-0 md:p-2 lg:rounded-3xl lg:shadow-xl lg:shadow-slate-200/70 lg:border lg:border-slate-100 lg:p-9 p-6 sm:p-9 space-y-5">
             <div class="space-y-1.5">
                 <div class="w-11 h-11 rounded-2xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center mb-3">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
@@ -214,7 +215,8 @@
             </div>
         </div>
 
-        <div class="lg:hidden text-xs text-slate-400 mt-6 text-center">&copy; {{ date('Y') }} Universitas Darma Persada</div>
+        <div class="md:hidden text-xs text-slate-400 mt-6 text-center">&copy; {{ date('Y') }} Universitas Darma Persada</div>
+        </div>
     </div>
 
     <script>
