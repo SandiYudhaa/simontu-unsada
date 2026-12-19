@@ -44,6 +44,20 @@ return Application::configure(basePath: dirname(__DIR__))
                     ->with('error', 'Sesi halaman kedaluwarsa. Silakan coba lagi.');
             }
 
+            if ($response->getStatusCode() === 405) {
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'message' => 'Metode permintaan tidak didukung untuk halaman ini.',
+                    ], 405);
+                }
+
+                if ($request->user()) {
+                    return redirect()->route($request->user()->isPelapor() ? 'pelapor.index' : 'dashboard');
+                }
+
+                return redirect()->route('login');
+            }
+
             return $response;
         });
     })->create();
