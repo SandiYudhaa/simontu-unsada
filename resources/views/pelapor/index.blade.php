@@ -5,24 +5,24 @@
 <div class="space-y-6">
 
     <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3.5 sm:p-5">
-            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Laporan</span>
-            <div class="font-display text-2xl font-extrabold text-slate-800 mt-1 tabular-nums">{{ $reports->count() }}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">Seluruh tiket yang pernah dikirim</div>
+        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3 sm:p-5 flex flex-col justify-between">
+            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-snug">Total Laporan</span>
+            <div class="font-display text-2xl sm:text-[28px] font-extrabold text-slate-800 mt-1.5 tabular-nums">{{ $reports->count() }}</div>
+            <div class="hidden sm:block text-[11px] text-slate-400 mt-1">Seluruh tiket yang pernah dikirim</div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3.5 sm:p-5">
-            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Sedang Diproses</span>
-            <div class="font-display text-2xl font-extrabold text-blue-600 mt-1 tabular-nums">{{ $reports->where('status', '!=', 'Selesai')->count() }}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">Menunggu penugasan / dalam pengerjaan</div>
+        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3 sm:p-5 flex flex-col justify-between">
+            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-snug">Diproses</span>
+            <div class="font-display text-2xl sm:text-[28px] font-extrabold text-blue-600 mt-1.5 tabular-nums">{{ $reports->where('status', '!=', 'Selesai')->count() }}</div>
+            <div class="hidden sm:block text-[11px] text-slate-400 mt-1">Menunggu penugasan / dalam pengerjaan</div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3.5 sm:p-5">
-            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Selesai Ditangani</span>
-            <div class="font-display text-2xl font-extrabold text-emerald-600 mt-1 tabular-nums">{{ $reports->where('status', 'Selesai')->count() }}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">Tuntas beserta foto bukti penanganan</div>
+        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3 sm:p-5 flex flex-col justify-between">
+            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-snug">Selesai</span>
+            <div class="font-display text-2xl sm:text-[28px] font-extrabold text-emerald-600 mt-1.5 tabular-nums">{{ $reports->where('status', 'Selesai')->count() }}</div>
+            <div class="hidden sm:block text-[11px] text-slate-400 mt-1">Tuntas beserta foto bukti penanganan</div>
         </div>
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 space-y-4">
+    <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
                 <h3 class="text-sm font-bold text-slate-800">Buat Laporan / Pengaduan Baru</h3>
@@ -36,7 +36,7 @@
                 <label class="block font-semibold text-slate-700 mb-1.5">Unit Kerja Tujuan *</label>
                 <select name="target_satker_id" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                     @foreach($satkers as $s)
-                        <option value="{{ $s->id }}" @selected(old('target_satker_id') == $s->id)>{{ $s->kode_satker }} — {{ $s->nama_satker }}</option>
+                        <option value="{{ $s->id }}" @selected(old('target_satker_id') == $s->id)>{{ $s->kode_satker === $s->nama_satker ? $s->nama_satker : $s->kode_satker . ' — ' . $s->nama_satker }}</option>
                     @endforeach
                 </select>
             </div>
@@ -98,12 +98,12 @@
             </div>
 
             <div class="md:col-span-2 flex justify-end pt-1">
-                <button type="submit" class="px-6 py-2.5 rounded-xl btn-primary-grad text-white font-semibold text-xs shadow-sm">Kirim Laporan</button>
+                <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl btn-primary-grad text-white font-semibold text-xs shadow-sm">Kirim Laporan</button>
             </div>
         </form>
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 space-y-4">
+    <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-4">
         <div class="flex items-center justify-between">
             <div>
                 <h3 class="text-sm font-bold text-slate-800">Status Laporan &amp; Bukti Penanganan</h3>

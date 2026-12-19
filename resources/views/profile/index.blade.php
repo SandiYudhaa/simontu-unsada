@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('page_title', 'Profil Saya')
+@section('page_title'', 'Profil Saya')
 
 @section('content')
 @php
@@ -25,14 +25,14 @@
                 <div class="min-w-0">
 
                     <div class="flex flex-wrap items-center gap-2">
-                        <h2 class="font-display text-xl font-extrabold leading-tight truncate">{{ $user->nama }}</h2>
+                        <h2 class="font-display text-lg sm:text-xl font-extrabold leading-tight break-words">{{ $user->nama }}</h2>
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/30 text-emerald-100 text-[11px] font-semibold">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
                             {{ $user->status ?? 'Aktif' }}
                         </span>
                     </div>
 
-                    <p class="text-xs text-blue-100 mt-1 truncate">
+                    <p class="text-xs text-blue-100 mt-1.5 leading-relaxed break-words">
                         {{ $user->role_name }} — {{ $user->satker_id ? 'Unit ' . $user->satker_kode : $user->satker_kode }}{{ !empty($user->karyawan->jabatan) ? ' | ' . $user->karyawan->jabatan : '' }}
                     </p>
                 </div>
@@ -48,26 +48,26 @@
             </button>
         </div>
 
-        <div class="p-4 sm:p-6 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
 
             <div class="rounded-xl bg-slate-50/80 border border-slate-100 p-3.5">
                 <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Nama Lengkap</span>
-                <div class="text-xs font-bold text-slate-800 mt-1 truncate">{{ $user->nama }}</div>
+                <div class="text-xs font-bold text-slate-800 mt-1 leading-snug break-words">{{ $user->nama }}</div>
             </div>
 
             <div class="rounded-xl bg-slate-50/80 border border-slate-100 p-3.5">
                 <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Username</span>
-                <div class="font-mono text-xs font-bold text-blue-700 mt-1 truncate">{{ $user->uname }}</div>
+                <div class="font-mono text-xs font-bold text-blue-700 mt-1 leading-snug break-all">{{ $user->uname }}</div>
             </div>
 
             <div class="rounded-xl bg-slate-50/80 border border-slate-100 p-3.5">
                 <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Alamat Email</span>
-                <div class="text-xs font-bold text-slate-800 mt-1 truncate">{{ $user->email }}</div>
+                <div class="text-xs font-bold text-slate-800 mt-1 leading-snug break-all">{{ $user->email }}</div>
             </div>
 
             <div class="rounded-xl bg-slate-50/80 border border-slate-100 p-3.5">
                 <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Role &amp; Unit</span>
-                <div class="text-xs font-bold text-slate-800 mt-1 truncate">{{ $user->role_name }} — {{ $user->satker_kode }}</div>
+                <div class="text-xs font-bold text-slate-800 mt-1 leading-snug break-words">{{ $user->role_name }} — {{ $user->satker_kode }}</div>
             </div>
         </div>
     </div>
@@ -77,7 +77,7 @@
         <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 space-y-5">
             <div class="border-b border-slate-100 pb-3">
                 <h3 class="text-sm font-bold text-slate-800">Perbarui Data Profil</h3>
-                <p class="text-xs text-slate-400 mt-0.5">Perbarui nama, email, dan jabatan.</p>
+                <p class="text-xs text-slate-400 mt-0.5">{{ $user->isPelapor() ? 'Perbarui nama lengkap dan alamat email.' : 'Perbarui nama, email, dan jabatan.' }}</p>
             </div>
 
             <form action="{{ route('profile.update') }}" method="POST" class="space-y-4">
@@ -111,6 +111,7 @@
                     >
                 </div>
 
+                @if(!$user->isPelapor())
                 <div>
                     <label for="inputJabatan" class="block text-xs font-semibold text-slate-700 mb-1.5">Jabatan</label>
                     <input
@@ -122,6 +123,7 @@
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition"
                     >
                 </div>
+                @endif
 
                 <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
                     <button type="reset" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition">
