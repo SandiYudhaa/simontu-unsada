@@ -9,17 +9,11 @@
         ->take(2)
         ->map(fn ($kata) => mb_strtoupper(mb_substr($kata, 0, 1)))
         ->implode('');
-    $satkerKode = trim((string) ($user->satker_kode ?? ''));
-    $isEksternal = strcasecmp($satkerKode, 'EKSTERNAL') === 0 || strcasecmp($satkerKode, 'Eksternal') === 0;
-    $unitLabel = $isEksternal
-        ? 'Eksternal'
-        : ($user->satker_id ? 'Unit ' . $satkerKode : $satkerKode);
-    $jabatanLabel = trim((string) ($user->karyawan->jabatan ?? ''));
 @endphp
 
 <div class="space-y-5">
     @if(!session('role_selected'))
-        <div class="bg-white rounded-2xl border border-blue-200/80 shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="bg-white rounded-2xl border border-blue-200/80 shadow-sm px-4 py-3 flex items-center justify-between gap-3">
             <a
                 href="{{ route('role.select') }}"
                 class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold transition"
@@ -29,26 +23,25 @@
                 </svg>
                 <span>Kembali ke Daftar Role</span>
             </a>
-            <span class="text-[11px] text-slate-500">Pilih role terlebih dahulu untuk masuk ke portal utama.</span>
         </div>
     @endif
 
     <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden">
-        <div class="hero-banner-grad px-4 sm:px-6 py-5 sm:py-6 text-white">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div class="flex items-center gap-4 min-w-0">
+        <div class="hero-banner-grad px-4 sm:px-6 py-5 text-white">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
                     <div class="relative shrink-0">
                         @if($user->foto_profil_url)
                             <button
                                 type="button"
                                 onclick="openProfilePhotoLightbox('{{ $user->foto_profil_url }}')"
-                                class="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-2xl border-2 border-white/40 overflow-hidden shadow-md bg-white/15 block"
-                                title="Perbesar foto profil"
+                                class="w-16 h-16 rounded-2xl border-2 border-white/40 overflow-hidden shadow-md bg-white/15 block"
+                                title="Perbesar foto"
                             >
-                                <img id="heroAvatarImg" src="{{ $user->foto_profil_url }}" alt="Foto profil {{ $user->nama }}" class="w-full h-full object-cover">
+                                <img id="heroAvatarImg" src="{{ $user->foto_profil_url }}" alt="{{ $user->nama }}" class="w-full h-full object-cover">
                             </button>
                         @else
-                            <div id="heroAvatarFallback" class="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-2xl bg-white/15 backdrop-blur-sm border-2 border-white/25 flex items-center justify-center font-display font-extrabold text-xl tracking-wide shadow-md">
+                            <div id="heroAvatarFallback" class="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur-sm border-2 border-white/25 flex items-center justify-center font-display font-extrabold text-xl tracking-wide shadow-md">
                                 {{ $inisialNama }}
                             </div>
                         @endif
@@ -63,39 +56,27 @@
                     </div>
 
                     <div class="min-w-0">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <h2 class="font-display text-lg sm:text-xl font-extrabold leading-tight break-words">{{ $user->nama }}</h2>
+                        <h2 class="font-display text-lg sm:text-xl font-extrabold leading-tight truncate">{{ $user->nama }}</h2>
+                        <div class="flex flex-wrap items-center gap-2 mt-1.5">
+                            <span class="px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[11px] font-semibold text-white">
+                                {{ $user->role_name }}
+                            </span>
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/30 text-emerald-100 text-[11px] font-semibold">
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
                                 {{ $user->status ?? 'Aktif' }}
                             </span>
                         </div>
-
-                        <p class="text-xs text-blue-100 mt-1.5 leading-relaxed break-words">
-                            {{ $user->role_name }} &bull; {{ $unitLabel }}@if($jabatanLabel !== '') &bull; {{ $jabatanLabel }}@endif
-                        </p>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 shrink-0">
-                    <button
-                        type="button"
-                        onclick="document.getElementById('profilePhotoInput').click()"
-                        class="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2.5 rounded-xl bg-white text-blue-700 hover:bg-blue-50 text-[11.5px] sm:text-xs font-bold shadow-sm transition whitespace-nowrap"
-                    >
-                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
-                        <span>{{ $user->foto_profil_url ? 'Ganti Foto' : 'Unggah Foto' }}</span>
-                    </button>
-
-                    <button
-                        type="button"
-                        onclick="salinUsername('{{ $user->uname }}', this)"
-                        class="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-[11.5px] sm:text-xs font-semibold transition whitespace-nowrap"
-                    >
-                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                        <span>Salin Username</span>
-                    </button>
-                </div>
+                <button
+                    type="button"
+                    onclick="salinUsername('{{ $user->uname }}', this)"
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-semibold transition whitespace-nowrap shrink-0"
+                >
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                    <span>Salin Username</span>
+                </button>
             </div>
 
             <form id="profilePhotoForm" action="{{ route('profile.photo.update') }}" method="POST" enctype="multipart/form-data" class="hidden">
@@ -111,16 +92,12 @@
 
             <div id="profilePhotoPreviewBar" class="hidden mt-4 pt-4 border-t border-white/15">
                 <div class="rounded-xl bg-white/95 text-slate-800 p-3 flex flex-col sm:flex-row sm:items-center gap-3">
-                    <button type="button" onclick="openProfilePhotoLightbox(document.getElementById('profilePhotoPreviewImg').src)" class="w-16 h-16 rounded-xl border border-slate-200 bg-slate-50 overflow-hidden shrink-0">
-                        <img id="profilePhotoPreviewImg" src="" alt="Pratinjau foto profil" class="w-full h-full object-cover">
+                    <button type="button" onclick="openProfilePhotoLightbox(document.getElementById('profilePhotoPreviewImg').src)" class="w-14 h-14 rounded-xl border border-slate-200 bg-slate-50 overflow-hidden shrink-0">
+                        <img id="profilePhotoPreviewImg" src="" alt="Pratinjau foto" class="w-full h-full object-cover">
                     </button>
-                    <div class="flex-1 min-w-0 space-y-0.5">
-                        <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                            Foto baru siap disimpan
-                        </div>
+                    <div class="flex-1 min-w-0">
                         <div id="profilePhotoName" class="font-semibold text-slate-800 text-xs truncate">-</div>
-                        <div id="profilePhotoMeta" class="text-[10.5px] text-slate-500">-</div>
+                        <div id="profilePhotoMeta" class="text-[11px] text-slate-500 mt-0.5">-</div>
                     </div>
                     <div class="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
                         <button type="button" onclick="cancelProfilePhotoSelection()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-semibold text-xs transition">Batal</button>
@@ -134,34 +111,33 @@
 
         <div class="p-4 sm:p-5 space-y-3">
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-                <div class="rounded-xl bg-slate-50/80 border border-slate-100 p-3">
+                <div class="rounded-xl bg-slate-50/80 border border-slate-100 p-3 min-w-0">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Nama Lengkap</span>
-                    <div class="text-xs font-bold text-slate-800 mt-1 leading-snug break-words">{{ $user->nama }}</div>
+                    <div class="text-xs font-bold text-slate-800 mt-1 truncate" title="{{ $user->nama }}">{{ $user->nama }}</div>
                 </div>
 
-                <div class="rounded-xl bg-slate-50/80 border border-slate-100 p-3">
+                <div class="rounded-xl bg-slate-50/80 border border-slate-100 p-3 min-w-0">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Username</span>
-                    <div class="font-mono text-xs font-bold text-blue-700 mt-1 leading-snug break-all">{{ $user->uname }}</div>
+                    <div class="font-mono text-xs font-bold text-blue-700 mt-1 truncate" title="{{ $user->uname }}">{{ $user->uname }}</div>
                 </div>
 
-                <div class="rounded-xl bg-slate-50/80 border border-slate-100 p-3">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Alamat Email</span>
-                    <div class="text-[11px] lg:text-xs font-bold text-slate-800 mt-1 leading-snug break-words" title="{{ $user->email }}">{{ $user->email }}</div>
+                <div class="rounded-xl bg-slate-50/80 border border-slate-100 p-3 min-w-0">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Email</span>
+                    <div class="text-xs font-bold text-slate-800 mt-1 truncate" title="{{ $user->email }}">{{ $user->email }}</div>
                 </div>
 
-                <div class="rounded-xl bg-slate-50/80 border border-slate-100 p-3">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Role &amp; Unit</span>
-                    <div class="text-xs font-bold text-slate-800 mt-1 leading-snug break-words">{{ $user->role_name }} &bull; {{ $isEksternal ? 'Eksternal' : $satkerKode }}</div>
+                <div class="rounded-xl bg-slate-50/80 border border-slate-100 p-3 min-w-0">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Role</span>
+                    <div class="text-xs font-bold text-slate-800 mt-1 truncate">{{ $user->role_name }}</div>
                 </div>
             </div>
 
             @if($user->foto_profil_url)
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px] text-slate-500">
-                    <span>Foto profil aktif (JPG, PNG, WEBP maks. 2 MB).</span>
+                <div class="flex items-center justify-end pt-2 border-t border-slate-100">
                     <form action="{{ route('profile.photo.delete') }}" method="POST" onsubmit="return confirm('Hapus foto profil saat ini?')">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="text-rose-600 hover:text-rose-700 font-semibold hover:underline">Hapus Foto Profil</button>
+                        <button type="submit" class="text-[11px] text-rose-600 hover:text-rose-700 font-semibold hover:underline">Hapus Foto Profil</button>
                     </form>
                 </div>
             @endif
@@ -171,11 +147,10 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-5 space-y-4">
             <div class="border-b border-slate-100 pb-3">
-                <h3 class="text-sm font-bold text-slate-800">Perbarui Data Profil</h3>
-                <p class="text-xs text-slate-400 mt-0.5">{{ $user->isPelapor() ? 'Perbarui nama lengkap dan alamat email.' : 'Perbarui nama, email, dan jabatan.' }}</p>
+                <h3 class="text-sm font-bold text-slate-800">Data Profil</h3>
             </div>
 
-            <form action="{{ route('profile.update') }}" method="POST" class="space-y-4">
+            <form action="{{ route('profile.update') }}" method="POST" class="space-y-3.5">
                 @csrf
                 @method('PUT')
 
@@ -193,7 +168,7 @@
                 </div>
 
                 <div>
-                    <label for="inputEmail" class="block text-xs font-semibold text-slate-700 mb-1.5">Alamat Email</label>
+                    <label for="inputEmail" class="block text-xs font-semibold text-slate-700 mb-1.5">Email</label>
                     <input
                         id="inputEmail"
                         type="email"
@@ -213,7 +188,7 @@
                         type="text"
                         name="jabatan"
                         value="{{ old('jabatan', $user->karyawan->jabatan ?? '') }}"
-                        placeholder="Contoh: Staf Pengelola Sistem Informasi"
+                        placeholder="Jabatan"
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition"
                     >
                 </div>
@@ -224,7 +199,7 @@
                         Reset
                     </button>
                     <button type="submit" class="px-5 py-2.5 rounded-xl btn-primary-grad text-white text-xs font-semibold shadow-sm">
-                        Simpan Perubahan
+                        Simpan
                     </button>
                 </div>
             </form>
@@ -232,11 +207,10 @@
 
         <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-5 space-y-4">
             <div class="border-b border-slate-100 pb-3">
-                <h3 class="text-sm font-bold text-slate-800">Keamanan &amp; Ganti Kata Sandi</h3>
-                <p class="text-xs text-slate-400 mt-0.5">Minimal 6 karakter.</p>
+                <h3 class="text-sm font-bold text-slate-800">Ganti Kata Sandi</h3>
             </div>
 
-            <form action="{{ route('profile.password') }}" method="POST" class="space-y-4">
+            <form action="{{ route('profile.password') }}" method="POST" class="space-y-3.5">
                 @csrf
                 @method('PUT')
 
@@ -278,12 +252,12 @@
                         <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
                             <div id="strengthBar" class="h-full w-0 rounded-full bg-slate-300 transition-all duration-200"></div>
                         </div>
-                        <div id="strengthText" class="text-[11px] text-slate-400">Kekuatan kata sandi: belum diisi</div>
+                        <div id="strengthText" class="text-[11px] text-slate-400">Belum diisi</div>
                     </div>
                 </div>
 
                 <div>
-                    <label for="confirmPassword" class="block text-xs font-semibold text-slate-700 mb-1.5">Konfirmasi Kata Sandi Baru</label>
+                    <label for="confirmPassword" class="block text-xs font-semibold text-slate-700 mb-1.5">Konfirmasi Kata Sandi</label>
                     <div class="relative">
                         <input
                             id="confirmPassword"
@@ -303,7 +277,7 @@
 
                 <div class="flex items-center justify-end pt-3 border-t border-slate-100">
                     <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition">
-                        Perbarui Kata Sandi
+                        Perbarui Sandi
                     </button>
                 </div>
             </form>
@@ -346,13 +320,13 @@
         if (!PROFILE_ALLOWED_IMG.includes(file.type)) {
             input.value = '';
             bar?.classList.add('hidden');
-            if (err) { err.textContent = 'Format foto tidak didukung. Gunakan JPG, PNG, atau WEBP.'; err.classList.remove('hidden'); }
+            if (err) { err.textContent = 'Format foto harus JPG, PNG, atau WEBP.'; err.classList.remove('hidden'); }
             return;
         }
         if (file.size > PROFILE_MAX_BYTES) {
             input.value = '';
             bar?.classList.add('hidden');
-            if (err) { err.textContent = 'Ukuran foto melebihi 2 MB. Pilih gambar yang lebih kecil.'; err.classList.remove('hidden'); }
+            if (err) { err.textContent = 'Ukuran foto maksimal 2 MB.'; err.classList.remove('hidden'); }
             return;
         }
 
@@ -424,22 +398,22 @@
         if (nilai.length === 0) {
             bar.style.width = '0%';
             bar.className = 'h-full rounded-full bg-slate-300 transition-all duration-200';
-            teks.textContent = 'Kekuatan kata sandi: belum diisi';
+            teks.textContent = 'Belum diisi';
             teks.className = 'text-[11px] text-slate-400';
         } else if (skor <= 1) {
             bar.style.width = '30%';
             bar.className = 'h-full rounded-full bg-rose-500 transition-all duration-200';
-            teks.textContent = 'Kekuatan kata sandi: Lemah';
+            teks.textContent = 'Lemah';
             teks.className = 'text-[11px] font-medium text-rose-600';
         } else if (skor <= 2) {
             bar.style.width = '65%';
             bar.className = 'h-full rounded-full bg-amber-500 transition-all duration-200';
-            teks.textContent = 'Kekuatan kata sandi: Sedang';
+            teks.textContent = 'Sedang';
             teks.className = 'text-[11px] font-medium text-amber-600';
         } else {
             bar.style.width = '100%';
             bar.className = 'h-full rounded-full bg-emerald-500 transition-all duration-200';
-            teks.textContent = 'Kekuatan kata sandi: Kuat';
+            teks.textContent = 'Kuat';
             teks.className = 'text-[11px] font-medium text-emerald-600';
         }
 
@@ -458,10 +432,10 @@
         }
 
         if (sandiBaru === konfirmasi) {
-            info.textContent = 'Konfirmasi kata sandi sudah sesuai.';
+            info.textContent = 'Kata sandi cocok.';
             info.className = 'text-[11px] font-medium text-emerald-600 mt-1.5';
         } else {
-            info.textContent = 'Konfirmasi kata sandi belum sesuai.';
+            info.textContent = 'Kata sandi belum cocok.';
             info.className = 'text-[11px] font-medium text-rose-600 mt-1.5';
         }
     }
