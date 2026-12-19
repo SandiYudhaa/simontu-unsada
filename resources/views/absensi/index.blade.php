@@ -268,9 +268,9 @@
 
             <form method="GET" action="{{ route('absensi.index') }}" class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 text-xs bg-slate-50/80 border border-slate-100 rounded-xl p-3">
                 <input type="hidden" name="tab" value="saya">
-                <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto">
-                    <input type="month" name="bulan" value="{{ $bulan }}" class="w-full sm:w-auto rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500 min-w-0">
-                    <select name="status" class="w-full sm:w-auto rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500 min-w-0">
+                <div class="grid grid-cols-1 sm:flex sm:items-center gap-2 w-full sm:w-auto">
+                    <input type="month" name="bulan" value="{{ $bulan }}" class="w-full sm:w-44 rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500 min-w-0">
+                    <select name="status" class="w-full sm:w-40 rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500 min-w-0">
                         <option value="">Semua Status</option>
                         @foreach(['Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa'] as $st)
                             <option value="{{ $st }}" {{ $statusFilter === $st ? 'selected' : '' }}>{{ $st }}</option>
@@ -407,8 +407,8 @@
             </div>
 
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-3 border-t border-slate-100 text-xs text-slate-500">
-                <div class="flex items-center justify-between sm:justify-start gap-3">
-                    <div id="myPaginationInfo" class="tabular-nums"></div>
+                <div class="flex items-center justify-between sm:justify-start gap-2 flex-wrap">
+                    <div id="myPaginationInfo" class="tabular-nums text-[11.5px] sm:text-xs whitespace-nowrap"></div>
                     <div class="flex items-center gap-1.5 shrink-0">
                         <label for="myPageSize" class="text-[11px] text-slate-400">Tampilkan</label>
                         <select id="myPageSize" onchange="renderPaginatedSection('my', 1)" class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-semibold text-slate-700 outline-none focus:border-blue-500">

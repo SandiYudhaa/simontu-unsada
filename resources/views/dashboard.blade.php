@@ -26,17 +26,18 @@
             </p>
         </div>
 
-        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
-            <a href="{{ route('tasks.index') }}" class="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white text-blue-700 hover:bg-blue-50 font-semibold text-xs shadow-sm hover:shadow transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 w-full lg:w-auto shrink-0">
+            <a href="{{ route('tasks.index') }}" class="col-span-2 sm:col-span-1 h-10 inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-white text-blue-700 hover:bg-blue-50 font-semibold text-xs whitespace-nowrap shadow-sm hover:shadow transition">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
                 <span>{{ $user->isStaff() ? 'Lihat Tugas Saya' : 'Kelola Tugas' }}</span>
             </a>
-            <a href="{{ route('monitoring.index') }}" class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 font-semibold text-xs backdrop-blur-sm transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                <span>Monitoring Kinerja</span>
+            <a href="{{ route('monitoring.index') }}" class="h-10 inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 font-semibold text-xs whitespace-nowrap backdrop-blur-sm transition">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                <span class="sm:hidden">Monitoring</span>
+                <span class="hidden sm:inline">Monitoring Kinerja</span>
             </a>
-            <a href="{{ route('tasks.export') }}" class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 text-white border border-emerald-300/35 font-semibold text-xs backdrop-blur-sm transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <a href="{{ route('tasks.export') }}" class="h-10 inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 text-white border border-emerald-300/35 font-semibold text-xs whitespace-nowrap backdrop-blur-sm transition">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                 <span>Export CSV</span>
             </a>
         </div>
@@ -63,59 +64,67 @@
 </div>
 @endif
 
-<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-    <a href="{{ route('tasks.index') }}" class="group bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/70 hover:border-blue-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition block">
-        <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500">Total Tugas</span>
-            <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center transition">
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 items-stretch">
+    <a href="{{ route('tasks.index') }}" class="group bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/70 hover:border-blue-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex flex-col justify-between h-full">
+        <div class="flex items-start justify-between gap-2">
+            <span class="text-[11.5px] sm:text-xs font-medium text-slate-500 leading-tight min-h-[2rem] sm:min-h-0 flex items-center">Total Tugas</span>
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center shrink-0 transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
             </div>
         </div>
-        <div class="font-display text-2xl sm:text-3xl font-extrabold text-slate-800 mt-3 tabular-nums">{{ $totalTask }}</div>
-        <div class="flex items-center justify-between mt-1">
-            <p class="text-[11px] text-slate-400 leading-snug">Seluruh penugasan tercatat</p>
-            <span class="text-[11px] font-semibold text-blue-600 opacity-0 group-hover:opacity-100 transition">Lihat</span>
+        <div class="mt-2.5 sm:mt-3">
+            <div class="font-display text-2xl sm:text-3xl font-extrabold text-slate-800 tabular-nums leading-none">{{ $totalTask }}</div>
+            <div class="flex items-center justify-between gap-2 mt-1.5">
+                <p class="text-[11px] text-slate-400 leading-snug">Seluruh tugas tercatat</p>
+                <span class="hidden sm:inline text-[11px] font-semibold text-blue-600 opacity-0 group-hover:opacity-100 transition shrink-0">Lihat</span>
+            </div>
         </div>
     </a>
 
-    <a href="{{ route('tasks.index') }}" class="group bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/70 hover:border-emerald-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition block">
-        <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500">Tugas Selesai</span>
-            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white flex items-center justify-center transition">
+    <a href="{{ route('tasks.index') }}" class="group bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/70 hover:border-emerald-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex flex-col justify-between h-full">
+        <div class="flex items-start justify-between gap-2">
+            <span class="text-[11.5px] sm:text-xs font-medium text-slate-500 leading-tight min-h-[2rem] sm:min-h-0 flex items-center">Tugas Selesai</span>
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white flex items-center justify-center shrink-0 transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
             </div>
         </div>
-        <div class="font-display text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-3 tabular-nums">{{ $doneTask }}</div>
-        <div class="flex items-center justify-between mt-1">
-            <p class="text-[11px] text-slate-400 leading-snug">Sudah tuntas 100%</p>
-            <span class="text-[11px] font-semibold text-emerald-600 opacity-0 group-hover:opacity-100 transition">Lihat</span>
+        <div class="mt-2.5 sm:mt-3">
+            <div class="font-display text-2xl sm:text-3xl font-extrabold text-emerald-600 tabular-nums leading-none">{{ $doneTask }}</div>
+            <div class="flex items-center justify-between gap-2 mt-1.5">
+                <p class="text-[11px] text-slate-400 leading-snug">Sudah tuntas 100%</p>
+                <span class="hidden sm:inline text-[11px] font-semibold text-emerald-600 opacity-0 group-hover:opacity-100 transition shrink-0">Lihat</span>
+            </div>
         </div>
     </a>
 
-    <a href="{{ route('tasks.index') }}" class="group bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/70 hover:border-indigo-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition block">
-        <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500">Sedang Diproses</span>
-            <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white flex items-center justify-center transition">
+    <a href="{{ route('tasks.index') }}" class="group bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/70 hover:border-indigo-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex flex-col justify-between h-full">
+        <div class="flex items-start justify-between gap-2">
+            <span class="text-[11.5px] sm:text-xs font-medium text-slate-500 leading-tight min-h-[2rem] sm:min-h-0 flex items-center">Sedang Diproses</span>
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white flex items-center justify-center shrink-0 transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             </div>
         </div>
-        <div class="font-display text-2xl sm:text-3xl font-extrabold text-indigo-600 mt-3 tabular-nums">{{ $progTask }}</div>
-        <div class="flex items-center justify-between mt-1">
-            <p class="text-[11px] text-slate-400 leading-snug">Aktif dalam pengerjaan</p>
-            <span class="text-[11px] font-semibold text-indigo-600 opacity-0 group-hover:opacity-100 transition">Lihat</span>
+        <div class="mt-2.5 sm:mt-3">
+            <div class="font-display text-2xl sm:text-3xl font-extrabold text-indigo-600 tabular-nums leading-none">{{ $progTask }}</div>
+            <div class="flex items-center justify-between gap-2 mt-1.5">
+                <p class="text-[11px] text-slate-400 leading-snug">Aktif dikerjakan</p>
+                <span class="hidden sm:inline text-[11px] font-semibold text-indigo-600 opacity-0 group-hover:opacity-100 transition shrink-0">Lihat</span>
+            </div>
         </div>
     </a>
 
-    <a href="{{ route('monitoring.index') }}" class="group bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/70 hover:border-amber-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition block">
-        <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500">Ketepatan Waktu</span>
-            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 group-hover:bg-amber-500 group-hover:text-white flex items-center justify-center transition">
+    <a href="{{ route('monitoring.index') }}" class="group bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/70 hover:border-amber-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex flex-col justify-between h-full">
+        <div class="flex items-start justify-between gap-2">
+            <span class="text-[11.5px] sm:text-xs font-medium text-slate-500 leading-tight min-h-[2rem] sm:min-h-0 flex items-center">Ketepatan Waktu</span>
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-50 text-amber-600 group-hover:bg-amber-500 group-hover:text-white flex items-center justify-center shrink-0 transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
             </div>
         </div>
-        <div class="font-display text-2xl sm:text-3xl font-extrabold text-slate-800 mt-3 tabular-nums">{{ $onTimePct }}%</div>
-        <div class="w-full bg-slate-100 h-1.5 rounded-full mt-2 overflow-hidden">
-            <div class="bg-blue-600 h-full rounded-full transition-all duration-300" style="width: {{ $onTimePct }}%"></div>
+        <div class="mt-2.5 sm:mt-3">
+            <div class="font-display text-2xl sm:text-3xl font-extrabold text-slate-800 tabular-nums leading-none">{{ $onTimePct }}%</div>
+            <div class="w-full bg-slate-100 h-1.5 rounded-full mt-2.5 overflow-hidden">
+                <div class="bg-blue-600 h-full rounded-full transition-all duration-300" style="width: {{ $onTimePct }}%"></div>
+            </div>
         </div>
     </a>
 </div>
