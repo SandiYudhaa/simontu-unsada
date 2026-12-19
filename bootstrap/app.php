@@ -20,6 +20,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(function (Request $request) {
+            if (!$request->session()->get('role_selected')) {
+                return route('role.select');
+            }
+
             return $request->user()?->isPelapor()
                 ? route('pelapor.index')
                 : route('dashboard');
@@ -52,6 +56,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 }
 
                 if ($request->user()) {
+                    if (!$request->session()->get('role_selected')) {
+                        return redirect()->route('role.select');
+                    }
+
                     return redirect()->route($request->user()->isPelapor() ? 'pelapor.index' : 'dashboard');
                 }
 

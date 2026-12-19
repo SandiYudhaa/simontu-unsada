@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\{Satker, Task};
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\{Auth, Storage};
 
 class PelaporController extends Controller
 {
@@ -41,12 +41,13 @@ class PelaporController extends Controller
             'judul'            => 'required|string|max:200',
             'lokasi'           => 'required|string|max:150',
             'instansi_pelapor' => 'nullable|string|max:150',
-            'deskripsi'        => 'required|string|min:15|max:2000',
+            'deskripsi'        => 'required|string|max:2000',
             'foto_keluhan'     => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ], [
             'sub_kategori.required' => 'Topik keluhan wajib dipilih.',
-            'deskripsi.min'         => 'Uraian keluhan minimal 15 karakter.',
+            'deskripsi.required'    => 'Uraian keluhan wajib diisi.',
             'foto_keluhan.image'    => 'Lampiran harus berformat JPG, PNG, atau WEBP.',
+            'foto_keluhan.mimes'    => 'Lampiran harus berformat JPG, PNG, atau WEBP.',
             'foto_keluhan.max'      => 'Ukuran foto maksimal 2 MB.',
         ]);
 
@@ -84,5 +85,37 @@ class PelaporController extends Controller
         return redirect()
             ->route('pelapor.index')
             ->with('success', "Laporan {$kode} berhasil dikirim ke {$unitLabel}.");
+    }
+
+    public function updateFoto(Request $request, Task $task)
+    {
+        $user = Auth::user();
+        abort_unless((int) $task->pelapor_user_id === (int) $user->id, 403, 'Akses ditolak.');
+
+        if ($task->status === 'Selesai') {
+            return back()->with('error', 'Laporan yang sudah selesai tidak dapat diubah foto buktinya.');
+        }
+
+        $request->validate([
+            'foto_keluhan' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ], [
+            'foto_keluhan.required' => 'Pilih foto bukti kendala terlebih dahulu.',
+            'foto_keluhan.image'    => 'Lampiran harus berformat JPG, PNG, atau WEBP.',
+            'foto_keluhan.mimes'    => 'Lampiran harus berformat JPG, PNG, atau WEBP.',
+            'foto_keluhan.max'      => 'Ukuran foto maksimal 2 MB.',
+        ]);
+
+        if ($task->foto_keluhan) {
+            Storage::disk('public')->delete($task->foto_keluhan);
+        }
+
+        $fotoPath = $request->file('foto_keluhan')->store('tasks/keluhan', 'public');
+        $task->update(['foto_keluhan' => $fotoPath]);
+
+        $kode = $task->kode_tiket ?? 'TKT-' . $task->id;
+
+        return redirect()
+            ->route('pelapor.index')
+            ->with('success', "Foto bukti kendala untuk {$kode} berhasil disimpan.");
     }
 }

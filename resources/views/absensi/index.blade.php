@@ -105,13 +105,27 @@
                             >
                         </div>
                         <div class="lg:col-span-3">
-                            <label class="block text-[11px] font-semibold text-blue-100 mb-1">Foto Bukti (Maks. 2MB)</label>
+                            <label for="checkinFotoInput" class="block text-[11px] font-semibold text-blue-100 mb-1">Foto Bukti (Opsional, maks. 2 MB)</label>
                             <input
+                                id="checkinFotoInput"
                                 type="file"
                                 name="foto_bukti"
-                                accept="image/*"
-                                class="w-full rounded-xl bg-white/95 text-slate-700 px-2.5 py-2 text-[11px] file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white file:text-[10px] file:font-semibold"
+                                accept="image/jpeg,image/png,image/webp"
+                                onchange="handleCheckinFotoChange(this)"
+                                class="hidden"
                             >
+                            <button
+                                id="checkinFotoTrigger"
+                                type="button"
+                                onclick="document.getElementById('checkinFotoInput').click()"
+                                class="w-full inline-flex items-center justify-between gap-2 rounded-xl bg-white/95 hover:bg-white text-slate-700 px-3 py-2.5 text-xs font-semibold transition"
+                            >
+                                <span class="inline-flex items-center gap-2 truncate">
+                                    <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                                    <span id="checkinFotoBtnText" class="truncate">Pilih Foto Bukti</span>
+                                </span>
+                                <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[10px] font-bold shrink-0">Upload</span>
+                            </button>
                         </div>
                         <div class="lg:col-span-4 grid grid-cols-2 sm:flex items-center gap-2">
                             <button
@@ -129,6 +143,27 @@
                                 <span>Izin / Sakit</span>
                             </button>
                         </div>
+                        <div id="checkinFotoPreviewWrap" class="hidden lg:col-span-12 rounded-xl bg-white/95 text-slate-800 p-3 border border-white/60">
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                                <button type="button" onclick="openAbsensiLightbox(document.getElementById('checkinFotoPreview').src)" class="relative w-full sm:w-20 h-32 sm:h-20 rounded-lg border border-slate-200 bg-slate-50 overflow-hidden shrink-0">
+                                    <img id="checkinFotoPreview" src="" alt="Pratinjau foto absen" class="w-full h-full object-contain p-1">
+                                    <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-slate-900/70 text-white text-[9px]">Perbesar</span>
+                                </button>
+                                <div class="flex-1 min-w-0 space-y-1">
+                                    <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                        Foto siap dilampirkan
+                                    </div>
+                                    <div id="checkinFotoName" class="font-semibold text-slate-800 text-xs truncate">-</div>
+                                    <div id="checkinFotoMeta" class="text-[10.5px] text-slate-500">-</div>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <button type="button" onclick="document.getElementById('checkinFotoInput').click()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 text-blue-700 font-semibold text-[11px]">Ganti</button>
+                                    <button type="button" onclick="clearCheckinFoto()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 text-rose-600 font-semibold text-[11px]">Hapus</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="checkinFotoError" class="hidden lg:col-span-12 rounded-xl bg-rose-500/90 text-white px-3.5 py-2 text-[11px] font-semibold"></div>
                     </form>
                 @elseif(in_array($todayAbsensi->status, ['Hadir', 'Terlambat']) && !$todayAbsensi->jam_pulang)
                     <form action="{{ route('absensi.checkout') }}" method="POST" class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 bg-white/10 border border-white/20 rounded-xl p-4">
@@ -843,9 +878,52 @@
                 <label class="block font-semibold text-slate-700 mb-1">Keterangan *</label>
                 <textarea name="keterangan" rows="3" required placeholder="Alasan izin atau keterangan sakit..." class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 outline-none focus:border-blue-500"></textarea>
             </div>
-            <div>
-                <label class="block font-semibold text-slate-700 mb-1">Lampiran Bukti (Opsional, maks. 2MB)</label>
-                <input type="file" name="foto_bukti" accept="image/*" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-[11px]">
+            <div class="space-y-2">
+                <label for="izinFotoInput" class="block font-semibold text-slate-700">Lampiran Bukti <span class="font-normal text-slate-400">(Opsional • JPG, PNG, WEBP maks. 2 MB)</span></label>
+                <input
+                    id="izinFotoInput"
+                    type="file"
+                    name="foto_bukti"
+                    accept="image/jpeg,image/png,image/webp"
+                    onchange="handleIzinFotoChange(this)"
+                    class="hidden"
+                >
+                <div
+                    id="izinFotoDropzone"
+                    onclick="document.getElementById('izinFotoInput').click()"
+                    class="rounded-xl border-2 border-dashed border-slate-200 hover:border-blue-400 bg-slate-50/70 hover:bg-blue-50/30 p-3 transition cursor-pointer flex items-center justify-between gap-3"
+                >
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="font-semibold text-slate-700 text-xs">Pilih foto surat / bukti izin</div>
+                            <div class="text-[10.5px] text-slate-400">JPG, PNG, WEBP maks. 2 MB</div>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-blue-700 font-semibold text-[11px] shrink-0">Pilih Foto</span>
+                </div>
+                <div id="izinFotoPreviewWrap" class="hidden rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="openAbsensiLightbox(document.getElementById('izinFotoPreview').src)" class="w-16 h-16 rounded-lg border border-slate-200 bg-white overflow-hidden shrink-0">
+                            <img id="izinFotoPreview" src="" alt="Pratinjau bukti izin" class="w-full h-full object-contain p-0.5">
+                        </button>
+                        <div class="flex-1 min-w-0 space-y-0.5">
+                            <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                Siap dilampirkan
+                            </div>
+                            <div id="izinFotoName" class="font-semibold text-slate-800 text-xs truncate">-</div>
+                            <div id="izinFotoMeta" class="text-[10.5px] text-slate-500">-</div>
+                        </div>
+                        <div class="flex flex-col gap-1.5 shrink-0">
+                            <button type="button" onclick="document.getElementById('izinFotoInput').click()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-blue-700 font-semibold text-[10.5px]">Ganti</button>
+                            <button type="button" onclick="clearIzinFoto()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-rose-600 font-semibold text-[10.5px]">Hapus</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="izinFotoError" class="hidden rounded-lg bg-rose-50 border border-rose-200 px-3 py-2 text-[11px] font-medium text-rose-700"></div>
             </div>
             <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
                 <button type="button" onclick="closeIzinModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold">Batal</button>
@@ -952,6 +1030,12 @@
     </div>
 </div>
 @endif
+<div id="absensiImageLightbox" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/80 backdrop-blur-xs p-4" onclick="closeAbsensiLightbox()">
+    <div class="relative max-w-3xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
+        <button type="button" onclick="closeAbsensiLightbox()" class="self-end mb-2 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">Tutup &times;</button>
+        <img id="absensiLightboxImg" src="" alt="Pratinjau gambar penuh" class="max-h-[80vh] w-auto max-w-full rounded-2xl bg-white p-1.5 shadow-2xl object-contain">
+    </div>
+</div>
 @endsection
 
 @push('scripts')
@@ -1055,10 +1139,125 @@
 
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
+            closeAbsensiLightbox();
             closeIzinModal();
             closeSettingJadwalModal();
             closeAdjustModal();
         }
     });
+
+    const ABS_ALLOWED_IMG = ['image/jpeg', 'image/png', 'image/webp'];
+    const ABS_MAX_IMG_BYTES = 2 * 1024 * 1024;
+
+    function formatAbsBytes(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function validateAbsImage(file) {
+        if (!file) return null;
+        if (!ABS_ALLOWED_IMG.includes(file.type)) return 'Format file tidak didukung. Gunakan JPG, PNG, atau WEBP.';
+        if (file.size > ABS_MAX_IMG_BYTES) return 'Ukuran foto melebihi 2 MB. Pilih file lebih kecil.';
+        return null;
+    }
+
+    function openAbsensiLightbox(src) {
+        if (!src) return;
+        const box = document.getElementById('absensiImageLightbox');
+        const img = document.getElementById('absensiLightboxImg');
+        if (img) img.src = src;
+        box?.classList.remove('hidden');
+        box?.classList.add('flex');
+    }
+
+    function closeAbsensiLightbox() {
+        const box = document.getElementById('absensiImageLightbox');
+        box?.classList.add('hidden');
+        box?.classList.remove('flex');
+    }
+
+    function handleCheckinFotoChange(input) {
+        const file = input.files?.[0];
+        const wrap = document.getElementById('checkinFotoPreviewWrap');
+        const img  = document.getElementById('checkinFotoPreview');
+        const nameEl = document.getElementById('checkinFotoName');
+        const metaEl = document.getElementById('checkinFotoMeta');
+        const btnTxt = document.getElementById('checkinFotoBtnText');
+        const errEl  = document.getElementById('checkinFotoError');
+        errEl?.classList.add('hidden');
+        if (!file) {
+            wrap?.classList.add('hidden');
+            if (btnTxt) btnTxt.textContent = 'Pilih Foto Bukti';
+            return;
+        }
+        const err = validateAbsImage(file);
+        if (err) {
+            input.value = '';
+            wrap?.classList.add('hidden');
+            if (btnTxt) btnTxt.textContent = 'Pilih Foto Bukti';
+            if (errEl) { errEl.textContent = err; errEl.classList.remove('hidden'); }
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            if (img) img.src = e.target.result;
+            if (nameEl) nameEl.textContent = file.name;
+            if (metaEl) metaEl.textContent = formatAbsBytes(file.size) + ' • ' + file.type.replace('image/', '').toUpperCase();
+            if (btnTxt) btnTxt.textContent = file.name;
+            wrap?.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function clearCheckinFoto() {
+        const input = document.getElementById('checkinFotoInput');
+        if (input) input.value = '';
+        document.getElementById('checkinFotoPreviewWrap')?.classList.add('hidden');
+        document.getElementById('checkinFotoError')?.classList.add('hidden');
+        const btnTxt = document.getElementById('checkinFotoBtnText');
+        if (btnTxt) btnTxt.textContent = 'Pilih Foto Bukti';
+    }
+
+    function handleIzinFotoChange(input) {
+        const file = input.files?.[0];
+        const dz   = document.getElementById('izinFotoDropzone');
+        const wrap = document.getElementById('izinFotoPreviewWrap');
+        const img  = document.getElementById('izinFotoPreview');
+        const nameEl = document.getElementById('izinFotoName');
+        const metaEl = document.getElementById('izinFotoMeta');
+        const errEl  = document.getElementById('izinFotoError');
+        errEl?.classList.add('hidden');
+        if (!file) {
+            wrap?.classList.add('hidden');
+            dz?.classList.remove('hidden');
+            return;
+        }
+        const err = validateAbsImage(file);
+        if (err) {
+            input.value = '';
+            wrap?.classList.add('hidden');
+            dz?.classList.remove('hidden');
+            if (errEl) { errEl.textContent = err; errEl.classList.remove('hidden'); }
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            if (img) img.src = e.target.result;
+            if (nameEl) nameEl.textContent = file.name;
+            if (metaEl) metaEl.textContent = formatAbsBytes(file.size) + ' • ' + file.type.replace('image/', '').toUpperCase();
+            dz?.classList.add('hidden');
+            wrap?.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function clearIzinFoto() {
+        const input = document.getElementById('izinFotoInput');
+        if (input) input.value = '';
+        document.getElementById('izinFotoPreviewWrap')?.classList.add('hidden');
+        document.getElementById('izinFotoDropzone')?.classList.remove('hidden');
+        document.getElementById('izinFotoError')?.classList.add('hidden');
+    }
 </script>
 @endpush

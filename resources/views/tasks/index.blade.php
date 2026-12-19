@@ -153,11 +153,7 @@
                 <label class="block font-semibold text-slate-700 mb-1.5">Uraian Detail Tugas / Instruksi</label>
                 <textarea name="deskripsi" rows="2" placeholder="Jelaskan detail kendala atau instruksi..." class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">{{ old('deskripsi') }}</textarea>
             </div>
-            <div>
-                <label class="block font-semibold text-slate-700 mb-1.5">Foto Kondisi Awal (Opsional)</label>
-                <input type="file" name="foto_keluhan" accept="image/jpeg,image/png,image/webp" class="block w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-blue-50 file:text-blue-700 border border-slate-200 rounded-xl p-1 bg-slate-50/50">
-            </div>
-            <div>
+            <div class="sm:col-span-2 lg:col-span-2">
                 <label class="block font-semibold text-slate-700 mb-1.5">Prioritas &amp; Status Awal</label>
                 <div class="grid grid-cols-2 gap-2">
                     <select name="prioritas" class="rounded-xl border border-slate-200 px-2.5 py-2.5 bg-white outline-none focus:border-blue-500">
@@ -171,8 +167,62 @@
                     </select>
                 </div>
             </div>
-            <div class="sm:col-span-2 lg:col-span-4 flex justify-end pt-1">
-                <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">+ Simpan Tugas</button>
+            <div class="sm:col-span-2 lg:col-span-4 space-y-2">
+                <label for="taskFotoAwalInput" class="block font-semibold text-slate-700">Foto Kondisi Awal <span class="font-normal text-slate-400">(Opsional • JPG, PNG, WEBP maks. 2 MB)</span></label>
+                <input
+                    id="taskFotoAwalInput"
+                    type="file"
+                    name="foto_keluhan"
+                    accept="image/jpeg,image/png,image/webp"
+                    onchange="handleTaskFotoAwalChange(this)"
+                    class="hidden"
+                >
+                <div
+                    id="taskFotoAwalDropzone"
+                    onclick="document.getElementById('taskFotoAwalInput').click()"
+                    ondragover="handleTaskDzOver(event, 'taskFotoAwalDropzone')"
+                    ondragleave="handleTaskDzLeave(event, 'taskFotoAwalDropzone')"
+                    ondrop="handleTaskDzDrop(event, 'taskFotoAwalDropzone', 'taskFotoAwalInput', handleTaskFotoAwalChange)"
+                    class="group rounded-2xl border-2 border-dashed border-slate-200 hover:border-blue-400 bg-slate-50/60 hover:bg-blue-50/30 p-3.5 sm:p-4 transition cursor-pointer"
+                >
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0 group-hover:bg-blue-100 transition">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="font-semibold text-slate-700 text-xs">Pilih foto kondisi awal atau tarik file ke sini</div>
+                                <div class="text-[11px] text-slate-400 mt-0.5">Foto tersimpan otomatis saat tugas disimpan.</div>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-blue-700 font-semibold text-xs group-hover:border-blue-300 group-hover:bg-blue-50 transition shrink-0">Pilih Foto</span>
+                    </div>
+                </div>
+                <div id="taskFotoAwalPreviewCard" class="hidden rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3.5">
+                        <button type="button" onclick="openTaskLightbox(document.getElementById('taskFotoAwalPreview').src)" class="relative w-full sm:w-24 h-40 sm:h-24 rounded-xl border border-slate-200 bg-white overflow-hidden shrink-0">
+                            <img id="taskFotoAwalPreview" src="" alt="Pratinjau foto awal" class="w-full h-full object-contain p-1">
+                            <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-slate-900/70 text-white text-[10px] font-medium">Perbesar</span>
+                        </button>
+                        <div class="flex-1 min-w-0 space-y-1">
+                            <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                Foto siap dilampirkan
+                            </div>
+                            <div id="taskFotoAwalName" class="font-semibold text-slate-800 text-xs truncate">-</div>
+                            <div id="taskFotoAwalMeta" class="text-[11px] text-slate-500">-</div>
+                        </div>
+                        <div class="flex items-center gap-2 sm:flex-col sm:items-stretch sm:w-28 shrink-0">
+                            <button type="button" onclick="document.getElementById('taskFotoAwalInput').click()" class="flex-1 sm:flex-none px-3 py-1.5 rounded-xl bg-white hover:bg-blue-50 text-blue-700 border border-slate-200 hover:border-blue-300 font-semibold text-[11px] transition text-center">Ganti Foto</button>
+                            <button type="button" onclick="clearTaskFotoAwal()" class="flex-1 sm:flex-none px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 hover:border-rose-200 font-semibold text-[11px] transition text-center">Hapus</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="taskFotoAwalError" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-[11px] font-medium text-rose-700"></div>
+            </div>
+            <div class="sm:col-span-2 lg:col-span-4 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-slate-100 pt-4 mt-1">
+                <p class="text-[11px] text-slate-400 text-center sm:text-left">Pastikan PIC dan deadline sudah sesuai sebelum menyimpan tugas.</p>
+                <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl btn-primary-grad text-white font-semibold shadow-sm shrink-0">+ Simpan Tugas</button>
             </div>
         </form>
     </div>
@@ -489,7 +539,7 @@
                     </div>
                 </div>
 
-                <div id="pmEvidenceWrap" class="rounded-xl border border-slate-200 p-3.5 space-y-2 bg-slate-50/50">
+                <div id="pmEvidenceWrap" class="rounded-xl border border-slate-200 p-3.5 space-y-2.5 bg-slate-50/50">
                     <div class="flex items-center justify-between gap-2">
                         <label for="pmFotoSelesai" class="font-semibold text-slate-700">
                             Foto Bukti Penyelesaian <span id="pmFotoReqBadge" class="text-[10px] font-normal text-slate-400">(Wajib saat 100% Selesai)</span>
@@ -501,12 +551,46 @@
                         name="foto_selesai"
                         accept="image/jpeg,image/png,image/webp"
                         onchange="previewProgressPhoto(this)"
-                        class="block w-full text-[11px] text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 border border-slate-200 rounded-xl p-1 bg-white"
+                        class="hidden"
                     >
                     <div id="pmExistingFotoInfo" class="hidden text-[11px] text-emerald-700 font-medium"></div>
-                    <div id="pmNewFotoPreviewWrap" class="hidden pt-1">
-                        <img id="pmNewFotoPreview" src="" alt="Pratinjau foto selesai" class="h-32 rounded-lg border border-slate-200 object-cover">
+                    <div
+                        id="pmFotoDropzone"
+                        onclick="document.getElementById('pmFotoSelesai').click()"
+                        class="group rounded-xl border-2 border-dashed border-slate-200 hover:border-emerald-400 bg-white hover:bg-emerald-50/30 p-3 transition cursor-pointer flex items-center justify-between gap-3"
+                    >
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="font-semibold text-slate-700 text-xs">Pilih foto bukti penyelesaian</div>
+                                <div class="text-[10.5px] text-slate-400">JPG, PNG, WEBP maks. 2 MB</div>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold text-[11px] shrink-0">Pilih Foto</span>
                     </div>
+                    <div id="pmNewFotoPreviewWrap" class="hidden rounded-xl border border-slate-200 bg-white p-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                            <button type="button" onclick="openTaskLightbox(document.getElementById('pmNewFotoPreview').src)" class="relative w-full sm:w-20 h-32 sm:h-20 rounded-lg border border-slate-200 bg-slate-50 overflow-hidden shrink-0">
+                                <img id="pmNewFotoPreview" src="" alt="Pratinjau foto selesai" class="w-full h-full object-contain p-1">
+                                <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-slate-900/70 text-white text-[9px]">Perbesar</span>
+                            </button>
+                            <div class="flex-1 min-w-0 space-y-1">
+                                <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                    Siap disimpan
+                                </div>
+                                <div id="pmNewFotoName" class="font-semibold text-slate-800 text-xs truncate">-</div>
+                                <div id="pmNewFotoMeta" class="text-[10.5px] text-slate-500">-</div>
+                            </div>
+                            <div class="flex items-center gap-2 sm:flex-col sm:items-stretch sm:w-24 shrink-0">
+                                <button type="button" onclick="document.getElementById('pmFotoSelesai').click()" class="flex-1 sm:flex-none px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 text-blue-700 border border-slate-200 font-semibold text-[11px] text-center">Ganti</button>
+                                <button type="button" onclick="clearProgressPhoto()" class="flex-1 sm:flex-none px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-rose-50 text-rose-600 border border-slate-200 font-semibold text-[11px] text-center">Hapus</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="pmFotoError" class="hidden rounded-lg bg-rose-50 border border-rose-200 px-3 py-2 text-[11px] font-medium text-rose-700"></div>
                 </div>
 
                 <div>
@@ -522,6 +606,12 @@
                 <button type="submit" class="px-5 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">Simpan Progres</button>
             </div>
         </form>
+    </div>
+</div>
+<div id="taskImageLightbox" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/80 backdrop-blur-xs p-4" onclick="closeTaskLightbox()">
+    <div class="relative max-w-3xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
+        <button type="button" onclick="closeTaskLightbox()" class="self-end mb-2 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">Tutup &times;</button>
+        <img id="taskLightboxImg" src="" alt="Pratinjau gambar penuh" class="max-h-[80vh] w-auto max-w-full rounded-2xl bg-white p-1.5 shadow-2xl object-contain">
     </div>
 </div>
 @endsection
@@ -605,20 +695,140 @@
         modal.classList.remove('flex');
     }
 
+    const TASK_ALLOWED_IMG = ['image/jpeg', 'image/png', 'image/webp'];
+    const TASK_MAX_IMG_BYTES = 2 * 1024 * 1024;
+
+    function formatTaskBytes(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function validateTaskImage(file) {
+        if (!file) return null;
+        if (!TASK_ALLOWED_IMG.includes(file.type)) return 'Format file tidak didukung. Gunakan JPG, PNG, atau WEBP.';
+        if (file.size > TASK_MAX_IMG_BYTES) return 'Ukuran foto melebihi 2 MB. Pilih file lebih kecil.';
+        return null;
+    }
+
+    function openTaskLightbox(src) {
+        if (!src) return;
+        const box = document.getElementById('taskImageLightbox');
+        const img = document.getElementById('taskLightboxImg');
+        if (img) img.src = src;
+        box?.classList.remove('hidden');
+        box?.classList.add('flex');
+    }
+
+    function closeTaskLightbox() {
+        const box = document.getElementById('taskImageLightbox');
+        box?.classList.add('hidden');
+        box?.classList.remove('flex');
+    }
+
+    function handleTaskDzOver(e, dzId) {
+        e.preventDefault();
+        document.getElementById(dzId)?.classList.add('border-blue-500', 'bg-blue-50/60');
+    }
+
+    function handleTaskDzLeave(e, dzId) {
+        e.preventDefault();
+        document.getElementById(dzId)?.classList.remove('border-blue-500', 'bg-blue-50/60');
+    }
+
+    function handleTaskDzDrop(e, dzId, inputId, handler) {
+        e.preventDefault();
+        document.getElementById(dzId)?.classList.remove('border-blue-500', 'bg-blue-50/60');
+        const files = e.dataTransfer?.files;
+        const input = document.getElementById(inputId);
+        if (files && files.length > 0 && input) {
+            const dt = new DataTransfer();
+            dt.items.add(files[0]);
+            input.files = dt.files;
+            handler(input);
+        }
+    }
+
+    function handleTaskFotoAwalChange(input) {
+        const file = input.files?.[0];
+        const dz = document.getElementById('taskFotoAwalDropzone');
+        const card = document.getElementById('taskFotoAwalPreviewCard');
+        const img = document.getElementById('taskFotoAwalPreview');
+        const nameEl = document.getElementById('taskFotoAwalName');
+        const metaEl = document.getElementById('taskFotoAwalMeta');
+        const errEl = document.getElementById('taskFotoAwalError');
+        errEl?.classList.add('hidden');
+        if (!file) {
+            card?.classList.add('hidden');
+            dz?.classList.remove('hidden');
+            return;
+        }
+        const err = validateTaskImage(file);
+        if (err) {
+            input.value = '';
+            card?.classList.add('hidden');
+            dz?.classList.remove('hidden');
+            if (errEl) { errEl.textContent = err; errEl.classList.remove('hidden'); }
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            if (img) img.src = e.target.result;
+            if (nameEl) nameEl.textContent = file.name;
+            if (metaEl) metaEl.textContent = formatTaskBytes(file.size) + ' • ' + file.type.replace('image/', '').toUpperCase();
+            dz?.classList.add('hidden');
+            card?.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function clearTaskFotoAwal() {
+        const input = document.getElementById('taskFotoAwalInput');
+        if (input) input.value = '';
+        document.getElementById('taskFotoAwalPreviewCard')?.classList.add('hidden');
+        document.getElementById('taskFotoAwalDropzone')?.classList.remove('hidden');
+        document.getElementById('taskFotoAwalError')?.classList.add('hidden');
+    }
+
     function previewProgressPhoto(input) {
         const file = input.files?.[0];
+        const dz   = document.getElementById('pmFotoDropzone');
         const wrap = document.getElementById('pmNewFotoPreviewWrap');
         const img  = document.getElementById('pmNewFotoPreview');
+        const nameEl = document.getElementById('pmNewFotoName');
+        const metaEl = document.getElementById('pmNewFotoMeta');
+        const errEl  = document.getElementById('pmFotoError');
+        errEl?.classList.add('hidden');
         if (!file || !wrap || !img) {
             wrap?.classList.add('hidden');
+            dz?.classList.remove('hidden');
+            return;
+        }
+        const err = validateTaskImage(file);
+        if (err) {
+            input.value = '';
+            wrap.classList.add('hidden');
+            dz?.classList.remove('hidden');
+            if (errEl) { errEl.textContent = err; errEl.classList.remove('hidden'); }
             return;
         }
         const reader = new FileReader();
         reader.onload = (e) => {
             img.src = e.target.result;
+            if (nameEl) nameEl.textContent = file.name;
+            if (metaEl) metaEl.textContent = formatTaskBytes(file.size) + ' • ' + file.type.replace('image/', '').toUpperCase();
+            dz?.classList.add('hidden');
             wrap.classList.remove('hidden');
         };
         reader.readAsDataURL(file);
+    }
+
+    function clearProgressPhoto() {
+        const input = document.getElementById('pmFotoSelesai');
+        if (input) input.value = '';
+        document.getElementById('pmNewFotoPreviewWrap')?.classList.add('hidden');
+        document.getElementById('pmFotoDropzone')?.classList.remove('hidden');
+        document.getElementById('pmFotoError')?.classList.add('hidden');
     }
 
     function openProgressModal(btn) {
@@ -658,8 +868,7 @@
             existingInfo.classList.add('hidden');
         }
 
-        document.getElementById('pmFotoSelesai').value = '';
-        document.getElementById('pmNewFotoPreviewWrap').classList.add('hidden');
+        clearProgressPhoto();
 
         document.querySelectorAll('.pm-step-checkbox').forEach((cb) => {
             cb.checked = parseInt(cb.value, 10) <= doneSteps;
