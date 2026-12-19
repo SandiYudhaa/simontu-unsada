@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Task, User};
+use App\Models\{Absensi, Task, User};
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{Auth, Http, Log};
 
@@ -12,9 +13,9 @@ class AiAssistantController extends Controller
     {
         $data = $request->validate([
             'message'        => 'required|string|max:1000',
-            'history'        => 'nullable|array|max:10',
+            'history'        => 'nullable|array|max:12',
             'history.*.role' => 'required_with:history|in:user,assistant',
-            'history.*.text' => 'required_with:history|string|max:1000',
+            'history.*.text' => 'required_with:history|string|max:1500',
         ]);
 
         Task::syncOverdueTasks();
@@ -24,18 +25,26 @@ class AiAssistantController extends Controller
         $history  = $data['history'] ?? [];
         $context  = $this->buildContextData($user);
 
-        $apiKey = trim((string) (config('services.gemini.key') ?? env('GEMINI_API_KEY', '')));
-        $model  = trim((string) (config('services.gemini.model') ?? env('GEMINI_MODEL', 'gemini-2.5-flash')));
+        $apiKey = trim((string) (config('services.gemini.key') ?: env('GEMINI_API_KEY', '')));
+        $model  = trim((string) (config('services.gemini.model') ?: env('GEMINI_MODEL', 'gemini-2.5-flash')));
 
         if ($apiKey !== '') {
-            $geminiReply = $this->askGemini($apiKey, $model, $user, $context, $history, $question);
+            $modelsToTry = array_values(array_unique(array_filter([
+                $model,
+                'gemini-2.5-flash',
+                'gemini-2.0-flash',
+            ])));
 
-            if ($geminiReply !== null) {
-                return response()->json([
-                    'reply'       => $geminiReply,
-                    'mode'        => 'gemini',
-                    'suggestions' => $this->buildSuggestions($user, $context, $question),
-                ]);
+            foreach ($modelsToTry as $candidateModel) {
+                $geminiReply = $this->askGemini($apiKey, $candidateModel, $user, $context, $history, $question);
+
+                if ($geminiReply !== null) {
+                    return response()->json([
+                        'reply'       => $geminiReply,
+                        'mode'        => 'gemini',
+                        'suggestions' => $this->buildSuggestions($user, $context, $question),
+                    ]);
+                }
             }
         }
 
@@ -57,14 +66,18 @@ class AiAssistantController extends Controller
         try {
             $systemInstruction = implode("\n", [
                 "Anda adalah Asisten AI SIMONTU UNSADA (Sistem Monitoring Kinerja dan Manajemen Tugas Karyawan Universitas Darma Persada).",
-                "Jawab dalam bahasa Indonesia yang ringkas, jelas, dan langsung ke inti.",
-                "Gunakan hanya data dari konteks berikut. Jangan mengarang angka atau nama.",
+                "Gaya bicara: ramah, santai tapi tetap sopan dan profesional, alami seperti rekan kerja yang suportif dalam bahasa Indonesia.",
+                "Anda boleh diajak mengobrol ringan, menyapa, memberi semangat, berdiskusi soal produktivitas/pekerjaan, membantu menyusun pesan pengingat, atau menjelaskan cara pakai fitur SIMONTU.",
+                "Aturan data: jika pengguna bertanya tentang data aktual (jumlah tugas, tiket, progres, keterlambatan, skor kinerja, beban staff, atau status absensi), gunakan HANYA data aktual di bawah ini. Jangan pernah mengarang angka, nama, atau status yang tidak ada di data.",
+                "Jika pengguna hanya menyapa atau mengajak ngobrol santai, balas dengan hangat dan natural tanpa memaksakan menampilkan seluruh tabel angka statistik kecuali diminta.",
+                "Gunakan paragraf singkat atau poin seperlunya agar enak dibaca di layar HP.",
                 "",
                 "Modul SIMONTU UNSADA:",
                 "- Dashboard: ringkasan KPI tugas dan ketepatan waktu.",
                 "- Task Manager: penugasan laporan, pembaruan progres 4 tahap (25% per tahap), dan ekspor CSV.",
                 "- Monitoring Kinerja: skor 60% rata-rata progres + 40% ketepatan waktu (A >= 85, B >= 70, C >= 55, D < 55) serta cetak PDF.",
-                "- Absensi: absen masuk/pulang, pengajuan izin/sakit, serta rekap Harian, Bulanan, dan Tahunan.",
+                "- Absensi: absen masuk/pulang, pengajuan izin/sakit, pengaturan jadwal kerja, serta rekap Harian, Bulanan, dan Tahunan.",
+                "- Profil Saya: ubah nama, email, kata sandi, dan foto profil.",
                 "- Master Data (Admin): Pengguna, Role, dan Unit.",
                 "- Portal Pelapor: pengajuan dan pelacakan laporan berdasarkan kode tiket.",
                 "",
@@ -73,12 +86,12 @@ class AiAssistantController extends Controller
                 "- Peran: {$user->role_name}",
                 "- Unit: {$user->satker_kode}",
                 "",
-                "Data Aktual:",
+                "Data Aktual SIMONTU:",
                 $context['summary_text'],
             ]);
 
             $contents = [];
-            foreach (array_slice($history, -8) as $item) {
+            foreach (array_slice($history, -10) as $item) {
                 $text = trim((string) ($item['text'] ?? ''));
                 if ($text === '') {
                     continue;
@@ -111,8 +124,8 @@ class AiAssistantController extends Controller
                 ],
                 'contents' => $contents,
                 'generationConfig' => [
-                    'temperature'     => 0.5,
-                    'maxOutputTokens' => 700,
+                    'temperature'     => 0.7,
+                    'maxOutputTokens' => 800,
                 ],
             ]);
 
@@ -123,12 +136,14 @@ class AiAssistantController extends Controller
                 }
             } else {
                 Log::warning('Gemini API non-200', [
+                    'model'  => $model,
                     'status' => $response->status(),
                     'body'   => mb_substr($response->body(), 0, 300),
                 ]);
             }
         } catch (\Throwable $e) {
             Log::warning('Gemini API fallback ke mode lokal', [
+                'model' => $model,
                 'error' => $e->getMessage(),
             ]);
         }
@@ -193,10 +208,50 @@ class AiAssistantController extends Controller
             usort($staffLoad, fn ($a, $b) => $a['aktif'] <=> $b['aktif']);
         }
 
+        $absensiHariIni = null;
+        $rekapAbsenHariIni = null;
+        try {
+            $today = Carbon::now('Asia/Jakarta')->toDateString();
+            $absensiHariIni = Absensi::where('user_id', $user->id)
+                ->whereDate('tanggal', $today)
+                ->first();
+
+            if ($user->isAdmin() || $user->isKepala()) {
+                $absQuery = Absensi::whereDate('tanggal', $today);
+                if ($user->isKepala()) {
+                    $satkerId = $user->satker_id;
+                    $absQuery->whereHas('user.roleUser', fn ($r) => $r->where('satker_id', $satkerId));
+                }
+                $rows = $absQuery->get();
+                $rekapAbsenHariIni = [
+                    'total'     => $rows->count(),
+                    'hadir'     => $rows->where('status', 'Hadir')->count(),
+                    'terlambat' => $rows->where('status', 'Terlambat')->count(),
+                    'izin'      => $rows->where('status', 'Izin')->count(),
+                    'sakit'     => $rows->where('status', 'Sakit')->count(),
+                ];
+            }
+        } catch (\Throwable $e) {
+            $absensiHariIni = null;
+        }
+
         $lines = [
-            "Statistik: Total {$tasks->count()} tugas (Selesai: {$done->count()}, Aktif: {$active->count()}, Menunggu Penugasan: {$incoming->count()}, Terlambat: {$overdue->count()}).",
+            "Waktu Server (WIB): " . Carbon::now('Asia/Jakarta')->translatedFormat('l, d F Y H:i') . " WIB.",
+            "Statistik Tugas: Total {$tasks->count()} tugas (Selesai: {$done->count()}, Aktif: {$active->count()}, Menunggu Penugasan: {$incoming->count()}, Terlambat: {$overdue->count()}).",
             "Kinerja: Rata-rata Progres {$avgProgres}%, Ketepatan Waktu {$onTimeRate}%, Skor {$skorKinerja} (Predikat {$predikat}).",
         ];
+
+        if ($absensiHariIni) {
+            $jamIn  = $absensiHariIni->jam_masuk ? substr((string) $absensiHariIni->jam_masuk, 0, 5) : '-';
+            $jamOut = $absensiHariIni->jam_pulang ? substr((string) $absensiHariIni->jam_pulang, 0, 5) : 'Belum pulang';
+            $lines[] = "Absensi Pengguna Hari Ini: Status {$absensiHariIni->status}, Masuk {$jamIn}, Pulang {$jamOut}, Durasi {$absensiHariIni->durasi_kerja}.";
+        } else {
+            $lines[] = "Absensi Pengguna Hari Ini: Belum tercatat melakukan absensi.";
+        }
+
+        if ($rekapAbsenHariIni) {
+            $lines[] = "Rekap Absensi Hari Ini: {$rekapAbsenHariIni['total']} tercatat (Hadir: {$rekapAbsenHariIni['hadir']}, Terlambat: {$rekapAbsenHariIni['terlambat']}, Izin: {$rekapAbsenHariIni['izin']}, Sakit: {$rekapAbsenHariIni['sakit']}).";
+        }
 
         if ($incoming->isNotEmpty()) {
             $lines[] = "Laporan Masuk:";
@@ -234,17 +289,19 @@ class AiAssistantController extends Controller
         }
 
         return [
-            'tasks'        => $tasks,
-            'incoming'     => $incoming,
-            'overdue'      => $overdue,
-            'done'         => $done,
-            'active'       => $active,
-            'staff_load'   => $staffLoad,
-            'avg_progres'  => $avgProgres,
-            'on_time_rate' => $onTimeRate,
-            'skor_kinerja' => $skorKinerja,
-            'predikat'     => $predikat,
-            'summary_text' => implode("\n", $lines),
+            'tasks'               => $tasks,
+            'incoming'            => $incoming,
+            'overdue'             => $overdue,
+            'done'                => $done,
+            'active'              => $active,
+            'staff_load'          => $staffLoad,
+            'avg_progres'         => $avgProgres,
+            'on_time_rate'        => $onTimeRate,
+            'skor_kinerja'        => $skorKinerja,
+            'predikat'            => $predikat,
+            'absensi_hari_ini'    => $absensiHariIni,
+            'rekap_absen_hari_ini'=> $rekapAbsenHariIni,
+            'summary_text'        => implode("\n", $lines),
         ];
     }
 
@@ -255,34 +312,35 @@ class AiAssistantController extends Controller
 
         if (str_contains($q, 'terlambat') || str_contains($q, 'telat')) {
             if ($user->isAdmin() || $user->isKepala()) {
-                $suggestions[] = 'Buat pesan pengingat PIC terlambat';
-                $suggestions[] = 'Staff dengan beban paling ringan';
+                $suggestions[] = 'Buat pesan pengingat PIC';
+                $suggestions[] = 'Staff beban paling ringan';
             } else {
                 $suggestions[] = 'Ringkasan tugas aktif saya';
             }
+        } elseif (str_contains($q, 'absen') || str_contains($q, 'hadir')) {
+            $suggestions[] = 'Ringkasan skor kinerja';
+            $suggestions[] = 'Tugas terlambat saat ini';
         } elseif (str_contains($q, 'masuk') || str_contains($q, 'tiket') || str_contains($q, 'menunggu')) {
             if ($user->isAdmin() || $user->isKepala()) {
-                $suggestions[] = 'Rekomendasi Staff untuk laporan masuk';
+                $suggestions[] = 'Rekomendasi Staff penugasan';
                 $suggestions[] = 'Tugas terlambat saat ini';
             }
         } elseif (str_contains($q, 'kinerja') || str_contains($q, 'skor') || str_contains($q, 'predikat')) {
-            $suggestions[] = 'Tugas terlambat saat ini';
-            $suggestions[] = 'Ringkasan laporan masuk';
+            $suggestions[] = 'Status absensi hari ini';
+            $suggestions[] = 'Laporan masuk terbaru';
         }
 
         if ($user->isPelapor()) {
             $defaults = [
                 'Status tiket laporan saya',
                 'Jumlah laporan selesai',
-                'Laporan yang sedang diproses',
+                'Laporan sedang diproses',
             ];
         } elseif ($user->isStaff()) {
             $defaults = [
-                $ctx['overdue']->isNotEmpty()
-                    ? 'Tugas terlambat saya'
-                    : 'Ringkasan tugas aktif saya',
-                'Skor dan predikat kinerja saya',
-                'Tugas yang mendekati tenggat',
+                $ctx['overdue']->isNotEmpty() ? 'Tugas terlambat saya' : 'Ringkasan tugas aktif saya',
+                'Status absensi hari ini',
+                'Skor kinerja saya',
             ];
         } else {
             $defaults = [];
@@ -292,35 +350,70 @@ class AiAssistantController extends Controller
             if ($ctx['overdue']->isNotEmpty()) {
                 $defaults[] = 'Tugas terlambat dan PIC-nya';
             }
-            $defaults[] = 'Staff dengan beban paling ringan';
+            $defaults[] = 'Status absensi hari ini';
+            $defaults[] = 'Staff beban paling ringan';
             $defaults[] = 'Ringkasan skor kinerja';
         }
 
         $merged   = array_values(array_unique(array_merge($suggestions, $defaults)));
         $filtered = array_values(array_filter($merged, fn ($s) => mb_strtolower($s) !== $q));
 
-        return array_slice($filtered, 0, 3);
+        return array_slice($filtered, 0, 4);
     }
 
     private function localFallbackReply(string $question, User $user, array $ctx): string
     {
-        $q = mb_strtolower($question);
+        $q = mb_strtolower(trim($question));
 
-        if (preg_match('/^(halo|hai|hi|selamat\s+(pagi|siang|sore|malam)|assalamualaikum)/i', $q)) {
-            return "Halo, {$user->nama}. Ada data tugas, kinerja, atau laporan yang ingin dicek?";
+        if (preg_match('/^(halo|hai|hi|hey|p|permisi|selamat\s+(pagi|siang|sore|malam)|assalamualaikum)/i', $q)) {
+            $jam = (int) Carbon::now('Asia/Jakarta')->format('H');
+            $sapaan = $jam < 11 ? 'pagi' : ($jam < 15 ? 'siang' : ($jam < 18 ? 'sore' : 'malam'));
+            return "Halo, selamat {$sapaan} **{$user->nama}**! Ada yang mau kita obrolkan atau cek di SIMONTU hari ini?";
         }
 
-        if (str_contains($q, 'terima kasih') || str_contains($q, 'makasih') || str_contains($q, 'thanks')) {
-            return "Sama-sama, {$user->nama}.";
+        if (preg_match('/(ngobrol|obrol|curhat|cerita|bosan|bosen|capek|lelah|semangat|apa kabar|gimana kabar|lagi apa)/i', $q)) {
+            return "Boleh banget, **{$user->nama}**! Cerita aja, lagi sibuk urus apa hari ini? Sambil santai, kalau butuh cek tugas, absensi, atau ide penyusunan laporan juga tinggal bilang ya.";
+        }
+
+        if (preg_match('/(siapa kamu|kamu siapa|nama kamu|tentang kamu|kamu bisa apa|bantuan|help|fitur)/i', $q)) {
+            return "Saya **Asisten SIMONTU** untuk Universitas Darma Persada. Saya bisa diajak ngobrol santai sekaligus membantu kamu cek:\n"
+                . "- Status tugas aktif, terlambat, dan laporan masuk\n"
+                . "- Skor dan predikat monitoring kinerja\n"
+                . "- Status absensi harian dan rekap kehadiran\n"
+                . "- Rekomendasi beban kerja Staff dan draf pesan pengingat";
+        }
+
+        if (str_contains($q, 'terima kasih') || str_contains($q, 'makasih') || str_contains($q, 'thanks') || str_contains($q, 'oke') || str_contains($q, 'sip')) {
+            return "Sama-sama, **{$user->nama}**! Kalau ada hal lain yang mau dicek atau didiskusikan, langsung tulis saja ya.";
+        }
+
+        if (str_contains($q, 'absen') || str_contains($q, 'hadir') || str_contains($q, 'izin') || str_contains($q, 'sakit') || str_contains($q, 'pulang')) {
+            $abs = $ctx['absensi_hari_ini'];
+            $rekap = $ctx['rekap_absen_hari_ini'];
+            $parts = [];
+
+            if ($abs) {
+                $jamIn  = $abs->jam_masuk ? substr((string) $abs->jam_masuk, 0, 5) : '-';
+                $jamOut = $abs->jam_pulang ? substr((string) $abs->jam_pulang, 0, 5) : 'belum absen pulang';
+                $parts[] = "Absensi kamu hari ini: **{$abs->status}** (Masuk {$jamIn}, Pulang {$jamOut}, Durasi {$abs->durasi_kerja}).";
+            } else {
+                $parts[] = "Kamu belum tercatat melakukan absensi hari ini.";
+            }
+
+            if ($rekap) {
+                $parts[] = "Rekap hari ini: **{$rekap['total']} karyawan** tercatat (Hadir: {$rekap['hadir']}, Terlambat: {$rekap['terlambat']}, Izin: {$rekap['izin']}, Sakit: {$rekap['sakit']}).";
+            }
+
+            return implode("\n\n", $parts);
         }
 
         if (str_contains($q, 'pengingat') || str_contains($q, 'ingatkan')) {
             if ($ctx['overdue']->isEmpty()) {
-                return "Tidak ada tugas terlambat saat ini.";
+                return "Saat ini tidak ada tugas yang terlambat, jadi belum perlu kirim pesan pengingat.";
             }
             $first = $ctx['overdue']->first();
             $pic   = $first->pic->nama ?? 'Rekan Staff';
-            return "Draf pengingat:\n\n"
+            return "Ini draf pesan pengingat yang bisa langsung kamu pakai:\n\n"
                 . "\"Yth. {$pic}, mohon pembaruan progres untuk tugas **{$first->judul}** (progres {$first->progres}%) yang telah melewati tenggat di Task Manager SIMONTU. Terima kasih.\"";
         }
 
@@ -334,7 +427,7 @@ class AiAssistantController extends Controller
 
         if (str_contains($q, 'terlambat') || str_contains($q, 'telat') || str_contains($q, 'overdue')) {
             if ($ctx['overdue']->isEmpty()) {
-                return "Tidak ada tugas yang berstatus terlambat saat ini.";
+                return "Aman! Tidak ada tugas yang berstatus terlambat saat ini.";
             }
             $list = $ctx['overdue']->map(function ($t) {
                 $dl = $t->deadline ? $t->deadline->format('d/m/Y') : '-';
@@ -347,14 +440,14 @@ class AiAssistantController extends Controller
         if (str_contains($q, 'masuk') || str_contains($q, 'menunggu') || str_contains($q, 'tiket')) {
             if ($user->isPelapor()) {
                 if ($ctx['tasks']->isEmpty()) {
-                    return "Belum ada laporan yang dikirimkan.";
+                    return "Belum ada laporan yang kamu kirimkan sejauh ini.";
                 }
                 $list = $ctx['tasks']->take(5)->map(fn ($t) => "- **" . ($t->kode_tiket ?? 'TKT-' . $t->id) . "** — {$t->judul} ({$t->status}, {$t->progres}%)")->implode("\n");
-                return "Status tiket laporan Anda:\n{$list}";
+                return "Status tiket laporan kamu:\n{$list}";
             }
 
             if ($ctx['incoming']->isEmpty()) {
-                return "Tidak ada laporan masuk yang menunggu penugasan.";
+                return "Tidak ada laporan masuk yang menunggu penugasan saat ini.";
             }
             $list = $ctx['incoming']->map(fn ($t) => "- **" . ($t->kode_tiket ?? 'TKT-' . $t->id) . "** — {$t->judul} (" . ($t->targetSatker->kode_satker ?? '-') . ")")->implode("\n");
             return "Ada **{$ctx['incoming']->count()} laporan masuk** menunggu penugasan:\n{$list}";
@@ -369,13 +462,23 @@ class AiAssistantController extends Controller
             return "Staff dengan beban tugas aktif paling ringan:\n{$list}";
         }
 
+        if (str_contains($q, 'ringkasan') || str_contains($q, 'status') || str_contains($q, 'rekap') || str_contains($q, 'tugas')) {
+            return "Ringkasan **{$user->nama}** ({$user->role_name} - {$user->satker_kode}):\n"
+                . "- Total Tugas: **{$ctx['tasks']->count()}**\n"
+                . "- Selesai: **{$ctx['done']->count()}**\n"
+                . "- Aktif: **{$ctx['active']->count()}**\n"
+                . "- Menunggu Penugasan: **{$ctx['incoming']->count()}**\n"
+                . "- Terlambat: **{$ctx['overdue']->count()}**\n"
+                . "- Skor Kinerja: **{$ctx['skor_kinerja']}** (Predikat **{$ctx['predikat']}**)";
+        }
+
         $matchedTasks = $ctx['tasks']->filter(function ($t) use ($q) {
             $judul = mb_strtolower((string) $t->judul);
             $pic   = mb_strtolower((string) ($t->pic->nama ?? ''));
             $kode  = mb_strtolower((string) ($t->kode_tiket ?? ''));
             return ($kode !== '' && str_contains($q, $kode))
                 || ($pic !== '' && str_contains($q, $pic))
-                || str_contains($judul, $q);
+                || (mb_strlen($q) >= 3 && str_contains($judul, $q));
         })->take(5);
 
         if ($matchedTasks->isNotEmpty()) {
@@ -383,12 +486,6 @@ class AiAssistantController extends Controller
             return "Hasil pencarian tugas:\n{$list}";
         }
 
-        return "Ringkasan **{$user->nama}** ({$user->role_name} - {$user->satker_kode}):\n"
-            . "- Total Tugas: **{$ctx['tasks']->count()}**\n"
-            . "- Selesai: **{$ctx['done']->count()}**\n"
-            . "- Aktif: **{$ctx['active']->count()}**\n"
-            . "- Menunggu Penugasan: **{$ctx['incoming']->count()}**\n"
-            . "- Terlambat: **{$ctx['overdue']->count()}**\n"
-            . "- Skor Kinerja: **{$ctx['skor_kinerja']}** (Predikat **{$ctx['predikat']}**)";
+        return "Siap, **{$user->nama}**! Untuk obrolan bebas yang lebih lengkap, pastikan `GEMINI_API_KEY` sudah aktif di `.env` server. Sementara ini saya tetap bisa bantu cek tugas, laporan masuk, skor kinerja, atau absensi hari ini — mau cek yang mana dulu?";
     }
 }

@@ -94,6 +94,15 @@
             opacity: 0;
             transform: translateY(-6px);
         }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes aiBounce {
+            0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+            40% { transform: translateY(-4px); opacity: 1; }
+        }
+        .ai-dot { animation: aiBounce 1.2s infinite ease-in-out; }
+        .ai-dot:nth-child(2) { animation-delay: 0.16s; }
+        .ai-dot:nth-child(3) { animation-delay: 0.32s; }
     </style>
 
     @stack('styles')
@@ -619,42 +628,52 @@
     </div>
 
     <div id="aiWidgetWrapper" class="fixed bottom-4 right-3.5 sm:right-5 z-50 flex flex-col items-end">
-        <div id="aiChatPanel" class="hidden fixed inset-x-3 bottom-16 sm:static sm:inset-auto sm:mb-2.5 sm:w-[380px] max-h-[75vh] sm:max-h-[calc(100vh-120px)] bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden flex flex-col">
-            <div class="hero-banner-grad px-4 py-3 text-white flex items-center justify-between gap-2 shrink-0">
+        <div id="aiChatPanel" class="hidden fixed inset-x-3 bottom-3 sm:static sm:inset-auto sm:mb-3 sm:w-[392px] h-[76dvh] max-h-[580px] sm:h-[540px] sm:max-h-[calc(100vh-110px)] bg-white rounded-3xl shadow-2xl border border-slate-200/90 overflow-hidden flex flex-col">
+            <div class="hero-banner-grad px-4 py-3.5 text-white flex items-center justify-between gap-2.5 shrink-0">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    <div class="w-9 h-9 rounded-2xl bg-white/20 border border-white/20 flex items-center justify-center shrink-0 shadow-sm">
+                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                     </div>
                     <div class="min-w-0">
-                        <div class="font-display font-bold text-xs leading-tight truncate">Asisten SIMONTU</div>
-                        <div id="aiModeBadge" class="text-[10px] text-blue-100 truncate">Aktif</div>
+                        <div class="font-display font-bold text-[13px] leading-tight truncate">Asisten SIMONTU</div>
+                        <div class="flex items-center gap-1.5 mt-0.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 shrink-0"></span>
+                            <span id="aiModeBadge" class="text-[10.5px] text-blue-100 truncate">Online &bull; Siap membantu</span>
+                        </div>
                     </div>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" onclick="resetAiChat()" title="Obrolan baru" class="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/15 transition" aria-label="Reset obrolan">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    <button type="button" onclick="resetAiChat()" title="Obrolan baru" class="w-8 h-8 rounded-xl text-white/85 hover:text-white hover:bg-white/15 flex items-center justify-center transition" aria-label="Reset obrolan">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                     </button>
-                    <button type="button" onclick="toggleAiPanel()" class="p-1 rounded-lg text-white/80 hover:text-white hover:bg-white/15 text-lg leading-none px-1.5 transition" aria-label="Tutup asisten">&times;</button>
+                    <button type="button" onclick="toggleAiPanel(false)" title="Tutup" class="w-8 h-8 rounded-xl text-white/85 hover:text-white hover:bg-white/15 flex items-center justify-center text-lg leading-none transition" aria-label="Tutup asisten">&times;</button>
                 </div>
             </div>
 
-            <div id="aiMessages" class="p-3.5 space-y-2.5 h-60 overflow-y-auto custom-scroll bg-slate-50/70 text-xs leading-relaxed flex-1">
-                <div class="bg-white border border-slate-200/80 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-slate-700 shadow-sm">
-                    Halo, <strong>{{ $authUser->nama }}</strong>. Ada yang bisa dibantu?
+            <div id="aiMessages" class="px-3.5 py-4 space-y-3 overflow-y-auto custom-scroll bg-slate-50/80 text-[12.5px] leading-relaxed flex-1">
+                <div class="flex items-end gap-2">
+                    <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mb-0.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    </div>
+                    <div class="max-w-[84%] bg-white border border-slate-200/80 rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-slate-700 shadow-sm">
+                        Halo, <strong class="font-semibold text-slate-900">{{ $authUser->nama }}</strong>! Ada yang mau diobrolkan atau dicek hari ini?
+                    </div>
                 </div>
             </div>
 
-            <div class="px-3.5 py-2 bg-white border-t border-slate-100 shrink-0">
-                <div id="aiSuggestions" class="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto custom-scroll"></div>
+            <div class="px-3 py-2 bg-white border-t border-slate-100 shrink-0">
+                <div id="aiSuggestions" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
             </div>
 
-            <form id="aiChatForm" onsubmit="submitAiMessage(event)" class="p-2.5 bg-white border-t border-slate-100 flex items-center gap-2 shrink-0">
-                <input id="aiInput" type="text" required autocomplete="off" placeholder="Tulis pesan..." class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                <button id="aiSendBtn" type="submit" class="px-3.5 py-2 rounded-xl btn-primary-grad text-white font-semibold text-xs shadow-sm shrink-0 hover:opacity-95 transition">Kirim</button>
+            <form id="aiChatForm" onsubmit="submitAiMessage(event)" class="px-3 py-2.5 bg-white border-t border-slate-100 flex items-center gap-2 shrink-0">
+                <input id="aiInput" type="text" required autocomplete="off" placeholder="Tulis pesan atau tanya apa saja..." class="flex-1 min-w-0 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white px-4 py-2 text-xs text-slate-800 placeholder-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
+                <button id="aiSendBtn" type="submit" aria-label="Kirim pesan" class="w-9 h-9 rounded-full btn-primary-grad text-white flex items-center justify-center shadow-sm shrink-0 hover:opacity-95 active:scale-95 transition">
+                    <svg class="w-4 h-4 translate-x-[1px]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                </button>
             </form>
         </div>
 
-        <button type="button" onclick="toggleAiPanel()" class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-full btn-primary-grad text-white font-semibold text-xs shadow-lg shadow-blue-600/30 hover:opacity-95 transition">
+        <button id="aiFloatingBtn" type="button" onclick="toggleAiPanel()" class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-full btn-primary-grad text-white font-semibold text-xs shadow-lg shadow-blue-600/30 hover:opacity-95 transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
             <span class="hidden sm:inline">Asisten AI</span>
         </button>
@@ -1020,10 +1039,27 @@
                 .replace(/'/g, '&#039;');
         }
 
+        function getAiTimeLabel() {
+            return new Intl.DateTimeFormat('id-ID', {
+                timeZone: 'Asia/Jakarta',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false,
+            }).format(new Date()).replaceAll('.', ':');
+        }
+
         function formatAiReply(text) {
-            return escapeAiHtml(text)
-                .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-slate-900">$1</strong>')
-                .replace(/\n/g, '<br>');
+            const lines = escapeAiHtml(text).split('\n');
+            return lines.map((line) => {
+                const formatted = line
+                    .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-slate-900">$1</strong>')
+                    .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-100 text-blue-700 text-[11px] font-mono">$1</code>');
+                if (/^[-*]\s+/.test(line.trim())) {
+                    const itemText = formatted.replace(/^\s*[-*]\s+/, '');
+                    return '<div class="flex items-start gap-1.5 mt-1"><span class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-[6px] shrink-0"></span><span class="min-w-0">' + itemText + '</span></div>';
+                }
+                return formatted === '' ? '<div class="h-1.5"></div>' : '<div>' + formatted + '</div>';
+            }).join('');
         }
 
         function renderAiSuggestions(list) {
@@ -1034,38 +1070,85 @@
             (list || []).forEach((item) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'text-left px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-700 border border-transparent hover:border-blue-200 text-[11px] font-medium text-slate-600 transition';
+                btn.className = 'shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-700 border border-slate-200/70 hover:border-blue-200 text-[11px] font-medium text-slate-600 transition';
                 btn.textContent = item;
                 btn.onclick = () => sendQuickAi(item);
                 container.appendChild(btn);
             });
         }
 
-        function toggleAiPanel() {
+        function toggleAiPanel(forceOpen = null) {
             const panel = document.getElementById('aiChatPanel');
-            panel.classList.toggle('hidden');
-            if (!panel.classList.contains('hidden')) {
+            const floatBtn = document.getElementById('aiFloatingBtn');
+            if (!panel) return;
+            const shouldOpen = forceOpen !== null ? forceOpen : panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !shouldOpen);
+            if (floatBtn) {
+                floatBtn.classList.toggle('max-sm:hidden', shouldOpen);
+            }
+            if (shouldOpen) {
+                const box = document.getElementById('aiMessages');
+                if (box) box.scrollTop = box.scrollHeight;
                 setTimeout(() => document.getElementById('aiInput')?.focus(), 100);
             }
         }
 
         function appendAiBubble(text, isUser) {
             const box = document.getElementById('aiMessages');
+            const timeLabel = getAiTimeLabel();
             const wrapper = document.createElement('div');
-            wrapper.className = isUser ? 'flex justify-end' : 'flex justify-start';
-
-            const bubble = document.createElement('div');
-            bubble.className = isUser
-                ? 'max-w-[85%] rounded-2xl rounded-tr-sm px-3.5 py-2.5 btn-primary-grad text-white shadow-sm whitespace-pre-line'
-                : 'max-w-[90%] rounded-2xl rounded-tl-sm px-3.5 py-2.5 bg-white border border-slate-200/80 text-slate-700 shadow-sm';
+            wrapper.className = isUser ? 'flex flex-col items-end gap-1' : 'flex items-end gap-2';
 
             if (isUser) {
+                const bubble = document.createElement('div');
+                bubble.className = 'max-w-[82%] rounded-2xl rounded-br-sm px-3.5 py-2.5 btn-primary-grad text-white shadow-sm whitespace-pre-line break-words';
                 bubble.textContent = text;
+                const ts = document.createElement('span');
+                ts.className = 'text-[10px] text-slate-400 pr-1 tabular-nums';
+                ts.textContent = timeLabel;
+                wrapper.appendChild(bubble);
+                wrapper.appendChild(ts);
             } else {
+                const avatar = document.createElement('div');
+                avatar.className = 'w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mb-4';
+                avatar.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>';
+
+                const col = document.createElement('div');
+                col.className = 'max-w-[84%] flex flex-col items-start gap-1 min-w-0';
+
+                const bubble = document.createElement('div');
+                bubble.className = 'w-full rounded-2xl rounded-bl-sm px-3.5 py-2.5 bg-white border border-slate-200/80 text-slate-700 shadow-sm break-words';
                 bubble.innerHTML = formatAiReply(text);
+
+                const ts = document.createElement('span');
+                ts.className = 'text-[10px] text-slate-400 pl-1 tabular-nums';
+                ts.textContent = timeLabel;
+
+                col.appendChild(bubble);
+                col.appendChild(ts);
+                wrapper.appendChild(avatar);
+                wrapper.appendChild(col);
             }
 
-            wrapper.appendChild(bubble);
+            box.appendChild(wrapper);
+            box.scrollTop = box.scrollHeight;
+            return wrapper;
+        }
+
+        function appendAiTyping() {
+            const box = document.getElementById('aiMessages');
+            const wrapper = document.createElement('div');
+            wrapper.className = 'flex items-end gap-2';
+            wrapper.innerHTML = `
+                <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mb-0.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                </div>
+                <div class="rounded-2xl rounded-bl-sm px-4 py-3 bg-white border border-slate-200/80 shadow-sm inline-flex items-center gap-1.5">
+                    <span class="ai-dot w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                    <span class="ai-dot w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                    <span class="ai-dot w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                </div>
+            `;
             box.appendChild(wrapper);
             box.scrollTop = box.scrollHeight;
             return wrapper;
@@ -1075,8 +1158,13 @@
             aiConversationHistory = [];
             const box = document.getElementById('aiMessages');
             box.innerHTML = `
-                <div class="bg-white border border-slate-200/80 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-slate-700 shadow-sm">
-                    Obrolan baru dimulai.
+                <div class="flex items-end gap-2">
+                    <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mb-0.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    </div>
+                    <div class="max-w-[84%] bg-white border border-slate-200/80 rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-slate-700 shadow-sm">
+                        Obrolan baru dimulai. Ada yang bisa saya bantu?
+                    </div>
                 </div>
             `;
             renderAiSuggestions(initialAiSuggestions);
@@ -1101,7 +1189,7 @@
             input.disabled = true;
             btn.disabled = true;
 
-            const loadingBubble = appendAiBubble('Memproses...', false);
+            const loadingBubble = appendAiTyping();
 
             try {
                 const res = await fetch('{{ route('ai.chat') }}', {
@@ -1113,7 +1201,7 @@
                     },
                     body: JSON.stringify({
                         message: msg,
-                        history: aiConversationHistory.slice(-8),
+                        history: aiConversationHistory.slice(-10),
                     }),
                 });
 
@@ -1125,12 +1213,12 @@
 
                 aiConversationHistory.push({ role: 'user', text: msg });
                 aiConversationHistory.push({ role: 'assistant', text: replyText });
-                if (aiConversationHistory.length > 10) {
-                    aiConversationHistory = aiConversationHistory.slice(-10);
+                if (aiConversationHistory.length > 12) {
+                    aiConversationHistory = aiConversationHistory.slice(-12);
                 }
 
                 if (badge) {
-                    badge.textContent = data.mode === 'gemini' ? 'Gemini AI' : 'Mode Lokal';
+                    badge.textContent = data.mode === 'gemini' ? 'Online • Gemini AI' : 'Online • Mode Cepat';
                 }
 
                 if (Array.isArray(data.suggestions) && data.suggestions.length > 0) {
