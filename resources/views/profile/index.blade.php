@@ -56,7 +56,7 @@
                     </div>
 
                     <div class="min-w-0">
-                        <h2 class="font-display text-lg sm:text-xl font-extrabold leading-tight truncate">{{ $user->nama }}</h2>
+                        <h2 class="font-display text-lg sm:text-xl font-extrabold leading-tight break-words">{{ $user->nama }}</h2>
                         <div class="flex flex-wrap items-center gap-2 mt-1.5">
                             <span class="px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[11px] font-semibold text-white">
                                 {{ $user->role_name }}
@@ -110,25 +110,25 @@
         </div>
 
         <div class="p-4 sm:p-5 space-y-3">
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-                <div class="rounded-xl bg-slate-50/80 border border-slate-100 p-3 min-w-0">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3">
+                <div class="col-span-2 md:col-span-1 rounded-xl bg-slate-50/80 border border-slate-100 p-3 min-w-0">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Nama Lengkap</span>
-                    <div class="text-xs font-bold text-slate-800 mt-1 truncate" title="{{ $user->nama }}">{{ $user->nama }}</div>
+                    <div class="text-xs font-bold text-slate-800 mt-1 leading-snug break-words">{{ $user->nama }}</div>
                 </div>
 
                 <div class="rounded-xl bg-slate-50/80 border border-slate-100 p-3 min-w-0">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Username</span>
-                    <div class="font-mono text-xs font-bold text-blue-700 mt-1 truncate" title="{{ $user->uname }}">{{ $user->uname }}</div>
+                    <div class="font-mono text-xs font-bold text-blue-700 mt-1 leading-snug break-words">{{ $user->uname }}</div>
                 </div>
 
-                <div class="rounded-xl bg-slate-50/80 border border-slate-100 p-3 min-w-0">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Email</span>
-                    <div class="text-xs font-bold text-slate-800 mt-1 truncate" title="{{ $user->email }}">{{ $user->email }}</div>
-                </div>
-
-                <div class="rounded-xl bg-slate-50/80 border border-slate-100 p-3 min-w-0">
+                <div class="md:order-4 rounded-xl bg-slate-50/80 border border-slate-100 p-3 min-w-0">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Role</span>
-                    <div class="text-xs font-bold text-slate-800 mt-1 truncate">{{ $user->role_name }}</div>
+                    <div class="text-xs font-bold text-slate-800 mt-1 leading-snug break-words">{{ $user->role_name }}</div>
+                </div>
+
+                <div class="col-span-2 md:col-span-1 md:order-3 rounded-xl bg-slate-50/80 border border-slate-100 p-3 min-w-0">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Email</span>
+                    <div class="text-[11.5px] lg:text-xs font-bold text-slate-800 mt-1 leading-snug break-words">{{ $user->email }}</div>
                 </div>
             </div>
 
