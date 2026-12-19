@@ -72,7 +72,7 @@
                         </div>
 
                         <p class="text-xs text-blue-100 mt-1.5 leading-relaxed break-words">
-                            {{ $user->role_name }} &bull; {{ $unitLabel }}{{ $jabatanLabel !== '' ? ' &bull; ' . $jabatanLabel : '' }}
+                            {{ $user->role_name }} &bull; {{ $unitLabel }}@if($jabatanLabel !== '') &bull; {{ $jabatanLabel }}@endif
                         </p>
                     </div>
                 </div>
@@ -81,18 +81,18 @@
                     <button
                         type="button"
                         onclick="document.getElementById('profilePhotoInput').click()"
-                        class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-blue-700 hover:bg-blue-50 text-xs font-bold shadow-sm transition"
+                        class="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2.5 rounded-xl bg-white text-blue-700 hover:bg-blue-50 text-[11.5px] sm:text-xs font-bold shadow-sm transition whitespace-nowrap"
                     >
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
                         <span>{{ $user->foto_profil_url ? 'Ganti Foto' : 'Unggah Foto' }}</span>
                     </button>
 
                     <button
                         type="button"
                         onclick="salinUsername('{{ $user->uname }}', this)"
-                        class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-semibold transition"
+                        class="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-[11.5px] sm:text-xs font-semibold transition whitespace-nowrap"
                     >
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
                         <span>Salin Username</span>
                     </button>
                 </div>
@@ -146,7 +146,7 @@
 
                 <div class="rounded-xl bg-slate-50/80 border border-slate-100 p-3">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Alamat Email</span>
-                    <div class="text-xs font-bold text-slate-800 mt-1 leading-snug break-all">{{ $user->email }}</div>
+                    <div class="text-[11px] lg:text-xs font-bold text-slate-800 mt-1 leading-snug break-words" title="{{ $user->email }}">{{ $user->email }}</div>
                 </div>
 
                 <div class="rounded-xl bg-slate-50/80 border border-slate-100 p-3">
