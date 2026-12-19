@@ -663,7 +663,7 @@
         if (url) {
             box.innerHTML = `<a href="${url}" target="_blank" rel="noopener" class="block group">
                 <img src="${url}" alt="Bukti foto" class="w-full h-40 object-cover rounded-lg border border-slate-200 group-hover:opacity-90 transition">
-                <span class="block text-[10px] text-blue-600 font-semibold mt-1.5 group-hover:underline">Perbesar gambar &rarr;</span>
+                <span class="block text-[10px] text-blue-600 font-semibold mt-1.5 group-hover:underline">Perbesar gambar</span>
             </a>`;
         } else {
             box.innerHTML = `<span class="text-slate-400 italic text-[11px]">${emptyText}</span>`;
@@ -853,7 +853,7 @@
 
         const fotoAwalLink = document.getElementById('pmFotoAwalLink');
         if (btn.dataset.fotoKeluhan) {
-            fotoAwalLink.innerHTML = `<a href="${btn.dataset.fotoKeluhan}" target="_blank" rel="noopener" class="text-[11px] font-semibold text-blue-600 hover:underline">Lihat Foto Kondisi Awal &rarr;</a>`;
+            fotoAwalLink.innerHTML = `<a href="${btn.dataset.fotoKeluhan}" target="_blank" rel="noopener" class="text-[11px] font-semibold text-blue-600 hover:underline">Lihat Foto Kondisi Awal</a>`;
             fotoAwalLink.classList.remove('hidden');
         } else {
             fotoAwalLink.classList.add('hidden');

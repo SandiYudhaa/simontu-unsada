@@ -74,7 +74,7 @@
         <div class="font-display text-2xl sm:text-3xl font-extrabold text-slate-800 mt-3 tabular-nums">{{ $totalTask }}</div>
         <div class="flex items-center justify-between mt-1">
             <p class="text-[11px] text-slate-400 leading-snug">Seluruh penugasan tercatat</p>
-            <span class="text-[11px] font-semibold text-blue-600 opacity-0 group-hover:opacity-100 transition">Lihat &rarr;</span>
+            <span class="text-[11px] font-semibold text-blue-600 opacity-0 group-hover:opacity-100 transition">Lihat</span>
         </div>
     </a>
 
@@ -88,7 +88,7 @@
         <div class="font-display text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-3 tabular-nums">{{ $doneTask }}</div>
         <div class="flex items-center justify-between mt-1">
             <p class="text-[11px] text-slate-400 leading-snug">Sudah tuntas 100%</p>
-            <span class="text-[11px] font-semibold text-emerald-600 opacity-0 group-hover:opacity-100 transition">Lihat &rarr;</span>
+            <span class="text-[11px] font-semibold text-emerald-600 opacity-0 group-hover:opacity-100 transition">Lihat</span>
         </div>
     </a>
 
@@ -102,7 +102,7 @@
         <div class="font-display text-2xl sm:text-3xl font-extrabold text-indigo-600 mt-3 tabular-nums">{{ $progTask }}</div>
         <div class="flex items-center justify-between mt-1">
             <p class="text-[11px] text-slate-400 leading-snug">Aktif dalam pengerjaan</p>
-            <span class="text-[11px] font-semibold text-indigo-600 opacity-0 group-hover:opacity-100 transition">Lihat &rarr;</span>
+            <span class="text-[11px] font-semibold text-indigo-600 opacity-0 group-hover:opacity-100 transition">Lihat</span>
         </div>
     </a>
 
@@ -366,7 +366,7 @@
 
         <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2 text-xs shrink-0">
             <button type="button" onclick="closeTaskDetailModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 font-semibold transition">Tutup</button>
-            <a href="{{ route('tasks.index') }}" class="px-4 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">Kelola di Task Manager &rarr;</a>
+            <a href="{{ route('tasks.index') }}" class="px-4 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">Kelola di Task Manager</a>
         </div>
     </div>
 </div>
@@ -392,7 +392,7 @@
         if (url) {
             box.innerHTML = `<a href="${url}" target="_blank" rel="noopener" class="block group">
                 <img src="${url}" alt="Bukti foto" class="w-full h-40 object-cover rounded-lg border border-slate-200 group-hover:opacity-90 transition">
-                <span class="block text-[10px] text-blue-600 font-semibold mt-1.5 group-hover:underline">Perbesar gambar &rarr;</span>
+                <span class="block text-[10px] text-blue-600 font-semibold mt-1.5 group-hover:underline">Perbesar gambar</span>
             </a>`;
         } else {
             box.innerHTML = `<span class="text-slate-400 italic text-[11px]">${emptyText}</span>`;

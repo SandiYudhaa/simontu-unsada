@@ -479,7 +479,7 @@
                     <div class="flex items-center gap-3 min-w-0">
                         <a href="{{ route('absensi.index', $backParams) }}"
                            class="px-3 py-1.5 rounded-lg bg-white hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 text-xs font-semibold transition shrink-0">
-                            &larr; Kembali
+                            Kembali
                         </a>
                         <div class="min-w-0">
                             <div class="font-bold text-slate-800 text-sm truncate">{{ $selectedUser->nama }}</div>
@@ -1403,7 +1403,7 @@
         if (totalPages > 1) {
             const prevDis = currentPage <= 1;
             const nextDis = currentPage >= totalPages;
-            btnsHtml += `<button type="button" ${prevDis ? 'disabled' : `onclick="renderPaginatedSection('${key}', ${currentPage - 1})"`} class="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition ${prevDis ? 'border-slate-200 text-slate-300 cursor-not-allowed' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}">&lsaquo; Sebelumnya</button>`;
+            btnsHtml += `<button type="button" ${prevDis ? 'disabled' : `onclick="renderPaginatedSection('${key}', ${currentPage - 1})"`} class="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition ${prevDis ? 'border-slate-200 text-slate-300 cursor-not-allowed' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}">Sebelumnya</button>`;
             buildAbsensiPageList(currentPage, totalPages).forEach((item) => {
                 if (item === '...') {
                     btnsHtml += `<span class="px-1.5 text-[11px] text-slate-400">...</span>`;
@@ -1412,7 +1412,7 @@
                     btnsHtml += `<button type="button" onclick="renderPaginatedSection('${key}', ${item})" class="min-w-[28px] px-2 py-1.5 rounded-lg border text-[11px] font-semibold tabular-nums transition ${active ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}">${item}</button>`;
                 }
             });
-            btnsHtml += `<button type="button" ${nextDis ? 'disabled' : `onclick="renderPaginatedSection('${key}', ${currentPage + 1})"`} class="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition ${nextDis ? 'border-slate-200 text-slate-300 cursor-not-allowed' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}">Berikutnya &rsaquo;</button>`;
+            btnsHtml += `<button type="button" ${nextDis ? 'disabled' : `onclick="renderPaginatedSection('${key}', ${currentPage + 1})"`} class="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition ${nextDis ? 'border-slate-200 text-slate-300 cursor-not-allowed' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}">Berikutnya</button>`;
         }
 
         const summaryHtml = `Menampilkan <strong>${startIdx + 1}–${Math.min(endIdx, total)}</strong> dari <strong>${total}</strong> ${cfg.label}`;

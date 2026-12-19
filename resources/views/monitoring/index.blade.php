@@ -401,7 +401,7 @@
                 html += '<button type="button" ' + (prevDisabled ? 'disabled' : 'onclick="goToPerfPage(' + (currentPerfPage - 1) + ')"') +
                     ' class="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition ' +
                     (prevDisabled ? 'border-slate-200 text-slate-300 cursor-not-allowed' : 'border-slate-200 text-slate-600 hover:bg-slate-50') +
-                    '">&lsaquo; Sebelumnya</button>';
+                    '">Sebelumnya</button>';
 
                 buildPageList(currentPerfPage, totalPages).forEach((item) => {
                     if (item === '...') {
@@ -418,7 +418,7 @@
                 html += '<button type="button" ' + (nextDisabled ? 'disabled' : 'onclick="goToPerfPage(' + (currentPerfPage + 1) + ')"') +
                     ' class="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition ' +
                     (nextDisabled ? 'border-slate-200 text-slate-300 cursor-not-allowed' : 'border-slate-200 text-slate-600 hover:bg-slate-50') +
-                    '">Berikutnya &rsaquo;</button>';
+                    '">Berikutnya</button>';
 
                 ctrlEl.innerHTML = html;
             }

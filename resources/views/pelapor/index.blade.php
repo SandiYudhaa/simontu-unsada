@@ -598,7 +598,7 @@
         if (url) {
             box.innerHTML = `<button type="button" onclick="openImageLightbox('${url}')" class="block w-full text-left group">
                 <img src="${url}" alt="Bukti foto" class="w-full h-40 object-contain bg-white rounded-lg border border-slate-200 p-1 group-hover:opacity-90 transition">
-                <span class="block text-[10px] text-blue-600 font-semibold mt-1.5 group-hover:underline">Perbesar gambar &rarr;</span>
+                <span class="block text-[10px] text-blue-600 font-semibold mt-1.5 group-hover:underline">Perbesar gambar</span>
             </button>`;
         } else {
             box.innerHTML = `<span class="text-slate-400 italic text-[11px]">${emptyText}</span>`;
