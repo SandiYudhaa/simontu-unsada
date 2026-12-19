@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\{Task, User};
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{Auth, Hash};
 
@@ -37,7 +38,7 @@ class DashboardController extends Controller
         $onTimePct = $totalTask === 0 ? 100 : max(0, (int) round((($totalTask - $lateTask) / $totalTask) * 100));
 
         $recentTasks = $tasks->take(8);
-        $performanceRows = $this->buildPerformanceData($user);
+        $performanceRows = $this->buildPerformanceData($user, 'all');
 
         return view('dashboard', compact(
             'user', 'totalTask', 'doneTask', 'progTask', 'onTimePct',
@@ -45,13 +46,43 @@ class DashboardController extends Controller
         ));
     }
 
-    public function monitoring()
+    public function monitoring(Request $request)
     {
         Task::syncOverdueTasks();
         $user = Auth::user()->load('roleUser.satker');
-        $performanceRows = $this->buildPerformanceData($user);
 
-        return view('monitoring.index', compact('user', 'performanceRows'));
+        $nowJkt = now('Asia/Jakarta');
+        $defaultPeriode = $nowJkt->format('Y-m');
+        $requested = trim((string) $request->query('periode', $defaultPeriode));
+
+        if ($requested === 'all' || preg_match('/^\d{4}-\d{2}$/', $requested)) {
+            $selectedPeriode = $requested;
+        } else {
+            $selectedPeriode = $defaultPeriode;
+        }
+
+        $periodeOptions = [];
+        for ($m = 0; $m < 6; $m++) {
+            $dt = $nowJkt->copy()->startOfMonth()->subMonths($m);
+            $periodeOptions[$dt->format('Y-m')] = $dt->locale('id')->translatedFormat('F Y');
+        }
+        $periodeOptions['all'] = 'Semua Waktu';
+
+        $periodeLabel = $periodeOptions[$selectedPeriode] ?? (
+            $selectedPeriode === 'all'
+                ? 'Semua Waktu'
+                : Carbon::createFromFormat('Y-m', $selectedPeriode)->locale('id')->translatedFormat('F Y')
+        );
+
+        $performanceRows = $this->buildPerformanceData($user, $selectedPeriode);
+
+        return view('monitoring.index', compact(
+            'user',
+            'performanceRows',
+            'selectedPeriode',
+            'periodeOptions',
+            'periodeLabel'
+        ));
     }
 
     public function profile()
@@ -60,10 +91,9 @@ class DashboardController extends Controller
         return view('profile.index', compact('user'));
     }
 
-    private function buildPerformanceData(User $authUser): array
+    private function buildPerformanceData(User $authUser, string $periode = 'all'): array
     {
-        $staffUsers = User::with(['karyawan', 'roleUser.role', 'roleUser.satker', 'tasks'])
-            ->where('status', 'Aktif')
+        $staffUsers = User::with(['karyawan', 'roleUser.role', 'roleUser.satker', 'tasks', 'absensis'])
             ->get()
             ->filter(fn ($u) => $u->isStaff());
 
@@ -75,42 +105,109 @@ class DashboardController extends Controller
 
         $rows = [];
         foreach ($staffUsers as $u) {
-            $myTasks    = $u->tasks;
-            $total      = $myTasks->count();
-            $doneOnTime = $myTasks->filter(fn ($t) => $t->status === 'Selesai' && (!$t->deadline || !$t->completed_date || $t->completed_date->lte($t->deadline)))->count();
-            $doneLate   = $myTasks->filter(fn ($t) => $t->status === 'Selesai' && $t->deadline && $t->completed_date && $t->completed_date->gt($t->deadline))->count();
-            $overdue    = $myTasks->where('status', 'Terlambat')->count() + $doneLate;
-            $avgProg    = $total === 0 ? 0 : (int) round($myTasks->avg('progres'));
-            $onTimeRate = $total === 0 ? 100 : (int) round((($total - $overdue) / $total) * 100);
-            $score      = $total === 0 ? 0 : max(0, min(100, (int) round(($avgProg * 0.6) + ($onTimeRate * 0.4))));
+            $myTasks = $u->tasks;
+            $myAbsensis = $u->absensis;
 
-            $predikat = 'Belum Ada Tugas';
-            if ($total > 0) {
-                if ($score >= 85) {
-                    $predikat = 'Sangat Baik (A)';
-                } elseif ($score >= 70) {
-                    $predikat = 'Baik (B)';
-                } elseif ($score >= 55) {
-                    $predikat = 'Cukup (C)';
-                } else {
-                    $predikat = 'Perlu Pembinaan (D)';
+            if ($periode !== 'all') {
+                $myTasks = $myTasks->filter(function ($t) use ($periode) {
+                    $refDate = $t->tanggal ?? $t->created_at;
+                    return $refDate && $refDate->format('Y-m') === $periode;
+                })->values();
+
+                $myAbsensis = $myAbsensis->filter(function ($a) use ($periode) {
+                    return $a->tanggal && $a->tanggal->format('Y-m') === $periode;
+                })->values();
+            }
+
+            $total = $myTasks->count();
+            $doneOnTime = 0;
+            $doneLate = 0;
+            $stillOverdue = 0;
+            $poinTugas = 0;
+
+            foreach ($myTasks as $t) {
+                if ($t->status === 'Selesai') {
+                    $isLate = $t->deadline && $t->completed_date && $t->completed_date->gt($t->deadline);
+                    if ($isLate) {
+                        $doneLate++;
+                        $poinTugas += 5;
+                    } else {
+                        $doneOnTime++;
+                        $poinTugas += match ($t->prioritas) {
+                            'Tinggi' => 15,
+                            'Rendah' => 5,
+                            default  => 10,
+                        };
+                    }
+                } elseif ($t->status === 'Terlambat') {
+                    $stillOverdue++;
+                    $poinTugas -= 5;
                 }
             }
 
+            $overdue = $stillOverdue + $doneLate;
+            $avgProg = $total === 0 ? 0 : (int) round($myTasks->avg('progres'));
+
+            $hadirTepat = $myAbsensis->where('status', 'Hadir')->count();
+            $hadirTelat = $myAbsensis->where('status', 'Terlambat')->count();
+            $izinSakit  = $myAbsensis->whereIn('status', ['Izin', 'Sakit'])->count();
+            $alpaCount  = $myAbsensis->where('status', 'Alpa')->count();
+            $totalAbsen = $myAbsensis->count();
+
+            $poinAbsensi = ($hadirTepat * 2) + ($hadirTelat * 1) - ($alpaCount * 3);
+            $totalPoin   = max(0, $poinTugas + $poinAbsensi);
+            $hasActivity = $total > 0 || $totalAbsen > 0;
+
+            if (!$hasActivity) {
+                $predikat  = 'Belum Ada Aktivitas';
+                $gradeCode = '-';
+            } elseif ($totalPoin >= 100) {
+                $predikat  = 'Sangat Baik (A)';
+                $gradeCode = 'A';
+            } elseif ($totalPoin >= 70) {
+                $predikat  = 'Baik (B)';
+                $gradeCode = 'B';
+            } elseif ($totalPoin >= 40) {
+                $predikat  = 'Cukup (C)';
+                $gradeCode = 'C';
+            } else {
+                $predikat  = 'Perlu Pembinaan (D)';
+                $gradeCode = 'D';
+            }
+
             $rows[] = [
-                'nama'        => $u->nama,
-                'satker_kode' => $u->satker_kode,
-                'jabatan'     => $u->karyawan->jabatan ?? 'Staf Unit Kerja',
-                'total'       => $total,
-                'done_ontime' => $doneOnTime,
-                'overdue'     => $overdue,
-                'avg_prog'    => $avgProg,
-                'score'       => $score,
-                'predikat'    => $predikat,
+                'nama'         => $u->nama,
+                'satker_kode'  => $u->satker_kode,
+                'jabatan'      => $u->karyawan->jabatan ?? 'Staf Unit Kerja',
+                'total'        => $total,
+                'done_ontime'  => $doneOnTime,
+                'done_late'    => $doneLate,
+                'overdue'      => $overdue,
+                'avg_prog'     => $avgProg,
+                'hadir_tepat'  => $hadirTepat,
+                'hadir_telat'  => $hadirTelat,
+                'izin_sakit'   => $izinSakit,
+                'alpa'         => $alpaCount,
+                'poin_tugas'   => $poinTugas,
+                'poin_absensi' => $poinAbsensi,
+                'total_poin'   => $totalPoin,
+                'score'        => $totalPoin,
+                'has_activity' => $hasActivity,
+                'grade_code'   => $gradeCode,
+                'predikat'     => $predikat,
             ];
         }
 
-        usort($rows, fn ($a, $b) => $b['score'] <=> $a['score']);
+        usort($rows, function ($a, $b) {
+            if ($b['total_poin'] !== $a['total_poin']) {
+                return $b['total_poin'] <=> $a['total_poin'];
+            }
+            if ($b['done_ontime'] !== $a['done_ontime']) {
+                return $b['done_ontime'] <=> $a['done_ontime'];
+            }
+            return $b['hadir_tepat'] <=> $a['hadir_tepat'];
+        });
+
         return $rows;
     }
 
@@ -123,18 +220,15 @@ class DashboardController extends Controller
             'jabatan' => 'nullable|string|max:150',
         ]);
 
-        $nama  = trim($data['nama']);
-        $email = trim($data['email']);
-
         $user->update([
-            'nama'  => $nama,
-            'email' => $email,
+            'nama'  => $data['nama'],
+            'email' => $data['email'],
         ]);
 
         if ($user->karyawan) {
             $user->karyawan->update([
-                'nama'    => $nama,
-                'jabatan' => trim((string) ($data['jabatan'] ?? '')) ?: $user->karyawan->jabatan,
+                'nama'    => $data['nama'],
+                'jabatan' => $data['jabatan'] ?: $user->karyawan->jabatan,
             ]);
         }
 
