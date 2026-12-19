@@ -266,29 +266,23 @@
                 </a>
             </div>
 
-            <form method="GET" action="{{ route('absensi.index') }}" class="flex flex-col md:flex-row md:items-center justify-between gap-2 text-xs bg-slate-50/80 border border-slate-100 rounded-xl p-3">
+            <form method="GET" action="{{ route('absensi.index') }}" class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 text-xs bg-slate-50/80 border border-slate-100 rounded-xl p-3">
                 <input type="hidden" name="tab" value="saya">
-                <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">
-                    <input type="month" name="bulan" value="{{ $bulan }}" class="w-full sm:w-auto rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
-                    <select name="status" class="w-full sm:w-auto rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
+                <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto">
+                    <input type="month" name="bulan" value="{{ $bulan }}" class="w-full sm:w-auto rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500 min-w-0">
+                    <select name="status" class="w-full sm:w-auto rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500 min-w-0">
                         <option value="">Semua Status</option>
                         @foreach(['Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa'] as $st)
                             <option value="{{ $st }}" {{ $statusFilter === $st ? 'selected' : '' }}>{{ $st }}</option>
                         @endforeach
                     </select>
-                    <div class="flex items-center gap-2">
-                        <button type="submit" class="flex-1 sm:flex-none px-4 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">Terapkan</button>
-                        @if($statusFilter !== '')
-                            <a href="{{ route('absensi.index', ['tab' => 'saya', 'bulan' => $bulan]) }}" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 font-semibold">Reset</a>
-                        @endif
-                    </div>
                 </div>
-                <select id="myPageSize" onchange="renderPaginatedSection('my', 1)" class="w-full sm:w-auto rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-slate-600 font-medium">
-                    <option value="10">10 / hal</option>
-                    <option value="25">25 / hal</option>
-                    <option value="50">50 / hal</option>
-                    <option value="all">Semua ({{ $myAbsensis->count() }})</option>
-                </select>
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <button type="submit" class="flex-1 sm:flex-none px-4 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">Terapkan</button>
+                    @if($statusFilter !== '')
+                        <a href="{{ route('absensi.index', ['tab' => 'saya', 'bulan' => $bulan]) }}" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 font-semibold">Reset</a>
+                    @endif
+                </div>
             </form>
 
             <div id="myMobileList" class="md:hidden space-y-2.5">
@@ -324,8 +318,8 @@
                             </div>
                         </div>
                         @if($row->keterangan || $row->foto_bukti_url)
-                            <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/60 text-[11px] text-slate-600">
-                                <span class="truncate">{{ $row->keterangan ?: 'Lampiran bukti' }}</span>
+                            <div class="flex items-start justify-between gap-2 pt-2 border-t border-slate-200/60 text-[11px] text-slate-600 leading-relaxed">
+                                <span class="break-words">{{ $row->keterangan ?: 'Lampiran bukti' }}</span>
                                 @if($row->foto_bukti_url)
                                     <button type="button" onclick="openAbsensiLightbox('{{ $row->foto_bukti_url }}')" class="text-blue-600 font-semibold shrink-0 hover:underline">Lihat Bukti</button>
                                 @endif
@@ -412,7 +406,21 @@
                 </table>
             </div>
 
-            <div id="myPagination" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs text-slate-500"></div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-3 border-t border-slate-100 text-xs text-slate-500">
+                <div class="flex items-center justify-between sm:justify-start gap-3">
+                    <div id="myPaginationInfo" class="tabular-nums"></div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <label for="myPageSize" class="text-[11px] text-slate-400">Tampilkan</label>
+                        <select id="myPageSize" onchange="renderPaginatedSection('my', 1)" class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-semibold text-slate-700 outline-none focus:border-blue-500">
+                            <option value="10">10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="all">Semua</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="myPagination" class="flex items-center justify-center sm:justify-end gap-1 flex-wrap"></div>
+            </div>
         </div>
     @endif
 
@@ -565,8 +573,8 @@
                                     <div class="text-xs font-bold text-slate-700 tabular-nums mt-0.5">{{ ($row->jam_masuk && $row->jam_pulang) ? $row->durasi_kerja : '-' }}</div>
                                 </div>
                             </div>
-                            <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/60 text-[11px]">
-                                <div class="text-slate-600 truncate">
+                            <div class="flex items-start justify-between gap-2 pt-2 border-t border-slate-200/60 text-[11px]">
+                                <div class="text-slate-600 leading-relaxed break-words">
                                     {{ $row->keterangan ?: 'Tidak ada catatan' }}
                                     @if($row->foto_bukti_url)
                                         <button type="button" onclick="openAbsensiLightbox('{{ $row->foto_bukti_url }}')" class="ml-1.5 text-blue-600 font-semibold hover:underline">Bukti</button>
@@ -809,8 +817,8 @@
                                 </div>
                             </div>
 
-                            <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/60">
-                                <div class="text-[11px] text-slate-500 truncate">
+                            <div class="flex items-start justify-between gap-2 pt-2 border-t border-slate-200/60">
+                                <div class="text-[11px] text-slate-600 leading-relaxed break-words">
                                     {{ $rec?->keterangan ?: ($st === 'Belum Absen' ? 'Belum absen' : 'Tidak ada catatan') }}
                                     @if($rec?->foto_bukti_url)
                                         <button type="button" onclick="openAbsensiLightbox('{{ $rec->foto_bukti_url }}')" class="ml-1.5 text-blue-600 font-semibold hover:underline">Bukti</button>
@@ -1384,8 +1392,10 @@
             if (cards[i]) cards[i].classList.toggle('hidden', !visible);
         }
 
+        const infoEl = document.getElementById(cfg.pagerId + 'Info');
         if (total === 0) {
             pager.innerHTML = '';
+            if (infoEl) infoEl.innerHTML = '';
             return;
         }
 
@@ -1405,10 +1415,16 @@
             btnsHtml += `<button type="button" ${nextDis ? 'disabled' : `onclick="renderPaginatedSection('${key}', ${currentPage + 1})"`} class="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition ${nextDis ? 'border-slate-200 text-slate-300 cursor-not-allowed' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}">Berikutnya &rsaquo;</button>`;
         }
 
-        pager.innerHTML = `
-            <div class="tabular-nums">Menampilkan <strong>${startIdx + 1}–${Math.min(endIdx, total)}</strong> dari <strong>${total}</strong> ${cfg.label}</div>
-            <div class="flex items-center justify-center sm:justify-end gap-1 flex-wrap">${btnsHtml}</div>
-        `;
+        const summaryHtml = `Menampilkan <strong>${startIdx + 1}–${Math.min(endIdx, total)}</strong> dari <strong>${total}</strong> ${cfg.label}`;
+        if (infoEl) {
+            infoEl.innerHTML = summaryHtml;
+            pager.innerHTML = btnsHtml;
+        } else {
+            pager.innerHTML = `
+                <div class="tabular-nums">${summaryHtml}</div>
+                <div class="flex items-center justify-center sm:justify-end gap-1 flex-wrap">${btnsHtml}</div>
+            `;
+        }
     }
 
     ['my', 'daily', 'emp', 'detail'].forEach((k) => renderPaginatedSection(k, 1));
