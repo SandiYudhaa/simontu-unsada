@@ -441,9 +441,13 @@
                             </div>
                         </div>
                         <div class="relative shrink-0">
-                            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl btn-primary-grad text-white font-display font-bold text-xs flex items-center justify-center shadow-sm ring-2 ring-blue-100">
-                                {{ $userInitials }}
-                            </div>
+                            @if($authUser->foto_profil_url)
+                                <img src="{{ $authUser->foto_profil_url }}" alt="{{ $authUser->nama }}" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover shadow-sm ring-2 ring-blue-100 bg-slate-100">
+                            @else
+                                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl btn-primary-grad text-white font-display font-bold text-xs flex items-center justify-center shadow-sm ring-2 ring-blue-100">
+                                    {{ $userInitials }}
+                                </div>
+                            @endif
                             <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
                         </div>
                         <svg id="profileChevron" class="hidden sm:block w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
@@ -452,9 +456,13 @@
                     <div id="profileMenuPanel" class="hidden absolute right-0 mt-2.5 w-[calc(100vw-1.5rem)] max-w-[17rem] sm:w-64 bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden z-50 text-xs">
                         <div class="hero-banner-grad p-4 text-white">
                             <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl bg-white/20 border border-white/30 font-display font-extrabold text-sm flex items-center justify-center shrink-0">
-                                    {{ $userInitials }}
-                                </div>
+                                @if($authUser->foto_profil_url)
+                                    <img src="{{ $authUser->foto_profil_url }}" alt="{{ $authUser->nama }}" class="w-10 h-10 rounded-xl object-cover border border-white/40 shrink-0 bg-white/15">
+                                @else
+                                    <div class="w-10 h-10 rounded-xl bg-white/20 border border-white/30 font-display font-extrabold text-sm flex items-center justify-center shrink-0">
+                                        {{ $userInitials }}
+                                    </div>
+                                @endif
                                 <div class="min-w-0">
                                     <div class="font-display font-bold text-xs truncate">{{ $authUser->nama }}</div>
                                     <div class="text-[10.5px] text-blue-100 truncate">{{ $authUser->email ?? $authUser->uname }}</div>

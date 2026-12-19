@@ -44,6 +44,8 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/profile',          [DashboardController::class, 'profile'])->name('profile.index');
     Route::put('/profile',          [DashboardController::class, 'updateProfile'])->name('profile.update');
+    Route::post('/profile/photo',   [DashboardController::class, 'updatePhoto'])->name('profile.photo.update');
+    Route::delete('/profile/photo', [DashboardController::class, 'deletePhoto'])->name('profile.photo.delete');
     Route::put('/profile/password', [DashboardController::class, 'updatePassword'])->name('profile.password');
 
     Route::patch('/notifications/{task}/toggle-read', [TaskController::class, 'toggleNotificationRead'])->name('notifications.toggle');

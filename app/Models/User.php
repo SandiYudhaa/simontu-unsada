@@ -10,7 +10,7 @@ class User extends Authenticatable
 {
     use Notifiable;
 
-    protected $fillable = ['uname', 'password', 'nama', 'email', 'status'];
+    protected $fillable = ['uname', 'password', 'nama', 'email', 'foto_profil', 'status'];
     protected $hidden   = ['password', 'remember_token'];
 
     public function karyawan()
@@ -57,6 +57,19 @@ class User extends Authenticatable
     public function absensis()
     {
         return $this->hasMany(Absensi::class);
+    }
+
+    public function getFotoProfilUrlAttribute(): ?string
+    {
+        if (empty($this->foto_profil)) {
+            return null;
+        }
+
+        if (str_starts_with($this->foto_profil, 'http://') || str_starts_with($this->foto_profil, 'https://')) {
+            return $this->foto_profil;
+        }
+
+        return asset('storage/' . ltrim($this->foto_profil, '/'));
     }
 
     public function getRoleNameAttribute(): string

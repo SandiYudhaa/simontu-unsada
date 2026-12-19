@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\{Task, User};
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\{Auth, Hash};
+use Illuminate\Support\Facades\{Auth, Hash, Storage};
 
 class DashboardController extends Controller
 {
@@ -233,6 +233,40 @@ class DashboardController extends Controller
         }
 
         return redirect()->route('profile.index')->with('success', 'Profil berhasil diperbarui.');
+    }
+
+    public function updatePhoto(Request $request)
+    {
+        $user = Auth::user();
+        $request->validate([
+            'foto_profil' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ], [
+            'foto_profil.required' => 'Pilih foto profil terlebih dahulu.',
+            'foto_profil.image'    => 'File harus berupa gambar yang valid.',
+            'foto_profil.mimes'    => 'Format foto harus JPG, PNG, atau WEBP.',
+            'foto_profil.max'      => 'Ukuran foto maksimal 2 MB.',
+        ]);
+
+        if (!empty($user->foto_profil) && Storage::disk('public')->exists($user->foto_profil)) {
+            Storage::disk('public')->delete($user->foto_profil);
+        }
+
+        $path = $request->file('foto_profil')->store('avatars', 'public');
+        $user->update(['foto_profil' => $path]);
+
+        return redirect()->route('profile.index')->with('success', 'Foto profil berhasil diperbarui.');
+    }
+
+    public function deletePhoto()
+    {
+        $user = Auth::user();
+        if (!empty($user->foto_profil) && Storage::disk('public')->exists($user->foto_profil)) {
+            Storage::disk('public')->delete($user->foto_profil);
+        }
+
+        $user->update(['foto_profil' => null]);
+
+        return redirect()->route('profile.index')->with('success', 'Foto profil berhasil dihapus.');
     }
 
     public function updatePassword(Request $request)
