@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Auth;
 
 class User extends Authenticatable
 {
@@ -20,6 +21,27 @@ class User extends Authenticatable
     public function roleUser()
     {
         return $this->hasOne(RoleUser::class);
+    }
+
+    public function roleUsers()
+    {
+        return $this->hasMany(RoleUser::class);
+    }
+
+    public function activeRoleUser(): ?RoleUser
+    {
+        $default = $this->roleUser;
+        if (Auth::check() && (int) Auth::id() === (int) $this->id) {
+            $activeId = session('active_role_user_id');
+            if ($activeId && (int) ($default?->id ?? 0) !== (int) $activeId) {
+                $selected = $this->roleUsers()->with(['role', 'satker'])->find($activeId);
+                if ($selected) {
+                    return $selected;
+                }
+            }
+        }
+
+        return $default;
     }
 
     public function tasks()
@@ -39,22 +61,22 @@ class User extends Authenticatable
 
     public function getRoleNameAttribute(): string
     {
-        return $this->roleUser?->role?->nama_role ?? 'Staff';
+        return $this->activeRoleUser()?->role?->nama_role ?? 'Staff';
     }
 
     public function getSatkerIdAttribute(): ?int
     {
-        return $this->roleUser?->satker_id;
+        return $this->activeRoleUser()?->satker_id;
     }
 
     public function getSatkerNameAttribute(): string
     {
-        return $this->roleUser?->satker?->nama_satker ?? 'Unit belum diatur';
+        return $this->activeRoleUser()?->satker?->nama_satker ?? 'Unit belum diatur';
     }
 
     public function getSatkerKodeAttribute(): string
     {
-        return $this->roleUser?->satker?->kode_satker ?? 'Unit belum diatur';
+        return $this->activeRoleUser()?->satker?->kode_satker ?? 'Unit belum diatur';
     }
 
     public function isAdmin(): bool

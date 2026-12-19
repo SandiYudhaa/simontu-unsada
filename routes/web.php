@@ -11,6 +11,10 @@ use App\Http\Controllers\AbsensiController;
 
 Route::get('/', function () {
     if (Auth::check()) {
+        if (!session('role_selected')) {
+            return redirect()->route('role.select');
+        }
+
         return redirect()->route(Auth::user()->isPelapor() ? 'pelapor.index' : 'dashboard');
     }
 
@@ -35,6 +39,9 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/pilih-role',       [AuthController::class, 'showSelectRole'])->name('role.select');
+    Route::post('/pilih-role',      [AuthController::class, 'enterRole'])->name('role.enter');
+
     Route::get('/profile',          [DashboardController::class, 'profile'])->name('profile.index');
     Route::put('/profile',          [DashboardController::class, 'updateProfile'])->name('profile.update');
     Route::put('/profile/password', [DashboardController::class, 'updatePassword'])->name('profile.password');

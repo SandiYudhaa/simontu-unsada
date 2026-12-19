@@ -100,13 +100,9 @@ class AuthController extends Controller
         if (Auth::attempt(['uname' => $uname, 'password' => $credentials['password'], 'status' => 'Aktif'])) {
             RateLimiter::clear($key);
             $request->session()->regenerate();
-            $authUser = Auth::user();
-            $target   = $authUser->isPelapor() ? 'pelapor.index' : 'dashboard';
-            $sapaan   = $this->greetingByTime();
+            $request->session()->forget(['active_role_user_id', 'role_selected']);
 
-            return redirect()
-                ->route($target)
-                ->with('success', "{$sapaan}, {$authUser->nama}.");
+            return redirect()->route('role.select');
         }
 
         RateLimiter::hit($key, self::LOGIN_LOCKOUT_SECONDS);
@@ -125,6 +121,99 @@ class AuthController extends Controller
         return back()
             ->withErrors(['uname' => "Username atau kata sandi salah. Sisa percobaan: {$remaining}."])
             ->onlyInput('uname');
+    }
+
+    public function showSelectRole()
+    {
+        $user = Auth::user()->load(['roleUsers.role', 'roleUsers.satker', 'roleUser.role', 'roleUser.satker']);
+        $assignments = $user->roleUsers;
+
+        if ($assignments->isEmpty() && $user->roleUser) {
+            $assignments = collect([$user->roleUser]);
+        }
+
+        $roleOptions = $assignments->map(function ($ru) {
+            $rawRole = $ru->role?->nama_role ?? 'Staff';
+            $satkerKode = $ru->satker?->kode_satker;
+            $satkerNama = $ru->satker?->nama_satker;
+
+            if ($satkerKode && $satkerNama && $satkerKode !== $satkerNama) {
+                $unitLabel = "{$satkerKode} — {$satkerNama}";
+            } else {
+                $unitLabel = $satkerKode ?: ($satkerNama ?: 'Unit belum diatur');
+            }
+
+            $isEksternal = $rawRole === 'Pelapor' || strtoupper((string) $satkerKode) === 'EKSTERNAL';
+
+            $displayLabel = match ($rawRole) {
+                'Admin'   => 'Administrator',
+                'Kepala'  => 'Kepala Unit',
+                'Staff'   => 'Staff Internal',
+                'Pelapor' => 'Pelapor',
+                default   => $rawRole,
+            };
+
+            $kategori = $isEksternal ? 'Eksternal' : 'Internal';
+            $badgeClass = $isEksternal
+                ? 'bg-amber-50 text-amber-700 border-amber-200'
+                : 'bg-blue-50 text-blue-700 border-blue-200';
+
+            return [
+                'role_user_id' => $ru->id,
+                'raw_role'     => $rawRole,
+                'label'        => $displayLabel,
+                'kategori'     => $kategori,
+                'badge_class'  => $badgeClass,
+                'unit'         => $unitLabel,
+            ];
+        })->values();
+
+        if ($roleOptions->isEmpty()) {
+            $roleOptions = collect([[
+                'role_user_id' => 0,
+                'raw_role'     => $user->role_name,
+                'label'        => $user->isPelapor() ? 'Pelapor' : 'Staff Internal',
+                'kategori'     => $user->isPelapor() ? 'Eksternal' : 'Internal',
+                'badge_class'  => $user->isPelapor()
+                    ? 'bg-amber-50 text-amber-700 border-amber-200'
+                    : 'bg-blue-50 text-blue-700 border-blue-200',
+                'unit'         => $user->satker_kode,
+            ]]);
+        }
+
+        return view('auth.select-role', [
+            'user'        => $user,
+            'roleOptions' => $roleOptions,
+        ]);
+    }
+
+    public function enterRole(Request $request)
+    {
+        $user = Auth::user()->load(['roleUsers.role', 'roleUser.role']);
+        $roleUserId = (int) $request->input('role_user_id', 0);
+
+        $selected = null;
+        if ($roleUserId > 0) {
+            $selected = $user->roleUsers->firstWhere('id', $roleUserId);
+            if (!$selected) {
+                return redirect()->route('role.select')
+                    ->with('error', 'Role tidak valid untuk akun Anda.');
+            }
+            $request->session()->put('active_role_user_id', $selected->id);
+        } elseif ($user->roleUser) {
+            $selected = $user->roleUser;
+            $request->session()->put('active_role_user_id', $selected->id);
+        }
+
+        $request->session()->put('role_selected', true);
+
+        $roleName = $selected?->role?->nama_role ?? $user->role_name;
+        $target   = $roleName === 'Pelapor' ? 'pelapor.index' : 'dashboard';
+        $sapaan   = $this->greetingByTime();
+
+        return redirect()
+            ->route($target)
+            ->with('success', "{$sapaan}, {$user->nama}.");
     }
 
     public function showRegister()
