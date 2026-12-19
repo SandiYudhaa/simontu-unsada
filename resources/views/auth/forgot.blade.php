@@ -17,6 +17,7 @@
         h1, h2, .font-display {
             font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
         }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
         .btn-primary-grad {
             background: linear-gradient(90deg, #2563eb 0%, #6d28d9 100%);
             transition: opacity 0.18s ease, transform 0.12s ease;
@@ -26,8 +27,8 @@
         .btn-primary-grad:disabled { opacity: 0.7; cursor: not-allowed; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col lg:flex-row bg-[#f8fafc]">
-    <div class="relative lg:w-1/2 bg-[#090d16] text-white px-6 py-6 sm:px-10 sm:py-8 lg:p-16 flex flex-col justify-between overflow-hidden shrink-0">
+<body class="min-h-[100dvh] flex flex-col lg:flex-row bg-[#f8fafc] overflow-x-hidden">
+    <div class="relative lg:w-1/2 bg-[#090d16] text-white px-5 pt-6 pb-10 sm:px-10 sm:pt-8 sm:pb-12 lg:p-16 flex flex-col justify-between overflow-hidden shrink-0">
         <img
             src="{{ asset('images/unsada.png') }}"
             onerror="this.onerror=null;this.src='{{ asset('image/unsada.png') }}'"
@@ -48,31 +49,53 @@
                     >
                 </div>
                 <div class="min-w-0">
-                    <div class="font-display text-lg sm:text-xl lg:text-2xl font-bold tracking-tight text-white leading-snug drop-shadow-sm truncate">
+                    <div class="font-display text-[17px] sm:text-xl lg:text-2xl font-bold tracking-tight text-white leading-snug drop-shadow-sm">
                         Universitas Darma Persada
                     </div>
-                    <div class="text-xs sm:text-sm text-slate-200 font-medium mt-0.5 truncate">
+                    <div class="text-[11.5px] sm:text-sm text-slate-200 font-medium mt-0.5 leading-snug">
                         Sistem Monitoring Tugas &amp; Kinerja (SIMONTU)
                     </div>
                 </div>
             </div>
 
-            <div class="hidden lg:block my-10 space-y-6 max-w-lg">
-                <div class="space-y-4">
-                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 backdrop-blur-sm border border-blue-400/30 text-blue-200 text-[11px] font-semibold tracking-wider uppercase">
+            <div class="mt-5 lg:my-10 space-y-4 lg:space-y-6 max-w-lg">
+                <div class="space-y-2.5 lg:space-y-4">
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 backdrop-blur-sm border border-blue-400/30 text-blue-200 text-[10.5px] lg:text-[11px] font-semibold tracking-wider uppercase">
                         Pemulihan Akses Akun
                     </span>
 
-                    <h1 class="font-display text-[38px] font-bold tracking-[-0.015em] leading-[1.28] text-white drop-shadow-sm">
+                    <h1 class="font-display text-[24px] sm:text-[30px] lg:text-[38px] font-bold tracking-[-0.015em] leading-[1.24] lg:leading-[1.28] text-white drop-shadow-sm">
                         Atur Ulang<br>
                         <span class="bg-gradient-to-r from-sky-300 via-blue-300 to-indigo-300 bg-clip-text text-transparent">
                             Kata Sandi Anda
                         </span>
                     </h1>
 
-                    <p class="text-[14.5px] text-slate-200/95 leading-7 max-w-md">
-                        Verifikasi username dan email terdaftar untuk mengganti kata sandi akun SIMONTU.
+                    <p class="text-[13px] sm:text-sm lg:text-[14.5px] text-slate-200/95 leading-relaxed lg:leading-7 max-w-md">
+                        Verifikasi username dan email terdaftar menggunakan kode OTP 6 digit untuk mengganti kata sandi akun SIMONTU.
                     </p>
+                </div>
+
+                <div class="hidden lg:block space-y-3 pt-1">
+                    <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-slate-950/45 backdrop-blur-sm border border-white/10">
+                        <div class="w-10 h-10 rounded-xl bg-blue-500/25 border border-blue-400/35 text-blue-300 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        </div>
+                        <div>
+                            <div class="font-semibold text-[14.5px] text-white leading-snug">Verifikasi Kode OTP</div>
+                            <div class="text-xs text-slate-200/90 mt-1 leading-relaxed">Kode verifikasi 6 digit dikirim ke email aktif dan berlaku 5 menit</div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-slate-950/45 backdrop-blur-sm border border-white/10">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-500/25 border border-indigo-400/35 text-indigo-300 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                        </div>
+                        <div>
+                            <div class="font-semibold text-[14.5px] text-white leading-snug">Keamanan Akses Akun</div>
+                            <div class="text-xs text-slate-200/90 mt-1 leading-relaxed">Kata sandi baru langsung aktif setelah proses verifikasi selesai</div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -80,8 +103,8 @@
         </div>
     </div>
 
-    <div class="flex-1 lg:w-1/2 bg-[#f8fafc] flex flex-col items-center justify-center p-5 sm:p-10 lg:p-14">
-        <div class="w-full max-w-[440px] bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 p-6 sm:p-9 space-y-5">
+    <div class="flex-1 lg:w-1/2 bg-[#f8fafc] flex flex-col items-center justify-center px-4 pb-8 pt-0 sm:px-8 lg:p-14 -mt-5 lg:mt-0 relative z-20">
+        <div class="w-full max-w-[450px] bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 p-6 sm:p-9 space-y-5">
             @php
                 $lockoutRemaining = max((int) ($lockoutSeconds ?? 0), (int) session('lockout_seconds', 0));
                 $isStepTwo        = !empty($hasOtpSession);
@@ -96,7 +119,7 @@
                         Langkah {{ $isStepTwo ? '2/2' : '1/2' }}
                     </span>
                 </div>
-                <p class="text-[13px] text-slate-500">
+                <p class="text-sm text-slate-500">
                     {{ $isStepTwo ? 'Masukkan kode OTP dari email dan buat kata sandi baru.' : 'Verifikasi username dan email untuk menerima kode OTP.' }}
                 </p>
             </div>
@@ -128,12 +151,12 @@
                     @csrf
                     <div>
                         <label for="forgotUname" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Username</label>
-                        <input id="forgotUname" type="text" name="uname" value="{{ old('uname') }}" required autofocus autocomplete="username" placeholder="Masukkan username" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+                        <input id="forgotUname" type="text" name="uname" value="{{ old('uname') }}" required autofocus autocomplete="username" placeholder="Masukkan username" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
                     </div>
 
                     <div>
                         <label for="forgotEmail" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Email Terdaftar</label>
-                        <input id="forgotEmail" type="email" name="email" value="{{ old('email') }}" required autocomplete="email" placeholder="nama@email.com" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+                        <input id="forgotEmail" type="email" name="email" value="{{ old('email') }}" required autocomplete="email" placeholder="nama@email.com" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
                     </div>
 
                     <button id="btnForgotRequest" type="submit" class="w-full py-3.5 rounded-xl btn-primary-grad text-white font-semibold text-sm shadow-lg shadow-blue-600/20">
@@ -178,14 +201,14 @@
                             autofocus
                             autocomplete="one-time-code"
                             placeholder="000000"
-                            class="w-full px-4 py-3 rounded-xl border border-slate-200 text-center font-mono text-lg font-bold tracking-[0.45em] text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-center font-mono text-lg font-bold tracking-[0.45em] text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition"
                         >
                     </div>
 
                     <div>
                         <label for="forgotPassword" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Kata Sandi Baru</label>
                         <div class="relative">
-                            <input id="forgotPassword" type="password" name="password" required minlength="6" autocomplete="new-password" placeholder="Min. 6 karakter" class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-200 text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+                            <input id="forgotPassword" type="password" name="password" required minlength="6" autocomplete="new-password" placeholder="Min. 6 karakter" class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
                             <button type="button" onclick="togglePassword('forgotPassword')" class="absolute inset-y-0 right-3.5 flex items-center text-slate-400 hover:text-slate-600 transition" aria-label="Tampilkan kata sandi baru">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                             </button>
@@ -195,7 +218,7 @@
                     <div>
                         <label for="forgotPasswordConfirm" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Konfirmasi Kata Sandi Baru</label>
                         <div class="relative">
-                            <input id="forgotPasswordConfirm" type="password" name="password_confirmation" required minlength="6" autocomplete="new-password" placeholder="Ulangi kata sandi baru" class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-200 text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+                            <input id="forgotPasswordConfirm" type="password" name="password_confirmation" required minlength="6" autocomplete="new-password" placeholder="Ulangi kata sandi baru" class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
                             <button type="button" onclick="togglePassword('forgotPasswordConfirm')" class="absolute inset-y-0 right-3.5 flex items-center text-slate-400 hover:text-slate-600 transition" aria-label="Tampilkan konfirmasi sandi">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                             </button>
@@ -214,7 +237,7 @@
             </div>
         </div>
 
-        <div class="lg:hidden text-xs text-slate-400 mt-6">&copy; {{ date('Y') }} Universitas Darma Persada</div>
+        <div class="lg:hidden text-xs text-slate-400 mt-6 text-center">&copy; {{ date('Y') }} Universitas Darma Persada</div>
     </div>
 
     <script>

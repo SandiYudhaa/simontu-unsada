@@ -27,7 +27,7 @@
         .btn-primary-grad:disabled { opacity: 0.7; cursor: not-allowed; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col lg:flex-row bg-[#f8fafc]">
+<body class="min-h-[100dvh] flex flex-col lg:flex-row bg-[#f8fafc] overflow-x-hidden">
     @php
         $pendingReg = session('pending_registration', []);
         $targetEmail = $email ?? ($pendingReg['email'] ?? 'email Anda');
@@ -46,7 +46,7 @@
             : max(0, (int) ($pendingReg['expires_at'] ?? 0) - $nowTs);
     @endphp
 
-    <div class="relative lg:w-1/2 bg-[#090d16] text-white px-6 py-6 sm:px-10 sm:py-8 lg:p-16 flex flex-col justify-between overflow-hidden shrink-0">
+    <div class="relative lg:w-1/2 bg-[#090d16] text-white px-5 pt-6 pb-10 sm:px-10 sm:pt-8 sm:pb-12 lg:p-16 flex flex-col justify-between overflow-hidden shrink-0">
         <img
             src="{{ asset('images/unsada.png') }}"
             onerror="this.onerror=null;this.src='{{ asset('image/unsada.png') }}'"
@@ -67,32 +67,53 @@
                     >
                 </div>
                 <div class="min-w-0">
-                    <div class="font-display text-lg sm:text-xl lg:text-2xl font-bold tracking-tight text-white leading-snug drop-shadow-sm truncate">
+                    <div class="font-display text-[17px] sm:text-xl lg:text-2xl font-bold tracking-tight text-white leading-snug drop-shadow-sm">
                         Universitas Darma Persada
                     </div>
-                    <div class="text-xs sm:text-sm text-slate-200 font-medium mt-0.5 truncate">
+                    <div class="text-[11.5px] sm:text-sm text-slate-200 font-medium mt-0.5 leading-snug">
                         Sistem Monitoring Tugas &amp; Kinerja (SIMONTU)
                     </div>
                 </div>
             </div>
 
-            <div class="hidden lg:block my-10 space-y-6 max-w-lg">
-                <div class="space-y-4">
-                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 backdrop-blur-sm border border-blue-400/30 text-blue-200 text-[11px] font-semibold tracking-wider uppercase">
-                        <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+            <div class="mt-5 lg:my-10 space-y-4 lg:space-y-6 max-w-lg">
+                <div class="space-y-2.5 lg:space-y-4">
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 backdrop-blur-sm border border-blue-400/30 text-blue-200 text-[10.5px] lg:text-[11px] font-semibold tracking-wider uppercase">
                         Verifikasi Email
                     </span>
 
-                    <h1 class="font-display text-[38px] font-bold tracking-[-0.015em] leading-[1.28] text-white drop-shadow-sm">
+                    <h1 class="font-display text-[24px] sm:text-[30px] lg:text-[38px] font-bold tracking-[-0.015em] leading-[1.24] lg:leading-[1.28] text-white drop-shadow-sm">
                         Verifikasi Email<br>
                         <span class="bg-gradient-to-r from-sky-300 via-blue-300 to-indigo-300 bg-clip-text text-transparent">
                             dengan Kode OTP
                         </span>
                     </h1>
 
-                    <p class="text-[14.5px] text-slate-200/95 leading-7 max-w-md">
-                        Kode berlaku 5 menit. Periksa folder Spam jika email belum terlihat di kotak masuk.
+                    <p class="text-[13px] sm:text-sm lg:text-[14.5px] text-slate-200/95 leading-relaxed lg:leading-7 max-w-md">
+                        Masukkan kode 6 digit yang dikirim ke email terdaftar untuk menyelesaikan pendaftaran akun SIMONTU.
                     </p>
+                </div>
+
+                <div class="hidden lg:block space-y-3 pt-1">
+                    <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-slate-950/45 backdrop-blur-sm border border-white/10">
+                        <div class="w-10 h-10 rounded-xl bg-blue-500/25 border border-blue-400/35 text-blue-300 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <div>
+                            <div class="font-semibold text-[14.5px] text-white leading-snug">Berlaku 5 Menit</div>
+                            <div class="text-xs text-slate-200/90 mt-1 leading-relaxed">Periksa kotak masuk atau folder Spam jika email belum terlihat</div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-slate-950/45 backdrop-blur-sm border border-white/10">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-500/25 border border-indigo-400/35 text-indigo-300 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <div>
+                            <div class="font-semibold text-[14.5px] text-white leading-snug">Aktivasi Akun Aman</div>
+                            <div class="text-xs text-slate-200/90 mt-1 leading-relaxed">Akun Pelapor aktif langsung setelah verifikasi berhasil</div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -100,7 +121,7 @@
         </div>
     </div>
 
-    <div class="flex-1 lg:w-1/2 bg-[#f8fafc] flex flex-col items-center justify-center p-5 sm:p-10 lg:p-14">
+    <div class="flex-1 lg:w-1/2 bg-[#f8fafc] flex flex-col items-center justify-center px-4 pb-8 pt-0 sm:px-8 lg:p-14 -mt-5 lg:mt-0 relative z-20">
         <div class="w-full max-w-[450px] bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 p-6 sm:p-9 space-y-5">
             <div class="space-y-1.5">
                 <div class="w-11 h-11 rounded-2xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center mb-3">
@@ -113,18 +134,21 @@
             </div>
 
             @if(session('success'))
-                <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs px-4 py-3 rounded-xl font-semibold">
-                    {{ session('success') }}
+                <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs px-4 py-3 rounded-xl font-semibold flex items-center gap-2">
+                    <svg class="w-4 h-4 shrink-0 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span>{{ session('success') }}</span>
                 </div>
             @endif
             @if(session('error'))
-                <div class="bg-rose-50 border border-rose-200 text-rose-700 text-xs px-4 py-3 rounded-xl font-semibold">
-                    {{ session('error') }}
+                <div class="bg-rose-50 border border-rose-200 text-rose-700 text-xs px-4 py-3 rounded-xl font-semibold flex items-center gap-2">
+                    <svg class="w-4 h-4 shrink-0 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span>{{ session('error') }}</span>
                 </div>
             @endif
             @if($errors->any())
-                <div class="bg-rose-50 border border-rose-200 text-rose-700 text-xs px-4 py-3 rounded-xl font-semibold">
-                    {{ $errors->first() }}
+                <div class="bg-rose-50 border border-rose-200 text-rose-700 text-xs px-4 py-3 rounded-xl font-semibold flex items-center gap-2">
+                    <svg class="w-4 h-4 shrink-0 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span>{{ $errors->first() }}</span>
                 </div>
             @endif
 
@@ -148,7 +172,7 @@
                         autofocus
                         autocomplete="one-time-code"
                         placeholder="••••••"
-                        class="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-center text-2xl font-extrabold tracking-[0.45em] text-slate-900 placeholder:text-slate-300 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition tabular-nums"
+                        class="w-full px-4 py-3.5 rounded-xl border border-slate-200 bg-white text-center text-2xl font-extrabold tracking-[0.45em] text-slate-900 placeholder:text-slate-300 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition tabular-nums"
                     >
                 </div>
 
@@ -190,7 +214,7 @@
             </div>
         </div>
 
-        <div class="lg:hidden text-xs text-slate-400 mt-6">&copy; {{ date('Y') }} Universitas Darma Persada</div>
+        <div class="lg:hidden text-xs text-slate-400 mt-6 text-center">&copy; {{ date('Y') }} Universitas Darma Persada</div>
     </div>
 
     <script>

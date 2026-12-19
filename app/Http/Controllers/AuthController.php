@@ -261,18 +261,31 @@ class AuthController extends Controller
                 ]);
             }
 
-            $role = Role::where('nama_role', $isPelapor ? 'Pelapor' : 'Staff')->first() ?? Role::first();
-            $satkerId = $isPelapor
-                ? (Satker::where('kode_satker', 'EKSTERNAL')->value('id') ?? Satker::value('id'))
-                : $pending['satker_id'];
+            $role = Role::firstOrCreate([
+                'nama_role' => $isPelapor ? 'Pelapor' : 'Staff',
+            ]);
 
-            if ($role && $satkerId) {
-                RoleUser::create([
-                    'user_id'   => $user->id,
+            if ($isPelapor) {
+                $satkerId = Satker::firstOrCreate(
+                    ['kode_satker' => 'EKSTERNAL'],
+                    ['nama_satker' => 'Eksternal']
+                )->id;
+            } else {
+                $satkerId = $pending['satker_id']
+                    ?: Satker::where('kode_satker', '!=', 'EKSTERNAL')->value('id')
+                    ?: Satker::firstOrCreate(
+                        ['kode_satker' => 'UPT IJK'],
+                        ['nama_satker' => 'UPT IJK']
+                    )->id;
+            }
+
+            RoleUser::updateOrCreate(
+                ['user_id' => $user->id],
+                [
                     'role_id'   => $role->id,
                     'satker_id' => $satkerId,
-                ]);
-            }
+                ]
+            );
         });
 
         $request->session()->forget('pending_registration');
@@ -433,7 +446,7 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         $msg = $nama
-            ? "Sampai jumpa, {$nama}. Anda telah keluar dari sistem."
+            ? "{$nama}. Anda telah keluar dari sistem."
             : 'Anda telah keluar dari sistem.';
 
         return redirect()->route('login')->with('success', $msg);
@@ -498,7 +511,7 @@ class AuthController extends Controller
             $remaining = max(1, RateLimiter::remaining($key, self::FORGOT_MAX_ATTEMPTS));
 
             return back()
-                ->withErrors(['uname' => "Username dan email tidak sesuai. Sisa percobaan: {$remaining}."])
+                ->withErrors(['uname' => "Username dan email tidak sesuai. Sisa percobaan: {$remaining}"])
                 ->onlyInput('uname', 'email');
         }
 

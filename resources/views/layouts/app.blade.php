@@ -145,7 +145,7 @@
 
     <div id="mobileOverlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-40 hidden lg:hidden"></div>
 
-    <aside id="appSidebar" class="fixed lg:sticky lg:top-0 inset-y-0 left-0 z-50 h-screen w-[272px] lg:w-64 sidebar-dark text-white flex flex-col justify-between shrink-0 select-none transform -translate-x-full lg:translate-x-0 transition-all duration-200">
+    <aside id="appSidebar" class="fixed lg:sticky lg:top-0 inset-y-0 left-0 z-50 h-[100dvh] max-h-[100dvh] lg:h-screen w-[272px] lg:w-64 sidebar-dark text-white flex flex-col justify-between shrink-0 overflow-hidden select-none transform -translate-x-full lg:translate-x-0 transition-all duration-200">
         <div class="flex-1 flex flex-col min-h-0">
             <div class="h-[68px] lg:h-[72px] px-4 flex items-center justify-between border-b border-slate-800/80 gap-2 shrink-0">
                 <a href="{{ $authUser->isPelapor() ? route('pelapor.index') : route('dashboard') }}" class="flex items-center gap-3 min-w-0">
@@ -232,7 +232,7 @@
             </div>
         </div>
 
-        <div class="p-3.5 border-t border-slate-800/80 space-y-2.5 shrink-0">
+        <div class="p-3 lg:p-3.5 pb-[max(0.85rem,env(safe-area-inset-bottom))] border-t border-slate-800/80 space-y-2 lg:space-y-2.5 shrink-0">
             <div class="md:hidden side-text rounded-xl bg-slate-800/40 border border-slate-700/40 px-3 py-2 flex items-center justify-between text-[11px] tabular-nums">
                 <span id="mobileDateShort" class="text-slate-400">--</span>
                 <span id="mobileClockWib" class="font-semibold text-blue-300">--:--:-- WIB</span>
@@ -242,7 +242,7 @@
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 ring-4 ring-emerald-400/20 shrink-0"></span>
                 <div class="min-w-0">
                     <div class="text-xs font-semibold text-slate-100 truncate">{{ $authUser->role_name }}</div>
-                    <div class="text-[10px] text-slate-400 truncate">Unit {{ $authUser->satker_kode }}</div>
+                    <div class="text-[10px] text-slate-400 truncate">{{ $authUser->satker_id ? 'Unit ' . $authUser->satker_kode : $authUser->satker_kode }}</div>
                 </div>
             </div>
 

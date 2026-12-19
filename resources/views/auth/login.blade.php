@@ -17,6 +17,7 @@
         h1, h2, .font-display {
             font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
         }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
         .btn-primary-grad {
             background: linear-gradient(90deg, #2563eb 0%, #6d28d9 100%);
             transition: opacity 0.18s ease, transform 0.12s ease;
@@ -26,8 +27,8 @@
         .btn-primary-grad:disabled { opacity: 0.7; cursor: not-allowed; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col lg:flex-row bg-[#f8fafc]">
-    <div class="relative lg:w-1/2 bg-[#090d16] text-white px-6 py-6 sm:px-10 sm:py-8 lg:p-16 flex flex-col justify-between overflow-hidden shrink-0">
+<body class="min-h-[100dvh] flex flex-col lg:flex-row bg-[#f8fafc] overflow-x-hidden">
+    <div class="relative lg:w-1/2 bg-[#090d16] text-white px-5 pt-6 pb-10 sm:px-10 sm:pt-8 sm:pb-12 lg:p-16 flex flex-col justify-between overflow-hidden shrink-0">
         <img
             src="{{ asset('images/unsada.png') }}"
             onerror="this.onerror=null;this.src='{{ asset('image/unsada.png') }}'"
@@ -48,34 +49,34 @@
                     >
                 </div>
                 <div class="min-w-0">
-                    <div class="font-display text-lg sm:text-xl lg:text-2xl font-bold tracking-tight text-white leading-snug drop-shadow-sm truncate">
+                    <div class="font-display text-[17px] sm:text-xl lg:text-2xl font-bold tracking-tight text-white leading-snug drop-shadow-sm">
                         Universitas Darma Persada
                     </div>
-                    <div class="text-xs sm:text-sm text-slate-200 font-medium mt-0.5 truncate">
+                    <div class="text-[11.5px] sm:text-sm text-slate-200 font-medium mt-0.5 leading-snug">
                         Sistem Monitoring Tugas &amp; Kinerja (SIMONTU)
                     </div>
                 </div>
             </div>
 
-            <div class="hidden lg:block my-10 space-y-6 max-w-lg">
-                <div class="space-y-4">
-                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 backdrop-blur-sm border border-blue-400/30 text-blue-200 text-[11px] font-semibold tracking-wider uppercase">
+            <div class="mt-5 lg:my-10 space-y-4 lg:space-y-6 max-w-lg">
+                <div class="space-y-2.5 lg:space-y-4">
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 backdrop-blur-sm border border-blue-400/30 text-blue-200 text-[10.5px] lg:text-[11px] font-semibold tracking-wider uppercase">
                         Portal Monitoring Kinerja
                     </span>
 
-                    <h1 class="font-display text-[38px] font-bold tracking-[-0.015em] leading-[1.28] text-white drop-shadow-sm">
+                    <h1 class="font-display text-[24px] sm:text-[30px] lg:text-[38px] font-bold tracking-[-0.015em] leading-[1.24] lg:leading-[1.28] text-white drop-shadow-sm">
                         Kelola Tugas dengan<br>
                         <span class="bg-gradient-to-r from-sky-300 via-blue-300 to-indigo-300 bg-clip-text text-transparent">
                             Lebih Efisien
                         </span>
                     </h1>
 
-                    <p class="text-[14.5px] text-slate-200/95 leading-7 max-w-md">
+                    <p class="text-[13px] sm:text-sm lg:text-[14.5px] text-slate-200/95 leading-relaxed lg:leading-7 max-w-md">
                         Sistem terintegrasi untuk penugasan, absensi, dan evaluasi kinerja karyawan.
                     </p>
                 </div>
 
-                <div class="space-y-3 pt-1">
+                <div class="hidden lg:block space-y-3 pt-1">
                     <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-slate-950/45 backdrop-blur-sm border border-white/10">
                         <div class="w-10 h-10 rounded-xl bg-blue-500/25 border border-blue-400/35 text-blue-300 flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -102,8 +103,8 @@
         </div>
     </div>
 
-    <div class="flex-1 lg:w-1/2 bg-[#f8fafc] flex flex-col items-center justify-center p-5 sm:p-10 lg:p-14">
-        <div class="w-full max-w-[440px] bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 p-6 sm:p-9 space-y-5">
+    <div class="flex-1 lg:w-1/2 bg-[#f8fafc] flex flex-col items-center justify-center px-4 pb-8 pt-0 sm:px-8 lg:p-14 -mt-5 lg:mt-0 relative z-20">
+        <div class="w-full max-w-[450px] bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 p-6 sm:p-9 space-y-5">
             <div>
                 <h2 class="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-slate-900">Masuk Akun</h2>
                 <p class="text-sm text-slate-500 mt-1">Masuk untuk mengakses SIMONTU UNSADA</p>
@@ -158,7 +159,7 @@
                         autofocus
                         autocomplete="username"
                         placeholder="Masukkan username"
-                        class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition"
                     >
                 </div>
 
@@ -175,7 +176,7 @@
                             required
                             autocomplete="current-password"
                             placeholder="Masukkan kata sandi"
-                            class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-200 text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition"
+                            class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition"
                         >
                         <button
                             type="button"
@@ -198,7 +199,7 @@
             </div>
         </div>
 
-        <div class="lg:hidden text-xs text-slate-400 mt-6">&copy; {{ date('Y') }} Universitas Darma Persada</div>
+        <div class="lg:hidden text-xs text-slate-400 mt-6 text-center">&copy; {{ date('Y') }} Universitas Darma Persada</div>
     </div>
 
     <script>
@@ -276,20 +277,16 @@
                 const canvas = document.createElement('canvas');
                 canvas.width = w;
                 canvas.height = h;
-
                 const ctx = canvas.getContext('2d', { willReadFrequently: true });
                 ctx.drawImage(img, 0, 0);
-
                 const imgData = ctx.getImageData(0, 0, w, h);
                 const data = imgData.data;
                 const visited = new Uint8Array(w * h);
                 const queue = [];
-
                 const isNearWhite = (idx) => {
                     const p = idx * 4;
                     return data[p + 3] > 0 && data[p] >= 225 && data[p + 1] >= 225 && data[p + 2] >= 225;
                 };
-
                 const pushEdge = (x, y) => {
                     const idx = y * w + x;
                     if (!visited[idx] && isNearWhite(idx)) {
@@ -297,30 +294,19 @@
                         queue.push(idx);
                     }
                 };
-
-                for (let x = 0; x < w; x++) {
-                    pushEdge(x, 0);
-                    pushEdge(x, h - 1);
-                }
-                for (let y = 0; y < h; y++) {
-                    pushEdge(0, y);
-                    pushEdge(w - 1, y);
-                }
-
+                for (let x = 0; x < w; x++) { pushEdge(x, 0); pushEdge(x, h - 1); }
+                for (let y = 0; y < h; y++) { pushEdge(0, y); pushEdge(w - 1, y); }
                 let head = 0;
                 while (head < queue.length) {
                     const idx = queue[head++];
                     data[idx * 4 + 3] = 0;
-
                     const x = idx % w;
                     const y = (idx - x) / w;
-
                     if (x > 0) pushEdge(x - 1, y);
                     if (x < w - 1) pushEdge(x + 1, y);
                     if (y > 0) pushEdge(x, y - 1);
                     if (y < h - 1) pushEdge(x, y + 1);
                 }
-
                 ctx.putImageData(imgData, 0, 0);
                 img.dataset.bgCleaned = '1';
                 img.src = canvas.toDataURL('image/png');

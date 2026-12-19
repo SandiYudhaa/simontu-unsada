@@ -33,7 +33,7 @@
                     </div>
 
                     <p class="text-xs text-blue-100 mt-1 truncate">
-                        {{ $user->role_name }} — Unit {{ $user->satker_kode }}{{ !empty($user->karyawan->jabatan) ? ' | ' . $user->karyawan->jabatan : '' }}
+                        {{ $user->role_name }} — {{ $user->satker_id ? 'Unit ' . $user->satker_kode : $user->satker_kode }}{{ !empty($user->karyawan->jabatan) ? ' | ' . $user->karyawan->jabatan : '' }}
                     </p>
                 </div>
             </div>
