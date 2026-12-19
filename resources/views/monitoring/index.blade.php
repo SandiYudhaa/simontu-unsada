@@ -11,7 +11,7 @@
     $totalTerlambat = $rowsCollection->sum('overdue');
 @endphp
 
-<div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 flex flex-wrap items-center justify-between gap-4">
+<div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
     <div>
         <h3 class="text-base font-bold text-slate-800">Rekapitulasi Monitoring Kinerja Karyawan</h3>
         <p class="text-xs text-slate-500 mt-1">
@@ -21,7 +21,7 @@
     <button
         type="button"
         onclick="downloadLaporanKinerjaPdf()"
-        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm transition"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm transition shrink-0"
     >
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
         <span>Cetak Laporan Kinerja PDF</span>
@@ -29,32 +29,32 @@
 </div>
 
 <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-    <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-5 space-y-1.5">
+    <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3.5 sm:p-5 space-y-1">
         <div class="text-xs font-medium text-slate-500">Karyawan Dinilai</div>
         <div class="text-2xl font-extrabold text-slate-800 tabular-nums">{{ $totalKaryawan }}</div>
-        <div class="text-[11px] text-slate-400">Aktif dalam lingkup monitoring</div>
+        <div class="hidden sm:block text-[11px] text-slate-400">Aktif dalam lingkup monitoring</div>
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-5 space-y-1.5">
+    <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3.5 sm:p-5 space-y-1">
         <div class="text-xs font-medium text-slate-500">Rata-rata Skor Kinerja</div>
         <div class="text-2xl font-extrabold text-blue-600 tabular-nums">{{ $rataSkor }}</div>
-        <div class="text-[11px] text-slate-400">Skala penilaian 0 sampai 100</div>
+        <div class="hidden sm:block text-[11px] text-slate-400">Skala penilaian 0 sampai 100</div>
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-5 space-y-1.5">
+    <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3.5 sm:p-5 space-y-1">
         <div class="text-xs font-medium text-slate-500">Predikat Sangat Baik (A)</div>
         <div class="text-2xl font-extrabold text-emerald-600 tabular-nums">{{ $jumlahPredA }}</div>
-        <div class="text-[11px] text-slate-400">Mencapai skor minimal 85</div>
+        <div class="hidden sm:block text-[11px] text-slate-400">Mencapai skor minimal 85</div>
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-5 space-y-1.5">
+    <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3.5 sm:p-5 space-y-1">
         <div class="text-xs font-medium text-slate-500">Total Tugas Terlambat</div>
         <div class="text-2xl font-extrabold text-rose-600 tabular-nums">{{ $totalTerlambat }}</div>
-        <div class="text-[11px] text-slate-400">Melewati batas waktu pengerjaan</div>
+        <div class="hidden sm:block text-[11px] text-slate-400">Melewati batas waktu pengerjaan</div>
     </div>
 </div>
 
-<div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 space-y-5">
+<div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
             <h4 class="text-sm font-bold text-slate-800">Daftar Penilaian Kinerja</h4>
@@ -79,19 +79,19 @@
         </div>
     </div>
 
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
         <table class="w-full text-left border-collapse">
             <thead>
                 <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold text-slate-400">
                     <th class="py-3 px-3 w-12">No</th>
                     <th class="py-3 px-3">Karyawan</th>
-                    <th class="py-3 px-3">Unit &amp; Jabatan</th>
-                    <th class="py-3 px-3 text-center">Total</th>
-                    <th class="py-3 px-3 text-center">Tepat Waktu</th>
-                    <th class="py-3 px-3 text-center">Terlambat</th>
-                    <th class="py-3 px-3 min-w-[140px]">Rata-rata Progres</th>
-                    <th class="py-3 px-3 text-center">Skor</th>
-                    <th class="py-3 px-3">Predikat</th>
+                    <th class="py-3 px-3 min-w-[170px]">Unit &amp; Jabatan</th>
+                    <th class="py-3 px-3 text-center whitespace-nowrap">Total</th>
+                    <th class="py-3 px-3 text-center whitespace-nowrap">Tepat Waktu</th>
+                    <th class="py-3 px-3 text-center whitespace-nowrap">Terlambat</th>
+                    <th class="py-3 px-3 min-w-[140px] whitespace-nowrap">Rata-rata Progres</th>
+                    <th class="py-3 px-3 text-center whitespace-nowrap">Skor</th>
+                    <th class="py-3 px-3 whitespace-nowrap">Predikat</th>
                 </tr>
             </thead>
             <tbody id="perfTableBody" class="divide-y divide-slate-100 text-xs">

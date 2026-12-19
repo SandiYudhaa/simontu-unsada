@@ -57,7 +57,7 @@
     @endif
 
     @if($tab === 'saya')
-        <div class="hero-banner-grad rounded-2xl p-5 sm:p-6 text-white shadow-lg">
+        <div class="hero-banner-grad rounded-2xl p-4 sm:p-6 text-white shadow-lg">
             <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                 <div class="space-y-2">
                     <div class="flex flex-wrap items-center gap-2">
@@ -186,14 +186,14 @@
                 ['key' => 'Alpa',      'val' => $myRekap['alpa'],      'color' => 'text-slate-700',   'ring' => 'border-slate-500 ring-2 ring-slate-200'],
             ] as $kpi)
                 <a href="{{ route('absensi.index', ['tab' => 'saya', 'bulan' => $bulan, 'status' => $statusFilter === $kpi['key'] ? '' : $kpi['key']]) }}"
-                   class="bg-white rounded-2xl border {{ $statusFilter === $kpi['key'] ? $kpi['ring'] : 'border-slate-200/70 hover:border-slate-300' }} shadow-sm p-4 sm:p-5 transition">
+                   class="{{ $loop->last ? 'col-span-2 sm:col-span-1 ' : '' }}bg-white rounded-2xl border {{ $statusFilter === $kpi['key'] ? $kpi['ring'] : 'border-slate-200/70 hover:border-slate-300' }} shadow-sm p-3.5 sm:p-5 transition">
                     <div class="text-xs font-medium text-slate-500">{{ $kpi['key'] }}</div>
                     <div class="text-2xl font-extrabold {{ $kpi['color'] }} tabular-nums mt-1">{{ $kpi['val'] }}</div>
                 </a>
             @endforeach
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
                 <div>
                     <h3 class="text-sm font-bold text-slate-800">Riwayat Absensi Saya</h3>
@@ -224,10 +224,10 @@
                 </div>
             </form>
 
-            <div class="overflow-x-auto">
+            <div class="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold text-slate-400">
+                        <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold text-slate-400 whitespace-nowrap">
                             <th class="py-3 px-3">Tanggal</th>
                             <th class="py-3 px-3">Masuk</th>
                             <th class="py-3 px-3">Pulang</th>
@@ -302,7 +302,7 @@
     @endif
 
     @if($canViewRecap && $tab === 'rekap')
-        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-5 sm:p-6 space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-5">
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-slate-100 pb-4">
                 <div>
                     <h3 class="text-base font-bold text-slate-800">
@@ -417,10 +417,10 @@
                     </select>
                 </form>
 
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold text-slate-400">
+                            <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold text-slate-400 whitespace-nowrap">
                                 <th class="py-3 px-3">Tanggal</th>
                                 <th class="py-3 px-3">Masuk</th>
                                 <th class="py-3 px-3">Pulang</th>
@@ -585,10 +585,10 @@
                     </div>
                 </form>
 
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold text-slate-400">
+                            <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold text-slate-400 whitespace-nowrap">
                                 <th class="py-3 px-3 w-10">No</th>
                                 <th class="py-3 px-3">Karyawan</th>
                                 <th class="py-3 px-3">Unit &amp; Jabatan</th>
@@ -750,10 +750,10 @@
                     </select>
                 </form>
 
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold text-slate-400">
+                            <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold text-slate-400 whitespace-nowrap">
                                 <th class="py-3 px-3 w-10">No</th>
                                 <th class="py-3 px-3">Karyawan &amp; NIP</th>
                                 <th class="py-3 px-3">Unit &amp; Role</th>
@@ -830,7 +830,7 @@
             <button type="button" onclick="closeIzinModal()" class="text-white/80 hover:text-white text-xl leading-none px-1">&times;</button>
         </div>
 
-        <form action="{{ route('absensi.izin') }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-4 text-xs">
+        <form action="{{ route('absensi.izin') }}" method="POST" enctype="multipart/form-data" class="p-4 sm:p-6 space-y-4 text-xs">
             @csrf
             <div>
                 <label class="block font-semibold text-slate-700 mb-1">Jenis *</label>
@@ -863,7 +863,7 @@
             <button type="button" onclick="closeSettingJadwalModal()" class="text-white/80 hover:text-white text-xl leading-none px-1">&times;</button>
         </div>
 
-        <form action="{{ route('absensi.settings.update') }}" method="POST" class="p-6 space-y-4 text-xs">
+        <form action="{{ route('absensi.settings.update') }}" method="POST" class="p-4 sm:p-6 space-y-4 text-xs">
             @csrf
             @method('PUT')
 
@@ -913,7 +913,7 @@
             <button type="button" onclick="closeAdjustModal()" class="text-white/80 hover:text-white text-xl leading-none px-1">&times;</button>
         </div>
 
-        <form id="adjustAbsensiForm" method="POST" class="p-6 space-y-4 text-xs">
+        <form id="adjustAbsensiForm" method="POST" class="p-4 sm:p-6 space-y-4 text-xs">
             @csrf
             @method('PUT')
 

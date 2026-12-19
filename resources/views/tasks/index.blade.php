@@ -3,11 +3,11 @@
 @section('content')
 @if(!$user->isStaff() && $incomingTasks->count() > 0)
 
-    <div id="panel-laporan-masuk" class="bg-amber-50 border border-amber-200/90 rounded-2xl p-5 sm:p-6 space-y-4">
+    <div id="panel-laporan-masuk" class="bg-amber-50 border border-amber-200/90 rounded-2xl p-4 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-3">
-            <div class="flex items-center gap-2.5">
-                <span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-bold tabular-nums">{{ $incomingTasks->count() }} Masuk</span>
-                <h3 class="text-sm font-bold text-amber-950">Laporan Masuk Menunggu Penugasan</h3>
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-bold tabular-nums whitespace-nowrap shrink-0">{{ $incomingTasks->count() }} Masuk</span>
+                <h3 class="text-sm font-bold text-amber-950 leading-snug">Laporan Masuk Menunggu Penugasan</h3>
             </div>
             <span class="text-xs font-medium text-amber-800">Tugaskan ke Staff atau teruskan ke unit terkait</span>
         </div>
@@ -99,7 +99,7 @@
 
 @if(!$user->isStaff())
 
-    <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 space-y-4">
+    <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
             <h3 class="text-sm font-bold text-slate-800">Tambah Tugas Baru</h3>
 
@@ -151,7 +151,7 @@
             </div>
             <div class="sm:col-span-2 lg:col-span-2">
                 <label class="block font-semibold text-slate-700 mb-1.5">Uraian Detail Tugas / Instruksi</label>
-                <input type="text" name="deskripsi" value="{{ old('deskripsi') }}" placeholder="Jelaskan detail kendala atau instruksi pengerjaan..." class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                <textarea name="deskripsi" rows="2" placeholder="Jelaskan detail kendala atau instruksi..." class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">{{ old('deskripsi') }}</textarea>
             </div>
             <div>
                 <label class="block font-semibold text-slate-700 mb-1.5">Foto Kondisi Awal (Opsional)</label>
@@ -172,7 +172,7 @@
                 </div>
             </div>
             <div class="sm:col-span-2 lg:col-span-4 flex justify-end pt-1">
-                <button type="submit" class="px-6 py-2.5 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">+ Simpan Tugas</button>
+                <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">+ Simpan Tugas</button>
             </div>
         </form>
     </div>
