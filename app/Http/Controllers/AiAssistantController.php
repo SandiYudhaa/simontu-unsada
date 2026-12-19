@@ -25,13 +25,14 @@ class AiAssistantController extends Controller
         $history  = $data['history'] ?? [];
         $context  = $this->buildContextData($user);
 
-        $apiKey = trim((string) (config('services.gemini.key') ?: env('GEMINI_API_KEY', '')));
-        $model  = trim((string) (config('services.gemini.model') ?: env('GEMINI_MODEL', 'gemini-2.5-flash')));
+        $apiKey = $this->resolveEnvValue('services.gemini.key', 'GEMINI_API_KEY');
+        $model  = $this->resolveEnvValue('services.gemini.model', 'GEMINI_MODEL', 'gemini-2.5-flash');
 
         if ($apiKey !== '') {
             $modelsToTry = array_values(array_unique(array_filter([
                 $model,
                 'gemini-2.5-flash',
+                'gemini-2.5-flash-lite',
                 'gemini-2.0-flash',
             ])));
 
@@ -53,6 +54,36 @@ class AiAssistantController extends Controller
             'mode'        => 'lokal',
             'suggestions' => $this->buildSuggestions($user, $context, $question),
         ]);
+    }
+
+    private function resolveEnvValue(string $configKey, string $envKey, string $default = ''): string
+    {
+        $val = config($configKey);
+        if (is_string($val) && trim($val) !== '') {
+            return trim($val, " \t\n\r\0\x0B\"'");
+        }
+
+        $envVal = env($envKey);
+        if (is_string($envVal) && trim($envVal) !== '') {
+            return trim($envVal, " \t\n\r\0\x0B\"'");
+        }
+
+        $envPath = base_path('.env');
+        if (is_readable($envPath)) {
+            $lines = @file($envPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+            foreach ($lines as $line) {
+                $trimmed = trim($line);
+                if ($trimmed === '' || str_starts_with($trimmed, '#')) {
+                    continue;
+                }
+                if (str_starts_with($trimmed, $envKey . '=')) {
+                    $raw = substr($trimmed, strlen($envKey) + 1);
+                    return trim($raw, " \t\n\r\0\x0B\"'");
+                }
+            }
+        }
+
+        return $default;
     }
 
     private function askGemini(
@@ -107,11 +138,10 @@ class AiAssistantController extends Controller
                 'parts' => [['text' => $question]],
             ];
 
-            $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent";
+            $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key=" . urlencode($apiKey);
 
             $http = Http::withHeaders([
-                'x-goog-api-key' => $apiKey,
-                'Content-Type'   => 'application/json',
+                'Content-Type' => 'application/json',
             ])->timeout(25);
 
             if (app()->isLocal()) {
@@ -289,19 +319,19 @@ class AiAssistantController extends Controller
         }
 
         return [
-            'tasks'               => $tasks,
-            'incoming'            => $incoming,
-            'overdue'             => $overdue,
-            'done'                => $done,
-            'active'              => $active,
-            'staff_load'          => $staffLoad,
-            'avg_progres'         => $avgProgres,
-            'on_time_rate'        => $onTimeRate,
-            'skor_kinerja'        => $skorKinerja,
-            'predikat'            => $predikat,
-            'absensi_hari_ini'    => $absensiHariIni,
-            'rekap_absen_hari_ini'=> $rekapAbsenHariIni,
-            'summary_text'        => implode("\n", $lines),
+            'tasks'                => $tasks,
+            'incoming'             => $incoming,
+            'overdue'              => $overdue,
+            'done'                 => $done,
+            'active'               => $active,
+            'staff_load'           => $staffLoad,
+            'avg_progres'          => $avgProgres,
+            'on_time_rate'         => $onTimeRate,
+            'skor_kinerja'         => $skorKinerja,
+            'predikat'             => $predikat,
+            'absensi_hari_ini'     => $absensiHariIni,
+            'rekap_absen_hari_ini' => $rekapAbsenHariIni,
+            'summary_text'         => implode("\n", $lines),
         ];
     }
 
@@ -486,6 +516,6 @@ class AiAssistantController extends Controller
             return "Hasil pencarian tugas:\n{$list}";
         }
 
-        return "Siap, **{$user->nama}**! Untuk obrolan bebas yang lebih lengkap, pastikan `GEMINI_API_KEY` sudah aktif di `.env` server. Sementara ini saya tetap bisa bantu cek tugas, laporan masuk, skor kinerja, atau absensi hari ini — mau cek yang mana dulu?";
+        return "Siap, **{$user->nama}**! Saya bisa bantu cek tugas, laporan masuk, skor kinerja, atau absensi hari ini — mau cek yang mana dulu?";
     }
 }
