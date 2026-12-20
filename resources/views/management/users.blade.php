@@ -609,209 +609,246 @@
     </div>
 </div>
 
-<div id="addUserModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4">
-    <div class="bg-white w-full max-w-xl max-h-[90vh] flex flex-col rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
-        <div class="hero-banner-grad px-6 py-4 text-white flex items-center justify-between shrink-0">
-            <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center">
-                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+<div id="addUserModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-white w-full max-w-xl max-h-[92dvh] flex flex-col rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
+        <div class="hero-banner-grad px-5 sm:px-6 py-4 text-white flex items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
                         <circle cx="8.5" cy="7" r="4"/>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M20 8v6m-3-3h6"/>
                     </svg>
                 </div>
-                <div>
-                    <div class="font-display font-bold text-sm">Tambah Pengguna &amp; Karyawan</div>
-                    <div class="text-[11px] text-blue-100 mt-0.5">Akun baru otomatis terhubung dengan data karyawan internal</div>
+                <div class="min-w-0">
+                    <div class="font-display font-bold text-sm sm:text-[15px] leading-snug truncate">Tambah Pengguna &amp; Karyawan</div>
+                    <div class="text-[11px] text-blue-100/95 mt-0.5 truncate">Akun baru otomatis terhubung dengan data karyawan internal</div>
                 </div>
             </div>
-            <button type="button" onclick="closeAddUserModal()" class="text-white/80 hover:text-white text-xl leading-none px-1" aria-label="Tutup">&times;</button>
+            <button type="button" onclick="closeAddUserModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white/90 hover:text-white flex items-center justify-center transition shrink-0" aria-label="Tutup">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
         </div>
 
-        <form id="addUserForm" action="{{ route('mgmt.users.store') }}" method="POST" class="p-6 space-y-3.5 text-xs overflow-y-auto">
+        <form id="addUserForm" action="{{ route('mgmt.users.store') }}" method="POST" class="flex-1 flex flex-col min-h-0">
             @csrf
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                    <label for="addUname" class="block font-semibold text-slate-700 mb-1">Username *</label>
-                    <input id="addUname" type="text" name="uname" value="{{ old('uname') }}" required placeholder="Contoh: budi_staf" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 font-mono outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+            <div class="p-5 sm:p-6 space-y-4 text-xs overflow-y-auto custom-scroll flex-1">
+                <div class="flex items-center justify-between gap-2 pb-1 border-b border-slate-100">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Informasi Akun</span>
+                    <span class="text-[11px] text-slate-400"><span class="text-rose-500 font-bold">*</span> Wajib diisi</span>
                 </div>
-                <div>
-                    <div class="flex items-center justify-between mb-1">
-                        <label for="addPassword" class="block font-semibold text-slate-700">Kata Sandi *</label>
-                        <button type="button" onclick="generateDefaultPassword()" class="text-[10px] font-semibold text-blue-600 hover:text-blue-700">Buat Sandi</button>
-                    </div>
-                    <div class="relative">
-                        <input id="addPassword" type="password" name="password" required value="123456" placeholder="Minimal 4 karakter" class="w-full rounded-xl border border-slate-200 pl-3.5 pr-10 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
-                        <button type="button" onclick="togglePasswordVisibility('addPassword', this)" aria-label="Tampilkan sandi" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
-                                <circle cx="12" cy="12" r="3"/>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-            </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                    <label for="addNama" class="block font-semibold text-slate-700 mb-1">Nama Lengkap *</label>
-                    <input id="addNama" type="text" name="nama" value="{{ old('nama') }}" required placeholder="Contoh: Budi Santoso" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
-                </div>
-                <div>
-                    <label for="addEmail" class="block font-semibold text-slate-700 mb-1">Alamat Email *</label>
-                    <input id="addEmail" type="email" name="email" value="{{ old('email') }}" required placeholder="nama@unsada.ac.id" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                    <label for="addJabatan" class="block font-semibold text-slate-700 mb-1">Jabatan / Bidang</label>
-                    <input id="addJabatan" type="text" name="jabatan" value="{{ old('jabatan') }}" placeholder="Contoh: Staf Infrastruktur Jaringan" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
-                </div>
-                <div>
-                    <label for="addStatus" class="block font-semibold text-slate-700 mb-1">Status Akun *</label>
-                    <select id="addStatus" name="status" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
-                        <option value="Aktif">Aktif</option>
-                        <option value="Nonaktif">Nonaktif</option>
-                    </select>
-                </div>
-            </div>
-
-            <details class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
-                <summary class="cursor-pointer font-semibold text-slate-700 select-none">
-                    Detail Karyawan (Opsional: NIP, No. HP, Status Pegawai, Alamat)
-                </summary>
-                <div class="mt-3 space-y-3">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label for="addNip" class="block font-semibold text-slate-600 mb-1">NIP / NIK</label>
-                            <input id="addNip" type="text" name="nip" value="{{ old('nip') }}" placeholder="Opsional" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono outline-none focus:border-blue-500">
-                        </div>
-                        <div>
-                            <label for="addNoHp" class="block font-semibold text-slate-600 mb-1">No. HP / WA</label>
-                            <input id="addNoHp" type="text" name="no_hp" value="{{ old('no_hp') }}" placeholder="08xxxxxxxxxx" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-mono outline-none focus:border-blue-500">
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div>
-                            <label for="addJk" class="block font-semibold text-slate-600 mb-1">Jenis Kelamin</label>
-                            <select id="addJk" name="jenis_kelamin" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
-                                <option value="">- Pilih -</option>
-                                <option value="Laki-laki" {{ old('jenis_kelamin') === 'Laki-laki' ? 'selected' : '' }}>Laki-laki</option>
-                                <option value="Perempuan" {{ old('jenis_kelamin') === 'Perempuan' ? 'selected' : '' }}>Perempuan</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="addStatusPegawai" class="block font-semibold text-slate-600 mb-1">Status Pegawai</label>
-                            <select id="addStatusPegawai" name="status_kepegawaian" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
-                                <option value="Tetap" {{ old('status_kepegawaian', 'Tetap') === 'Tetap' ? 'selected' : '' }}>Tetap</option>
-                                <option value="Kontrak" {{ old('status_kepegawaian') === 'Kontrak' ? 'selected' : '' }}>Kontrak</option>
-                                <option value="Honorer" {{ old('status_kepegawaian') === 'Honorer' ? 'selected' : '' }}>Honorer</option>
-                                <option value="Magang" {{ old('status_kepegawaian') === 'Magang' ? 'selected' : '' }}>Magang</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="addTglMasuk" class="block font-semibold text-slate-600 mb-1">Tanggal Masuk</label>
-                            <input id="addTglMasuk" type="date" name="tanggal_masuk" value="{{ old('tanggal_masuk') }}" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
-                        </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="addUname" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Username <span class="text-rose-500">*</span></label>
+                        <input id="addUname" type="text" name="uname" value="{{ old('uname') }}" required placeholder="Contoh: sandi_yudhaa" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] font-mono text-slate-800 placeholder:text-slate-400 placeholder:font-sans outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
                     </div>
                     <div>
-                        <label for="addAlamat" class="block font-semibold text-slate-600 mb-1">Alamat Domisili</label>
-                        <textarea id="addAlamat" name="alamat" rows="2" placeholder="Alamat lengkap..." class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">{{ old('alamat') }}</textarea>
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <label for="addPassword" class="block text-[12.5px] font-semibold text-slate-700">Kata Sandi <span class="text-rose-500">*</span></label>
+                            <button type="button" onclick="generateDefaultPassword()" class="px-2 py-0.5 rounded-md bg-blue-50 hover:bg-blue-100 text-[10.5px] font-semibold text-blue-600 transition">Buat Sandi</button>
+                        </div>
+                        <div class="relative">
+                            <input id="addPassword" type="password" name="password" required value="123456" placeholder="Minimal 6 Karakter" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white pl-3.5 pr-10 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
+                            <button type="button" onclick="togglePasswordVisibility('addPassword', this)" aria-label="Tampilkan sandi" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                            </button>
+                        </div>
                     </div>
                 </div>
-            </details>
 
-            <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-                <button type="button" onclick="resetAddUserForm()" class="px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200 font-semibold transition">Reset</button>
-                <button type="button" onclick="closeAddUserModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold transition">Batal</button>
-                <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm hover:shadow-md transition">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/>
-                    </svg>
-                    <span>Simpan Pengguna</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="addNama" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Nama Lengkap <span class="text-rose-500">*</span></label>
+                        <input id="addNama" type="text" name="nama" value="{{ old('nama') }}" required placeholder="Masukkan Nama Lengkap" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
+                    </div>
+                    <div>
+                        <label for="addEmail" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Alamat Email <span class="text-rose-500">*</span></label>
+                        <input id="addEmail" type="email" name="email" value="{{ old('email') }}" required placeholder="Masukkan Email" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="addJabatan" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Jabatan / Profesi</label>
+                        <input id="addJabatan" type="text" name="jabatan" value="{{ old('jabatan') }}" placeholder="Masukkan Jabatan / Profesi" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
+                    </div>
+                    <div>
+                        <label for="addStatus" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Status Akun <span class="text-rose-500">*</span></label>
+                        <select id="addStatus" name="status" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition cursor-pointer">
+                            <option value="Aktif">Aktif</option>
+                            <option value="Nonaktif">Nonaktif</option>
+                        </select>
+                    </div>
+                </div>
+
+                <details class="group rounded-2xl border border-slate-200/90 bg-slate-50/70 overflow-hidden">
+                    <summary class="list-none cursor-pointer px-4 py-3 flex items-center justify-between gap-3 select-none hover:bg-slate-100/70 transition">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-blue-600 flex items-center justify-center shrink-0 shadow-sm">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <rect x="2" y="7" width="20" height="14" rx="2"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+                                </svg>
+                            </span>
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-slate-700 leading-tight">Detail Karyawan</div>
+                                <div class="text-[11px] text-slate-400 truncate mt-0.5">NIP/NIK/NIM, WhatsApp, Status Pegawai, Alamat</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-semibold text-slate-500">Opsional</span>
+                            <svg class="w-4 h-4 text-slate-400 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                    </summary>
+
+                    <div class="px-4 pb-4 pt-3 border-t border-slate-200/70 space-y-3.5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label for="addNip" class="block text-[12px] font-semibold text-slate-600 mb-1.5">NIP / NIK / NIM</label>
+                                <input id="addNip" type="text" name="nip" value="{{ old('nip') }}" placeholder="Masukkan NIP / NIK / NIM" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] font-mono text-slate-800 placeholder:text-slate-400 placeholder:font-sans outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
+                            </div>
+                            <div>
+                                <label for="addNoHp" class="block text-[12px] font-semibold text-slate-600 mb-1.5">Nomor WhatsApp</label>
+                                <input id="addNoHp" type="text" name="no_hp" value="{{ old('no_hp') }}" placeholder="Masukkan Nomor" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] font-mono text-slate-800 placeholder:text-slate-400 placeholder:font-sans outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                            <div>
+                                <label for="addJk" class="block text-[12px] font-semibold text-slate-600 mb-1.5">Jenis Kelamin</label>
+                                <select id="addJk" name="jenis_kelamin" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition cursor-pointer">
+                                    <option value="">- Pilih -</option>
+                                    <option value="Laki-laki" {{ old('jenis_kelamin') === 'Laki-laki' ? 'selected' : '' }}>Laki-laki</option>
+                                    <option value="Perempuan" {{ old('jenis_kelamin') === 'Perempuan' ? 'selected' : '' }}>Perempuan</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="addStatusPegawai" class="block text-[12px] font-semibold text-slate-600 mb-1.5">Status Pegawai</label>
+                                <select id="addStatusPegawai" name="status_kepegawaian" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition cursor-pointer">
+                                    <option value="Tetap" {{ old('status_kepegawaian', 'Tetap') === 'Tetap' ? 'selected' : '' }}>Tetap</option>
+                                    <option value="Kontrak" {{ old('status_kepegawaian') === 'Kontrak' ? 'selected' : '' }}>Kontrak</option>
+                                    <option value="Honorer" {{ old('status_kepegawaian') === 'Honorer' ? 'selected' : '' }}>Honorer</option>
+                                    <option value="Magang" {{ old('status_kepegawaian') === 'Magang' ? 'selected' : '' }}>Magang</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="addTglMasuk" class="block text-[12px] font-semibold text-slate-600 mb-1.5">Tanggal Masuk</label>
+                                <input id="addTglMasuk" type="date" name="tanggal_masuk" value="{{ old('tanggal_masuk') }}" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="addAlamat" class="block text-[12px] font-semibold text-slate-600 mb-1.5">Alamat Domisili</label>
+                            <textarea id="addAlamat" name="alamat" rows="2" placeholder="Masukkan Alamat" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">{{ old('alamat') }}</textarea>
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <div class="px-5 sm:px-6 py-3.5 bg-slate-50/90 border-t border-slate-200/80 flex items-center justify-between gap-2 shrink-0">
+                <button type="button" onclick="resetAddUserForm()" class="h-10 px-3.5 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-xs font-semibold transition active:scale-[0.98]">
+                    Reset
                 </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeAddUserModal()" class="h-10 px-4 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 text-xs font-semibold transition active:scale-[0.98]">
+                        Batal
+                    </button>
+                    <button type="submit" class="h-10 inline-flex items-center gap-1.5 px-5 rounded-xl btn-primary-grad text-white text-xs font-semibold shadow-sm hover:shadow-md transition active:scale-[0.98]">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/>
+                        </svg>
+                        <span>Simpan Pengguna</span>
+                    </button>
+                </div>
             </div>
         </form>
     </div>
 </div>
 
-<div id="editUserModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4">
-    <div class="bg-white w-full max-w-md max-h-[90vh] flex flex-col rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
-        <div class="hero-banner-grad px-6 py-4 text-white flex items-center justify-between shrink-0">
-            <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center">
-                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<div id="editUserModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-white w-full max-w-md max-h-[92dvh] flex flex-col rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
+        <div class="hero-banner-grad px-5 sm:px-6 py-4 text-white flex items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
                     </svg>
                 </div>
-                <div>
-                    <div class="font-display font-bold text-sm">Edit Data Pengguna</div>
-                    <div class="text-[11px] text-blue-100 mt-0.5">Perbarui identitas, jabatan, status, atau kata sandi akun</div>
+                <div class="min-w-0">
+                    <div class="font-display font-bold text-sm sm:text-[15px] leading-snug truncate">Edit Data Pengguna</div>
+                    <div class="text-[11px] text-blue-100/95 mt-0.5 truncate">Perbarui identitas, profesi, status, atau kata sandi</div>
                 </div>
             </div>
-            <button type="button" onclick="closeEditUserModal()" class="text-white/80 hover:text-white text-xl leading-none px-1" aria-label="Tutup">&times;</button>
+            <button type="button" onclick="closeEditUserModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white/90 hover:text-white flex items-center justify-center transition shrink-0" aria-label="Tutup">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
         </div>
 
-        <form id="editUserForm" method="POST" class="p-6 space-y-3.5 text-xs overflow-y-auto">
+        <form id="editUserForm" method="POST" class="flex-1 flex flex-col min-h-0">
             @csrf
             @method('PUT')
 
-            <div>
-                <label for="euUname" class="block font-semibold text-slate-700 mb-1">Username *</label>
-                <input id="euUname" type="text" name="uname" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 font-mono outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
-            </div>
-
-            <div>
-                <label for="euNama" class="block font-semibold text-slate-700 mb-1">Nama Lengkap *</label>
-                <input id="euNama" type="text" name="nama" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
-            </div>
-
-            <div>
-                <label for="euEmail" class="block font-semibold text-slate-700 mb-1">Alamat Email *</label>
-                <input id="euEmail" type="email" name="email" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
-            </div>
-
-            <div>
-                <label for="euJabatan" class="block font-semibold text-slate-700 mb-1">Jabatan / Bidang</label>
-                <input id="euJabatan" type="text" name="jabatan" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-5 sm:p-6 space-y-3.5 text-xs overflow-y-auto custom-scroll flex-1">
                 <div>
-                    <label for="euStatus" class="block font-semibold text-slate-700 mb-1">Status Akun</label>
-                    <select id="euStatus" name="status" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
-                        <option value="Aktif">Aktif</option>
-                        <option value="Nonaktif">Nonaktif</option>
-                    </select>
+                    <label for="euUname" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Username <span class="text-rose-500">*</span></label>
+                    <input id="euUname" type="text" name="uname" required placeholder="Contoh: sandi_yudhaa" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] font-mono text-slate-800 placeholder:text-slate-400 placeholder:font-sans outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
                 </div>
 
                 <div>
-                    <label for="euPassword" class="block font-semibold text-slate-700 mb-1">Kata Sandi Baru</label>
-                    <div class="relative">
-                        <input id="euPassword" type="password" name="password" placeholder="Kosongkan jika tetap" class="w-full rounded-xl border border-slate-200 pl-3 pr-9 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
-                        <button
-                            type="button"
-                            onclick="togglePasswordVisibility('euPassword', this)"
-                            aria-label="Tampilkan atau sembunyikan kata sandi baru"
-                            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition"
-                        >
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
-                                <circle cx="12" cy="12" r="3"/>
-                            </svg>
-                        </button>
+                    <label for="euNama" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Nama Lengkap <span class="text-rose-500">*</span></label>
+                    <input id="euNama" type="text" name="nama" required placeholder="Masukkan Nama Lengkap" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
+                </div>
+
+                <div>
+                    <label for="euEmail" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Alamat Email <span class="text-rose-500">*</span></label>
+                    <input id="euEmail" type="email" name="email" required placeholder="Masukkan Email" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
+                </div>
+
+                <div>
+                    <label for="euJabatan" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Jabatan / Profesi</label>
+                    <input id="euJabatan" type="text" name="jabatan" placeholder="Masukkan Jabatan / Profesi" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="euStatus" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Status Akun <span class="text-rose-500">*</span></label>
+                        <select id="euStatus" name="status" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition cursor-pointer">
+                            <option value="Aktif">Aktif</option>
+                            <option value="Nonaktif">Nonaktif</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="euPassword" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Kata Sandi Baru</label>
+                        <div class="relative">
+                            <input id="euPassword" type="password" name="password" placeholder="Kosongkan jika tetap" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white pl-3.5 pr-9 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
+                            <button
+                                type="button"
+                                onclick="togglePasswordVisibility('euPassword', this)"
+                                aria-label="Tampilkan atau sembunyikan kata sandi baru"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-                <button type="button" onclick="closeEditUserModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold transition active:scale-[0.98]">
+            <div class="px-5 sm:px-6 py-3.5 bg-slate-50/90 border-t border-slate-200/80 flex items-center justify-end gap-2 shrink-0">
+                <button type="button" onclick="closeEditUserModal()" class="h-10 px-4 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 text-xs font-semibold transition active:scale-[0.98]">
                     Batal
                 </button>
-                <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm hover:shadow-md hover:brightness-105 transition active:scale-[0.98]">
+                <button type="submit" class="h-10 inline-flex items-center gap-1.5 px-5 rounded-xl btn-primary-grad text-white text-xs font-semibold shadow-sm hover:shadow-md hover:brightness-105 transition active:scale-[0.98]">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                     </svg>
@@ -822,44 +859,48 @@
     </div>
 </div>
 
-<div id="deleteUserModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4">
-    <div class="bg-white w-full max-w-md max-h-[90vh] flex flex-col rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
-        <div class="bg-rose-600 px-6 py-4 text-white flex items-center justify-between shrink-0">
-            <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center">
-                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<div id="deleteUserModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-white w-full max-w-md max-h-[92dvh] flex flex-col rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
+        <div class="bg-rose-600 px-5 sm:px-6 py-4 text-white flex items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
                     </svg>
                 </div>
-                <div>
-                    <div class="font-display font-bold text-sm">Konfirmasi Hapus Pengguna</div>
-                    <div class="text-[11px] text-rose-100 mt-0.5">Akun akan dihapus secara permanen dari sistem</div>
+                <div class="min-w-0">
+                    <div class="font-display font-bold text-sm sm:text-[15px] leading-snug truncate">Konfirmasi Hapus Pengguna</div>
+                    <div class="text-[11px] text-rose-100 mt-0.5 truncate">Akun akan dihapus secara permanen dari sistem</div>
                 </div>
             </div>
-            <button type="button" onclick="closeDeleteUserModal()" class="text-white/80 hover:text-white text-xl leading-none px-1" aria-label="Tutup">&times;</button>
+            <button type="button" onclick="closeDeleteUserModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white/90 hover:text-white flex items-center justify-center transition shrink-0" aria-label="Tutup">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
         </div>
 
-        <form id="deleteUserForm" method="POST" class="p-6 space-y-4 text-xs overflow-y-auto">
+        <form id="deleteUserForm" method="POST" class="flex-1 flex flex-col min-h-0">
             @csrf
             @method('DELETE')
 
-            <div class="rounded-xl bg-rose-50/70 border border-rose-100 p-4 space-y-1.5">
-                <p class="text-slate-600 leading-relaxed">Apakah Anda yakin ingin menghapus akun pengguna berikut?</p>
-                <div class="pt-1">
-                    <div id="duNama" class="font-bold text-slate-800 text-xs">-</div>
-                    <div class="text-[11px] text-slate-500 mt-0.5">
-                        <span id="duUname" class="font-mono text-rose-700 font-semibold">-</span>
-                        <span class="mx-1 text-slate-300">|</span>
-                        <span id="duEmail">-</span>
+            <div class="p-5 sm:p-6 space-y-4 text-xs overflow-y-auto flex-1">
+                <div class="rounded-2xl bg-rose-50/70 border border-rose-100 p-4 space-y-1.5">
+                    <p class="text-slate-600 leading-relaxed">Apakah Anda yakin ingin menghapus akun pengguna berikut?</p>
+                    <div class="pt-1">
+                        <div id="duNama" class="font-bold text-slate-800 text-[13px]">-</div>
+                        <div class="text-[11.5px] text-slate-500 mt-0.5">
+                            <span id="duUname" class="font-mono text-rose-700 font-semibold">-</span>
+                            <span class="mx-1 text-slate-300">|</span>
+                            <span id="duEmail">-</span>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                <button type="button" onclick="closeDeleteUserModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold transition active:scale-[0.98]">
+            <div class="px-5 sm:px-6 py-3.5 bg-slate-50/90 border-t border-slate-200/80 flex items-center justify-end gap-2 shrink-0">
+                <button type="button" onclick="closeDeleteUserModal()" class="h-10 px-4 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 text-xs font-semibold transition active:scale-[0.98]">
                     Batal
                 </button>
-                <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold shadow-sm transition active:scale-[0.98]">
+                <button type="submit" class="h-10 inline-flex items-center gap-1.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition active:scale-[0.98]">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14z"/>
                     </svg>
@@ -870,84 +911,88 @@
     </div>
 </div>
 
-<div id="editKaryawanModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4">
-    <div class="bg-white w-full max-w-lg max-h-[90vh] flex flex-col rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
-        <div class="hero-banner-grad px-6 py-4 text-white flex items-center justify-between shrink-0">
-            <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center">
-                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+<div id="editKaryawanModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-white w-full max-w-lg max-h-[92dvh] flex flex-col rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
+        <div class="hero-banner-grad px-5 sm:px-6 py-4 text-white flex items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <rect x="2" y="7" width="20" height="14" rx="2"/>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
                     </svg>
                 </div>
-                <div>
-                    <div class="font-display font-bold text-sm">Detail &amp; Edit Data Karyawan</div>
-                    <div class="text-[11px] text-blue-100 mt-0.5">Lengkapi NIP, kontak, status kepegawaian, dan alamat karyawan</div>
+                <div class="min-w-0">
+                    <div class="font-display font-bold text-sm sm:text-[15px] leading-snug truncate">Detail &amp; Edit Data Karyawan</div>
+                    <div class="text-[11px] text-blue-100/95 mt-0.5 truncate">Lengkapi NIP/NIK/NIM, WhatsApp, status, dan alamat</div>
                 </div>
             </div>
-            <button type="button" onclick="closeEditKaryawanModal()" class="text-white/80 hover:text-white text-xl leading-none px-1" aria-label="Tutup">&times;</button>
+            <button type="button" onclick="closeEditKaryawanModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white/90 hover:text-white flex items-center justify-center transition shrink-0" aria-label="Tutup">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
         </div>
 
-        <form id="editKaryawanForm" method="POST" class="p-6 space-y-3.5 text-xs overflow-y-auto">
+        <form id="editKaryawanForm" method="POST" class="flex-1 flex flex-col min-h-0">
             @csrf
             @method('PUT')
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                    <label for="ekNama" class="block font-semibold text-slate-700 mb-1">Nama Lengkap *</label>
-                    <input id="ekNama" type="text" name="nama" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+            <div class="p-5 sm:p-6 space-y-3.5 text-xs overflow-y-auto custom-scroll flex-1">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="ekNama" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Nama Lengkap <span class="text-rose-500">*</span></label>
+                        <input id="ekNama" type="text" name="nama" required placeholder="Masukkan Nama Lengkap" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
+                    </div>
+                    <div>
+                        <label for="ekNip" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">NIP / NIK / NIM</label>
+                        <input id="ekNip" type="text" name="nip" placeholder="Masukkan NIP / NIK / NIM" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] font-mono text-slate-800 placeholder:text-slate-400 placeholder:font-sans outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
+                    </div>
                 </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="ekJabatan" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Jabatan / Profesi <span class="text-rose-500">*</span></label>
+                        <input id="ekJabatan" type="text" name="jabatan" required placeholder="Masukkan Jabatan / Profesi" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
+                    </div>
+                    <div>
+                        <label for="ekNoHp" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Nomor WhatsApp</label>
+                        <input id="ekNoHp" type="text" name="no_hp" placeholder="Masukkan Nomor" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] font-mono text-slate-800 placeholder:text-slate-400 placeholder:font-sans outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div>
+                        <label for="ekJk" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Jenis Kelamin</label>
+                        <select id="ekJk" name="jenis_kelamin" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition cursor-pointer">
+                            <option value="">- Pilih -</option>
+                            <option value="Laki-laki">Laki-laki</option>
+                            <option value="Perempuan">Perempuan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="ekStatusPegawai" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Status Pegawai <span class="text-rose-500">*</span></label>
+                        <select id="ekStatusPegawai" name="status_kepegawaian" required class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition cursor-pointer">
+                            <option value="Tetap">Tetap</option>
+                            <option value="Kontrak">Kontrak</option>
+                            <option value="Honorer">Honorer</option>
+                            <option value="Magang">Magang</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="ekTglMasuk" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Tanggal Masuk</label>
+                        <input id="ekTglMasuk" type="date" name="tanggal_masuk" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
+                    </div>
+                </div>
+
                 <div>
-                    <label for="ekNip" class="block font-semibold text-slate-700 mb-1">NIP / NIK Karyawan</label>
-                    <input id="ekNip" type="text" name="nip" placeholder="Contoh: 19900101202001" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 font-mono outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+                    <label for="ekAlamat" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Alamat Domisili</label>
+                    <textarea id="ekAlamat" name="alamat" rows="2" placeholder="Masukkan Alamat" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition"></textarea>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                    <label for="ekJabatan" class="block font-semibold text-slate-700 mb-1">Jabatan / Bidang *</label>
-                    <input id="ekJabatan" type="text" name="jabatan" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
-                </div>
-                <div>
-                    <label for="ekNoHp" class="block font-semibold text-slate-700 mb-1">No. HP / WhatsApp</label>
-                    <input id="ekNoHp" type="text" name="no_hp" placeholder="08xxxxxxxxxx" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 font-mono outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                    <label for="ekJk" class="block font-semibold text-slate-700 mb-1">Jenis Kelamin</label>
-                    <select id="ekJk" name="jenis_kelamin" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
-                        <option value="">- Pilih -</option>
-                        <option value="Laki-laki">Laki-laki</option>
-                        <option value="Perempuan">Perempuan</option>
-                    </select>
-                </div>
-                <div>
-                    <label for="ekStatusPegawai" class="block font-semibold text-slate-700 mb-1">Status Pegawai *</label>
-                    <select id="ekStatusPegawai" name="status_kepegawaian" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
-                        <option value="Tetap">Tetap</option>
-                        <option value="Kontrak">Kontrak</option>
-                        <option value="Honorer">Honorer</option>
-                        <option value="Magang">Magang</option>
-                    </select>
-                </div>
-                <div>
-                    <label for="ekTglMasuk" class="block font-semibold text-slate-700 mb-1">Tanggal Masuk</label>
-                    <input id="ekTglMasuk" type="date" name="tanggal_masuk" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
-                </div>
-            </div>
-
-            <div>
-                <label for="ekAlamat" class="block font-semibold text-slate-700 mb-1">Alamat Domisili</label>
-                <textarea id="ekAlamat" name="alamat" rows="2" placeholder="Alamat lengkap karyawan..." class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition"></textarea>
-            </div>
-
-            <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-                <button type="button" onclick="closeEditKaryawanModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold transition active:scale-[0.98]">
+            <div class="px-5 sm:px-6 py-3.5 bg-slate-50/90 border-t border-slate-200/80 flex items-center justify-end gap-2 shrink-0">
+                <button type="button" onclick="closeEditKaryawanModal()" class="h-10 px-4 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 text-xs font-semibold transition active:scale-[0.98]">
                     Batal
                 </button>
-                <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm hover:shadow-md hover:brightness-105 transition active:scale-[0.98]">
+                <button type="submit" class="h-10 inline-flex items-center gap-1.5 px-5 rounded-xl btn-primary-grad text-white text-xs font-semibold shadow-sm hover:shadow-md hover:brightness-105 transition active:scale-[0.98]">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                     </svg>
