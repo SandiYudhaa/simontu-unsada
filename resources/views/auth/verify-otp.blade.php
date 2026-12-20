@@ -47,7 +47,7 @@
             : max(0, (int) ($pendingReg['expires_at'] ?? 0) - $nowTs);
     @endphp
 
-    <div class="relative md:w-1/2 bg-[#090d16] text-white px-5 pt-5 pb-9 sm:px-8 sm:pt-6 sm:pb-10 md:p-9 lg:p-14 flex flex-col justify-between overflow-hidden shrink-0">
+    <div class="relative md:w-1/2 bg-[#090d16] text-white px-5 pt-6 pb-10 sm:px-8 sm:pt-7 sm:pb-12 md:p-9 lg:p-14 flex flex-col justify-between overflow-hidden shrink-0">
         <img
             src="{{ asset('images/unsada.png') }}"
             onerror="this.onerror=null;this.src='{{ asset('image/unsada.png') }}'"
@@ -77,7 +77,7 @@
                 </div>
             </div>
 
-            <div class="hidden md:block md:my-7 lg:my-10 space-y-4 md:space-y-5 lg:space-y-6 max-w-lg">
+            <div class="mt-5 md:my-7 lg:my-10 space-y-3.5 md:space-y-5 lg:space-y-6 max-w-lg">
                 <div class="space-y-2.5 lg:space-y-4">
                     <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 backdrop-blur-sm border border-blue-400/30 text-blue-200 text-[10.5px] lg:text-[11px] font-semibold tracking-wider uppercase">
                         Verifikasi Email
@@ -122,7 +122,7 @@
         </div>
     </div>
 
-    <div class="flex-1 md:w-1/2 bg-[#f8fafc] md:bg-white lg:bg-[#f8fafc] flex flex-col items-center justify-center px-4 pb-8 pt-0 sm:px-8 md:p-8 lg:p-14 -mt-5 md:mt-0 relative z-20">
+    <div class="flex-1 md:w-1/2 bg-[#f8fafc] md:bg-white lg:bg-[#f8fafc] flex flex-col items-center justify-start md:justify-center px-4 pb-8 pt-0 sm:px-8 md:p-8 lg:p-14 -mt-5 md:mt-0 relative z-20">
         <div class="w-full max-w-[450px] bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 md:rounded-none md:shadow-none md:border-0 md:p-2 lg:rounded-3xl lg:shadow-xl lg:shadow-slate-200/70 lg:border lg:border-slate-100 lg:p-9 p-5 sm:p-8 space-y-5">
             <div class="space-y-1.5">
                 <div class="w-11 h-11 rounded-2xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center mb-3">
