@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('page_title', 'Master Data — Role & Unit Pengguna')
+@section('page_title', 'Role & Unit Pengguna')
 
 @section('content')
 @php
@@ -13,15 +13,15 @@
     $unmappedCount   = $unmappedUsers->count();
 @endphp
 
-<div class="space-y-6">
+<div class="space-y-5 pb-20 sm:pb-8">
 
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-5 space-y-1">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 items-stretch">
+        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3.5 sm:p-5 flex flex-col justify-between gap-1">
             <div class="text-xs font-medium text-slate-500">Total Role</div>
             <div class="text-2xl font-extrabold text-slate-800 tabular-nums">{{ $totalRoles }}</div>
             <div class="text-[11px] text-slate-400">Jenis role terdaftar di sistem</div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-5 space-y-1">
+        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3.5 sm:p-5 flex flex-col justify-between gap-1">
             <div class="text-xs font-medium text-slate-500">Akun Memiliki Role</div>
             <div class="text-2xl font-extrabold text-blue-600 tabular-nums">{{ $totalAssigned }}</div>
             <div class="text-[11px] text-slate-400">Sudah memiliki role &amp; unit kerja</div>
@@ -29,7 +29,7 @@
         <button
             type="button"
             onclick="focusUnmappedUser()"
-            class="text-left bg-white rounded-2xl border {{ $unmappedCount > 0 ? 'border-amber-300 hover:border-amber-400' : 'border-slate-200/70' }} shadow-sm p-5 space-y-1 transition"
+            class="text-left bg-white rounded-2xl border {{ $unmappedCount > 0 ? 'border-amber-300 hover:border-amber-400' : 'border-slate-200/70' }} shadow-sm p-3.5 sm:p-5 flex flex-col justify-between gap-1 transition"
         >
             <div class="text-xs font-medium text-slate-500">Belum Diatur</div>
             <div class="text-2xl font-extrabold {{ $unmappedCount > 0 ? 'text-amber-600' : 'text-slate-400' }} tabular-nums">{{ $unmappedCount }}</div>
@@ -37,7 +37,7 @@
                 {{ $unmappedCount > 0 ? 'Belum memiliki role' : 'Semua akun sudah memiliki role' }}
             </div>
         </button>
-        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-5 space-y-1">
+        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3.5 sm:p-5 flex flex-col justify-between gap-1">
             <div class="text-xs font-medium text-slate-500">Unit Kerja Tersedia</div>
             <div class="text-2xl font-extrabold text-emerald-600 tabular-nums">{{ $totalSatker }}</div>
             <div class="text-[11px] text-slate-400">Satuan kerja aktif untuk penugasan</div>
@@ -46,7 +46,7 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 space-y-4">
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-4">
             <div class="border-b border-slate-100 pb-3">
                 <h3 class="text-sm font-bold text-slate-800">Daftar Role</h3>
 
@@ -120,7 +120,7 @@
             </div>
         </div>
 
-        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 space-y-5">
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-4 sm:space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                 <div>
                     <h3 class="text-sm font-bold text-slate-800">Penetapan Role &amp; Unit Pengguna</h3>
@@ -192,46 +192,44 @@
                 </div>
             </form>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div class="flex flex-wrap items-center gap-2">
-                    <div class="relative w-full sm:w-auto">
-                        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <circle cx="11" cy="11" r="8"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.3-4.3"/>
-                        </svg>
-                        <input
-                            id="roleMapSearch"
-                            type="text"
-                            oninput="applyRoleMapFilters(1)"
-                            placeholder="Cari nama, username, unit..."
-                            class="rounded-xl border border-slate-200 pl-8 pr-3 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 w-full sm:w-56"
-                        >
-                    </div>
-
-                    <select id="roleMapFilter" onchange="applyRoleMapFilters(1)" class="rounded-xl border border-slate-200 px-3 py-2 bg-white font-medium text-slate-700 outline-none focus:border-blue-500">
-                        <option value="">Semua Role</option>
-                        @foreach($roles as $r)
-                            <option value="{{ $r->nama_role }}">{{ $r->nama_role }}</option>
-                        @endforeach
-                    </select>
-
-                    <select id="unitMapFilter" onchange="applyRoleMapFilters(1)" class="rounded-xl border border-slate-200 px-3 py-2 bg-white font-medium text-slate-700 outline-none focus:border-blue-500">
-                        <option value="">Semua Unit</option>
-                        @foreach($satkers as $s)
-                            <option value="{{ $s->id }}">{{ $s->nama_satker }}</option>
-                        @endforeach
-                    </select>
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 text-xs">
+                <div class="relative col-span-2 sm:w-56">
+                    <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.3-4.3"/>
+                    </svg>
+                    <input
+                        id="roleMapSearch"
+                        type="text"
+                        oninput="applyRoleMapFilters(1)"
+                        placeholder="Cari nama, username, unit..."
+                        class="rounded-xl border border-slate-200 pl-8 pr-3 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 w-full"
+                    >
                 </div>
+
+                <select id="roleMapFilter" onchange="applyRoleMapFilters(1)" class="w-full sm:w-auto rounded-xl border border-slate-200 px-3 py-2 bg-white font-medium text-slate-700 outline-none focus:border-blue-500">
+                    <option value="">Semua Role</option>
+                    @foreach($roles as $r)
+                        <option value="{{ $r->nama_role }}">{{ $r->nama_role }}</option>
+                    @endforeach
+                </select>
+
+                <select id="unitMapFilter" onchange="applyRoleMapFilters(1)" class="w-full sm:w-auto rounded-xl border border-slate-200 px-3 py-2 bg-white font-medium text-slate-700 outline-none focus:border-blue-500">
+                    <option value="">Semua Unit</option>
+                    @foreach($satkers as $s)
+                        <option value="{{ $s->id }}">{{ $s->nama_satker }}</option>
+                    @endforeach
+                </select>
             </div>
 
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold text-slate-400">
-                            <th class="py-3 px-3">Pengguna</th>
-                            <th class="py-3 px-3">Role</th>
-                            <th class="py-3 px-3">Unit Kerja</th>
-                            <th class="py-3 px-3 text-right">Aksi</th>
+                            <th class="py-3 px-2.5 sm:px-3">Pengguna</th>
+                            <th class="py-3 px-2.5 sm:px-3">Role</th>
+                            <th class="hidden sm:table-cell py-3 px-3">Unit Kerja</th>
+                            <th class="py-3 px-2.5 sm:px-3 text-right">Aksi</th>
                         </tr>
                     </thead>
                     <tbody id="roleMapTableBody" class="divide-y divide-slate-100 text-xs">
@@ -260,18 +258,21 @@
                                 data-role="{{ $namaRole }}"
                                 data-satker="{{ $ru->satker_id }}"
                             >
-                                <td class="py-3 px-3 whitespace-nowrap">
-                                    <div class="font-semibold text-slate-800">{{ $namaUser }}</div>
+                                <td class="py-3 px-2.5 sm:px-3">
+                                    <div class="font-semibold text-slate-800 leading-snug">{{ $namaUser }}</div>
                                     @if($unameUser)
                                         <div class="text-[11px] font-mono text-slate-400">{{ $unameUser }}</div>
                                     @endif
                                 </td>
-                                <td class="py-3 px-3 whitespace-nowrap">
+                                <td class="py-3 px-2.5 sm:px-3 whitespace-nowrap">
                                     <span class="inline-block px-2.5 py-0.5 rounded-full border text-[10px] font-semibold {{ $badgeClass }}">
                                         {{ $namaRole }}
                                     </span>
+                                    <div class="sm:hidden text-[10.5px] text-slate-500 mt-1 font-medium">
+                                        {{ $namaSatker !== '' ? ($sameUnit ? $namaSatker : $kodeSatker) : 'Belum diatur' }}
+                                    </div>
                                 </td>
-                                <td class="py-3 px-3 whitespace-nowrap">
+                                <td class="hidden sm:table-cell py-3 px-3 whitespace-nowrap">
                                     @if($namaSatker === '')
                                         <span class="text-[11px] text-slate-400 italic">Unit belum diatur</span>
                                     @elseif($sameUnit)
@@ -426,7 +427,7 @@
             return btn;
         };
 
-        containerEl.appendChild(makeBtn('‹', currentPage - 1, currentPage <= 1, false));
+        containerEl.appendChild(makeBtn('Sebelumnya', currentPage - 1, currentPage <= 1, false));
 
         const pages = [];
         for (let p = 1; p <= totalPages; p += 1) {
@@ -448,7 +449,7 @@
             }
         });
 
-        containerEl.appendChild(makeBtn('›', currentPage + 1, currentPage >= totalPages, false));
+        containerEl.appendChild(makeBtn('Berikutnya', currentPage + 1, currentPage >= totalPages, false));
     }
 
     function applyRoleMapFilters(page = 1) {

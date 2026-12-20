@@ -270,19 +270,19 @@
     </aside>
 
     <div class="flex-1 flex flex-col min-w-0 min-h-screen">
-        <header class="h-[68px] lg:h-[72px] bg-white/95 backdrop-blur border-b border-slate-200/80 px-3.5 sm:px-5 lg:px-7 flex flex-nowrap items-center justify-between gap-2.5 sticky top-0 z-30">
+        <header class="h-[64px] lg:h-[68px] bg-white/95 backdrop-blur border-b border-slate-200/80 px-3.5 sm:px-5 lg:px-7 flex flex-nowrap items-center justify-between gap-2.5 sticky top-0 z-30">
             <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                <button type="button" onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 active:bg-slate-200/70 transition shrink-0" aria-label="Buka menu">
+                <button type="button" onclick="toggleSidebar()" class="lg:hidden w-9 h-9 rounded-xl bg-slate-50 hover:bg-slate-100 active:bg-slate-200/70 border border-slate-200/80 text-slate-600 flex items-center justify-center transition shrink-0" aria-label="Buka menu">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
                 <div class="min-w-0">
                     <h1 class="text-[15px] sm:text-[17px] font-bold text-slate-800 leading-tight truncate">@yield('page_title', 'Dashboard')</h1>
-                    <p class="hidden sm:block text-xs text-slate-400 truncate mt-0.5">Universitas Darma Persada</p>
+                    <p class="hidden sm:block text-[11.5px] text-slate-400 truncate mt-0.5">Universitas Darma Persada</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-                <div class="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-50/90 to-indigo-50/90 border border-blue-200/70 shadow-sm">
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <div class="hidden md:flex h-10 items-center gap-2 px-3 rounded-xl bg-slate-50 border border-slate-200/80">
                     <span class="relative flex h-2 w-2 shrink-0">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                         <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
@@ -290,21 +290,17 @@
                     <div class="flex items-center gap-1.5 text-xs tabular-nums">
                         <span id="liveDateShort" class="hidden xl:inline font-medium text-slate-500">--</span>
                         <span class="hidden xl:inline text-slate-300">&bull;</span>
-                        <span id="liveClockWib" class="font-bold text-blue-700">--:--:-- WIB</span>
+                        <span id="liveClockWib" class="font-semibold text-slate-700">--:--:-- WIB</span>
                     </div>
                 </div>
 
-                @if($roleSelected && ($authUser->isAdmin() || $authUser->isKepala()))
-                <div class="flex items-center gap-1 p-1 rounded-xl bg-slate-100/90 border border-slate-200/70">
-                @else
-                <div class="hidden sm:flex items-center gap-1 p-1 rounded-xl bg-slate-100/90 border border-slate-200/70">
-                @endif
-                    <div id="displayMenuWrapper" class="relative hidden sm:block">
+                <div class="hidden sm:flex h-10 items-center gap-0.5 px-1 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div id="displayMenuWrapper" class="relative">
                         <button
                             type="button"
                             onclick="toggleDisplayMenu(event)"
                             title="Ukuran Tampilan"
-                            class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-slate-600 hover:bg-white hover:text-blue-600 hover:shadow-sm text-[11px] font-bold transition"
+                            class="h-8 inline-flex items-center gap-1.5 px-2.5 rounded-lg text-slate-600 hover:bg-white hover:text-blue-600 hover:shadow-sm text-[11px] font-semibold transition"
                         >
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
                             <span id="displayScaleLabel" class="tabular-nums">100%</span>
@@ -326,27 +322,30 @@
                         </div>
                     </div>
 
+                    <span class="w-px h-4 bg-slate-200/90 mx-0.5"></span>
+
                     <button
                         id="fullscreenToggleBtn"
                         type="button"
                         onclick="toggleFullscreenMode()"
                         title="Layar Penuh"
-                        class="hidden sm:inline-flex items-center justify-center p-1.5 rounded-lg text-slate-600 hover:bg-white hover:text-blue-600 hover:shadow-sm transition"
+                        class="w-8 h-8 inline-flex items-center justify-center rounded-lg text-slate-600 hover:bg-white hover:text-blue-600 hover:shadow-sm transition"
                     >
                         <svg id="fsEnterIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
                         <svg id="fsExitIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4H4m0 0l5 5m6-5h5v5m0-5l-5 5M9 15v5H4m0 0l5-5m6 5h5v-5m0 5l-5-5"/></svg>
                     </button>
+                </div>
 
-                    @if($roleSelected && ($authUser->isAdmin() || $authUser->isKepala()))
-                        <div id="notifDropdownWrapper" class="relative">
-                            <button
-                                id="notifBellBtn"
-                                type="button"
-                                onclick="toggleNotifDropdown(event)"
-                                title="Notifikasi"
-                                class="relative p-1.5 rounded-lg text-slate-600 hover:bg-white hover:text-blue-600 hover:shadow-sm transition"
-                                aria-label="Notifikasi"
-                            >
+                @if($roleSelected && ($authUser->isAdmin() || $authUser->isKepala()))
+                    <div id="notifDropdownWrapper" class="relative">
+                        <button
+                            id="notifBellBtn"
+                            type="button"
+                            onclick="toggleNotifDropdown(event)"
+                            title="Notifikasi"
+                            class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-50 hover:bg-white border border-slate-200/80 hover:border-blue-300 text-slate-600 hover:text-blue-600 flex items-center justify-center transition"
+                            aria-label="Notifikasi"
+                        >
                                 <svg id="notifBellIcon" class="w-4 h-4 {{ $unreadNotifCount > 0 ? 'bell-has-unread text-blue-600' : '' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.676 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
                                 <span
                                     id="notifUnreadBadge"
@@ -485,31 +484,30 @@
                                 </div>
                             </div>
                         </div>
-                    @endif
-                </div>
+                @endif
 
                 <div id="profileMenuWrapper" class="relative">
                     <button
                         type="button"
                         onclick="toggleProfileMenu(event)"
-                        class="group flex items-center gap-2 sm:gap-2.5 pl-1.5 sm:pl-2.5 pr-1.5 sm:pr-2 py-1 sm:py-1.5 rounded-2xl bg-white hover:bg-blue-50/50 border border-slate-200/85 hover:border-blue-300 shadow-sm transition"
+                        class="group h-9 sm:h-10 flex items-center gap-2 pl-1 sm:pl-3 pr-1 sm:pr-2 rounded-xl bg-slate-50 hover:bg-white border border-slate-200/80 hover:border-blue-300 transition"
                     >
-                        <div class="hidden sm:block text-right leading-tight">
-                            <div class="text-[12.5px] font-bold text-slate-800 group-hover:text-blue-700 transition max-w-[140px] truncate">{{ $authUser->nama }}</div>
+                        <div class="hidden sm:block text-right leading-none">
+                            <div class="text-[12px] font-bold text-slate-800 group-hover:text-blue-700 transition max-w-[130px] truncate">{{ $authUser->nama }}</div>
                             <div class="inline-flex items-center gap-1 mt-0.5">
-                                <span class="px-1.5 py-[1px] rounded-md bg-blue-50 text-blue-700 text-[10px] font-semibold">{{ $authUser->role_name }}</span>
-                                <span class="text-[10.5px] font-medium text-slate-400">{{ $authUser->satker_kode }}</span>
+                                <span class="px-1.5 py-[1px] rounded bg-blue-50 text-blue-700 text-[9.5px] font-semibold">{{ $authUser->role_name }}</span>
+                                <span class="text-[10px] font-medium text-slate-400">{{ $authUser->satker_kode }}</span>
                             </div>
                         </div>
                         <div class="relative shrink-0">
                             @if($authUser->foto_profil_url)
-                                <img src="{{ $authUser->foto_profil_url }}" alt="{{ $authUser->nama }}" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover shadow-sm ring-2 ring-blue-100 bg-slate-100">
+                                <img src="{{ $authUser->foto_profil_url }}" alt="{{ $authUser->nama }}" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg object-cover bg-slate-100">
                             @else
-                                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl btn-primary-grad text-white font-display font-bold text-xs flex items-center justify-center shadow-sm ring-2 ring-blue-100">
+                                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg btn-primary-grad text-white font-display font-bold text-[11px] flex items-center justify-center">
                                     {{ $userInitials }}
                                 </div>
                             @endif
-                            <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+                            <span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white"></span>
                         </div>
                         <svg id="profileChevron" class="hidden sm:block w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                     </button>

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('page_title', 'Master Data — Pengguna & Karyawan')
+@section('page_title', 'Pengguna & Karyawan')
 
 @section('content')
 @php
@@ -11,7 +11,7 @@
     $totalKaryawan = $karyawan->count();
 @endphp
 
-<div class="space-y-6">
+<div class="space-y-5 pb-20 sm:pb-8">
 
     <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-5 sm:p-6 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
         <div class="flex items-start gap-3.5">
