@@ -137,7 +137,7 @@
             @endif
             @php
                 $lockoutRemaining = max((int) ($lockoutSeconds ?? 0), (int) session('lockout_seconds', 0));
-                $lockedUname = (string) session('lockout_uname', old('uname', ''));
+                $lockedUname = (string) ($lockedUname ?? session('lockout_uname', old('uname', '')));
             @endphp
             @if($lockoutRemaining > 0)
                 <div id="loginLockoutBox" class="bg-amber-50/95 border border-amber-200/90 text-amber-950 px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-xl flex items-center justify-between gap-3">
@@ -169,7 +169,7 @@
                         id="loginUname"
                         type="text"
                         name="uname"
-                        value="{{ old('uname') }}"
+                        value="{{ old('uname', $lockoutRemaining > 0 ? $lockedUname : '') }}"
                         required
                         autofocus
                         autocomplete="username"

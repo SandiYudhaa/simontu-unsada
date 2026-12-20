@@ -14,7 +14,7 @@ class AuthController extends Controller
 
     private const LOGIN_MAX_ATTEMPTS        = 3;
     private const LOGIN_LOCKOUT_SECONDS     = 60;
-    private const IP_MAX_ATTEMPTS           = 30;
+    private const IP_MAX_ATTEMPTS           = 100;
 
     private const FORGOT_MAX_ATTEMPTS       = 3;
     private const FORGOT_LOCKOUT_SECONDS    = 60;
@@ -71,8 +71,22 @@ class AuthController extends Controller
 
     public function showLogin(Request $request)
     {
+        $lockoutSeconds = (int) $request->session()->get('lockout_seconds', 0);
+        $lockedUname    = (string) $request->session()->get('lockout_uname', $request->session()->get('login_lockout_uname', ''));
+
+        if ($lockedUname !== '') {
+            $key = $this->loginThrottleKey($request, $lockedUname);
+            if (RateLimiter::tooManyAttempts($key, self::LOGIN_MAX_ATTEMPTS)) {
+                $lockoutSeconds = max($lockoutSeconds, max(1, (int) RateLimiter::availableIn($key)));
+            } elseif ($lockoutSeconds <= 0) {
+                $request->session()->forget('login_lockout_uname');
+                $lockedUname = '';
+            }
+        }
+
         return view('auth.login', [
-            'lockoutSeconds' => (int) $request->session()->get('lockout_seconds', 0),
+            'lockoutSeconds' => $lockoutSeconds,
+            'lockedUname'    => $lockedUname,
         ]);
     }
 
@@ -89,6 +103,7 @@ class AuthController extends Controller
 
         if (RateLimiter::tooManyAttempts($key, self::LOGIN_MAX_ATTEMPTS)) {
             $seconds = max(1, (int) RateLimiter::availableIn($key));
+            $request->session()->put('login_lockout_uname', $uname);
 
             return back()
                 ->with('lockout_seconds', $seconds)
@@ -119,7 +134,7 @@ class AuthController extends Controller
             RateLimiter::clear($key);
             RateLimiter::clear($ipKey);
             $request->session()->regenerate();
-            $request->session()->forget(['active_role_user_id', 'role_selected']);
+            $request->session()->forget(['active_role_user_id', 'role_selected', 'login_lockout_uname']);
 
             return redirect()->route('role.select');
         }
@@ -129,6 +144,7 @@ class AuthController extends Controller
 
         if (RateLimiter::tooManyAttempts($key, self::LOGIN_MAX_ATTEMPTS)) {
             $seconds = max(1, (int) RateLimiter::availableIn($key));
+            $request->session()->put('login_lockout_uname', $uname);
 
             return back()
                 ->with('lockout_seconds', $seconds)
@@ -140,7 +156,7 @@ class AuthController extends Controller
         $remaining = max(1, RateLimiter::remaining($key, self::LOGIN_MAX_ATTEMPTS));
 
         return back()
-            ->withErrors(['uname' => "Username atau kata sandi salah. Sisa percobaan: {$remaining}."])
+            ->withErrors(['uname' => "Username atau kata sandi salah. Sisa percobaan: {$remaining}"])
             ->onlyInput('uname');
     }
 
@@ -358,7 +374,7 @@ class AuthController extends Controller
 
             $request->session()->put('pending_registration', $pending);
 
-            return back()->withErrors(['otp' => "Kode OTP tidak sesuai. Sisa percobaan: {$sisa}."]);
+            return back()->withErrors(['otp' => "Kode OTP tidak sesuai. Sisa percobaan: {$sisa}"]);
         }
 
         if (User::where('uname', $pending['uname'])->orWhere('email', $pending['email'])->exists()) {
@@ -634,13 +650,41 @@ HTML;
 
     public function showForgot(Request $request)
     {
-        $pending     = $request->session()->get('pending_password_reset');
-        $now         = now()->timestamp;
-        $resendWait  = $pending ? max(0, (int) ($pending['resend_at'] - $now)) : 0;
-        $expiresWait = $pending ? max(0, (int) ($pending['expires_at'] - $now)) : 0;
+        $pending        = $request->session()->get('pending_password_reset');
+        $now            = now()->timestamp;
+        $resendWait     = $pending ? max(0, (int) ($pending['resend_at'] - $now)) : 0;
+        $expiresWait    = $pending ? max(0, (int) ($pending['expires_at'] - $now)) : 0;
+        $lockoutSeconds = (int) $request->session()->get('lockout_seconds', 0);
+        $lockedUname    = (string) $request->session()->get('lockout_uname', '');
+        $lockedEmail    = '';
+
+        if ($pending) {
+            $otpUname = (string) ($pending['uname'] ?? '');
+            if ($otpUname !== '') {
+                $otpKey = $this->forgotThrottleKey($request, 'otp|' . $otpUname);
+                if (RateLimiter::tooManyAttempts($otpKey, self::FORGOT_MAX_ATTEMPTS)) {
+                    $lockoutSeconds = max($lockoutSeconds, max(1, (int) RateLimiter::availableIn($otpKey)));
+                    $lockedUname    = $otpUname;
+                }
+            }
+        } else {
+            $identity = $request->session()->get('forgot_lockout_identity');
+            if (is_array($identity) && !empty($identity['uname']) && !empty($identity['email'])) {
+                $idKey = $this->forgotThrottleKey($request, $identity['uname'] . '|' . $identity['email']);
+                if (RateLimiter::tooManyAttempts($idKey, self::FORGOT_MAX_ATTEMPTS)) {
+                    $lockoutSeconds = max($lockoutSeconds, max(1, (int) RateLimiter::availableIn($idKey)));
+                    $lockedUname    = (string) $identity['uname'];
+                    $lockedEmail    = (string) $identity['email'];
+                } elseif ($lockoutSeconds <= 0) {
+                    $request->session()->forget('forgot_lockout_identity');
+                }
+            }
+        }
 
         return view('auth.forgot', [
-            'lockoutSeconds' => (int) $request->session()->get('lockout_seconds', 0),
+            'lockoutSeconds' => $lockoutSeconds,
+            'lockedUname'    => $lockedUname,
+            'lockedEmail'    => $lockedEmail,
             'hasOtpSession'  => (bool) $pending,
             'maskedEmail'    => $pending ? $this->maskEmail($pending['email']) : null,
             'pendingUname'   => $pending['uname'] ?? null,
@@ -663,6 +707,7 @@ HTML;
 
         if (RateLimiter::tooManyAttempts($key, self::FORGOT_MAX_ATTEMPTS)) {
             $seconds = max(1, (int) RateLimiter::availableIn($key));
+            $request->session()->put('forgot_lockout_identity', ['uname' => $uname, 'email' => $email]);
 
             return back()
                 ->with('lockout_seconds', $seconds)
@@ -691,6 +736,7 @@ HTML;
 
             if (RateLimiter::tooManyAttempts($key, self::FORGOT_MAX_ATTEMPTS)) {
                 $seconds = max(1, (int) RateLimiter::availableIn($key));
+                $request->session()->put('forgot_lockout_identity', ['uname' => $uname, 'email' => $email]);
 
                 return back()
                     ->with('lockout_seconds', $seconds)
@@ -702,7 +748,7 @@ HTML;
             $remaining = max(1, RateLimiter::remaining($key, self::FORGOT_MAX_ATTEMPTS));
 
             return back()
-                ->withErrors(['uname' => "Username dan email tidak sesuai. Sisa percobaan: {$remaining}."])
+                ->withErrors(['uname' => "Username dan email tidak sesuai. Sisa percobaan: {$remaining}"])
                 ->onlyInput('uname', 'email');
         }
 
@@ -723,6 +769,7 @@ HTML;
 
         RateLimiter::clear($key);
         RateLimiter::clear($ipKey);
+        $request->session()->forget('forgot_lockout_identity');
         $now = now()->timestamp;
 
         $request->session()->put('pending_password_reset', [
@@ -829,7 +876,7 @@ HTML;
 
             $remaining = max(1, RateLimiter::remaining($key, self::FORGOT_MAX_ATTEMPTS));
 
-            return back()->withErrors(['otp' => "Kode OTP tidak sesuai. Sisa percobaan: {$remaining}."]);
+            return back()->withErrors(['otp' => "Kode OTP tidak sesuai. Sisa percobaan: {$remaining}"]);
         }
 
         $user = User::find($pending['user_id']);

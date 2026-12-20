@@ -108,7 +108,8 @@
         <div class="w-full max-w-[450px] bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 md:rounded-none md:shadow-none md:border-0 md:p-2 lg:rounded-3xl lg:shadow-xl lg:shadow-slate-200/70 lg:border lg:border-slate-100 lg:p-9 p-5 sm:p-8 space-y-5">
             @php
                 $lockoutRemaining = max((int) ($lockoutSeconds ?? 0), (int) session('lockout_seconds', 0));
-                $lockedUname      = (string) session('lockout_uname', old('uname', ''));
+                $lockedUname      = (string) ($lockedUname ?? session('lockout_uname', old('uname', '')));
+                $lockedEmail      = (string) ($lockedEmail ?? old('email', ''));
                 $isStepTwo        = !empty($hasOtpSession);
                 $resendSec        = (int) ($resendWait ?? 0);
                 $expiresSec       = (int) ($expiresWait ?? 0);
@@ -161,12 +162,12 @@
                     @csrf
                     <div>
                         <label for="forgotUname" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Username</label>
-                        <input id="forgotUname" type="text" name="uname" value="{{ old('uname') }}" required autofocus autocomplete="username" placeholder="Masukkan Username" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+                        <input id="forgotUname" type="text" name="uname" value="{{ old('uname', $lockoutRemaining > 0 ? $lockedUname : '') }}" required autofocus autocomplete="username" placeholder="Masukkan Username" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
                     </div>
 
                     <div>
                         <label for="forgotEmail" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Email Terdaftar</label>
-                        <input id="forgotEmail" type="email" name="email" value="{{ old('email') }}" required autocomplete="email" placeholder="Masukkan Email" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+                        <input id="forgotEmail" type="email" name="email" value="{{ old('email', $lockoutRemaining > 0 ? $lockedEmail : '') }}" required autocomplete="email" placeholder="Masukkan Email" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
                     </div>
 
                     <button id="btnForgotRequest" type="submit" class="w-full py-3.5 rounded-xl btn-primary-grad text-white font-semibold text-sm shadow-lg shadow-blue-600/20">
@@ -292,7 +293,9 @@
 
         let forgotLockoutSec = {{ $lockoutRemaining }};
         const lockedForgotUname = @json($lockedUname).trim().toLowerCase();
+        const lockedForgotEmail = @json($lockedEmail).trim().toLowerCase();
         const forgotUnameInput = document.getElementById('forgotUname');
+        const forgotEmailInput = document.getElementById('forgotEmail');
         const reqForm   = document.getElementById('forgotRequestForm');
         const reqBtn    = document.getElementById('btnForgotRequest');
         const resetForm = document.getElementById('forgotResetForm');
@@ -301,7 +304,9 @@
         function isForgotLockedNow() {
             if (forgotLockoutSec <= 0) return false;
             if (forgotUnameInput && lockedForgotUname) {
-                return forgotUnameInput.value.trim().toLowerCase() === lockedForgotUname;
+                const sameUname = forgotUnameInput.value.trim().toLowerCase() === lockedForgotUname;
+                const sameEmail = !forgotEmailInput || !lockedForgotEmail || forgotEmailInput.value.trim().toLowerCase() === lockedForgotEmail;
+                return sameUname && sameEmail;
             }
             return true;
         }
@@ -342,13 +347,14 @@
             }, 1000);
         }
 
-        if (forgotUnameInput) {
-            forgotUnameInput.addEventListener('input', () => {
+        [forgotUnameInput, forgotEmailInput].forEach((el) => {
+            if (!el) return;
+            el.addEventListener('input', () => {
                 if (forgotLockoutSec > 0) {
                     applyForgotLockoutState();
                 }
             });
-        }
+        });
 
         if (reqForm && reqBtn) {
             reqForm.addEventListener('submit', (e) => {
