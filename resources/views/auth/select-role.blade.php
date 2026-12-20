@@ -35,8 +35,8 @@
 </head>
 <body class="relative min-h-[100dvh] flex flex-col items-center justify-center p-4 sm:p-6 bg-[#090d16] overflow-x-hidden">
     <img
-        src="{{ asset('images/bg-role.png') }}?v=5"
-        onerror="this.onerror=null;this.src='{{ asset('image/bg-role.png') }}?v=5'"
+        src="{{ asset('images/bg-role.png') }}?v=6"
+        onerror="this.onerror=null;this.src='{{ asset('image/bg-role.png') }}?v=6'"
         alt="Gedung Rektorat Universitas Darma Persada"
         class="fixed inset-0 w-full h-full object-cover object-center select-none pointer-events-none"
     >
