@@ -35,12 +35,12 @@
 </head>
 <body class="relative min-h-[100dvh] flex flex-col items-center justify-center p-4 sm:p-6 bg-[#090d16] overflow-x-hidden">
     <img
-        src="{{ asset('images/bg-role.png') }}?v=1"
-        onerror="this.onerror=null;this.src='{{ asset('image/bg-role.png') }}?v=1'"
-        alt="Lapangan Sakti Bangsa Universitas Darma Persada"
+        src="{{ asset('images/bg-role.png') }}?v=5"
+        onerror="this.onerror=null;this.src='{{ asset('image/bg-role.png') }}?v=5'"
+        alt="Gedung Rektorat Universitas Darma Persada"
         class="fixed inset-0 w-full h-full object-cover object-center select-none pointer-events-none"
     >
-    <div class="fixed inset-0 bg-slate-950/45 backdrop-blur-[1.5px] pointer-events-none"></div>
+    <div class="fixed inset-0 bg-slate-950/35 pointer-events-none"></div>
 
     <div class="relative z-10 w-full max-w-[600px]">
         <div class="rounded-3xl overflow-hidden shadow-2xl shadow-slate-950/50 border border-white/15 bg-white">
