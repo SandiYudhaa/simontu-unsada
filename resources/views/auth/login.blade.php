@@ -115,16 +115,23 @@
                 @php
                     $secAlert = session('security_alert');
                 @endphp
-                <div class="bg-rose-50/95 border border-rose-200/90 text-rose-950 rounded-2xl p-3.5 sm:p-4 shadow-sm shadow-rose-950/[0.03]">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-7 h-7 rounded-lg bg-rose-100 border border-rose-200/80 text-rose-600 flex items-center justify-center shrink-0">
+                <div id="securityAlertBox" class="bg-rose-50/95 border border-rose-200/90 text-rose-950 rounded-2xl p-3.5 sm:p-4 shadow-sm shadow-rose-950/[0.03] transition-all duration-500 ease-out">
+                    <div class="flex items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-7 h-7 rounded-lg bg-rose-100 border border-rose-200/80 text-rose-600 flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.008v.008H12v-.008zM10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                                </svg>
+                            </div>
+                            <div class="text-[13px] font-bold text-rose-900 leading-snug truncate">
+                                {{ $secAlert['title'] ?? 'Sesi Berakhir Otomatis' }}
+                            </div>
+                        </div>
+                        <button type="button" id="closeSecurityAlert" aria-label="Tutup peringatan" class="w-7 h-7 rounded-lg text-rose-400 hover:text-rose-700 hover:bg-rose-100/80 flex items-center justify-center shrink-0 transition">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.008v.008H12v-.008zM10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                             </svg>
-                        </div>
-                        <div class="text-[13px] font-bold text-rose-900 leading-snug">
-                            {{ $secAlert['title'] ?? 'Sesi Berakhir Otomatis' }}
-                        </div>
+                        </button>
                     </div>
                     <p class="text-[12px] text-rose-800/90 leading-relaxed text-justify mt-2">
                         {{ $secAlert['message'] ?? 'Akun ini baru saja masuk dari perangkat atau browser lain. Jika ini bukan Anda, segera masuk kembali dan ganti kata sandi.' }}
@@ -386,6 +393,28 @@
             } catch (err) {
             }
         }
+
+        (function initSecurityAlertDismiss() {
+            const alertBox = document.getElementById('securityAlertBox');
+            if (!alertBox) return;
+
+            let dismissed = false;
+            function hideAlert() {
+                if (dismissed) return;
+                dismissed = true;
+                alertBox.classList.add('opacity-0', '-translate-y-1', 'pointer-events-none');
+                setTimeout(() => {
+                    alertBox.classList.add('hidden');
+                }, 450);
+            }
+
+            const closeBtn = document.getElementById('closeSecurityAlert');
+            if (closeBtn) {
+                closeBtn.addEventListener('click', hideAlert);
+            }
+
+            setTimeout(hideAlert, 10000);
+        })();
 
         document.addEventListener('DOMContentLoaded', () => {
             const logo = document.getElementById('logoUnsadaImg');
