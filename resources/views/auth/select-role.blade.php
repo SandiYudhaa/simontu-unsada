@@ -35,14 +35,14 @@
 </head>
 <body class="relative min-h-[100dvh] flex flex-col items-center justify-center p-4 sm:p-6 bg-[#090d16] overflow-x-hidden">
     <img
-        src="{{ asset('images/unsada.png') }}"
-        onerror="this.onerror=null;this.src='{{ asset('image/unsada.png') }}'"
-        alt="Gedung Universitas Darma Persada"
+        src="{{ asset('images/bg-role.png') }}?v=1"
+        onerror="this.onerror=null;this.src='{{ asset('image/bg-role.png') }}?v=1'"
+        alt="Lapangan Sakti Bangsa Universitas Darma Persada"
         class="fixed inset-0 w-full h-full object-cover object-center select-none pointer-events-none"
     >
-    <div class="fixed inset-0 bg-slate-950/60 backdrop-blur-[2px] pointer-events-none"></div>
+    <div class="fixed inset-0 bg-slate-950/45 backdrop-blur-[1.5px] pointer-events-none"></div>
 
-    <div class="relative z-10 w-full max-w-[600px] space-y-4">
+    <div class="relative z-10 w-full max-w-[600px]">
         <div class="rounded-3xl overflow-hidden shadow-2xl shadow-slate-950/50 border border-white/15 bg-white">
             <div class="portal-header-bg px-5 py-5 sm:px-6 sm:py-6 text-white border-b border-white/10">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -142,9 +142,6 @@
             </div>
         </div>
 
-        <div class="text-center text-xs text-slate-200/80 drop-shadow-sm">
-            &copy; {{ date('Y') }} Universitas Darma Persada
-        </div>
     </div>
 </body>
 </html>
