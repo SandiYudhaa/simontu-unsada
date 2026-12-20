@@ -159,13 +159,13 @@
                 </a>
             </div>
 
-            <div class="flex flex-wrap items-center gap-1 rounded-xl bg-slate-100/90 p-1 text-[11px] font-semibold">
-                <button type="button" onclick="filterRecentTasks('', this)" class="dash-filter-btn px-2.5 py-1.5 rounded-lg bg-white text-blue-700 shadow-sm transition">Semua</button>
-                <button type="button" onclick="filterRecentTasks('Menunggu Penugasan', this)" class="dash-filter-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-800 transition">Masuk</button>
-                <button type="button" onclick="filterRecentTasks('Pending', this)" class="dash-filter-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-800 transition">Pending</button>
-                <button type="button" onclick="filterRecentTasks('In Progress', this)" class="dash-filter-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-800 transition">In Progress</button>
-                <button type="button" onclick="filterRecentTasks('Terlambat', this)" class="dash-filter-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-800 transition">Terlambat</button>
-                <button type="button" onclick="filterRecentTasks('Selesai', this)" class="dash-filter-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-800 transition">Selesai</button>
+            <div class="grid grid-cols-3 sm:inline-flex sm:flex-wrap items-center gap-1 rounded-xl bg-slate-100/90 p-1 text-[11px] font-semibold">
+                <button type="button" onclick="filterRecentTasks('', this)" class="dash-filter-btn w-full sm:w-auto text-center px-2.5 py-1.5 rounded-lg bg-white text-blue-700 shadow-sm transition">Semua</button>
+                <button type="button" onclick="filterRecentTasks('Menunggu Penugasan', this)" class="dash-filter-btn w-full sm:w-auto text-center px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-800 transition">Masuk</button>
+                <button type="button" onclick="filterRecentTasks('Pending', this)" class="dash-filter-btn w-full sm:w-auto text-center px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-800 transition">Pending</button>
+                <button type="button" onclick="filterRecentTasks('In Progress', this)" class="dash-filter-btn w-full sm:w-auto text-center px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-800 transition">In Progress</button>
+                <button type="button" onclick="filterRecentTasks('Terlambat', this)" class="dash-filter-btn w-full sm:w-auto text-center px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-800 transition">Terlambat</button>
+                <button type="button" onclick="filterRecentTasks('Selesai', this)" class="dash-filter-btn w-full sm:w-auto text-center px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-800 transition">Selesai</button>
             </div>
         </div>
 
@@ -207,11 +207,10 @@
                     data-foto-selesai="{{ $t->foto_selesai_url ?? '' }}"
                     onclick="openTaskDetailModal(this)"
                 >
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-                            <span class="font-mono text-[11px] font-bold text-blue-600">{{ $t->kode_tiket ?? 'TKT-' . $t->id }}</span>
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="font-mono text-[11px] font-bold text-blue-600 whitespace-nowrap">{{ $t->kode_tiket ?? 'TKT-' . $t->id }}</span>
                             <span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold whitespace-nowrap">{{ $unitKode }}</span>
-                            <span class="text-[11px] text-slate-400 tabular-nums whitespace-nowrap">{{ optional($t->tanggal)->format('d/m/Y') }}</span>
                         </div>
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap shrink-0 {{ $badgeClass }}">
                             {{ $t->status }}
@@ -220,9 +219,9 @@
 
                     <div class="space-y-0.5">
                         <div class="font-semibold text-sm text-slate-800 leading-snug break-words">{{ $t->judul }}</div>
-                        @if($t->sub_kategori)
-                            <div class="text-[11px] text-slate-500 leading-snug break-words">{{ $t->sub_kategori }}</div>
-                        @endif
+                        <div class="text-[11px] text-slate-500 leading-snug break-words">
+                            {{ $t->sub_kategori ?: ($t->jenis ?? '-') }} &bull; <span class="text-slate-400 tabular-nums">{{ optional($t->tanggal)->format('d/m/Y') }}</span>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-2 gap-2.5 rounded-xl bg-slate-50/90 border border-slate-100 p-2.5 text-[11px]">
@@ -434,10 +433,10 @@
 <script>
     function filterRecentTasks(status, tombolAktif) {
         document.querySelectorAll('.dash-filter-btn').forEach((btn) => {
-            btn.className = 'dash-filter-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-800 transition';
+            btn.className = 'dash-filter-btn w-full sm:w-auto text-center px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-800 transition';
         });
         if (tombolAktif) {
-            tombolAktif.className = 'dash-filter-btn px-2.5 py-1.5 rounded-lg bg-white text-blue-700 shadow-sm transition';
+            tombolAktif.className = 'dash-filter-btn w-full sm:w-auto text-center px-2.5 py-1.5 rounded-lg bg-white text-blue-700 shadow-sm transition';
         }
 
         const tableRows = document.querySelectorAll('#recentTaskBody .recent-task-row');
