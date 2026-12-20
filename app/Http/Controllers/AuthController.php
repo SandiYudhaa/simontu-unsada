@@ -461,10 +461,51 @@ class AuthController extends Controller
         $waktuWib     = $nowWib->format('d') . ' ' . $bulanIndo[(int) $nowWib->month] . ' ' . $nowWib->format('Y, H:i') . ' WIB';
         $berlakuWib   = $expWib->format('H:i') . ' WIB';
         $tahun        = $nowWib->format('Y');
-        $logoUrl      = rtrim((string) config('app.url', 'https://dev.simantu.unsada.ac.id'), '/') . '/images/logo-unsada.png?v=2';
-        $preheader    = "Kode OTP SIMONTU UNSADA Anda: {$otp} (berlaku {$validMinutes} menit hingga {$berlakuWib}).";
+        $logoPath = null;
+        foreach ([public_path('images/logo-unsada.png'), public_path('image/logo-unsada.png')] as $candidate) {
+            if (is_file($candidate)) {
+                $logoPath = $candidate;
+                break;
+            }
+        }
+        $logoFallbackUrl = rtrim((string) config('app.url', 'https://dev.simantu.unsada.ac.id'), '/') . '/images/logo-unsada.png?v=2';
+        $preheader       = "Kode OTP SIMONTU UNSADA Anda: {$otp} (berlaku {$validMinutes} menit hingga {$berlakuWib}).";
+        $plainIntro      = $isReset
+            ? "Halo {$nama}, masukkan kode OTP berikut untuk mengatur ulang kata sandi akun SIMONTU Anda:"
+            : "Halo {$nama}, masukkan kode OTP berikut untuk menyelesaikan pendaftaran akun SIMONTU Anda:";
+        $plainText       = "SIMONTU UNSADA - Universitas Darma Persada\n\n"
+            . "{$heading}\n"
+            . "{$plainIntro}\n\n"
+            . "Kode OTP: {$otp}\n"
+            . "Berlaku {$validMinutes} menit hingga {$berlakuWib}\n"
+            . "Keperluan: {$keperluan}\n"
+            . "Waktu: {$waktuWib}\n\n"
+            . "Jangan bagikan kode ini kepada siapa pun. Abaikan email ini jika Anda tidak merasa melakukan permintaan.";
 
-        $html = <<<HTML
+        Mail::mailer('smtp')->send([], [], function ($message) use (
+            $email,
+            $nama,
+            $subject,
+            $preheader,
+            $logoPath,
+            $logoFallbackUrl,
+            $badge,
+            $badgeBg,
+            $badgeBorder,
+            $badgeColor,
+            $heading,
+            $intro,
+            $otp,
+            $validMinutes,
+            $berlakuWib,
+            $keperluan,
+            $waktuWib,
+            $tahun,
+            $plainText
+        ) {
+            $logoSrc = $logoPath ? $message->embed($logoPath) : $logoFallbackUrl;
+
+            $html = <<<HTML
 <!DOCTYPE html>
 <html lang='id'>
 <head>
@@ -486,8 +527,8 @@ class AuthController extends Controller
                     <td style='background-color:#0f172a;background-image:linear-gradient(135deg,#0f172a 0%,#1d4ed8 100%);padding:20px 22px;'>
                         <table role='presentation' width='100%' cellspacing='0' cellpadding='0' border='0'>
                             <tr>
-                                <td width='44' valign='middle' style='padding-right:12px;'>
-                                    <img src='{$logoUrl}' alt='Logo UNSADA' width='38' height='38' style='display:block;width:38px;height:38px;object-fit:contain;border:0;outline:none;text-decoration:none;'>
+                                <td width='46' valign='middle' style='padding-right:12px;'>
+                                    <img src='{$logoSrc}' alt='Logo UNSADA' width='40' height='40' style='display:block;width:40px;height:40px;border:0;outline:none;text-decoration:none;color:#ffffff;font-size:10px;'>
                                 </td>
                                 <td valign='middle'>
                                     <div style='font-size:16px;font-weight:800;color:#ffffff;letter-spacing:-0.2px;line-height:1.25;'>
@@ -511,7 +552,7 @@ class AuthController extends Controller
                         <h1 style='margin:0 0 10px 0;font-size:18px;font-weight:700;color:#0f172a;line-height:1.35;'>
                             {$heading}
                         </h1>
-                        <p style='margin:0 0 18px 0;font-size:13.5px;line-height:1.65;color:#475569;text-align:justify;'>
+                        <p style='margin:0 0 18px 0;font-size:13.5px;line-height:1.65;color:#475569;text-align:left;'>
                             {$intro}
                         </p>
 
@@ -544,7 +585,7 @@ class AuthController extends Controller
 
                         <table role='presentation' width='100%' cellspacing='0' cellpadding='0' border='0' style='background-color:#fffbeb;border:1px solid #fde68a;border-left:4px solid #f59e0b;border-radius:8px;'>
                             <tr>
-                                <td style='padding:12px 14px;font-size:12px;line-height:1.6;color:#92400e;text-align:justify;'>
+                                <td style='padding:12px 14px;font-size:12px;line-height:1.6;color:#92400e;text-align:left;'>
                                     <strong style='color:#78350f;'>Jangan bagikan kode ini kepada siapa pun.</strong> Abaikan email ini jika Anda tidak merasa melakukan permintaan.
                                 </td>
                             </tr>
@@ -565,9 +606,10 @@ class AuthController extends Controller
 </html>
 HTML;
 
-        Mail::mailer('smtp')->html($html, function ($message) use ($email, $nama, $subject) {
             $message->to($email, $nama)
-                    ->subject($subject);
+                    ->subject($subject)
+                    ->html($html)
+                    ->text($plainText);
         });
     }
 
