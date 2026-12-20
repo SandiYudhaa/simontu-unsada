@@ -112,7 +112,9 @@
             </div>
 
             @if(session('security_alert'))
-                @php($secAlert = session('security_alert'))
+                @php
+                    $secAlert = session('security_alert');
+                @endphp
                 <div class="bg-rose-50/95 border border-rose-200/90 text-rose-950 rounded-2xl p-3.5 sm:p-4 shadow-sm shadow-rose-950/[0.03]">
                     <div class="flex items-start gap-3">
                         <div class="w-9 h-9 rounded-xl bg-rose-100 border border-rose-200/80 text-rose-600 flex items-center justify-center shrink-0">
