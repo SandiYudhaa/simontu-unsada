@@ -29,7 +29,7 @@
 </head>
 <body class="min-h-[100dvh] flex flex-col md:items-center md:justify-center md:p-6 lg:p-0 lg:items-stretch lg:justify-start bg-[#eef2f7] lg:bg-[#f8fafc] overflow-x-hidden">
     <div class="w-full flex-1 flex flex-col md:flex-none md:flex-row md:max-w-[940px] md:rounded-3xl md:overflow-hidden md:shadow-2xl md:shadow-slate-300/70 md:border md:border-slate-200/80 md:bg-white lg:flex-1 lg:max-w-none lg:min-h-[100dvh] lg:rounded-none lg:shadow-none lg:border-0 lg:bg-[#f8fafc]">
-    <div class="relative md:w-1/2 bg-[#090d16] text-white px-5 pt-6 pb-10 sm:px-8 sm:pt-7 sm:pb-12 md:p-9 lg:p-14 flex flex-col justify-between overflow-hidden shrink-0">
+    <div class="relative md:w-1/2 bg-[#090d16] text-white px-5 py-6 sm:px-8 sm:py-7 md:p-9 lg:p-14 flex flex-col justify-between overflow-hidden shrink-0">
         <img
             src="{{ asset('images/unsada.png') }}"
             onerror="this.onerror=null;this.src='{{ asset('image/unsada.png') }}'"
@@ -104,11 +104,11 @@
         </div>
     </div>
 
-    <div class="flex-1 md:w-1/2 bg-[#f8fafc] md:bg-white lg:bg-[#f8fafc] flex flex-col items-center justify-start md:justify-center px-4 pb-8 pt-0 sm:px-8 md:p-7 lg:p-12 -mt-5 md:mt-0 relative z-20">
+    <div class="flex-1 md:w-1/2 bg-[#f8fafc] md:bg-white lg:bg-[#f8fafc] flex flex-col items-center justify-start md:justify-center px-4 pt-5 pb-8 sm:px-8 sm:pt-6 md:p-7 lg:p-12">
         <div class="w-full max-w-[450px] bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 md:rounded-none md:shadow-none md:border-0 md:p-2 lg:rounded-3xl lg:shadow-xl lg:shadow-slate-200/70 lg:border lg:border-slate-100 lg:p-9 p-5 sm:p-8 space-y-5">
             <div>
                 <h2 class="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 leading-snug">Daftar Akun</h2>
-                <p class="text-[13px] sm:text-sm text-slate-500 mt-1 leading-relaxed">Verifikasi email dilakukan dengan kode OTP 6 digit.</p>
+                <p class="text-[13px] sm:text-sm text-slate-500 mt-1 leading-relaxed">Verifikasi email dengan kode OTP 6 digit.</p>
             </div>
 
             @if(session('success'))

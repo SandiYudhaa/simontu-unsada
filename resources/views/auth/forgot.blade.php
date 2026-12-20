@@ -29,7 +29,7 @@
 </head>
 <body class="min-h-[100dvh] flex flex-col md:items-center md:justify-center md:p-6 lg:p-0 lg:items-stretch lg:justify-start bg-[#eef2f7] lg:bg-[#f8fafc] overflow-x-hidden">
     <div class="w-full flex-1 flex flex-col md:flex-none md:flex-row md:max-w-[940px] md:rounded-3xl md:overflow-hidden md:shadow-2xl md:shadow-slate-300/70 md:border md:border-slate-200/80 md:bg-white lg:flex-1 lg:max-w-none lg:min-h-[100dvh] lg:rounded-none lg:shadow-none lg:border-0 lg:bg-[#f8fafc]">
-    <div class="relative md:w-1/2 bg-[#090d16] text-white px-5 pt-6 pb-10 sm:px-8 sm:pt-7 sm:pb-12 md:p-9 lg:p-14 flex flex-col justify-between overflow-hidden shrink-0">
+    <div class="relative md:w-1/2 bg-[#090d16] text-white px-5 py-6 sm:px-8 sm:py-7 md:p-9 lg:p-14 flex flex-col justify-between overflow-hidden shrink-0">
         <img
             src="{{ asset('images/unsada.png') }}"
             onerror="this.onerror=null;this.src='{{ asset('image/unsada.png') }}'"
@@ -104,7 +104,7 @@
         </div>
     </div>
 
-    <div class="flex-1 md:w-1/2 bg-[#f8fafc] md:bg-white lg:bg-[#f8fafc] flex flex-col items-center justify-start md:justify-center px-4 pb-8 pt-0 sm:px-8 md:p-8 lg:p-14 -mt-5 md:mt-0 relative z-20">
+    <div class="flex-1 md:w-1/2 bg-[#f8fafc] md:bg-white lg:bg-[#f8fafc] flex flex-col items-center justify-start md:justify-center px-4 pt-5 pb-8 sm:px-8 sm:pt-6 md:p-8 lg:p-14">
         <div class="w-full max-w-[450px] bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 md:rounded-none md:shadow-none md:border-0 md:p-2 lg:rounded-3xl lg:shadow-xl lg:shadow-slate-200/70 lg:border lg:border-slate-100 lg:p-9 p-5 sm:p-8 space-y-5">
             @php
                 $lockoutRemaining = max((int) ($lockoutSeconds ?? 0), (int) session('lockout_seconds', 0));
@@ -120,7 +120,7 @@
                 </span>
                 <h2 class="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 leading-snug">Atur Ulang Kata Sandi</h2>
                 <p class="text-[13px] sm:text-sm text-slate-500 leading-relaxed">
-                    {{ $isStepTwo ? 'Masukkan kode OTP dari email dan buat kata sandi baru.' : 'Masukkan username dan email terdaftar untuk menerima kode OTP.' }}
+                    {{ $isStepTwo ? 'Masukkan kode OTP dan buat kata sandi baru.' : 'Masukkan username dan email terdaftar untuk menerima kode OTP.' }}
                 </p>
             </div>
 
@@ -172,7 +172,7 @@
                         </div>
                         <form action="{{ route('password.otp.cancel') }}" method="POST" class="shrink-0">
                             @csrf
-                            <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-200 text-[11px] font-semibold text-blue-600 transition">Ganti Akun</button>
+                            <button type="submit" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-200 text-[11px] font-semibold text-blue-600 transition">Ganti Akun</button>
                         </form>
                     </div>
                     <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-200/80">
@@ -182,7 +182,7 @@
                         </div>
                         <form id="forgotResendForm" action="{{ route('password.otp.resend') }}" method="POST" class="inline">
                             @csrf
-                            <button id="btnForgotResend" type="submit" class="font-semibold text-blue-600 hover:text-blue-700 hover:underline disabled:text-slate-400 disabled:no-underline disabled:cursor-not-allowed transition">
+                            <button id="btnForgotResend" type="submit" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-200 text-[11px] font-semibold text-blue-600 disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:hover:bg-slate-100 disabled:cursor-not-allowed transition">
                                 Kirim Ulang OTP
                             </button>
                         </form>
@@ -203,8 +203,8 @@
                             required
                             autofocus
                             autocomplete="one-time-code"
-                            placeholder="••••••"
-                            class="w-full py-3.5 pl-[calc(1rem+0.45em)] pr-4 rounded-xl border border-slate-200 bg-white text-center font-mono text-xl font-extrabold tracking-[0.45em] text-slate-900 placeholder:text-slate-300 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition tabular-nums"
+                            placeholder="000000"
+                            class="w-full py-2.5 pl-[calc(1rem+0.4em)] pr-4 rounded-xl border border-slate-200 bg-white text-center font-mono text-lg font-bold tracking-[0.4em] text-slate-900 placeholder:text-slate-300 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition tabular-nums"
                         >
                     </div>
 

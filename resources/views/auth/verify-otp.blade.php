@@ -47,7 +47,7 @@
             : max(0, (int) ($pendingReg['expires_at'] ?? 0) - $nowTs);
     @endphp
 
-    <div class="relative md:w-1/2 bg-[#090d16] text-white px-5 pt-6 pb-10 sm:px-8 sm:pt-7 sm:pb-12 md:p-9 lg:p-14 flex flex-col justify-between overflow-hidden shrink-0">
+    <div class="relative md:w-1/2 bg-[#090d16] text-white px-5 py-6 sm:px-8 sm:py-7 md:p-9 lg:p-14 flex flex-col justify-between overflow-hidden shrink-0">
         <img
             src="{{ asset('images/unsada.png') }}"
             onerror="this.onerror=null;this.src='{{ asset('image/unsada.png') }}'"
@@ -122,7 +122,7 @@
         </div>
     </div>
 
-    <div class="flex-1 md:w-1/2 bg-[#f8fafc] md:bg-white lg:bg-[#f8fafc] flex flex-col items-center justify-start md:justify-center px-4 pb-8 pt-0 sm:px-8 md:p-8 lg:p-14 -mt-5 md:mt-0 relative z-20">
+    <div class="flex-1 md:w-1/2 bg-[#f8fafc] md:bg-white lg:bg-[#f8fafc] flex flex-col items-center justify-start md:justify-center px-4 pt-5 pb-8 sm:px-8 sm:pt-6 md:p-8 lg:p-14">
         <div class="w-full max-w-[450px] bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 md:rounded-none md:shadow-none md:border-0 md:p-2 lg:rounded-3xl lg:shadow-xl lg:shadow-slate-200/70 lg:border lg:border-slate-100 lg:p-9 p-5 sm:p-8 space-y-5">
             <div class="space-y-1.5">
                 <div class="w-11 h-11 rounded-2xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center mb-3">
@@ -172,8 +172,8 @@
                         required
                         autofocus
                         autocomplete="one-time-code"
-                        placeholder="••••••"
-                        class="w-full py-3.5 pl-[calc(1rem+0.45em)] pr-4 rounded-xl border border-slate-200 bg-white text-center font-mono text-2xl font-extrabold tracking-[0.45em] text-slate-900 placeholder:text-slate-300 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition tabular-nums"
+                        placeholder="000000"
+                        class="w-full py-3 pl-[calc(1rem+0.4em)] pr-4 rounded-xl border border-slate-200 bg-white text-center font-mono text-xl font-bold tracking-[0.4em] text-slate-900 placeholder:text-slate-300 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition tabular-nums"
                     >
                 </div>
 
