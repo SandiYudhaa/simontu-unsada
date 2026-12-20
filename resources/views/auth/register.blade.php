@@ -28,8 +28,8 @@
     </style>
 </head>
 <body class="min-h-[100dvh] flex flex-col md:items-center md:justify-center md:p-6 lg:p-0 lg:items-stretch lg:justify-start bg-[#eef2f7] lg:bg-[#f8fafc] overflow-x-hidden">
-    <div class="w-full flex-1 flex flex-col md:flex-none md:flex-row md:max-w-[920px] md:rounded-3xl md:overflow-hidden md:shadow-2xl md:shadow-slate-300/70 md:border md:border-slate-200/80 md:bg-white lg:flex-1 lg:max-w-none lg:min-h-[100dvh] lg:rounded-none lg:shadow-none lg:border-0 lg:bg-[#f8fafc]">
-    <div class="relative md:w-1/2 bg-[#090d16] text-white px-5 pt-6 pb-10 sm:px-10 sm:pt-8 sm:pb-12 md:p-9 lg:p-16 flex flex-col justify-between overflow-hidden shrink-0">
+    <div class="w-full flex-1 flex flex-col md:flex-none md:flex-row md:max-w-[940px] md:rounded-3xl md:overflow-hidden md:shadow-2xl md:shadow-slate-300/70 md:border md:border-slate-200/80 md:bg-white lg:flex-1 lg:max-w-none lg:min-h-[100dvh] lg:rounded-none lg:shadow-none lg:border-0 lg:bg-[#f8fafc]">
+    <div class="relative md:w-1/2 bg-[#090d16] text-white px-5 pt-5 pb-9 sm:px-8 sm:pt-6 sm:pb-10 md:p-9 lg:p-14 flex flex-col justify-between overflow-hidden shrink-0">
         <img
             src="{{ asset('images/unsada.png') }}"
             onerror="this.onerror=null;this.src='{{ asset('image/unsada.png') }}'"
@@ -40,7 +40,7 @@
 
         <div class="relative z-10 flex flex-col justify-between h-full">
             <div class="flex items-center gap-3.5 sm:gap-4">
-                <div class="w-12 h-12 sm:w-14 sm:h-14 md:w-14 md:h-14 lg:w-[74px] lg:h-[74px] flex items-center justify-center shrink-0">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 lg:w-[68px] lg:h-[68px] flex items-center justify-center shrink-0">
                     <img
                         id="logoUnsadaImg"
                         src="{{ asset('images/logo-unsada.png') }}"
@@ -50,7 +50,7 @@
                     >
                 </div>
                 <div class="min-w-0">
-                    <div class="font-display text-[17px] sm:text-xl lg:text-2xl font-bold tracking-tight text-white leading-snug drop-shadow-sm">
+                    <div class="font-display text-[16px] sm:text-lg md:text-xl lg:text-2xl font-bold tracking-tight text-white leading-snug drop-shadow-sm">
                         Universitas Darma Persada
                     </div>
                     <div class="text-[11.5px] sm:text-sm text-slate-200 font-medium mt-0.5 leading-snug">
@@ -59,7 +59,7 @@
                 </div>
             </div>
 
-            <div class="mt-5 md:my-7 lg:my-10 space-y-4 md:space-y-5 lg:space-y-6 max-w-lg">
+            <div class="hidden md:block md:my-7 lg:my-10 space-y-4 md:space-y-5 lg:space-y-6 max-w-lg">
                 <div class="space-y-2.5 lg:space-y-4">
                     <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 backdrop-blur-sm border border-blue-400/30 text-blue-200 text-[10.5px] lg:text-[11px] font-semibold tracking-wider uppercase">
                         Registrasi Akun
@@ -73,7 +73,7 @@
                     </h1>
 
                     <p class="text-[13px] sm:text-sm lg:text-[14.5px] text-slate-200/95 leading-relaxed lg:leading-7 max-w-md">
-                        Daftar sebagai Pelapor untuk pengiriman laporan layanan atau Staf Internal untuk pengelolaan tugas unit kerja.
+                        Daftar sebagai Pelapor layanan atau Staf Internal untuk pengelolaan tugas unit kerja.
                     </p>
                 </div>
 
@@ -105,33 +105,33 @@
     </div>
 
     <div class="flex-1 md:w-1/2 bg-[#f8fafc] md:bg-white lg:bg-[#f8fafc] flex flex-col items-center justify-center px-4 pb-8 pt-0 sm:px-8 md:p-7 lg:p-12 -mt-5 md:mt-0 relative z-20">
-        <div class="w-full max-w-[450px] bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 md:rounded-none md:shadow-none md:border-0 md:p-2 lg:rounded-3xl lg:shadow-xl lg:shadow-slate-200/70 lg:border lg:border-slate-100 lg:p-9 p-6 sm:p-9 space-y-5">
+        <div class="w-full max-w-[450px] bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 md:rounded-none md:shadow-none md:border-0 md:p-2 lg:rounded-3xl lg:shadow-xl lg:shadow-slate-200/70 lg:border lg:border-slate-100 lg:p-9 p-5 sm:p-8 space-y-5">
             <div>
-                <h2 class="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-slate-900">Daftar Akun</h2>
-                <p class="text-sm text-slate-500 mt-1">Verifikasi email dilakukan menggunakan kode OTP 6 digit</p>
+                <h2 class="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 leading-snug">Daftar Akun</h2>
+                <p class="text-[13px] sm:text-sm text-slate-500 mt-1 leading-relaxed">Verifikasi email dilakukan dengan kode OTP 6 digit.</p>
             </div>
 
             @if(session('success'))
-                <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs px-4 py-3 rounded-xl font-semibold flex items-center gap-2">
-                    <svg class="w-4 h-4 shrink-0 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs px-4 py-3 rounded-xl font-semibold flex items-start gap-2.5 leading-snug">
+                    <svg class="w-4 h-4 shrink-0 text-emerald-500 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     <span>{{ session('success') }}</span>
                 </div>
             @endif
             @if(session('info'))
-                <div class="bg-blue-50 border border-blue-200 text-blue-700 text-xs px-4 py-3 rounded-xl font-semibold flex items-center gap-2">
-                    <svg class="w-4 h-4 shrink-0 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <div class="bg-blue-50 border border-blue-200 text-blue-700 text-xs px-4 py-3 rounded-xl font-semibold flex items-start gap-2.5 leading-snug">
+                    <svg class="w-4 h-4 shrink-0 text-blue-500 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     <span>{{ session('info') }}</span>
                 </div>
             @endif
             @if(session('error'))
-                <div class="bg-rose-50 border border-rose-200 text-rose-700 text-xs px-4 py-3 rounded-xl font-semibold flex items-center gap-2">
-                    <svg class="w-4 h-4 shrink-0 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <div class="bg-rose-50 border border-rose-200 text-rose-700 text-xs px-4 py-3 rounded-xl font-semibold flex items-start gap-2.5 leading-snug">
+                    <svg class="w-4 h-4 shrink-0 text-rose-500 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     <span>{{ session('error') }}</span>
                 </div>
             @endif
             @if($errors->any())
-                <div class="bg-rose-50 border border-rose-200 text-rose-700 text-xs px-4 py-3 rounded-xl font-semibold flex items-center gap-2">
-                    <svg class="w-4 h-4 shrink-0 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <div class="bg-rose-50 border border-rose-200 text-rose-700 text-xs px-4 py-3 rounded-xl font-semibold flex items-start gap-2.5 leading-snug">
+                    <svg class="w-4 h-4 shrink-0 text-rose-500 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     <span>{{ $errors->first() }}</span>
                 </div>
             @endif

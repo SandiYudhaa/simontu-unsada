@@ -28,8 +28,8 @@
     </style>
 </head>
 <body class="min-h-[100dvh] flex flex-col md:items-center md:justify-center md:p-6 lg:p-0 lg:items-stretch lg:justify-start bg-[#eef2f7] lg:bg-[#f8fafc] overflow-x-hidden">
-    <div class="w-full flex-1 flex flex-col md:flex-none md:flex-row md:max-w-[920px] md:rounded-3xl md:overflow-hidden md:shadow-2xl md:shadow-slate-300/70 md:border md:border-slate-200/80 md:bg-white lg:flex-1 lg:max-w-none lg:min-h-[100dvh] lg:rounded-none lg:shadow-none lg:border-0 lg:bg-[#f8fafc]">
-    <div class="relative md:w-1/2 bg-[#090d16] text-white px-5 pt-6 pb-10 sm:px-10 sm:pt-8 sm:pb-12 md:p-9 lg:p-16 flex flex-col justify-between overflow-hidden shrink-0">
+    <div class="w-full flex-1 flex flex-col md:flex-none md:flex-row md:max-w-[940px] md:rounded-3xl md:overflow-hidden md:shadow-2xl md:shadow-slate-300/70 md:border md:border-slate-200/80 md:bg-white lg:flex-1 lg:max-w-none lg:min-h-[100dvh] lg:rounded-none lg:shadow-none lg:border-0 lg:bg-[#f8fafc]">
+    <div class="relative md:w-1/2 bg-[#090d16] text-white px-5 pt-5 pb-9 sm:px-8 sm:pt-6 sm:pb-10 md:p-9 lg:p-14 flex flex-col justify-between overflow-hidden shrink-0">
         <img
             src="{{ asset('images/unsada.png') }}"
             onerror="this.onerror=null;this.src='{{ asset('image/unsada.png') }}'"
@@ -40,7 +40,7 @@
 
         <div class="relative z-10 flex flex-col justify-between h-full">
             <div class="flex items-center gap-3.5 sm:gap-4">
-                <div class="w-12 h-12 sm:w-14 sm:h-14 md:w-14 md:h-14 lg:w-[74px] lg:h-[74px] flex items-center justify-center shrink-0">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 lg:w-[68px] lg:h-[68px] flex items-center justify-center shrink-0">
                     <img
                         id="logoUnsadaImg"
                         src="{{ asset('images/logo-unsada.png') }}"
@@ -50,7 +50,7 @@
                     >
                 </div>
                 <div class="min-w-0">
-                    <div class="font-display text-[17px] sm:text-xl lg:text-2xl font-bold tracking-tight text-white leading-snug drop-shadow-sm">
+                    <div class="font-display text-[16px] sm:text-lg md:text-xl lg:text-2xl font-bold tracking-tight text-white leading-snug drop-shadow-sm">
                         Universitas Darma Persada
                     </div>
                     <div class="text-[11.5px] sm:text-sm text-slate-200 font-medium mt-0.5 leading-snug">
@@ -59,7 +59,7 @@
                 </div>
             </div>
 
-            <div class="mt-5 md:my-7 lg:my-10 space-y-4 md:space-y-5 lg:space-y-6 max-w-lg">
+            <div class="hidden md:block md:my-7 lg:my-10 space-y-4 md:space-y-5 lg:space-y-6 max-w-lg">
                 <div class="space-y-2.5 lg:space-y-4">
                     <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 backdrop-blur-sm border border-blue-400/30 text-blue-200 text-[10.5px] lg:text-[11px] font-semibold tracking-wider uppercase">
                         Pemulihan Akses Akun
@@ -73,7 +73,7 @@
                     </h1>
 
                     <p class="text-[13px] sm:text-sm lg:text-[14.5px] text-slate-200/95 leading-relaxed lg:leading-7 max-w-md">
-                        Verifikasi username dan email terdaftar menggunakan kode OTP 6 digit untuk mengganti kata sandi akun SIMONTU.
+                        Verifikasi akun terdaftar dengan kode OTP 6 digit untuk memperbarui kata sandi SIMONTU.
                     </p>
                 </div>
 
@@ -105,7 +105,7 @@
     </div>
 
     <div class="flex-1 md:w-1/2 bg-[#f8fafc] md:bg-white lg:bg-[#f8fafc] flex flex-col items-center justify-center px-4 pb-8 pt-0 sm:px-8 md:p-8 lg:p-14 -mt-5 md:mt-0 relative z-20">
-        <div class="w-full max-w-[450px] bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 md:rounded-none md:shadow-none md:border-0 md:p-2 lg:rounded-3xl lg:shadow-xl lg:shadow-slate-200/70 lg:border lg:border-slate-100 lg:p-9 p-6 sm:p-9 space-y-5">
+        <div class="w-full max-w-[450px] bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 md:rounded-none md:shadow-none md:border-0 md:p-2 lg:rounded-3xl lg:shadow-xl lg:shadow-slate-200/70 lg:border lg:border-slate-100 lg:p-9 p-5 sm:p-8 space-y-5">
             @php
                 $lockoutRemaining = max((int) ($lockoutSeconds ?? 0), (int) session('lockout_seconds', 0));
                 $isStepTwo        = !empty($hasOtpSession);
@@ -113,21 +113,20 @@
                 $expiresSec       = (int) ($expiresWait ?? 0);
             @endphp
 
-            <div class="space-y-1">
-                <div class="flex items-center justify-between gap-2">
-                    <h2 class="font-display text-2xl sm:text-[26px] font-bold tracking-tight text-slate-900">Atur Ulang Kata Sandi</h2>
-                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 {{ $isStepTwo ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-slate-100 text-slate-600' }}">
-                        Langkah {{ $isStepTwo ? '2/2' : '1/2' }}
-                    </span>
-                </div>
-                <p class="text-sm text-slate-500">
-                    {{ $isStepTwo ? 'Masukkan kode OTP dari email dan buat kata sandi baru.' : 'Verifikasi username dan email untuk menerima kode OTP.' }}
+            <div class="space-y-1.5">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold {{ $isStepTwo ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-slate-100 text-slate-600 border border-slate-200/70' }}">
+                    <span class="w-1.5 h-1.5 rounded-full {{ $isStepTwo ? 'bg-blue-600' : 'bg-slate-400' }}"></span>
+                    Langkah {{ $isStepTwo ? '2 dari 2' : '1 dari 2' }}
+                </span>
+                <h2 class="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 leading-snug">Atur Ulang Kata Sandi</h2>
+                <p class="text-[13px] sm:text-sm text-slate-500 leading-relaxed">
+                    {{ $isStepTwo ? 'Masukkan kode OTP dari email dan buat kata sandi baru.' : 'Masukkan username dan email terdaftar untuk menerima kode OTP.' }}
                 </p>
             </div>
 
             @if(session('success'))
-                <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs px-4 py-3 rounded-xl font-semibold flex items-center gap-2">
-                    <svg class="w-4 h-4 shrink-0 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs px-4 py-3 rounded-xl font-semibold flex items-start gap-2.5 leading-snug">
+                    <svg class="w-4 h-4 shrink-0 text-emerald-500 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     <span>{{ session('success') }}</span>
                 </div>
             @endif
@@ -141,8 +140,8 @@
                     <span id="forgotLockoutTimer" class="font-mono font-extrabold text-sm text-amber-800 bg-amber-100 border border-amber-200 px-2.5 py-1 rounded-lg tabular-nums shrink-0">--:--</span>
                 </div>
             @elseif($errors->any())
-                <div class="bg-rose-50 border border-rose-200 text-rose-700 text-xs px-4 py-3 rounded-xl font-semibold flex items-center gap-2">
-                    <svg class="w-4 h-4 shrink-0 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <div class="bg-rose-50 border border-rose-200 text-rose-700 text-xs px-4 py-3 rounded-xl font-semibold flex items-start gap-2.5 leading-snug">
+                    <svg class="w-4 h-4 shrink-0 text-rose-500 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     <span>{{ $errors->first() }}</span>
                 </div>
             @endif
@@ -165,22 +164,25 @@
                     </button>
                 </form>
             @else
-                <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-2 text-xs">
-                    <div class="flex items-center justify-between gap-2">
+                <div class="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-4 space-y-3 text-xs">
+                    <div class="flex items-center justify-between gap-3">
                         <div class="min-w-0">
-                            <span class="text-slate-500">OTP dikirim ke</span>
-                            <div class="font-bold text-slate-800 truncate">{{ $maskedEmail }}</div>
+                            <div class="text-[11px] text-slate-500">Kode OTP dikirim ke</div>
+                            <div class="font-bold text-slate-800 truncate mt-0.5">{{ $maskedEmail }}</div>
                         </div>
                         <form action="{{ route('password.otp.cancel') }}" method="POST" class="shrink-0">
                             @csrf
-                            <button type="submit" class="text-[11px] font-semibold text-blue-600 hover:underline">Ganti Akun</button>
+                            <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-200 text-[11px] font-semibold text-blue-600 transition">Ganti Akun</button>
                         </form>
                     </div>
-                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
-                        <span class="text-slate-500">Berlaku: <strong id="forgotOtpExpiresTimer" class="font-mono text-slate-800 tabular-nums">--:--</strong></span>
+                    <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-200/80">
+                        <div class="flex items-center gap-1.5 text-slate-500">
+                            <span>Berlaku</span>
+                            <strong id="forgotOtpExpiresTimer" class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-mono text-[11.5px] font-bold tabular-nums">--:--</strong>
+                        </div>
                         <form id="forgotResendForm" action="{{ route('password.otp.resend') }}" method="POST" class="inline">
                             @csrf
-                            <button id="btnForgotResend" type="submit" class="font-semibold text-blue-600 hover:underline disabled:text-slate-400 disabled:no-underline disabled:cursor-not-allowed">
+                            <button id="btnForgotResend" type="submit" class="font-semibold text-blue-600 hover:text-blue-700 hover:underline disabled:text-slate-400 disabled:no-underline disabled:cursor-not-allowed transition">
                                 Kirim Ulang OTP
                             </button>
                         </form>
@@ -201,8 +203,8 @@
                             required
                             autofocus
                             autocomplete="one-time-code"
-                            placeholder="000000"
-                            class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-center font-mono text-lg font-bold tracking-[0.45em] text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition"
+                            placeholder="••••••"
+                            class="w-full py-3.5 pl-[calc(1rem+0.45em)] pr-4 rounded-xl border border-slate-200 bg-white text-center font-mono text-xl font-extrabold tracking-[0.45em] text-slate-900 placeholder:text-slate-300 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition tabular-nums"
                         >
                     </div>
 
