@@ -39,28 +39,25 @@
         }
         .sidebar-item {
             position: relative;
-            display: flex; align-items: center; gap: 0.75rem;
-            padding: 0.72rem 0.95rem; border-radius: 0.85rem;
-            font-size: 0.84rem; font-weight: 500; color: #94a3b8;
-            transition: all 0.2s ease; width: 100%;
-            white-space: nowrap; overflow: hidden;
+            display: flex; align-items: center; gap: 0.7rem;
+            padding: 0.56rem 0.85rem; border-radius: 0.75rem;
+            border: 1px solid transparent;
+            font-size: 0.82rem; font-weight: 500; color: #94a3b8;
+            transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+            width: 100%; white-space: nowrap; overflow: hidden;
         }
         .sidebar-item:hover {
-            background: rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.06);
             color: #f8fafc;
-            transform: translateX(2px);
         }
         .sidebar-item.active {
-            background: linear-gradient(90deg, #2563eb 0%, #6d28d9 100%);
+            background: rgba(59, 130, 246, 0.16);
+            border-color: rgba(96, 165, 250, 0.28);
             color: #ffffff; font-weight: 600;
-            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
-            transform: none;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
         }
-        .sidebar-item.active::before {
-            content: '';
-            position: absolute; left: 0; top: 22%; bottom: 22%;
-            width: 3px; border-radius: 0 4px 4px 0;
-            background: rgba(255, 255, 255, 0.9);
+        .sidebar-item.active svg {
+            color: #60a5fa;
         }
 
         #appSidebar.is-collapsed { width: 5.25rem; }
@@ -157,39 +154,39 @@
 
     <aside id="appSidebar" class="fixed lg:sticky lg:top-0 inset-y-0 left-0 z-50 h-[100dvh] max-h-[100dvh] lg:h-screen w-[272px] lg:w-64 sidebar-dark text-white flex flex-col justify-between shrink-0 overflow-hidden select-none transform -translate-x-full lg:translate-x-0 transition-all duration-200">
         <div class="flex-1 flex flex-col min-h-0">
-            <div class="h-[68px] lg:h-[72px] px-4 flex items-center justify-between border-b border-slate-800/80 gap-2 shrink-0">
+            <div class="h-[64px] lg:h-[68px] px-4 flex items-center justify-between border-b border-slate-800/80 gap-2 shrink-0">
                 <a href="{{ !$roleSelected ? route('role.select') : ($authUser->isPelapor() ? route('pelapor.index') : route('dashboard')) }}" class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 lg:w-11 lg:h-11 flex items-center justify-center shrink-0">
+                    <div class="w-9 h-9 lg:w-10 lg:h-10 flex items-center justify-center shrink-0">
                         <img
                             id="sidebarLogoUnsada"
-                            src="{{ asset('images/logo-unsada.png') }}"
-                            onerror="this.onerror=null;this.src='{{ asset('image/logo-unsada.png') }}'"
+                            src="{{ asset('images/logo-unsada.png') }}?v=2"
+                            onerror="this.onerror=null;this.src='{{ asset('image/logo-unsada.png') }}?v=2'"
                             alt="Logo UNSADA"
                             class="w-full h-full object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]"
                         >
                     </div>
                     <div class="side-text min-w-0">
-                        <div class="font-display font-extrabold text-[16px] tracking-wide text-white leading-tight">SIMONTU</div>
-                        <div class="text-[11px] text-slate-300 font-medium mt-0.5 truncate">Kinerja &amp; Tugas</div>
+                        <div class="font-display font-extrabold text-[15px] tracking-wide text-white leading-tight">SIMONTU</div>
+                        <div class="text-[11px] text-slate-400 font-medium mt-0.5 truncate">Kinerja &amp; Tugas</div>
                     </div>
                 </a>
 
-                <button type="button" onclick="toggleCollapseSidebar()" title="Lipat sidebar" class="hidden lg:inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition shrink-0">
+                <button type="button" onclick="toggleCollapseSidebar()" title="Lipat sidebar" class="hidden lg:inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition shrink-0">
                     <svg id="collapseIcon" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
                 </button>
 
-                <button type="button" onclick="toggleSidebar(false)" class="lg:hidden text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800/80 transition" aria-label="Tutup menu">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                <button type="button" onclick="toggleSidebar(false)" class="lg:hidden w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center transition shrink-0" aria-label="Tutup menu">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
 
             <div class="flex-1 overflow-y-auto custom-scroll py-2">
-                <div class="px-3 pt-3 pb-2">
-                    <div class="side-heading px-3 pb-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">MENU UTAMA</div>
-                    <nav class="space-y-1.5">
+                <div class="px-3 pt-2 pb-1">
+                    <div class="side-heading px-3 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">MENU UTAMA</div>
+                    <nav class="space-y-0.5">
                         @if(!$roleSelected)
                             <a href="{{ route('role.select') }}" title="Daftar Role" class="sidebar-item">
-                                <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
+                                <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
                                 <span class="side-text">Daftar Role</span>
                             </a>
                         @elseif($authUser->isPelapor())
@@ -226,9 +223,9 @@
                 </div>
 
                 @if($roleSelected && $authUser->isAdmin())
-                <div class="px-3 pt-4 pb-2">
-                    <div class="side-heading px-3 pb-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">MASTER DATA</div>
-                    <nav class="space-y-1.5">
+                <div class="px-3 pt-3 pb-1">
+                    <div class="side-heading px-3 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">MASTER DATA</div>
+                    <nav class="space-y-0.5">
                         <a href="{{ route('mgmt.users') }}" title="Pengguna" class="sidebar-item {{ request()->routeIs('mgmt.users') ? 'active' : '' }}">
                             <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                             <span class="side-text">Pengguna</span>
@@ -237,9 +234,9 @@
                             <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                             <span class="side-text">Role</span>
                         </a>
-                        <a href="{{ route('mgmt.satker') }}" title="Unit" class="sidebar-item {{ request()->routeIs('mgmt.satker') ? 'active' : '' }}">
+                        <a href="{{ route('mgmt.satker') }}" title="Unit Kerja" class="sidebar-item {{ request()->routeIs('mgmt.satker') ? 'active' : '' }}">
                             <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                            <span class="side-text">Unit</span>
+                            <span class="side-text">Unit Kerja</span>
                         </a>
                     </nav>
                 </div>
@@ -247,25 +244,22 @@
             </div>
         </div>
 
-        <div class="p-3 lg:p-3.5 pb-[max(0.85rem,env(safe-area-inset-bottom))] border-t border-slate-800/80 space-y-2 lg:space-y-2.5 shrink-0">
-            <div class="md:hidden side-text rounded-xl bg-slate-800/40 border border-slate-700/40 px-3 py-2 flex items-center justify-between text-[11px] tabular-nums">
-                <span id="mobileDateShort" class="text-slate-400">--</span>
-                <span id="mobileClockWib" class="font-semibold text-blue-300">--:--:-- WIB</span>
-            </div>
-
-            <div class="side-text rounded-xl bg-slate-800/55 border border-slate-700/50 px-3 py-2.5 flex items-center gap-2.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 ring-4 ring-emerald-400/20 shrink-0"></span>
-                <div class="min-w-0">
-                    <div class="text-xs font-semibold text-slate-100 truncate">{{ $authUser->role_name }}</div>
-                    <div class="text-[10px] text-slate-400 truncate">{{ $authUser->satker_id ? 'Unit ' . $authUser->satker_kode : $authUser->satker_kode }}</div>
+        <div class="p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-slate-800/80 space-y-2 shrink-0">
+            <div class="side-text rounded-xl bg-slate-800/50 border border-slate-700/50 px-3 py-2 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 ring-4 ring-emerald-400/20 shrink-0"></span>
+                    <div class="min-w-0">
+                        <div class="text-xs font-semibold text-slate-100 truncate leading-tight">{{ $authUser->role_name }}</div>
+                        <div class="text-[10px] text-slate-400 truncate leading-tight mt-0.5">{{ $authUser->satker_kode }}</div>
+                    </div>
                 </div>
+                <span id="mobileClockWib" class="md:hidden text-[10.5px] font-semibold text-blue-300 tabular-nums shrink-0">--:--:-- WIB</span>
             </div>
 
-            <button type="button" onclick="openLogoutModal()" title="Keluar" class="sidebar-item !text-rose-400 hover:!text-rose-300 hover:!bg-rose-500/10">
-                <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            <button type="button" onclick="openLogoutModal()" title="Keluar" class="sidebar-item !bg-rose-500/10 !border-rose-500/20 !text-rose-300 hover:!bg-rose-500/20 hover:!text-rose-200">
+                <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9"/></svg>
                 <span class="side-text font-semibold">Keluar</span>
             </button>
-            <div class="side-text text-[10px] text-slate-500 px-2">&copy; {{ date('Y') }} Universitas Darma Persada</div>
         </div>
     </aside>
 
@@ -927,8 +921,10 @@
             const shouldOpen = forceOpen !== null ? forceOpen : sidebar.classList.contains('-translate-x-full');
             sidebar.classList.toggle('-translate-x-full', !shouldOpen);
             overlay.classList.toggle('hidden', !shouldOpen);
+            const aiBtn = document.getElementById('aiFloatingBtn');
             if (window.innerWidth < 1024) {
                 document.body.classList.toggle('overflow-hidden', shouldOpen);
+                if (aiBtn) aiBtn.classList.toggle('hidden', shouldOpen);
             }
         }
 
