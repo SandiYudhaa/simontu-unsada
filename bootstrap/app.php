@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\CekSesiAktif;
 use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -15,7 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
-            'role' => RoleMiddleware::class,
+            'role'           => RoleMiddleware::class,
+            'single.session' => CekSesiAktif::class,
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('login'));

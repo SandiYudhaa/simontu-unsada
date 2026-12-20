@@ -1327,6 +1327,42 @@
                 setTimeout(() => dismissFlash(el), 5000);
             });
         });
+
+        // Pengecekan sesi aktif berkala agar akun otomatis keluar jika login di perangkat lain
+        (function initSingleSessionWatcher() {
+            const checkUrl = @json(route('session.check'));
+            const loginUrl = @json(route('login'));
+            let sessionWatcherStopped = false;
+
+            async function verifyActiveSession() {
+                if (sessionWatcherStopped) return;
+                try {
+                    const res = await fetch(checkUrl, {
+                        method: 'GET',
+                        credentials: 'same-origin',
+                        cache: 'no-store',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    });
+                    if (res.status === 401) {
+                        sessionWatcherStopped = true;
+                        let target = loginUrl;
+                        try {
+                            const data = await res.json();
+                            if (data && data.redirect) target = data.redirect;
+                        } catch (e) {}
+                        window.location.replace(target);
+                    }
+                } catch (e) {}
+            }
+
+            setInterval(verifyActiveSession, 10000);
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) verifyActiveSession();
+            });
+        })();
     </script>
 
     @stack('scripts')

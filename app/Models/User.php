@@ -10,8 +10,27 @@ class User extends Authenticatable
 {
     use Notifiable;
 
-    protected $fillable = ['uname', 'password', 'nama', 'email', 'foto_profil', 'status'];
-    protected $hidden   = ['password', 'remember_token'];
+    protected $fillable = [
+        'uname',
+        'password',
+        'nama',
+        'email',
+        'foto_profil',
+        'status',
+        'active_session_id',
+        'last_login_at',
+        'last_login_ip',
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+        'active_session_id',
+    ];
+
+    protected $casts = [
+        'last_login_at' => 'datetime',
+    ];
 
     public function karyawan()
     {

@@ -38,7 +38,8 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'single.session'])->group(function () {
+    Route::get('/session/check',    [AuthController::class, 'checkSession'])->name('session.check');
     Route::get('/pilih-role',       [AuthController::class, 'showSelectRole'])->name('role.select');
     Route::post('/pilih-role',      [AuthController::class, 'enterRole'])->name('role.enter');
 

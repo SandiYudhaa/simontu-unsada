@@ -162,5 +162,41 @@
             </div>
         </div>
     </div>
+    <script>
+        (function () {
+            const checkUrl = @json(route('session.check'));
+            const loginUrl = @json(route('login'));
+            let stopped = false;
+
+            async function verifyActiveSession() {
+                if (stopped) return;
+                try {
+                    const res = await fetch(checkUrl, {
+                        method: 'GET',
+                        credentials: 'same-origin',
+                        cache: 'no-store',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    });
+                    if (res.status === 401) {
+                        stopped = true;
+                        let target = loginUrl;
+                        try {
+                            const data = await res.json();
+                            if (data && data.redirect) target = data.redirect;
+                        } catch (e) {}
+                        window.location.replace(target);
+                    }
+                } catch (e) {}
+            }
+
+            setInterval(verifyActiveSession, 10000);
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) verifyActiveSession();
+            });
+        })();
+    </script>
 </body>
 </html>

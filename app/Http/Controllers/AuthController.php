@@ -136,6 +136,15 @@ class AuthController extends Controller
             $request->session()->regenerate();
             $request->session()->forget(['active_role_user_id', 'role_selected', 'login_lockout_uname']);
 
+            $loggedInUser = Auth::user();
+            if ($loggedInUser) {
+                $loggedInUser->forceFill([
+                    'active_session_id' => $request->session()->getId(),
+                    'last_login_at'     => now('Asia/Jakarta'),
+                    'last_login_ip'     => $request->ip(),
+                ])->save();
+            }
+
             return redirect()->route('role.select');
         }
 
@@ -633,9 +642,24 @@ HTML;
         });
     }
 
+    public function checkSession(Request $request)
+    {
+        return response()->json([
+            'valid' => true,
+        ]);
+    }
+
     public function logout(Request $request)
     {
-        $nama = Auth::user()?->nama;
+        $user = Auth::user();
+        $nama = $user?->nama;
+        $currentSessionId = $request->session()->getId();
+
+        if ($user && $user->active_session_id === $currentSessionId) {
+            $user->forceFill([
+                'active_session_id' => null,
+            ])->save();
+        }
 
         Auth::logout();
         $request->session()->invalidate();
