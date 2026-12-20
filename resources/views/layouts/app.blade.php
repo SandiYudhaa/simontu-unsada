@@ -296,17 +296,17 @@
     <div class="flex-1 flex flex-col min-w-0 min-h-screen">
         <header class="h-[64px] lg:h-[68px] bg-white/95 backdrop-blur border-b border-slate-200/80 px-3.5 sm:px-5 lg:px-7 flex flex-nowrap items-center justify-between gap-2.5 sticky top-0 z-30">
             <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                <button type="button" onclick="toggleSidebar()" class="lg:hidden w-9 h-9 rounded-xl bg-slate-50 hover:bg-slate-100 active:bg-slate-200/70 border border-slate-200/80 text-slate-600 flex items-center justify-center transition shrink-0" aria-label="Buka menu">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                <button type="button" onclick="toggleSidebar()" class="lg:hidden w-10 h-10 rounded-xl bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-300/90 text-slate-700 shadow-sm flex items-center justify-center transition shrink-0" aria-label="Buka menu">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
                 <div class="min-w-0">
-                    <h1 class="text-[15px] sm:text-[17px] font-bold text-slate-800 leading-tight truncate">@yield('page_title', 'Dashboard')</h1>
+                    <h1 class="text-base sm:text-[17px] font-bold text-slate-900 leading-tight truncate">@yield('page_title', 'Dashboard')</h1>
                     <p class="hidden sm:block text-[11.5px] text-slate-400 truncate mt-0.5">Universitas Darma Persada</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <div class="hidden md:flex h-10 items-center gap-2 px-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="hidden md:flex h-10 items-center gap-2 px-3 rounded-xl bg-white border border-slate-300/80 shadow-sm">
                     <span class="relative flex h-2 w-2 shrink-0">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                         <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
@@ -318,7 +318,7 @@
                     </div>
                 </div>
 
-                <div class="hidden sm:flex h-10 items-center gap-0.5 px-1 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div class="hidden sm:flex h-10 items-center gap-0.5 px-1 rounded-xl bg-white border border-slate-300/80 shadow-sm">
                     <div id="displayMenuWrapper" class="relative">
                         <button
                             type="button"
@@ -367,13 +367,13 @@
                             type="button"
                             onclick="toggleNotifDropdown(event)"
                             title="Notifikasi"
-                            class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-50 hover:bg-white border border-slate-200/80 hover:border-blue-300 text-slate-600 hover:text-blue-600 flex items-center justify-center transition"
+                            class="relative w-10 h-10 rounded-xl bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-300/90 hover:border-blue-400 text-slate-700 hover:text-blue-600 shadow-sm flex items-center justify-center transition"
                             aria-label="Notifikasi"
                         >
-                                <svg id="notifBellIcon" class="w-4 h-4 {{ $unreadNotifCount > 0 ? 'bell-has-unread text-blue-600' : '' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.676 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                                <svg id="notifBellIcon" class="w-5 h-5 {{ $unreadNotifCount > 0 ? 'bell-has-unread text-blue-600' : '' }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.676 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
                                 <span
                                     id="notifUnreadBadge"
-                                    class="{{ $unreadNotifCount > 0 ? '' : 'hidden' }} absolute -top-1 -right-1 flex items-center justify-center min-w-[16px] h-4 px-1 bg-rose-500 text-white text-[9px] font-bold rounded-full leading-none tabular-nums shadow-sm ring-2 ring-white"
+                                    class="{{ $unreadNotifCount > 0 ? '' : 'hidden' }} absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 bg-rose-500 text-white text-[10px] font-bold rounded-full leading-none tabular-nums shadow-sm ring-2 ring-white"
                                 >{{ $unreadNotifCount }}</span>
                             </button>
 
@@ -514,7 +514,8 @@
                     <button
                         type="button"
                         onclick="toggleProfileMenu(event)"
-                        class="group h-9 sm:h-10 flex items-center gap-2 pl-1 sm:pl-3 pr-1 sm:pr-2 rounded-xl bg-slate-50 hover:bg-white border border-slate-200/80 hover:border-blue-300 transition"
+                        class="group w-10 h-10 sm:w-auto sm:h-10 p-0 sm:pl-3 sm:pr-2 flex items-center justify-center sm:gap-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300/90 hover:border-blue-400 shadow-sm overflow-hidden sm:overflow-visible transition"
+                        aria-label="Menu profil"
                     >
                         <div class="hidden sm:block text-right leading-none">
                             <div class="text-[12px] font-bold text-slate-800 group-hover:text-blue-700 transition max-w-[130px] truncate">{{ $authUser->nama }}</div>
@@ -523,17 +524,16 @@
                                 <span class="text-[10px] font-medium text-slate-400">{{ $authUser->satker_kode }}</span>
                             </div>
                         </div>
-                        <div class="relative shrink-0">
+                        <div class="relative w-full h-full sm:w-8 sm:h-8 shrink-0">
                             @if($authUser->foto_profil_url)
-                                <img src="{{ $authUser->foto_profil_url }}" alt="{{ $authUser->nama }}" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg object-cover bg-slate-100">
+                                <img src="{{ $authUser->foto_profil_url }}" alt="{{ $authUser->nama }}" class="w-full h-full rounded-none sm:rounded-lg object-cover bg-slate-100 block">
                             @else
-                                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg btn-primary-grad text-white font-display font-bold text-[11px] flex items-center justify-center">
+                                <div class="w-full h-full rounded-none sm:rounded-lg btn-primary-grad text-white font-display font-bold text-xs flex items-center justify-center">
                                     {{ $userInitials }}
                                 </div>
                             @endif
-                            <span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white"></span>
                         </div>
-                        <svg id="profileChevron" class="hidden sm:block w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        <svg id="profileChevron" class="hidden sm:block w-3.5 h-3.5 text-slate-500 group-hover:text-blue-600 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                     </button>
 
                     <div id="profileMenuPanel" class="hidden absolute right-0 mt-2.5 w-[calc(100vw-1.5rem)] max-w-[17rem] sm:w-64 bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden z-50 text-xs">
