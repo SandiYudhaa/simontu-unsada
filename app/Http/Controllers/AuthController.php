@@ -440,19 +440,15 @@ class AuthController extends Controller
         }
 
         $isReset      = $purpose === 'reset';
-        $badge        = $isReset ? 'ATUR ULANG KATA SANDI' : 'VERIFIKASI PENDAFTARAN';
-        $badgeBg      = $isReset ? 'rgba(251,191,36,0.18)' : 'rgba(52,211,153,0.18)';
-        $badgeBorder  = $isReset ? 'rgba(251,191,36,0.40)' : 'rgba(52,211,153,0.40)';
-        $badgeColor   = $isReset ? '#fde68a' : '#a7f3d0';
-        $heading      = $isReset ? 'Atur Ulang Kata Sandi' : 'Verifikasi Email Akun';
+        $heading      = $isReset ? 'Kode Verifikasi Atur Ulang Kata Sandi' : 'Kode Verifikasi Pendaftaran Akun';
         $keperluan    = $isReset ? 'Atur Ulang Kata Sandi' : 'Pendaftaran Akun';
         $safeNama     = e($nama);
         $intro        = $isReset
-            ? "Halo <strong style='color:#0f172a;'>{$safeNama}</strong>, masukkan kode OTP di bawah ini untuk mengatur ulang kata sandi akun SIMONTU Anda."
-            : "Halo <strong style='color:#0f172a;'>{$safeNama}</strong>, masukkan kode OTP di bawah ini untuk menyelesaikan pendaftaran akun SIMONTU Anda.";
+            ? "Halo {$safeNama}, berikut adalah kode verifikasi untuk mengatur ulang kata sandi akun SIMONTU UNSADA Anda."
+            : "Halo {$safeNama}, berikut adalah kode verifikasi untuk menyelesaikan pendaftaran akun SIMONTU UNSADA Anda.";
         $subject      = $isReset
-            ? 'Kode OTP Atur Ulang Kata Sandi — SIMONTU UNSADA'
-            : 'Kode OTP Verifikasi Pendaftaran — SIMONTU UNSADA';
+            ? 'Kode Verifikasi Atur Ulang Kata Sandi SIMONTU UNSADA'
+            : 'Kode Verifikasi Pendaftaran SIMONTU UNSADA';
         $validMinutes = $isReset ? self::FORGOT_OTP_EXPIRES_MIN : self::OTP_EXPIRES_MINUTES;
 
         $bulanIndo    = [1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -461,20 +457,10 @@ class AuthController extends Controller
         $waktuWib     = $nowWib->format('d') . ' ' . $bulanIndo[(int) $nowWib->month] . ' ' . $nowWib->format('Y, H:i') . ' WIB';
         $berlakuWib   = $expWib->format('H:i') . ' WIB';
         $tahun        = $nowWib->format('Y');
-        $logoPath = null;
-        foreach ([public_path('images/logo-unsada.png'), public_path('image/logo-unsada.png')] as $candidate) {
-            if (is_file($candidate)) {
-                $logoPath = $candidate;
-                break;
-            }
-        }
-        $logoFallbackUrl = rtrim((string) config('app.url', 'https://dev.simantu.unsada.ac.id'), '/') . '/images/logo-unsada.png?v=2';
-        $preheader       = "Kode OTP SIMONTU UNSADA Anda: {$otp} (berlaku {$validMinutes} menit hingga {$berlakuWib}).";
-        $plainIntro      = $isReset
-            ? "Halo {$nama}, masukkan kode OTP berikut untuk mengatur ulang kata sandi akun SIMONTU Anda:"
-            : "Halo {$nama}, masukkan kode OTP berikut untuk menyelesaikan pendaftaran akun SIMONTU Anda:";
-        $plainText       = "SIMONTU UNSADA - Universitas Darma Persada\n\n"
-            . "{$heading}\n"
+        $plainIntro   = $isReset
+            ? "Halo {$nama}, berikut adalah kode verifikasi untuk mengatur ulang kata sandi akun SIMONTU UNSADA Anda."
+            : "Halo {$nama}, berikut adalah kode verifikasi untuk menyelesaikan pendaftaran akun SIMONTU UNSADA Anda.";
+        $plainText    = "SIMONTU UNSADA - Universitas Darma Persada\n\n"
             . "{$plainIntro}\n\n"
             . "Kode OTP: {$otp}\n"
             . "Berlaku {$validMinutes} menit hingga {$berlakuWib}\n"
@@ -482,120 +468,59 @@ class AuthController extends Controller
             . "Waktu: {$waktuWib}\n\n"
             . "Jangan bagikan kode ini kepada siapa pun. Abaikan email ini jika Anda tidak merasa melakukan permintaan.";
 
-        Mail::mailer('smtp')->send([], [], function ($message) use (
-            $email,
-            $nama,
-            $subject,
-            $preheader,
-            $logoPath,
-            $logoFallbackUrl,
-            $badge,
-            $badgeBg,
-            $badgeBorder,
-            $badgeColor,
-            $heading,
-            $intro,
-            $otp,
-            $validMinutes,
-            $berlakuWib,
-            $keperluan,
-            $waktuWib,
-            $tahun,
-            $plainText
-        ) {
-            $logoSrc = $logoPath ? $message->embed($logoPath) : $logoFallbackUrl;
-
-            $html = <<<HTML
+        $html = <<<HTML
 <!DOCTYPE html>
 <html lang='id'>
 <head>
 <meta charset='UTF-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1.0'>
-<meta name='color-scheme' content='light'>
-<meta name='supported-color-schemes' content='light'>
 <title>{$subject}</title>
 </head>
-<body style='margin:0;padding:0;background-color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1e293b;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;'>
-<div style='display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;color:#f1f5f9;'>
-    {$preheader}
-</div>
-<table role='presentation' width='100%' cellspacing='0' cellpadding='0' border='0' style='background-color:#f1f5f9;padding:18px 10px;'>
+<body style='margin:0;padding:0;background-color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1e293b;'>
+<table role='presentation' width='100%' cellspacing='0' cellpadding='0' border='0' style='background-color:#f8fafc;padding:24px 12px;'>
     <tr>
         <td align='center'>
-            <table role='presentation' width='100%' cellspacing='0' cellpadding='0' border='0' style='max-width:560px;background-color:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;'>
+            <table role='presentation' width='100%' cellspacing='0' cellpadding='0' border='0' style='max-width:520px;background-color:#ffffff;border-radius:12px;border:1px solid #e2e8f0;'>
                 <tr>
-                    <td style='background-color:#0f172a;background-image:linear-gradient(135deg,#0f172a 0%,#1d4ed8 100%);padding:20px 22px;'>
-                        <table role='presentation' width='100%' cellspacing='0' cellpadding='0' border='0'>
-                            <tr>
-                                <td width='46' valign='middle' style='padding-right:12px;'>
-                                    <img src='{$logoSrc}' alt='Logo UNSADA' width='40' height='40' style='display:block;width:40px;height:40px;border:0;outline:none;text-decoration:none;color:#ffffff;font-size:10px;'>
-                                </td>
-                                <td valign='middle'>
-                                    <div style='font-size:16px;font-weight:800;color:#ffffff;letter-spacing:-0.2px;line-height:1.25;'>
-                                        SIMONTU UNSADA
-                                    </div>
-                                    <div style='font-size:12px;color:#cbd5e1;margin-top:2px;line-height:1.3;'>
-                                        Universitas Darma Persada
-                                    </div>
-                                </td>
-                            </tr>
-                        </table>
-                        <div style='margin-top:14px;'>
-                            <span style='display:inline-block;padding:4px 10px;border-radius:999px;background-color:{$badgeBg};border:1px solid {$badgeBorder};color:{$badgeColor};font-size:10px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;'>
-                                {$badge}
-                            </span>
-                        </div>
+                    <td style='padding:24px 24px 16px 24px;border-bottom:1px solid #f1f5f9;'>
+                        <div style='font-size:15px;font-weight:700;color:#0f172a;line-height:1.3;'>SIMONTU UNSADA</div>
+                        <div style='font-size:12px;color:#64748b;margin-top:2px;'>Universitas Darma Persada</div>
                     </td>
                 </tr>
                 <tr>
-                    <td style='padding:22px;'>
-                        <h1 style='margin:0 0 10px 0;font-size:18px;font-weight:700;color:#0f172a;line-height:1.35;'>
-                            {$heading}
-                        </h1>
-                        <p style='margin:0 0 18px 0;font-size:13.5px;line-height:1.65;color:#475569;text-align:left;'>
-                            {$intro}
+                    <td style='padding:22px 24px;'>
+                        <h1 style='margin:0 0 10px 0;font-size:17px;font-weight:700;color:#0f172a;line-height:1.35;'>{$heading}</h1>
+                        <p style='margin:0 0 18px 0;font-size:14px;line-height:1.6;color:#475569;text-align:left;'>{$intro}</p>
+
+                        <table role='presentation' width='100%' cellspacing='0' cellpadding='0' border='0' style='margin:0 0 18px 0;'>
+                            <tr>
+                                <td align='center' style='background-color:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:18px 14px;'>
+                                    <div style='font-size:11px;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;color:#64748b;margin-bottom:8px;'>Kode OTP Anda</div>
+                                    <div style='font-family:Consolas,"Courier New",Courier,monospace;font-size:32px;font-weight:700;letter-spacing:8px;padding-left:8px;color:#1d4ed8;line-height:1.3;'>{$otp}</div>
+                                    <div style='font-size:12px;color:#64748b;margin-top:8px;'>Berlaku <strong style='color:#0f172a;'>{$validMinutes} menit</strong> hingga <strong style='color:#0f172a;'>{$berlakuWib}</strong></div>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <table role='presentation' width='100%' cellspacing='0' cellpadding='0' border='0' style='margin:0 0 16px 0;font-size:12.5px;color:#475569;'>
+                            <tr>
+                                <td style='padding:6px 0;color:#64748b;' width='34%'>Keperluan</td>
+                                <td style='padding:6px 0;font-weight:600;color:#0f172a;text-align:right;'>{$keperluan}</td>
+                            </tr>
+                            <tr>
+                                <td style='padding:6px 0;color:#64748b;border-top:1px solid #f1f5f9;'>Waktu</td>
+                                <td style='padding:6px 0;font-weight:600;color:#0f172a;text-align:right;border-top:1px solid #f1f5f9;'>{$waktuWib}</td>
+                            </tr>
+                        </table>
+
+                        <p style='margin:0;font-size:12px;line-height:1.6;color:#64748b;text-align:left;'>
+                            Jangan bagikan kode ini kepada siapa pun. Abaikan email ini jika Anda tidak merasa melakukan permintaan.
                         </p>
-
-                        <table role='presentation' width='100%' cellspacing='0' cellpadding='0' border='0' style='margin:0 0 16px 0;'>
-                            <tr>
-                                <td align='center' style='background-color:#f8fafc;border:1px solid #dbeafe;border-radius:14px;padding:18px 14px;'>
-                                    <div style='font-size:10.5px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;color:#64748b;margin-bottom:10px;'>
-                                        Kode OTP
-                                    </div>
-                                    <div style='display:inline-block;background-color:#ffffff;border:1px solid #bfdbfe;border-radius:10px;padding:11px 18px;'>
-                                        <span style='font-family:Consolas,"Courier New",Courier,monospace;font-size:30px;font-weight:800;letter-spacing:8px;padding-left:8px;color:#1d4ed8;line-height:1.35;display:inline-block;user-select:all;-webkit-user-select:all;'>{$otp}</span>
-                                    </div>
-                                    <div style='font-size:12px;color:#64748b;margin-top:10px;line-height:1.5;'>
-                                        Berlaku <strong style='color:#0f172a;'>{$validMinutes} menit</strong> hingga <strong style='color:#0f172a;'>{$berlakuWib}</strong>
-                                    </div>
-                                </td>
-                            </tr>
-                        </table>
-
-                        <table role='presentation' width='100%' cellspacing='0' cellpadding='0' border='0' style='margin:0 0 16px 0;background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;'>
-                            <tr>
-                                <td style='padding:10px 14px;font-size:12px;color:#64748b;border-bottom:1px solid #e2e8f0;white-space:nowrap;' width='32%'>Keperluan</td>
-                                <td style='padding:10px 14px;font-size:12px;font-weight:600;color:#0f172a;text-align:right;border-bottom:1px solid #e2e8f0;white-space:nowrap;'>{$keperluan}</td>
-                            </tr>
-                            <tr>
-                                <td style='padding:10px 14px;font-size:12px;color:#64748b;white-space:nowrap;'>Waktu</td>
-                                <td style='padding:10px 14px;font-size:12px;font-weight:600;color:#0f172a;text-align:right;white-space:nowrap;'>{$waktuWib}</td>
-                            </tr>
-                        </table>
-
-                        <table role='presentation' width='100%' cellspacing='0' cellpadding='0' border='0' style='background-color:#fffbeb;border:1px solid #fde68a;border-left:4px solid #f59e0b;border-radius:8px;'>
-                            <tr>
-                                <td style='padding:12px 14px;font-size:12px;line-height:1.6;color:#92400e;text-align:left;'>
-                                    <strong style='color:#78350f;'>Jangan bagikan kode ini kepada siapa pun.</strong> Abaikan email ini jika Anda tidak merasa melakukan permintaan.
-                                </td>
-                            </tr>
-                        </table>
                     </td>
                 </tr>
                 <tr>
-                    <td style='background-color:#f8fafc;border-top:1px solid #e2e8f0;padding:14px 20px;text-align:center;font-size:11px;color:#94a3b8;line-height:1.6;'>
-                        Email otomatis dari <strong style='color:#64748b;'>SIMONTU UNSADA</strong> (mohon tidak dibalas).<br>
-                        &copy; {$tahun} Universitas Darma Persada
+                    <td style='padding:14px 24px;background-color:#f8fafc;border-top:1px solid #f1f5f9;border-radius:0 0 12px 12px;font-size:11px;color:#94a3b8;text-align:center;'>
+                        Email otomatis SIMONTU UNSADA &bull; &copy; {$tahun} Universitas Darma Persada
                     </td>
                 </tr>
             </table>
@@ -606,7 +531,10 @@ class AuthController extends Controller
 </html>
 HTML;
 
+        Mail::mailer('smtp')->send([], [], function ($message) use ($email, $nama, $subject, $html, $plainText) {
+            $fromAddress = (string) config('mail.from.address', 'yudhasandy128@gmail.com');
             $message->to($email, $nama)
+                    ->replyTo($fromAddress, 'SIMONTU UNSADA')
                     ->subject($subject)
                     ->html($html)
                     ->text($plainText);
