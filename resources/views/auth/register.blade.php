@@ -141,10 +141,15 @@
 
                 <div>
                     <label for="regTipe" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Role Akun</label>
-                    <select id="regTipe" name="tipe_akun" onchange="toggleRegFields()" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-medium text-slate-800 bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
-                        <option value="Pelapor" @selected(old('tipe_akun', 'Pelapor') === 'Pelapor')>Pelapor</option>
-                        <option value="Staff" @selected(old('tipe_akun') === 'Staff')>Staf Internal</option>
-                    </select>
+                    <div class="relative">
+                        <select id="regTipe" name="tipe_akun" onchange="toggleRegFields()" class="w-full appearance-none px-4 pr-10 py-3 rounded-xl border border-slate-200 text-sm font-medium text-slate-800 bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition cursor-pointer">
+                            <option value="Pelapor" @selected(old('tipe_akun', 'Pelapor') === 'Pelapor')>Pelapor</option>
+                            <option value="Staff" @selected(old('tipe_akun') === 'Staff')>Staf Internal</option>
+                        </select>
+                        <span class="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-slate-400">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </span>
+                    </div>
                 </div>
 
                 <div>
@@ -175,11 +180,16 @@
                     </div>
                     <div>
                         <label for="regSatker" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Unit Kerja</label>
-                        <select id="regSatker" name="satker_id" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-medium text-slate-800 bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
-                            @foreach($satkers as $s)
-                                <option value="{{ $s->id }}" @selected(old('satker_id') == $s->id)>{{ $s->kode_satker === $s->nama_satker ? $s->nama_satker : $s->kode_satker . ' — ' . $s->nama_satker }}</option>
-                            @endforeach
-                        </select>
+                        <div class="relative">
+                            <select id="regSatker" name="satker_id" class="w-full appearance-none px-4 pr-10 py-3 rounded-xl border border-slate-200 text-sm font-medium text-slate-800 bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition cursor-pointer">
+                                @foreach($satkers as $s)
+                                    <option value="{{ $s->id }}" @selected(old('satker_id') == $s->id)>{{ $s->kode_satker === $s->nama_satker ? $s->nama_satker : $s->kode_satker . ' — ' . $s->nama_satker }}</option>
+                                @endforeach
+                            </select>
+                            <span class="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-slate-400">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                            </span>
+                        </div>
                     </div>
                 </div>
 
