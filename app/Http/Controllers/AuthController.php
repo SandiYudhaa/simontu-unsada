@@ -8,26 +8,37 @@ use Illuminate\Support\Facades\{Auth, DB, Hash, Log, Mail, RateLimiter};
 
 class AuthController extends Controller
 {
-    private const OTP_EXPIRES_MINUTES       = 5;
-    private const OTP_RESEND_SECONDS        = 180;
+    private const OTP_EXPIRES_MINUTES       = 10;
+    private const OTP_RESEND_SECONDS        = 60;
     private const OTP_MAX_ATTEMPTS          = 5;
 
     private const LOGIN_MAX_ATTEMPTS        = 3;
     private const LOGIN_LOCKOUT_SECONDS     = 60;
+    private const IP_MAX_ATTEMPTS           = 30;
 
     private const FORGOT_MAX_ATTEMPTS       = 3;
     private const FORGOT_LOCKOUT_SECONDS    = 60;
-    private const FORGOT_OTP_EXPIRES_MIN    = 5;
+    private const FORGOT_OTP_EXPIRES_MIN    = 10;
     private const FORGOT_OTP_RESEND_SECONDS = 60;
 
-    private function loginThrottleKey(Request $request): string
+    private function loginThrottleKey(Request $request, string $uname): string
     {
-        return 'simontu-login:' . sha1((string) $request->ip());
+        return 'simontu-login:' . sha1(mb_strtolower(trim($uname)) . '|' . (string) $request->ip());
     }
 
-    private function forgotThrottleKey(Request $request): string
+    private function loginIpThrottleKey(Request $request): string
     {
-        return 'simontu-forgot:' . sha1((string) $request->ip());
+        return 'simontu-login-ip:' . sha1((string) $request->ip());
+    }
+
+    private function forgotThrottleKey(Request $request, string $identifier): string
+    {
+        return 'simontu-forgot:' . sha1(mb_strtolower(trim($identifier)) . '|' . (string) $request->ip());
+    }
+
+    private function forgotIpThrottleKey(Request $request): string
+    {
+        return 'simontu-forgot-ip:' . sha1((string) $request->ip());
     }
 
     private function maskEmail(string $email): string
@@ -60,36 +71,43 @@ class AuthController extends Controller
 
     public function showLogin(Request $request)
     {
-        $key = $this->loginThrottleKey($request);
-        $lockoutSeconds = RateLimiter::tooManyAttempts($key, self::LOGIN_MAX_ATTEMPTS)
-            ? max(0, (int) RateLimiter::availableIn($key))
-            : 0;
-
         return view('auth.login', [
-            'lockoutSeconds' => $lockoutSeconds,
+            'lockoutSeconds' => (int) $request->session()->get('lockout_seconds', 0),
         ]);
     }
 
     public function login(Request $request)
     {
-        $key = $this->loginThrottleKey($request);
-
-        if (RateLimiter::tooManyAttempts($key, self::LOGIN_MAX_ATTEMPTS)) {
-            $seconds = max(1, (int) RateLimiter::availableIn($key));
-
-            return back()
-                ->with('lockout_seconds', $seconds)
-                ->withErrors(['uname' => 'Terlalu banyak percobaan masuk gagal. Silakan tunggu hingga timer selesai.'])
-                ->onlyInput('uname');
-        }
-
         $credentials = $request->validate([
             'uname'    => 'required|string',
             'password' => 'required|string',
         ]);
 
         $uname = trim($credentials['uname']);
-        $user  = User::where('uname', $uname)->first();
+        $key   = $this->loginThrottleKey($request, $uname);
+        $ipKey = $this->loginIpThrottleKey($request);
+
+        if (RateLimiter::tooManyAttempts($key, self::LOGIN_MAX_ATTEMPTS)) {
+            $seconds = max(1, (int) RateLimiter::availableIn($key));
+
+            return back()
+                ->with('lockout_seconds', $seconds)
+                ->with('lockout_uname', $uname)
+                ->withErrors(['uname' => 'Terlalu banyak percobaan masuk gagal untuk akun ini. Silakan tunggu 1 menit.'])
+                ->onlyInput('uname');
+        }
+
+        if (RateLimiter::tooManyAttempts($ipKey, self::IP_MAX_ATTEMPTS)) {
+            $seconds = max(1, (int) RateLimiter::availableIn($ipKey));
+
+            return back()
+                ->with('lockout_seconds', $seconds)
+                ->with('lockout_uname', $uname)
+                ->withErrors(['uname' => 'Terlalu banyak permintaan masuk dari jaringan ini. Silakan tunggu 1 menit.'])
+                ->onlyInput('uname');
+        }
+
+        $user = User::where('uname', $uname)->first();
 
         if ($user && $user->status !== 'Aktif' && Hash::check($credentials['password'], $user->password)) {
             return back()
@@ -99,6 +117,7 @@ class AuthController extends Controller
 
         if (Auth::attempt(['uname' => $uname, 'password' => $credentials['password'], 'status' => 'Aktif'])) {
             RateLimiter::clear($key);
+            RateLimiter::clear($ipKey);
             $request->session()->regenerate();
             $request->session()->forget(['active_role_user_id', 'role_selected']);
 
@@ -106,12 +125,14 @@ class AuthController extends Controller
         }
 
         RateLimiter::hit($key, self::LOGIN_LOCKOUT_SECONDS);
+        RateLimiter::hit($ipKey, self::LOGIN_LOCKOUT_SECONDS);
 
         if (RateLimiter::tooManyAttempts($key, self::LOGIN_MAX_ATTEMPTS)) {
             $seconds = max(1, (int) RateLimiter::availableIn($key));
 
             return back()
                 ->with('lockout_seconds', $seconds)
+                ->with('lockout_uname', $uname)
                 ->withErrors(['uname' => 'Percobaan masuk gagal 3 kali. Silakan tunggu 1 menit untuk mencoba lagi.'])
                 ->onlyInput('uname');
         }
@@ -312,20 +333,30 @@ class AuthController extends Controller
                 ->withErrors(['email' => 'Sesi pendaftaran telah berakhir.']);
         }
 
-        if (now()->timestamp > $pending['expires_at']) {
-            return back()->withErrors(['otp' => 'Kode OTP sudah kedaluwarsa.']);
+        $now = now()->timestamp;
+
+        if (empty($pending['otp_hash']) || ($pending['attempts'] ?? 0) >= self::OTP_MAX_ATTEMPTS) {
+            return back()->withErrors(['otp' => 'Kode OTP sebelumnya tidak berlaku. Silakan klik Kirim Ulang Kode OTP setelah jeda 1 menit.']);
         }
 
-        if (($pending['attempts'] ?? 0) >= self::OTP_MAX_ATTEMPTS) {
-            $request->session()->forget('pending_registration');
-            return redirect()->route('register')
-                ->withErrors(['email' => 'Batas percobaan OTP tercapai. Silakan daftar ulang.']);
+        if ($now > $pending['expires_at']) {
+            return back()->withErrors(['otp' => 'Kode OTP sudah kedaluwarsa. Silakan kirim ulang kode OTP baru.']);
         }
 
         if (!Hash::check($request->input('otp'), $pending['otp_hash'])) {
             $pending['attempts'] = ($pending['attempts'] ?? 0) + 1;
-            $request->session()->put('pending_registration', $pending);
             $sisa = self::OTP_MAX_ATTEMPTS - $pending['attempts'];
+
+            if ($sisa <= 0) {
+                $pending['otp_hash']   = null;
+                $pending['expires_at'] = $now;
+                $pending['resend_at']  = max((int) ($pending['resend_at'] ?? 0), $now + self::OTP_RESEND_SECONDS);
+                $request->session()->put('pending_registration', $pending);
+
+                return back()->withErrors(['otp' => 'Batas percobaan OTP tercapai. Silakan minta kode OTP baru dalam 1 menit.']);
+            }
+
+            $request->session()->put('pending_registration', $pending);
 
             return back()->withErrors(['otp' => "Kode OTP tidak sesuai. Sisa percobaan: {$sisa}."]);
         }
@@ -402,7 +433,7 @@ class AuthController extends Controller
 
         $now = now()->timestamp;
         if ($now < $pending['resend_at']) {
-            $sisa  = $pending['resend_at'] - $now;
+            $sisa  = max(1, (int) ($pending['resend_at'] - $now));
             $menit = intdiv($sisa, 60);
             $detik = $sisa % 60;
             $label = $menit > 0 ? "{$menit} menit {$detik} detik" : "{$detik} detik";
@@ -577,7 +608,7 @@ class AuthController extends Controller
 HTML;
 
         Mail::mailer('smtp')->send([], [], function ($message) use ($email, $nama, $subject, $html, $plainText) {
-            $fromAddress = (string) config('mail.from.address', 'yudhasandy128@gmail.com');
+            $fromAddress = (string) config('mail.from.address', 'simontu@unsada.ac.id');
             $message->to($email, $nama)
                     ->replyTo($fromAddress, 'SIMONTU UNSADA')
                     ->subject($subject)
@@ -603,18 +634,13 @@ HTML;
 
     public function showForgot(Request $request)
     {
-        $key = $this->forgotThrottleKey($request);
-        $lockoutSeconds = RateLimiter::tooManyAttempts($key, self::FORGOT_MAX_ATTEMPTS)
-            ? max(0, (int) RateLimiter::availableIn($key))
-            : 0;
-
         $pending     = $request->session()->get('pending_password_reset');
         $now         = now()->timestamp;
         $resendWait  = $pending ? max(0, (int) ($pending['resend_at'] - $now)) : 0;
         $expiresWait = $pending ? max(0, (int) ($pending['expires_at'] - $now)) : 0;
 
         return view('auth.forgot', [
-            'lockoutSeconds' => $lockoutSeconds,
+            'lockoutSeconds' => (int) $request->session()->get('lockout_seconds', 0),
             'hasOtpSession'  => (bool) $pending,
             'maskedEmail'    => $pending ? $this->maskEmail($pending['email']) : null,
             'pendingUname'   => $pending['uname'] ?? null,
@@ -625,34 +651,50 @@ HTML;
 
     public function sendForgotOtp(Request $request)
     {
-        $key = $this->forgotThrottleKey($request);
+        $data = $request->validate([
+            'uname' => 'required|string',
+            'email' => 'required|email',
+        ]);
+
+        $uname = trim($data['uname']);
+        $email = trim($data['email']);
+        $key   = $this->forgotThrottleKey($request, $uname . '|' . $email);
+        $ipKey = $this->forgotIpThrottleKey($request);
 
         if (RateLimiter::tooManyAttempts($key, self::FORGOT_MAX_ATTEMPTS)) {
             $seconds = max(1, (int) RateLimiter::availableIn($key));
 
             return back()
                 ->with('lockout_seconds', $seconds)
-                ->withErrors(['uname' => 'Terlalu banyak percobaan gagal. Silakan tunggu hingga timer selesai.'])
+                ->with('lockout_uname', $uname)
+                ->withErrors(['uname' => 'Terlalu banyak percobaan gagal. Silakan tunggu 1 menit.'])
                 ->onlyInput('uname', 'email');
         }
 
-        $data = $request->validate([
-            'uname' => 'required|string',
-            'email' => 'required|email',
-        ]);
+        if (RateLimiter::tooManyAttempts($ipKey, self::IP_MAX_ATTEMPTS)) {
+            $seconds = max(1, (int) RateLimiter::availableIn($ipKey));
 
-        $user = User::where('uname', trim($data['uname']))
-            ->where('email', trim($data['email']))
+            return back()
+                ->with('lockout_seconds', $seconds)
+                ->with('lockout_uname', $uname)
+                ->withErrors(['uname' => 'Terlalu banyak permintaan dari jaringan ini. Silakan tunggu 1 menit.'])
+                ->onlyInput('uname', 'email');
+        }
+
+        $user = User::where('uname', $uname)
+            ->where('email', $email)
             ->first();
 
         if (!$user) {
             RateLimiter::hit($key, self::FORGOT_LOCKOUT_SECONDS);
+            RateLimiter::hit($ipKey, self::FORGOT_LOCKOUT_SECONDS);
 
             if (RateLimiter::tooManyAttempts($key, self::FORGOT_MAX_ATTEMPTS)) {
                 $seconds = max(1, (int) RateLimiter::availableIn($key));
 
                 return back()
                     ->with('lockout_seconds', $seconds)
+                    ->with('lockout_uname', $uname)
                     ->withErrors(['uname' => 'Verifikasi akun gagal 3 kali. Silakan tunggu 1 menit untuk mencoba lagi.'])
                     ->onlyInput('uname', 'email');
             }
@@ -660,7 +702,7 @@ HTML;
             $remaining = max(1, RateLimiter::remaining($key, self::FORGOT_MAX_ATTEMPTS));
 
             return back()
-                ->withErrors(['uname' => "Username dan email tidak sesuai. Sisa percobaan: {$remaining}"])
+                ->withErrors(['uname' => "Username dan email tidak sesuai. Sisa percobaan: {$remaining}."])
                 ->onlyInput('uname', 'email');
         }
 
@@ -680,6 +722,7 @@ HTML;
         }
 
         RateLimiter::clear($key);
+        RateLimiter::clear($ipKey);
         $now = now()->timestamp;
 
         $request->session()->put('pending_password_reset', [
@@ -729,6 +772,9 @@ HTML;
         $pending['resend_at']  = $now + self::FORGOT_OTP_RESEND_SECONDS;
         $request->session()->put('pending_password_reset', $pending);
 
+        $key = $this->forgotThrottleKey($request, 'reset:' . $pending['uname']);
+        RateLimiter::clear($key);
+
         return redirect()->route('password.request')
             ->with('success', 'Kode OTP baru telah dikirim ke ' . $this->maskEmail($pending['email']) . '.');
     }
@@ -742,20 +788,20 @@ HTML;
 
     public function resetPassword(Request $request)
     {
-        $key = $this->forgotThrottleKey($request);
+        $pending = $request->session()->get('pending_password_reset');
+        if (!$pending) {
+            return redirect()->route('password.request')
+                ->withErrors(['uname' => 'Sesi OTP telah berakhir. Silakan kirim ulang kode OTP.']);
+        }
+
+        $key = $this->forgotThrottleKey($request, 'reset:' . $pending['uname']);
 
         if (RateLimiter::tooManyAttempts($key, self::FORGOT_MAX_ATTEMPTS)) {
             $seconds = max(1, (int) RateLimiter::availableIn($key));
 
             return back()
                 ->with('lockout_seconds', $seconds)
-                ->withErrors(['otp' => 'Terlalu banyak percobaan gagal. Silakan tunggu hingga timer selesai.']);
-        }
-
-        $pending = $request->session()->get('pending_password_reset');
-        if (!$pending) {
-            return redirect()->route('password.request')
-                ->withErrors(['uname' => 'Sesi OTP telah berakhir. Silakan kirim ulang kode OTP.']);
+                ->withErrors(['otp' => 'Terlalu banyak percobaan gagal. Silakan tunggu 1 menit.']);
         }
 
         $data = $request->validate([
@@ -767,7 +813,7 @@ HTML;
         ]);
 
         if (now()->timestamp > $pending['expires_at']) {
-            return back()->withErrors(['otp' => 'Kode OTP sudah kedaluwarsa. Silakan kirim ulang kode OTP.']);
+            return back()->withErrors(['otp' => 'Kode OTP sudah kedaluwarsa. Silakan kirim ulang kode OTP baru.']);
         }
 
         if (!Hash::check($data['otp'], $pending['otp_hash'])) {
@@ -778,7 +824,7 @@ HTML;
 
                 return back()
                     ->with('lockout_seconds', $seconds)
-                    ->withErrors(['otp' => 'Kode OTP salah 3 kali. Silakan tunggu 1 menit untuk mencoba lagi.']);
+                    ->withErrors(['otp' => 'Kode OTP salah 3 kali. Silakan tunggu 1 menit untuk mencoba lagi atau kirim ulang OTP baru.']);
             }
 
             $remaining = max(1, RateLimiter::remaining($key, self::FORGOT_MAX_ATTEMPTS));

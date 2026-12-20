@@ -101,7 +101,7 @@
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         </div>
                         <div>
-                            <div class="font-semibold text-[14.5px] text-white leading-snug">Berlaku 5 Menit</div>
+                            <div class="font-semibold text-[14.5px] text-white leading-snug">Berlaku 10 Menit</div>
                             <div class="text-xs text-slate-200/90 mt-1 leading-relaxed">Periksa kotak masuk atau folder Spam jika email belum terlihat</div>
                         </div>
                     </div>
@@ -157,9 +157,10 @@
                 @csrf
                 <div>
                     <div class="flex items-center justify-between mb-2">
-                        <label for="otpInput" class="block text-[13px] font-semibold text-slate-700">Kode OTP</label>
-                        <span id="expiryBadge" class="text-[11px] font-semibold text-slate-500 tabular-nums">
-                            Berlaku: <span id="expiryTimerText">05:00</span>
+                        <label for="otpInput" class="block text-[13px] font-semibold text-slate-700">Kode OTP (6 Angka)</label>
+                        <span id="expiryBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200/80 text-[11px] font-bold text-blue-700 tabular-nums">
+                            <span>Berlaku</span>
+                            <span id="expiryTimerText" class="font-mono">10:00</span>
                         </span>
                     </div>
                     <input
@@ -177,19 +178,20 @@
                     >
                 </div>
 
-                <button id="btnVerifyOtp" type="submit" class="w-full py-3.5 rounded-xl btn-primary-grad text-white font-semibold text-sm shadow-lg shadow-blue-600/20">
-                    Verifikasi
+                <button id="btnVerifyOtp" type="submit" class="w-full py-3.5 rounded-xl btn-primary-grad text-white font-semibold text-sm shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    <span id="btnVerifyLabel">Verifikasi Kode OTP</span>
                 </button>
             </form>
 
-            <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 space-y-3">
+            <div class="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-4 space-y-3">
                 <div class="flex items-center justify-between gap-2 text-xs">
                     <div class="flex items-center gap-2 text-slate-600 font-medium">
                         <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         <span id="resendStatusText">Jeda kirim ulang</span>
                     </div>
-                    <span id="resendCountdownBadge" class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-700 font-bold text-xs tabular-nums">
-                        03:00
+                    <span id="resendCountdownBadge" class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-700 font-mono font-bold text-xs tabular-nums">
+                        01:00
                     </span>
                 </div>
 
@@ -199,18 +201,25 @@
                         id="btnResendOtp"
                         type="submit"
                         disabled
-                        class="w-full py-2.5 px-4 rounded-xl border text-xs font-semibold transition
+                        class="w-full py-2.5 px-4 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition
                                border-slate-200 bg-white text-slate-400 cursor-not-allowed
-                               enabled:border-blue-600 enabled:bg-blue-50 enabled:text-blue-700 enabled:hover:bg-blue-100 enabled:cursor-pointer"
+                               enabled:border-slate-900 enabled:bg-slate-900 enabled:text-white enabled:hover:bg-blue-700 enabled:hover:border-blue-700 enabled:shadow-sm enabled:cursor-pointer"
                     >
-                        Kirim Ulang OTP
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        <span id="btnResendLabel">Kirim Ulang Kode OTP</span>
                     </button>
                 </form>
             </div>
 
-            <div class="text-center pt-1">
-                <a href="{{ route('register') }}" class="text-xs text-slate-500 hover:text-slate-700 font-medium hover:underline">
-                    Kembali ke halaman Daftar
+            <div class="pt-1 space-y-3">
+                <div class="relative flex items-center">
+                    <div class="flex-grow border-t border-slate-200"></div>
+                    <span class="shrink-0 mx-3 text-xs font-medium text-slate-400">Perlu mengubah data pendaftaran?</span>
+                    <div class="flex-grow border-t border-slate-200"></div>
+                </div>
+                <a href="{{ route('register') }}" class="w-full py-3 px-4 rounded-xl border border-slate-200/90 bg-slate-50/80 hover:bg-blue-50/70 hover:border-blue-300 text-slate-700 hover:text-blue-700 font-semibold text-sm flex items-center justify-center gap-2 transition shadow-sm">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                    <span>Kembali ke Halaman Daftar</span>
                 </a>
             </div>
         </div>
@@ -223,6 +232,7 @@
         const otpInput = document.getElementById('otpInput');
         const otpForm = document.getElementById('otpForm');
         const btnVerify = document.getElementById('btnVerifyOtp');
+        const btnVerifyLabel = document.getElementById('btnVerifyLabel');
 
         if (otpInput) {
             otpInput.addEventListener('input', () => {
@@ -233,7 +243,7 @@
         if (otpForm && btnVerify) {
             otpForm.addEventListener('submit', () => {
                 btnVerify.disabled = true;
-                btnVerify.textContent = 'Memverifikasi...';
+                if (btnVerifyLabel) btnVerifyLabel.textContent = 'Memverifikasi...';
             });
         }
 
@@ -256,13 +266,15 @@
                 setTimeout(tickExpiryTimer, 1000);
             } else {
                 expiryTimerText.textContent = 'Kedaluwarsa';
-                expiryBadge?.classList.remove('text-slate-500');
-                expiryBadge?.classList.add('text-rose-600');
+                if (expiryBadge) {
+                    expiryBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-[11px] font-bold text-rose-600';
+                }
             }
         }
         tickExpiryTimer();
 
         const btnResend = document.getElementById('btnResendOtp');
+        const btnResendLabel = document.getElementById('btnResendLabel');
         const resendBadge = document.getElementById('resendCountdownBadge');
         const resendStatusText = document.getElementById('resendStatusText');
         const resendOtpForm = document.getElementById('resendOtpForm');
@@ -273,15 +285,15 @@
             if (waitSeconds > 0) {
                 const formatted = formatMMSS(waitSeconds);
                 btnResend.disabled = true;
-                btnResend.textContent = `Tunggu ${formatted}`;
+                if (btnResendLabel) btnResendLabel.textContent = `Kirim Ulang dalam ${formatted}`;
                 resendBadge.textContent = formatted;
-                resendBadge.className = 'px-2.5 py-1 rounded-lg bg-blue-100 text-blue-700 font-bold text-xs tabular-nums';
+                resendBadge.className = 'px-2.5 py-1 rounded-lg bg-blue-100 text-blue-700 font-mono font-bold text-xs tabular-nums';
                 resendStatusText.textContent = 'Jeda kirim ulang';
                 waitSeconds--;
                 setTimeout(tickResendTimer, 1000);
             } else {
                 btnResend.disabled = false;
-                btnResend.textContent = 'Kirim Ulang OTP';
+                if (btnResendLabel) btnResendLabel.textContent = 'Kirim Ulang Kode OTP';
                 resendBadge.textContent = 'Siap';
                 resendBadge.className = 'px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 font-bold text-xs';
                 resendStatusText.textContent = 'Kirim ulang tersedia';
@@ -292,7 +304,7 @@
         if (resendOtpForm && btnResend) {
             resendOtpForm.addEventListener('submit', () => {
                 btnResend.disabled = true;
-                btnResend.textContent = 'Mengirim...';
+                if (btnResendLabel) btnResendLabel.textContent = 'Mengirim Kode OTP...';
             });
         }
 

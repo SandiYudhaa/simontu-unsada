@@ -84,7 +84,7 @@
                         </div>
                         <div>
                             <div class="font-semibold text-[14.5px] text-white leading-snug">Verifikasi Kode OTP</div>
-                            <div class="text-xs text-slate-200/90 mt-1 leading-relaxed">Kode verifikasi 6 digit dikirim ke email aktif dan berlaku 5 menit</div>
+                            <div class="text-xs text-slate-200/90 mt-1 leading-relaxed">Kode verifikasi 6 digit dikirim ke email aktif dan berlaku 10 menit</div>
                         </div>
                     </div>
 
@@ -108,6 +108,7 @@
         <div class="w-full max-w-[450px] bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 md:rounded-none md:shadow-none md:border-0 md:p-2 lg:rounded-3xl lg:shadow-xl lg:shadow-slate-200/70 lg:border lg:border-slate-100 lg:p-9 p-5 sm:p-8 space-y-5">
             @php
                 $lockoutRemaining = max((int) ($lockoutSeconds ?? 0), (int) session('lockout_seconds', 0));
+                $lockedUname      = (string) session('lockout_uname', old('uname', ''));
                 $isStepTwo        = !empty($hasOtpSession);
                 $resendSec        = (int) ($resendWait ?? 0);
                 $expiresSec       = (int) ($expiresWait ?? 0);
@@ -151,12 +152,12 @@
                     @csrf
                     <div>
                         <label for="forgotUname" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Username</label>
-                        <input id="forgotUname" type="text" name="uname" value="{{ old('uname') }}" required autofocus autocomplete="username" placeholder="Masukkan username" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+                        <input id="forgotUname" type="text" name="uname" value="{{ old('uname') }}" required autofocus autocomplete="username" placeholder="Masukkan Username (Tanpa Spasi)" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
                     </div>
 
                     <div>
                         <label for="forgotEmail" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Email Terdaftar</label>
-                        <input id="forgotEmail" type="email" name="email" value="{{ old('email') }}" required autocomplete="email" placeholder="nama@email.com" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+                        <input id="forgotEmail" type="email" name="email" value="{{ old('email') }}" required autocomplete="email" placeholder="Masukkan Email Anda" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
                     </div>
 
                     <button id="btnForgotRequest" type="submit" class="w-full py-3.5 rounded-xl btn-primary-grad text-white font-semibold text-sm shadow-lg shadow-blue-600/20">
@@ -164,29 +165,42 @@
                     </button>
                 </form>
             @else
-                <div class="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-4 space-y-3 text-xs">
+                <div class="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-4 space-y-3.5 text-xs">
                     <div class="flex items-center justify-between gap-3">
                         <div class="min-w-0">
-                            <div class="text-[11px] text-slate-500">Kode OTP dikirim ke</div>
-                            <div class="font-bold text-slate-800 truncate mt-0.5">{{ $maskedEmail }}</div>
+                            <div class="text-[11px] font-medium text-slate-500">Kode OTP dikirim ke</div>
+                            <div class="font-bold text-slate-800 truncate mt-0.5 text-[13px]">{{ $maskedEmail }}</div>
                         </div>
                         <form action="{{ route('password.otp.cancel') }}" method="POST" class="shrink-0">
                             @csrf
-                            <button type="submit" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-200 text-[11px] font-semibold text-blue-600 transition">Ganti Akun</button>
-                        </form>
-                    </div>
-                    <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-200/80">
-                        <div class="flex items-center gap-1.5 text-slate-500">
-                            <span>Berlaku</span>
-                            <strong id="forgotOtpExpiresTimer" class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-mono text-[11.5px] font-bold tabular-nums">--:--</strong>
-                        </div>
-                        <form id="forgotResendForm" action="{{ route('password.otp.resend') }}" method="POST" class="inline">
-                            @csrf
-                            <button id="btnForgotResend" type="submit" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-200 text-[11px] font-semibold text-blue-600 disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:hover:bg-slate-100 disabled:cursor-not-allowed transition">
-                                Kirim Ulang OTP
+                            <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-xs font-semibold text-slate-700 hover:text-blue-700 shadow-sm transition">
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                <span>Ganti Akun</span>
                             </button>
                         </form>
                     </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-200/80">
+                        <div class="flex items-center gap-1.5 text-slate-600 font-medium">
+                            <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span>Masa berlaku OTP</span>
+                        </div>
+                        <strong id="forgotOtpExpiresTimer" class="px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200/80 text-blue-700 font-mono text-xs font-bold tabular-nums">10:00</strong>
+                    </div>
+
+                    <form id="forgotResendForm" action="{{ route('password.otp.resend') }}" method="POST" class="pt-0.5">
+                        @csrf
+                        <button
+                            id="btnForgotResend"
+                            type="submit"
+                            class="w-full py-2.5 px-4 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition
+                                   border-slate-200 bg-white text-slate-400 cursor-not-allowed
+                                   enabled:border-slate-900 enabled:bg-slate-900 enabled:text-white enabled:hover:bg-blue-700 enabled:hover:border-blue-700 enabled:shadow-sm enabled:cursor-pointer"
+                        >
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                            <span id="forgotResendLabel">Kirim Ulang Kode OTP</span>
+                        </button>
+                    </form>
                 </div>
 
                 <form id="forgotResetForm" action="{{ route('password.reset.post') }}" method="POST" class="space-y-4">
@@ -211,7 +225,7 @@
                     <div>
                         <label for="forgotPassword" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Kata Sandi Baru</label>
                         <div class="relative">
-                            <input id="forgotPassword" type="password" name="password" required minlength="6" autocomplete="new-password" placeholder="Min. 6 karakter" class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+                            <input id="forgotPassword" type="password" name="password" required minlength="6" autocomplete="new-password" placeholder="Minimal 6 Karakter" class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
                             <button type="button" onclick="togglePassword('forgotPassword')" class="absolute inset-y-0 right-3.5 flex items-center text-slate-400 hover:text-slate-600 transition" aria-label="Tampilkan kata sandi baru">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                             </button>
@@ -221,7 +235,7 @@
                     <div>
                         <label for="forgotPasswordConfirm" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Konfirmasi Kata Sandi Baru</label>
                         <div class="relative">
-                            <input id="forgotPasswordConfirm" type="password" name="password_confirmation" required minlength="6" autocomplete="new-password" placeholder="Ulangi kata sandi baru" class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+                            <input id="forgotPasswordConfirm" type="password" name="password_confirmation" required minlength="6" autocomplete="new-password" placeholder="Mengulangi Kata Sandi Anda" class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
                             <button type="button" onclick="togglePassword('forgotPasswordConfirm')" class="absolute inset-y-0 right-3.5 flex items-center text-slate-400 hover:text-slate-600 transition" aria-label="Tampilkan konfirmasi sandi">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                             </button>
@@ -229,14 +243,23 @@
                     </div>
                     <p id="forgotMismatchMsg" class="hidden text-xs font-semibold text-rose-600">Konfirmasi kata sandi belum sesuai.</p>
 
-                    <button id="btnForgotSubmit" type="submit" class="w-full py-3.5 rounded-xl btn-primary-grad text-white font-semibold text-sm shadow-lg shadow-blue-600/20">
-                        Simpan Kata Sandi
+                    <button id="btnForgotSubmit" type="submit" class="w-full py-3.5 rounded-xl btn-primary-grad text-white font-semibold text-sm shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                        <span>Simpan Kata Sandi Baru</span>
                     </button>
                 </form>
             @endif
 
-            <div class="text-center text-[13px] text-slate-500 pt-1">
-                Kembali ke <a href="{{ route('login') }}" class="font-semibold text-blue-600 hover:underline">Halaman Masuk</a>
+            <div class="pt-1 space-y-3">
+                <div class="relative flex items-center">
+                    <div class="flex-grow border-t border-slate-200"></div>
+                    <span class="shrink-0 mx-3 text-xs font-medium text-slate-400">Sudah ingat kata sandi?</span>
+                    <div class="flex-grow border-t border-slate-200"></div>
+                </div>
+                <a href="{{ route('login') }}" class="w-full py-3 px-4 rounded-xl border border-slate-200/90 bg-slate-50/80 hover:bg-blue-50/70 hover:border-blue-300 text-slate-700 hover:text-blue-700 font-semibold text-sm flex items-center justify-center gap-2 transition shadow-sm">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                    <span>Masuk ke Halaman Akun</span>
+                </a>
             </div>
         </div>
 
@@ -259,19 +282,30 @@
         }
 
         let forgotLockoutSec = {{ $lockoutRemaining }};
+        const lockedForgotUname = @json($lockedUname).trim().toLowerCase();
+        const forgotUnameInput = document.getElementById('forgotUname');
         const reqForm   = document.getElementById('forgotRequestForm');
         const reqBtn    = document.getElementById('btnForgotRequest');
         const resetForm = document.getElementById('forgotResetForm');
         const resetBtn  = document.getElementById('btnForgotSubmit');
 
+        function isForgotLockedNow() {
+            if (forgotLockoutSec <= 0) return false;
+            if (forgotUnameInput && lockedForgotUname) {
+                return forgotUnameInput.value.trim().toLowerCase() === lockedForgotUname;
+            }
+            return true;
+        }
+
         function applyForgotLockoutState() {
             const box = document.getElementById('forgotLockoutBox');
             const timerEl = document.getElementById('forgotLockoutTimer');
             const activeBtn = reqBtn || resetBtn;
-            const defaultLabel = reqBtn ? 'Kirim Kode OTP' : 'Simpan Kata Sandi';
+            const defaultLabel = reqBtn ? 'Kirim Kode OTP' : 'Simpan Kata Sandi Baru';
 
-            if (forgotLockoutSec > 0) {
+            if (isForgotLockedNow()) {
                 const formatted = formatCountdown(forgotLockoutSec);
+                if (box) box.classList.remove('hidden');
                 if (timerEl) timerEl.textContent = formatted;
                 if (activeBtn) {
                     activeBtn.disabled = true;
@@ -299,9 +333,17 @@
             }, 1000);
         }
 
+        if (forgotUnameInput) {
+            forgotUnameInput.addEventListener('input', () => {
+                if (forgotLockoutSec > 0) {
+                    applyForgotLockoutState();
+                }
+            });
+        }
+
         if (reqForm && reqBtn) {
             reqForm.addEventListener('submit', (e) => {
-                if (forgotLockoutSec > 0) {
+                if (isForgotLockedNow()) {
                     e.preventDefault();
                     return;
                 }
@@ -319,14 +361,17 @@
 
         let resendSec = {{ $resendSec }};
         const resendBtn = document.getElementById('btnForgotResend');
+        const resendLabel = document.getElementById('forgotResendLabel');
+        const resendForm = document.getElementById('forgotResendForm');
+
         function applyResendState() {
             if (!resendBtn) return;
             if (resendSec > 0) {
                 resendBtn.disabled = true;
-                resendBtn.textContent = `Kirim ulang (${formatCountdown(resendSec)})`;
+                if (resendLabel) resendLabel.textContent = `Kirim Ulang dalam ${formatCountdown(resendSec)}`;
             } else {
                 resendBtn.disabled = false;
-                resendBtn.textContent = 'Kirim Ulang OTP';
+                if (resendLabel) resendLabel.textContent = 'Kirim Ulang Kode OTP';
             }
         }
         if (resendBtn) {
@@ -339,6 +384,12 @@
                 }, 1000);
             }
         }
+        if (resendForm && resendBtn) {
+            resendForm.addEventListener('submit', () => {
+                resendBtn.disabled = true;
+                if (resendLabel) resendLabel.textContent = 'Mengirim Kode OTP...';
+            });
+        }
 
         let expiresSec = {{ $expiresSec }};
         const expiresEl = document.getElementById('forgotOtpExpiresTimer');
@@ -346,10 +397,10 @@
             if (!expiresEl) return;
             if (expiresSec > 0) {
                 expiresEl.textContent = formatCountdown(expiresSec);
-                expiresEl.classList.remove('text-rose-600');
+                expiresEl.className = 'px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200/80 text-blue-700 font-mono text-xs font-bold tabular-nums';
             } else {
                 expiresEl.textContent = 'Kedaluwarsa';
-                expiresEl.classList.add('text-rose-600');
+                expiresEl.className = 'px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 font-mono text-xs font-bold';
             }
         }
         if (expiresEl) {
@@ -381,7 +432,7 @@
 
         if (resetForm && resetBtn) {
             resetForm.addEventListener('submit', (e) => {
-                if (forgotLockoutSec > 0) {
+                if (isForgotLockedNow()) {
                     e.preventDefault();
                     return;
                 }

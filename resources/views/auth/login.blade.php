@@ -131,6 +131,7 @@
             @endif
             @php
                 $lockoutRemaining = max((int) ($lockoutSeconds ?? 0), (int) session('lockout_seconds', 0));
+                $lockedUname = (string) session('lockout_uname', old('uname', ''));
             @endphp
             @if($lockoutRemaining > 0)
                 <div id="loginLockoutBox" class="bg-amber-50 border border-amber-200 text-amber-900 text-xs px-4 py-3.5 rounded-xl flex items-center justify-between gap-3">
@@ -159,7 +160,7 @@
                         required
                         autofocus
                         autocomplete="username"
-                        placeholder="Masukkan username"
+                        placeholder="Masukkan Username (Tanpa Spasi)"
                         class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition"
                     >
                 </div>
@@ -167,7 +168,7 @@
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label for="loginPassword" class="block text-[13px] font-semibold text-slate-700">Kata Sandi</label>
-                        <a href="{{ route('password.request') }}" class="text-xs font-semibold text-blue-600 hover:underline">Lupa Kata Sandi?</a>
+                        <a href="{{ route('password.request') }}" class="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline">Lupa Kata Sandi?</a>
                     </div>
                     <div class="relative">
                         <input
@@ -176,7 +177,7 @@
                             name="password"
                             required
                             autocomplete="current-password"
-                            placeholder="Masukkan kata sandi"
+                            placeholder="Masukkan Kata Sandi Anda"
                             class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition"
                         >
                         <button
@@ -195,8 +196,16 @@
                 </button>
             </form>
 
-            <div class="text-center text-[13px] text-slate-500 pt-1">
-                Belum memiliki akun? <a href="{{ route('register') }}" class="font-semibold text-blue-600 hover:underline">Daftar Akun</a>
+            <div class="pt-1 space-y-3">
+                <div class="relative flex items-center">
+                    <div class="flex-grow border-t border-slate-200"></div>
+                    <span class="shrink-0 mx-3 text-xs font-medium text-slate-400">Belum memiliki akun?</span>
+                    <div class="flex-grow border-t border-slate-200"></div>
+                </div>
+                <a href="{{ route('register') }}" class="w-full py-3 px-4 rounded-xl border border-slate-200/90 bg-slate-50/80 hover:bg-blue-50/70 hover:border-blue-300 text-slate-700 hover:text-blue-700 font-semibold text-sm flex items-center justify-center gap-2 transition shadow-sm">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+                    <span>Daftar Akun Baru</span>
+                </a>
             </div>
         </div>
 
@@ -215,8 +224,9 @@
         const loginForm = document.getElementById('loginForm');
         const loginBtn = document.getElementById('btnLoginSubmit');
         const loginUname = document.getElementById('loginUname');
-        const loginPassword = document.getElementById('loginPassword');
+        const lockedUname = @json($lockedUname).trim().toLowerCase();
         let loginLockoutSec = {{ $lockoutRemaining }};
+        let loginTimerInterval = null;
 
         function formatCountdown(sec) {
             const m = String(Math.floor(sec / 60)).padStart(2, '0');
@@ -224,14 +234,20 @@
             return `${m}:${s}`;
         }
 
+        function isCurrentUnameLocked() {
+            if (loginLockoutSec <= 0) return false;
+            if (!lockedUname || !loginUname) return true;
+            return loginUname.value.trim().toLowerCase() === lockedUname;
+        }
+
         function applyLoginLockoutState() {
             const box = document.getElementById('loginLockoutBox');
             const timerEl = document.getElementById('loginLockoutTimer');
-            if (loginLockoutSec > 0) {
+            const lockedNow = isCurrentUnameLocked();
+            if (lockedNow) {
                 const formatted = formatCountdown(loginLockoutSec);
+                if (box) box.classList.remove('hidden');
                 if (timerEl) timerEl.textContent = formatted;
-                if (loginUname) loginUname.disabled = true;
-                if (loginPassword) loginPassword.disabled = true;
                 if (loginBtn) {
                     loginBtn.disabled = true;
                     loginBtn.classList.add('opacity-60', 'cursor-not-allowed');
@@ -239,8 +255,6 @@
                 }
             } else {
                 if (box) box.classList.add('hidden');
-                if (loginUname) loginUname.disabled = false;
-                if (loginPassword) loginPassword.disabled = false;
                 if (loginBtn) {
                     loginBtn.disabled = false;
                     loginBtn.classList.remove('opacity-60', 'cursor-not-allowed');
@@ -251,7 +265,7 @@
 
         if (loginLockoutSec > 0) {
             applyLoginLockoutState();
-            const loginTimerInterval = setInterval(() => {
+            loginTimerInterval = setInterval(() => {
                 loginLockoutSec -= 1;
                 applyLoginLockoutState();
                 if (loginLockoutSec <= 0) {
@@ -260,9 +274,17 @@
             }, 1000);
         }
 
+        if (loginUname) {
+            loginUname.addEventListener('input', () => {
+                if (loginLockoutSec > 0) {
+                    applyLoginLockoutState();
+                }
+            });
+        }
+
         if (loginForm && loginBtn) {
             loginForm.addEventListener('submit', (e) => {
-                if (loginLockoutSec > 0) {
+                if (isCurrentUnameLocked()) {
                     e.preventDefault();
                     return;
                 }
