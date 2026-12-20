@@ -112,19 +112,18 @@
                     </div>
                 @endif
 
-                <div class="flex items-start justify-between gap-3">
-                    <div class="min-w-0">
+                <div class="space-y-1">
+                    <div class="flex items-center justify-between gap-3">
                         <h1 class="font-display text-base sm:text-[18px] font-bold text-slate-900 leading-tight tracking-tight">
                             Daftar Role
                         </h1>
-                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                            Pilih role untuk masuk sebagai <span class="font-semibold text-slate-800">{{ $user->nama }}</span>
-                        </p>
+                        <span class="shrink-0 inline-flex items-center px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-[11px] font-semibold text-indigo-700">
+                            {{ count($roleOptions) }} Akses
+                        </span>
                     </div>
-                    <span class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-[11px] font-semibold text-indigo-700 mt-0.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
-                        <span>{{ count($roleOptions) }} Akses</span>
-                    </span>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        Pilih role untuk masuk sebagai <span class="font-semibold text-slate-800">{{ $user->nama }}</span>
+                    </p>
                 </div>
 
                 <div class="role-list-scroll space-y-2.5 max-h-[340px] sm:max-h-[380px] overflow-y-auto">
@@ -134,24 +133,17 @@
                             <input type="hidden" name="role_user_id" value="{{ $opt['role_user_id'] }}">
                             <button
                                 type="submit"
-                                class="role-card group w-full text-left bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:px-4 sm:py-4 flex items-center justify-between gap-3 cursor-pointer shadow-sm shadow-slate-900/[0.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+                                class="role-card group w-full text-left bg-white rounded-2xl border border-slate-200/90 px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3 cursor-pointer shadow-sm shadow-slate-900/[0.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
                             >
-                                <div class="flex items-center gap-3 sm:gap-3.5 min-w-0">
-                                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-indigo-50 border border-indigo-100/90 text-indigo-600 flex items-center justify-center shrink-0 group-hover:bg-indigo-600 group-hover:text-white group-hover:border-indigo-600 transition">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
-                                        </svg>
+                                <div class="min-w-0">
+                                    <div class="font-display font-bold text-[14px] sm:text-[15px] text-slate-900 leading-snug truncate group-hover:text-indigo-700 transition">
+                                        {{ $opt['label'] }}
                                     </div>
-                                    <div class="min-w-0">
-                                        <div class="font-display font-bold text-[14px] sm:text-[15px] text-slate-900 leading-snug truncate group-hover:text-indigo-700 transition">
-                                            {{ $opt['label'] }}
-                                        </div>
-                                        <div class="mt-1 inline-flex items-center gap-1.5 max-w-full text-[11.5px] sm:text-xs font-medium text-slate-500 leading-none">
-                                            <svg class="w-3.5 h-3.5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"/>
-                                            </svg>
-                                            <span class="truncate">{{ $opt['unit'] }}</span>
-                                        </div>
+                                    <div class="mt-1 inline-flex items-center gap-1.5 max-w-full text-[11.5px] sm:text-xs font-medium text-slate-500 leading-none">
+                                        <svg class="w-3.5 h-3.5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"/>
+                                        </svg>
+                                        <span class="truncate">{{ $opt['unit'] }}</span>
                                     </div>
                                 </div>
 
