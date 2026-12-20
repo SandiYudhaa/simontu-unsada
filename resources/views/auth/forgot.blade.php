@@ -152,12 +152,12 @@
                     @csrf
                     <div>
                         <label for="forgotUname" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Username</label>
-                        <input id="forgotUname" type="text" name="uname" value="{{ old('uname') }}" required autofocus autocomplete="username" placeholder="Masukkan Username Anda" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+                        <input id="forgotUname" type="text" name="uname" value="{{ old('uname') }}" required autofocus autocomplete="username" placeholder="Masukkan Username" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
                     </div>
 
                     <div>
                         <label for="forgotEmail" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Email Terdaftar</label>
-                        <input id="forgotEmail" type="email" name="email" value="{{ old('email') }}" required autocomplete="email" placeholder="Masukkan Email Anda" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+                        <input id="forgotEmail" type="email" name="email" value="{{ old('email') }}" required autocomplete="email" placeholder="Masukkan Email" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
                     </div>
 
                     <button id="btnForgotRequest" type="submit" class="w-full py-3.5 rounded-xl btn-primary-grad text-white font-semibold text-sm shadow-lg shadow-blue-600/20">
@@ -235,7 +235,7 @@
                     <div>
                         <label for="forgotPasswordConfirm" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Konfirmasi Kata Sandi Baru</label>
                         <div class="relative">
-                            <input id="forgotPasswordConfirm" type="password" name="password_confirmation" required minlength="6" autocomplete="new-password" placeholder="Mengulangi Kata Sandi Anda" class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+                            <input id="forgotPasswordConfirm" type="password" name="password_confirmation" required minlength="6" autocomplete="new-password" placeholder="Mengulangi Kata Sandi" class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
                             <button type="button" onclick="togglePassword('forgotPasswordConfirm')" class="absolute inset-y-0 right-3.5 flex items-center text-slate-400 hover:text-slate-600 transition" aria-label="Tampilkan konfirmasi sandi">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                             </button>

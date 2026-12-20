@@ -149,17 +149,17 @@
 
                 <div>
                     <label for="regNama" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Nama Lengkap</label>
-                    <input id="regNama" type="text" name="nama" value="{{ old('nama') }}" required autocomplete="name" placeholder="Nama Lengkap Anda" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+                    <input id="regNama" type="text" name="nama" value="{{ old('nama') }}" required autocomplete="name" placeholder="Masukkan Nama Lengkap" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label for="regUname" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Username</label>
-                        <input id="regUname" type="text" name="uname" value="{{ old('uname') }}" required autocomplete="off" pattern="[A-Za-z0-9_-]+" title="Huruf, angka, garis bawah, atau tanda hubung tanpa spasi" placeholder="Masukkan Username (Tanpa_Spasi)" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+                        <input id="regUname" type="text" name="uname" value="{{ old('uname') }}" required autocomplete="off" pattern="[A-Za-z0-9_-]+" title="Huruf, angka, garis bawah, atau tanda hubung tanpa spasi" placeholder="Masukkan Username" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
                     </div>
                     <div>
                         <label for="regEmail" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Email Aktif</label>
-                        <input id="regEmail" type="email" name="email" value="{{ old('email') }}" required autocomplete="email" placeholder="Masukkan Email Anda" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+                        <input id="regEmail" type="email" name="email" value="{{ old('email') }}" required autocomplete="email" placeholder="Masukkan Email" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
                     </div>
                 </div>
 
@@ -196,7 +196,7 @@
                     <div>
                         <label for="regPasswordConfirm" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Konfirmasi Sandi</label>
                         <div class="relative">
-                            <input id="regPasswordConfirm" type="password" name="password_confirmation" required minlength="6" autocomplete="new-password" placeholder="Mengulangi Kata Sandi Anda" class="w-full px-4 py-3 pr-10 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+                            <input id="regPasswordConfirm" type="password" name="password_confirmation" required minlength="6" autocomplete="new-password" placeholder="Mengulangi Kata Sandi" class="w-full px-4 py-3 pr-10 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
                             <button type="button" onclick="togglePassword('regPasswordConfirm')" class="absolute inset-y-0 right-3 flex items-center text-slate-400 hover:text-slate-600 transition" aria-label="Tampilkan konfirmasi sandi">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                             </button>
