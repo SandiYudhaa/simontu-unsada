@@ -15,6 +15,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
     <style>
+        /* Tipografi dan tampilan dasar */
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
             background: #f4f6fb;
@@ -27,6 +28,7 @@
             letter-spacing: -0.015em;
         }
         .tabular-nums { font-variant-numeric: tabular-nums; }
+        /* Penyesuaian ikon dropdown dan input tanggal */
         select {
             appearance: none;
             -webkit-appearance: none;
@@ -66,6 +68,7 @@
         .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
         .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
 
+        /* Gaya menu navigasi sidebar */
         .sidebar-dark {
             background: linear-gradient(180deg, #090f1e 0%, #0f172a 55%, #111c33 100%);
             border-right: 1px solid rgba(148, 163, 184, 0.12);
@@ -93,6 +96,7 @@
             color: #60a5fa;
         }
 
+        /* Mode sidebar ringkas pada layar desktop */
         #appSidebar.is-collapsed { width: 5.25rem; }
         #appSidebar.is-collapsed .side-text { display: none; }
         #appSidebar.is-collapsed .side-heading { text-align: center; padding-left: 0; padding-right: 0; font-size: 9px; }
@@ -108,6 +112,7 @@
         .btn-primary-grad:hover { opacity: 0.94; }
         .btn-primary-grad:active { transform: scale(0.99); }
 
+        /* Animasi notifikasi dan indikator ketik */
         @keyframes bellRing {
             0%, 82%, 100% { transform: rotate(0deg); }
             85% { transform: rotate(12deg); }
@@ -138,6 +143,7 @@
     @stack('styles')
 </head>
 <body class="min-h-screen flex bg-[#f4f6fb] text-slate-800 overflow-x-hidden">
+    {{-- Inisialisasi data pengguna aktif dan notifikasi --}}
     @php
         $authUser = Auth::user()->loadMissing('roleUser.role', 'roleUser.satker');
         $roleSelected = (bool) session('role_selected');
@@ -185,6 +191,7 @@
 
     <div id="mobileOverlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-40 hidden lg:hidden"></div>
 
+    {{-- Sidebar navigasi utama --}}
     <aside id="appSidebar" class="fixed lg:sticky lg:top-0 inset-y-0 left-0 z-50 h-[100dvh] max-h-[100dvh] lg:h-screen w-[272px] lg:w-64 sidebar-dark text-white flex flex-col justify-between shrink-0 overflow-hidden select-none transform -translate-x-full lg:translate-x-0 transition-all duration-200">
         <div class="flex-1 flex flex-col min-h-0">
             <div class="h-[64px] lg:h-[68px] px-4 flex items-center justify-between border-b border-slate-800/80 gap-2 shrink-0">
@@ -294,16 +301,15 @@
     </aside>
 
     <div class="flex-1 flex flex-col min-w-0 min-h-screen">
-        <header class="h-[64px] lg:h-[68px] bg-white/95 backdrop-blur border-b border-slate-200/80 px-3.5 sm:px-5 lg:px-7 flex flex-nowrap items-center justify-between gap-2.5 sticky top-0 z-30">
-            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                <button type="button" onclick="toggleSidebar()" class="lg:hidden w-10 h-10 rounded-xl bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-300/90 text-slate-700 shadow-sm flex items-center justify-center transition shrink-0" aria-label="Buka menu">
+        {{-- Header halaman dan bilah kontrol --}}
+        <header class="relative h-[64px] lg:h-[68px] bg-white/95 backdrop-blur border-b border-slate-200/80 px-3.5 sm:px-5 lg:px-7 flex flex-nowrap items-center justify-between gap-2.5 sticky top-0 z-30">
+            <div class="flex items-center shrink-0 lg:hidden">
+                <button type="button" onclick="toggleSidebar()" class="w-10 h-10 rounded-xl bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-300/90 text-slate-700 shadow-sm flex items-center justify-center transition shrink-0" aria-label="Buka menu">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
-                <div class="min-w-0">
-                    <h1 class="text-base sm:text-[17px] font-bold text-slate-900 leading-tight truncate">@yield('page_title', 'Dashboard')</h1>
-                    <p class="hidden sm:block text-[11.5px] text-slate-400 truncate mt-0.5">Universitas Darma Persada</p>
-                </div>
             </div>
+
+            <h1 class="pointer-events-none absolute left-1/2 -translate-x-1/2 max-w-[calc(100%-210px)] text-center text-[15px] sm:static sm:translate-x-0 sm:max-w-none sm:flex-1 sm:px-3 sm:text-[17px] font-bold text-slate-900 leading-tight truncate">@yield('page_title', 'Dashboard')</h1>
 
             <div class="flex items-center gap-2 shrink-0">
                 <div class="hidden md:flex h-10 items-center gap-2 px-3 rounded-xl bg-white border border-slate-300/80 shadow-sm">
@@ -318,6 +324,7 @@
                     </div>
                 </div>
 
+                {{-- Pengaturan skala tampilan dan mode layar penuh --}}
                 <div class="hidden sm:flex h-10 items-center gap-0.5 px-1 rounded-xl bg-white border border-slate-300/80 shadow-sm">
                     <div id="displayMenuWrapper" class="relative">
                         <button
@@ -361,7 +368,8 @@
                 </div>
 
                 @if($roleSelected && ($authUser->isAdmin() || $authUser->isKepala()))
-                    <div id="notifDropdownWrapper" class="relative">
+                    {{-- Dropdown notifikasi --}}
+                <div id="notifDropdownWrapper" class="relative">
                         <button
                             id="notifBellBtn"
                             type="button"
@@ -510,6 +518,7 @@
                         </div>
                 @endif
 
+                {{-- Menu profil pengguna --}}
                 <div id="profileMenuWrapper" class="relative">
                     <button
                         type="button"
@@ -580,6 +589,7 @@
             </div>
         </header>
 
+        {{-- Konten utama dan pesan status --}}
         <main class="flex-1 px-3.5 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-24 max-w-[1380px] w-full mx-auto space-y-5 sm:space-y-6 text-[13.5px] leading-relaxed">
             @if(session('error'))
                 <div class="flash-alert bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl font-medium text-xs flex items-center justify-between gap-3 shadow-sm">
@@ -622,6 +632,7 @@
         </main>
     </div>
 
+    {{-- Modal konfirmasi keluar --}}
     <div id="logoutModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-[2px]">
         <div class="bg-white rounded-2xl shadow-2xl border border-slate-200/90 w-full max-w-sm overflow-hidden">
             <div class="p-5">
@@ -649,6 +660,7 @@
         </div>
     </div>
 
+    {{-- Widget asisten percakapan --}}
     <div id="aiWidgetWrapper" class="fixed bottom-4 right-3.5 sm:right-5 z-50 flex flex-col items-end">
         <div id="aiChatPanel" class="hidden fixed inset-x-3 bottom-3 sm:static sm:inset-auto sm:mb-3 sm:w-[392px] h-[76dvh] max-h-[580px] sm:h-[540px] sm:max-h-[calc(100vh-110px)] bg-white rounded-3xl shadow-2xl border border-slate-200/90 overflow-hidden flex flex-col">
             <div class="hero-banner-grad px-4 py-3.5 text-white flex items-center justify-between gap-2.5 shrink-0">
@@ -704,6 +716,7 @@
     <script>
         let currentNotifFilter = 'all';
 
+        // Pengelolaan menu dropdown pada header
         function closeAllHeaderMenus(exceptId = null) {
             ['notifDropdownPanel', 'displayMenuPanel', 'profileMenuPanel'].forEach((id) => {
                 if (id !== exceptId) {
@@ -736,6 +749,7 @@
             document.getElementById('profileChevron')?.classList.toggle('rotate-180', !isHidden);
         }
 
+        // Kontrol modal keluar dan penutupan pesan flash
         function openLogoutModal() {
             toggleSidebar(false);
             const modal = document.getElementById('logoutModal');
@@ -756,6 +770,7 @@
             setTimeout(() => el.remove(), 350);
         }
 
+        // Pengaturan skala tampilan dan mode layar penuh
         function setDisplayScale(scale) {
             const val = ['90', '100', '110'].includes(String(scale)) ? String(scale) : '100';
             document.documentElement.style.fontSize = val + '%';
@@ -792,6 +807,7 @@
             }
         }
 
+        // Filter, penghitungan, dan sinkronisasi status baca notifikasi
         function refreshNotifCounters() {
             const items = Array.from(document.querySelectorAll('#notifListBody .notif-item'));
             const total = items.length;
@@ -943,6 +959,7 @@
             }
         }
 
+        // Kontrol sidebar responsif dan pembaruan jam WIB
         function toggleSidebar(forceOpen = null) {
             const sidebar = document.getElementById('appSidebar');
             const overlay = document.getElementById('mobileOverlay');
@@ -991,6 +1008,7 @@
             });
         }
 
+        // Pembersihan latar putih pada logo instansi
         function makeLogoOuterTransparent(img) {
             if (!img || img.dataset.bgCleaned === '1' || !img.naturalWidth) return;
             try {
@@ -1054,6 +1072,7 @@
         let aiConversationHistory = [];
         const initialAiSuggestions = @json($initialAiSuggestions);
 
+        // Utilitas tampilan dan interaksi widget asisten percakapan
         function escapeAiHtml(text) {
             return String(text)
                 .replace(/&/g, '&amp;')
