@@ -116,31 +116,35 @@
                     $secAlert = session('security_alert');
                 @endphp
                 <div class="bg-rose-50/95 border border-rose-200/90 text-rose-950 rounded-2xl p-3.5 sm:p-4 shadow-sm shadow-rose-950/[0.03]">
-                    <div class="flex items-start gap-3">
-                        <div class="w-9 h-9 rounded-xl bg-rose-100 border border-rose-200/80 text-rose-600 flex items-center justify-center shrink-0">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-7 h-7 rounded-lg bg-rose-100 border border-rose-200/80 text-rose-600 flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.008v.008H12v-.008zM10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
                             </svg>
                         </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="text-[13px] font-bold text-rose-900 leading-snug">
-                                {{ $secAlert['title'] ?? 'Sesi Berakhir Otomatis' }}
-                            </div>
-                            <p class="text-[12px] text-rose-800/90 leading-relaxed mt-1">
-                                {{ $secAlert['message'] ?? 'Akun ini baru saja masuk dari perangkat atau browser lain. Jika ini bukan Anda, segera masuk kembali dan ganti kata sandi.' }}
-                            </p>
-                            @if(!empty($secAlert['time']) || !empty($secAlert['ip']))
-                                <div class="mt-2.5 pt-2 border-t border-rose-200/75 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-rose-700">
-                                    @if(!empty($secAlert['time']))
-                                        <span>Waktu: {{ $secAlert['time'] }}</span>
-                                    @endif
-                                    @if(!empty($secAlert['ip']))
-                                        <span>IP: {{ $secAlert['ip'] }}</span>
-                                    @endif
+                        <div class="text-[13px] font-bold text-rose-900 leading-snug">
+                            {{ $secAlert['title'] ?? 'Sesi Berakhir Otomatis' }}
+                        </div>
+                    </div>
+                    <p class="text-[12px] text-rose-800/90 leading-relaxed text-justify mt-2">
+                        {{ $secAlert['message'] ?? 'Akun ini baru saja masuk dari perangkat atau browser lain. Jika ini bukan Anda, segera masuk kembali dan ganti kata sandi.' }}
+                    </p>
+                    @if(!empty($secAlert['time']) || !empty($secAlert['ip']))
+                        <div class="mt-2.5 pt-2.5 border-t border-rose-200/75 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px] leading-snug">
+                            @if(!empty($secAlert['time']))
+                                <div class="text-rose-700/85">
+                                    <span class="font-medium">Waktu:</span>
+                                    <span class="font-semibold text-rose-900 tabular-nums">{{ $secAlert['time'] }}</span>
+                                </div>
+                            @endif
+                            @if(!empty($secAlert['ip']))
+                                <div class="text-rose-700/85">
+                                    <span class="font-medium">IP:</span>
+                                    <span class="font-semibold text-rose-900 tabular-nums">{{ $secAlert['ip'] }}</span>
                                 </div>
                             @endif
                         </div>
-                    </div>
+                    @endif
                 </div>
             @endif
             @if(session('success'))
