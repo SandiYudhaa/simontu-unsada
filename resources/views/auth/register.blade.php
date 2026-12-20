@@ -155,7 +155,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label for="regUname" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Username</label>
-                        <input id="regUname" type="text" name="uname" value="{{ old('uname') }}" required autocomplete="off" pattern="[A-Za-z0-9_-]+" title="Huruf, angka, garis bawah, atau tanda hubung tanpa spasi" placeholder="Masukkan Username (Tanpa Spasi)" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+                        <input id="regUname" type="text" name="uname" value="{{ old('uname') }}" required autocomplete="off" pattern="[A-Za-z0-9_-]+" title="Huruf, angka, garis bawah, atau tanda hubung tanpa spasi" placeholder="Masukkan Username (Tanpa_Spasi)" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
                     </div>
                     <div>
                         <label for="regEmail" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Email Aktif</label>
@@ -206,7 +206,7 @@
                 <p id="passwordMismatchMsg" class="hidden text-xs font-semibold text-rose-600">Konfirmasi kata sandi belum sesuai.</p>
 
                 <button id="btnRegisterSubmit" type="submit" class="w-full py-3.5 rounded-xl btn-primary-grad text-white font-semibold text-sm shadow-lg shadow-blue-600/20">
-                    Kirim OTP &amp; Daftar
+                    Daftar Akun
                 </button>
             </form>
 
