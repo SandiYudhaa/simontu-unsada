@@ -30,13 +30,13 @@
             </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
             <button
                 type="button"
                 onclick="openAddUserModal()"
-                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl btn-primary-grad text-white text-xs font-semibold shadow-sm hover:shadow-md transition active:scale-[0.98]"
+                class="h-10 inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 rounded-xl btn-primary-grad text-white text-xs font-semibold shadow-sm hover:shadow-md transition active:scale-[0.98]"
             >
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/>
                 </svg>
                 <span>Tambah Pengguna</span>
@@ -44,9 +44,9 @@
 
             <a
                 href="{{ route('mgmt.roles') }}"
-                class="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition active:scale-[0.98]"
+                class="group h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition active:scale-[0.98]"
             >
-                <svg class="w-3.5 h-3.5 text-slate-500 group-hover:text-blue-600 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <svg class="w-3.5 h-3.5 shrink-0 text-slate-500 group-hover:text-blue-600 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                 </svg>
                 <span>Role</span>
@@ -54,9 +54,9 @@
 
             <a
                 href="{{ route('mgmt.satker') }}"
-                class="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition active:scale-[0.98]"
+                class="group h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition active:scale-[0.98]"
             >
-                <svg class="w-3.5 h-3.5 text-slate-500 group-hover:text-blue-600 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <svg class="w-3.5 h-3.5 shrink-0 text-slate-500 group-hover:text-blue-600 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/>
                 </svg>
                 <span>Unit Kerja</span>
@@ -64,12 +64,12 @@
 
             <a
                 href="{{ route('tasks.index') }}"
-                class="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 hover:border-blue-600 text-xs font-semibold transition active:scale-[0.98]"
+                class="group h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 hover:border-blue-600 text-xs font-semibold transition active:scale-[0.98]"
             >
-                <span>Task Manager</span>
-                <svg class="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2M9 5h6"/>
                 </svg>
+                <span>Task Manager</span>
             </a>
         </div>
     </div>

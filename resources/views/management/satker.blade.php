@@ -36,44 +36,47 @@
             </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5">
+            <div class="grid grid-cols-3 sm:flex items-center gap-2">
+                <div class="px-3 py-2 rounded-xl bg-blue-50 border border-blue-100 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600">Total</span>
+                    <span class="text-sm sm:text-base font-extrabold text-blue-700 tabular-nums leading-none">{{ $totalUnit }}</span>
+                </div>
 
-            <div class="px-3.5 py-2 rounded-xl bg-blue-50 border border-blue-100 flex items-center gap-2.5">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600">Total Unit</span>
-                <span class="text-base font-extrabold text-blue-700 tabular-nums leading-none">{{ $totalUnit }}</span>
+                <div class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-100 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Internal</span>
+                    <span class="text-sm sm:text-base font-extrabold text-emerald-700 tabular-nums leading-none">{{ $totalInternal }}</span>
+                </div>
+
+                <div class="px-3 py-2 rounded-xl bg-amber-50 border border-amber-100 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-amber-600">Eksternal</span>
+                    <span class="text-sm sm:text-base font-extrabold text-amber-700 tabular-nums leading-none">{{ $totalEksternal }}</span>
+                </div>
             </div>
 
-            <div class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center gap-2.5">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Internal</span>
-                <span class="text-base font-extrabold text-emerald-700 tabular-nums leading-none">{{ $totalInternal }}</span>
+            <div class="grid grid-cols-2 sm:flex items-center gap-2">
+                <a
+                    href="{{ route('mgmt.users') }}"
+                    class="group h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition active:scale-[0.98]"
+                >
+                    <svg class="w-3.5 h-3.5 shrink-0 text-slate-500 group-hover:text-blue-600 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    <span>Pengguna</span>
+                </a>
+
+                <a
+                    href="{{ route('tasks.index') }}"
+                    class="group h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 hover:border-blue-600 text-xs font-semibold transition active:scale-[0.98]"
+                >
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2M9 5h6"/>
+                    </svg>
+                    <span>Task Manager</span>
+                </a>
             </div>
-
-            <div class="px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-100 flex items-center gap-2.5">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-600">Eksternal</span>
-                <span class="text-base font-extrabold text-amber-700 tabular-nums leading-none">{{ $totalEksternal }}</span>
-            </div>
-
-            <a
-                href="{{ route('mgmt.users') }}"
-                class="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition active:scale-[0.98]"
-            >
-                <svg class="w-3.5 h-3.5 text-slate-500 group-hover:text-blue-600 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                    <circle cx="9" cy="7" r="4"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
-                </svg>
-                <span>Kelola Pengguna</span>
-            </a>
-
-            <a
-                href="{{ route('tasks.index') }}"
-                class="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 hover:border-blue-600 text-xs font-semibold transition active:scale-[0.98]"
-            >
-                <span>Buka Task Manager</span>
-                <svg class="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
-                </svg>
-            </a>
         </div>
     </div>
 
