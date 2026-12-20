@@ -461,7 +461,7 @@ class AuthController extends Controller
         $waktuWib     = $nowWib->format('d') . ' ' . $bulanIndo[(int) $nowWib->month] . ' ' . $nowWib->format('Y, H:i') . ' WIB';
         $berlakuWib   = $expWib->format('H:i') . ' WIB';
         $tahun        = $nowWib->format('Y');
-        $logoUrl      = rtrim((string) config('app.url', 'https://dev.simantu.unsada.ac.id'), '/') . '/images/logo-unsada.png';
+        $logoUrl      = rtrim((string) config('app.url', 'https://dev.simantu.unsada.ac.id'), '/') . '/images/logo-unsada.png?v=2';
         $preheader    = "Kode OTP SIMONTU UNSADA Anda: {$otp} (berlaku {$validMinutes} menit hingga {$berlakuWib}).";
 
         $html = <<<HTML
@@ -486,8 +486,8 @@ class AuthController extends Controller
                     <td style='background-color:#0f172a;background-image:linear-gradient(135deg,#0f172a 0%,#1d4ed8 100%);padding:20px 22px;'>
                         <table role='presentation' width='100%' cellspacing='0' cellpadding='0' border='0'>
                             <tr>
-                                <td width='56' valign='middle' style='padding-right:14px;'>
-                                    <img src='{$logoUrl}' alt='Logo UNSADA' width='52' height='52' style='display:block;width:52px;height:52px;object-fit:contain;border:0;outline:none;text-decoration:none;'>
+                                <td width='44' valign='middle' style='padding-right:12px;'>
+                                    <img src='{$logoUrl}' alt='Logo UNSADA' width='38' height='38' style='display:block;width:38px;height:38px;object-fit:contain;border:0;outline:none;text-decoration:none;'>
                                 </td>
                                 <td valign='middle'>
                                     <div style='font-size:16px;font-weight:800;color:#ffffff;letter-spacing:-0.2px;line-height:1.25;'>
@@ -511,7 +511,7 @@ class AuthController extends Controller
                         <h1 style='margin:0 0 10px 0;font-size:18px;font-weight:700;color:#0f172a;line-height:1.35;'>
                             {$heading}
                         </h1>
-                        <p style='margin:0 0 18px 0;font-size:13.5px;line-height:1.6;color:#475569;'>
+                        <p style='margin:0 0 18px 0;font-size:13.5px;line-height:1.65;color:#475569;text-align:justify;'>
                             {$intro}
                         </p>
 
@@ -544,7 +544,7 @@ class AuthController extends Controller
 
                         <table role='presentation' width='100%' cellspacing='0' cellpadding='0' border='0' style='background-color:#fffbeb;border:1px solid #fde68a;border-left:4px solid #f59e0b;border-radius:8px;'>
                             <tr>
-                                <td style='padding:12px 14px;font-size:12px;line-height:1.55;color:#92400e;'>
+                                <td style='padding:12px 14px;font-size:12px;line-height:1.6;color:#92400e;text-align:justify;'>
                                     <strong style='color:#78350f;'>Jangan bagikan kode ini kepada siapa pun.</strong> Abaikan email ini jika Anda tidak merasa melakukan permintaan.
                                 </td>
                             </tr>
