@@ -309,7 +309,7 @@
                 </button>
             </div>
 
-            <h1 class="pointer-events-none absolute left-1/2 -translate-x-1/2 max-w-[calc(100%-210px)] text-center text-[15px] sm:static sm:translate-x-0 sm:max-w-none sm:flex-1 sm:px-3 sm:text-[17px] font-bold text-slate-900 leading-tight truncate">@yield('page_title', 'Dashboard')</h1>
+            <h1 class="flex-1 min-w-0 text-center px-2 sm:px-3 text-[15px] sm:text-[17px] font-bold text-slate-900 leading-tight truncate">@yield('page_title', 'Dashboard')</h1>
 
             <div class="flex items-center gap-2 shrink-0">
                 <div class="hidden md:flex h-10 items-center gap-2 px-3 rounded-xl bg-white border border-slate-300/80 shadow-sm">

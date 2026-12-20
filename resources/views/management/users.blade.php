@@ -30,11 +30,11 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
+        <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
             <button
                 type="button"
                 onclick="openAddUserModal()"
-                class="h-10 inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 rounded-xl btn-primary-grad text-white text-xs font-semibold shadow-sm hover:shadow-md transition active:scale-[0.98]"
+                class="col-span-3 sm:col-span-1 h-10 inline-flex items-center justify-center gap-1.5 px-4 rounded-xl btn-primary-grad text-white text-xs font-semibold shadow-sm hover:shadow-md transition active:scale-[0.98] whitespace-nowrap"
             >
                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/>
@@ -44,7 +44,7 @@
 
             <a
                 href="{{ route('mgmt.roles') }}"
-                class="group h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition active:scale-[0.98]"
+                class="group h-10 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-[11.5px] sm:text-xs font-semibold transition active:scale-[0.98] whitespace-nowrap"
             >
                 <svg class="w-3.5 h-3.5 shrink-0 text-slate-500 group-hover:text-blue-600 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
@@ -54,7 +54,7 @@
 
             <a
                 href="{{ route('mgmt.satker') }}"
-                class="group h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition active:scale-[0.98]"
+                class="group h-10 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-[11.5px] sm:text-xs font-semibold transition active:scale-[0.98] whitespace-nowrap"
             >
                 <svg class="w-3.5 h-3.5 shrink-0 text-slate-500 group-hover:text-blue-600 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/>
@@ -64,86 +64,103 @@
 
             <a
                 href="{{ route('tasks.index') }}"
-                class="group h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 hover:border-blue-600 text-xs font-semibold transition active:scale-[0.98]"
+                class="group h-10 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 hover:border-blue-600 text-[11.5px] sm:text-xs font-semibold transition active:scale-[0.98] whitespace-nowrap"
             >
                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2M9 5h6"/>
                 </svg>
-                <span>Task Manager</span>
+                <span>Tugas</span>
             </a>
         </div>
     </div>
 
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         <button
             type="button"
+            data-kpi-status=""
             onclick="setUserStatusFilter('')"
-            class="text-left bg-white rounded-2xl border border-slate-200/70 hover:border-blue-300 shadow-sm hover:shadow-md p-5 transition active:scale-[0.99]"
+            class="user-kpi-card flex flex-col justify-between text-left bg-white rounded-2xl border border-blue-300 ring-2 ring-blue-500/15 hover:border-blue-400 shadow-sm hover:shadow-md p-4 sm:p-5 transition active:scale-[0.99]"
         >
-            <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-medium text-slate-500">Total Pengguna</span>
-                <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
+            <div class="flex items-center justify-between gap-2 w-full">
+                <span class="text-xs font-semibold text-slate-600 truncate">Total Pengguna</span>
+                <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
                         <circle cx="9" cy="7" r="4"/>
                     </svg>
                 </span>
             </div>
-            <div class="text-2xl font-extrabold text-slate-800 tabular-nums mt-2">{{ $totalUsers }}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">Semua akun terdaftar</div>
+            <div class="mt-2.5">
+                <div class="text-2xl font-extrabold text-slate-800 tabular-nums leading-none">{{ $totalUsers }}</div>
+                <div class="text-[11px] text-slate-400 mt-1.5 truncate">Semua akun terdaftar</div>
+            </div>
         </button>
 
         <button
             type="button"
+            data-kpi-status="Aktif"
             onclick="setUserStatusFilter('Aktif')"
-            class="text-left bg-white rounded-2xl border border-slate-200/70 hover:border-emerald-300 shadow-sm hover:shadow-md p-5 transition active:scale-[0.99]"
+            class="user-kpi-card flex flex-col justify-between text-left bg-white rounded-2xl border border-slate-200/70 hover:border-emerald-300 shadow-sm hover:shadow-md p-4 sm:p-5 transition active:scale-[0.99]"
         >
-            <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-medium text-slate-500">Akun Aktif</span>
-                <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <div class="flex items-center justify-between gap-2 w-full">
+                <span class="text-xs font-semibold text-slate-600 truncate">Akun Aktif</span>
+                <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/>
                     </svg>
                 </span>
             </div>
-            <div class="text-2xl font-extrabold text-emerald-600 tabular-nums mt-2">{{ $aktifUsers }}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">Akun berstatus aktif</div>
+            <div class="mt-2.5">
+                <div class="text-2xl font-extrabold text-emerald-600 tabular-nums leading-none">{{ $aktifUsers }}</div>
+                <div class="text-[11px] text-slate-400 mt-1.5 truncate">Berstatus aktif</div>
+            </div>
         </button>
 
         <button
             type="button"
+            data-kpi-status="Nonaktif"
             onclick="setUserStatusFilter('Nonaktif')"
-            class="text-left bg-white rounded-2xl border border-slate-200/70 hover:border-amber-300 shadow-sm hover:shadow-md p-5 transition active:scale-[0.99]"
+            class="user-kpi-card flex flex-col justify-between text-left {{ $nonaktifUsers > 0 ? 'bg-amber-50/40 border-amber-300' : 'bg-white border-slate-200/70' }} rounded-2xl border hover:border-amber-400 shadow-sm hover:shadow-md p-4 sm:p-5 transition active:scale-[0.99]"
         >
-            <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-medium text-slate-500">Akun Nonaktif</span>
-                <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+            <div class="flex items-center justify-between gap-2 w-full">
+                <span class="text-xs font-semibold text-slate-600 truncate">Akun Nonaktif</span>
+                <span class="relative w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                    @if($nonaktifUsers > 0)
+                        <span class="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
+                        </span>
+                    @endif
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <circle cx="12" cy="12" r="9"/>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01"/>
                     </svg>
                 </span>
             </div>
-            <div class="text-2xl font-extrabold {{ $nonaktifUsers > 0 ? 'text-amber-600' : 'text-slate-400' }} tabular-nums mt-2">{{ $nonaktifUsers }}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">Menunggu aktivasi administrator</div>
+            <div class="mt-2.5">
+                <div class="text-2xl font-extrabold {{ $nonaktifUsers > 0 ? 'text-amber-600' : 'text-slate-400' }} tabular-nums leading-none">{{ $nonaktifUsers }}</div>
+                <div class="text-[11px] text-slate-400 mt-1.5 truncate">Menunggu aktivasi</div>
+            </div>
         </button>
 
         <button
             type="button"
             onclick="scrollToKaryawanSection()"
-            class="text-left bg-white rounded-2xl border border-slate-200/70 hover:border-blue-300 shadow-sm hover:shadow-md p-5 transition active:scale-[0.99]"
+            class="flex flex-col justify-between text-left bg-white rounded-2xl border border-slate-200/70 hover:border-blue-300 shadow-sm hover:shadow-md p-4 sm:p-5 transition active:scale-[0.99]"
         >
-            <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-medium text-slate-500">Data Karyawan</span>
-                <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+            <div class="flex items-center justify-between gap-2 w-full">
+                <span class="text-xs font-semibold text-slate-600 truncate">Data Karyawan</span>
+                <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <rect x="2" y="7" width="20" height="14" rx="2"/>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
                     </svg>
                 </span>
             </div>
-            <div class="text-2xl font-extrabold text-blue-600 tabular-nums mt-2">{{ $totalKaryawan }}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">Data karyawan internal</div>
+            <div class="mt-2.5">
+                <div class="text-2xl font-extrabold text-blue-600 tabular-nums leading-none">{{ $totalKaryawan }}</div>
+                <div class="text-[11px] text-slate-400 mt-1.5 truncate">Karyawan internal</div>
+            </div>
         </button>
     </div>
 
@@ -1043,6 +1060,12 @@
 
     function setUserStatusFilter(status) {
         activeUserStatusFilter = status;
+        document.querySelectorAll('.user-kpi-card').forEach((card) => {
+            const isActive = (card.dataset.kpiStatus || '') === status;
+            card.classList.toggle('ring-2', isActive);
+            card.classList.toggle('ring-blue-500/15', isActive);
+            card.classList.toggle('border-blue-300', isActive);
+        });
         document.querySelectorAll('.user-status-tab').forEach((btn) => {
             const isActive = (btn.dataset.statusFilter || '') === status;
             btn.classList.toggle('bg-blue-600', isActive);
