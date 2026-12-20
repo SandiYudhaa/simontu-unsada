@@ -21,15 +21,25 @@
             background: linear-gradient(135deg, #0b1224 0%, #111c36 55%, #1e293b 100%);
         }
         .role-card {
-            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
         }
         .role-card:hover {
             transform: translateY(-1px);
-            border-color: #94a3b8;
-            box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.16);
+            border-color: #a5b4fc;
+            box-shadow: 0 14px 28px -12px rgba(37, 99, 235, 0.22);
         }
         .role-card:active {
             transform: scale(0.99);
+        }
+        .role-list-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .role-list-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .role-list-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
         }
     </style>
 </head>
@@ -42,7 +52,7 @@
     >
     <div class="fixed inset-0 bg-slate-950/35 pointer-events-none"></div>
 
-    <div class="relative z-10 w-full max-w-[600px]">
+    <div class="relative z-10 w-full max-w-[580px]">
         <div class="rounded-3xl overflow-hidden shadow-2xl shadow-slate-950/50 border border-white/15 bg-white">
             <div class="portal-header-bg px-5 py-5 sm:px-6 sm:py-6 text-white border-b border-white/10">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -92,7 +102,7 @@
                 </div>
             </div>
 
-            <div class="p-5 sm:p-6 bg-[#f8fafc] space-y-4">
+            <div class="p-5 sm:p-6 bg-slate-50/95 space-y-4">
                 @if(session('error'))
                     <div class="bg-rose-50 border border-rose-200 text-rose-700 text-xs px-4 py-3 rounded-xl font-semibold flex items-start gap-2.5 leading-snug">
                         <svg class="w-4 h-4 shrink-0 text-rose-500 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -102,46 +112,63 @@
                     </div>
                 @endif
 
-                <div>
-                    <h1 class="font-display text-base sm:text-lg font-bold text-slate-900 leading-tight">Daftar Role</h1>
-                    <p class="text-xs text-slate-500 mt-0.5">Pilih role untuk masuk sebagai <span class="font-semibold text-slate-700">{{ $user->nama }}</span></p>
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <h1 class="font-display text-base sm:text-[18px] font-bold text-slate-900 leading-tight tracking-tight">
+                            Daftar Role
+                        </h1>
+                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                            Pilih role untuk masuk sebagai <span class="font-semibold text-slate-800">{{ $user->nama }}</span>
+                        </p>
+                    </div>
+                    <span class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-[11px] font-semibold text-indigo-700 mt-0.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                        <span>{{ count($roleOptions) }} Akses</span>
+                    </span>
                 </div>
 
-                <div class="space-y-2.5">
-                    @foreach($roleOptions as $opt)
+                <div class="role-list-scroll space-y-2.5 max-h-[340px] sm:max-h-[380px] overflow-y-auto">
+                    @forelse($roleOptions as $opt)
                         <form action="{{ route('role.enter') }}" method="POST">
                             @csrf
                             <input type="hidden" name="role_user_id" value="{{ $opt['role_user_id'] }}">
                             <button
                                 type="submit"
-                                class="role-card group w-full text-left bg-white rounded-2xl border border-slate-200/90 px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3 cursor-pointer"
+                                class="role-card group w-full text-left bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:px-4 sm:py-4 flex items-center justify-between gap-3 cursor-pointer shadow-sm shadow-slate-900/[0.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
                             >
-                                <div class="flex items-center gap-3.5 min-w-0">
-                                    <div class="hidden sm:flex w-10 h-10 rounded-xl bg-slate-100 border border-slate-200/80 text-slate-700 items-center justify-center shrink-0 group-hover:bg-slate-900 group-hover:text-white group-hover:border-slate-900 transition">
+                                <div class="flex items-center gap-3 sm:gap-3.5 min-w-0">
+                                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-indigo-50 border border-indigo-100/90 text-indigo-600 flex items-center justify-center shrink-0 group-hover:bg-indigo-600 group-hover:text-white group-hover:border-indigo-600 transition">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
                                         </svg>
                                     </div>
-                                    <div class="min-w-0 space-y-0.5">
-                                        <div class="font-display font-bold text-sm sm:text-[15px] text-slate-900 leading-snug">
+                                    <div class="min-w-0">
+                                        <div class="font-display font-bold text-[14px] sm:text-[15px] text-slate-900 leading-snug truncate group-hover:text-indigo-700 transition">
                                             {{ $opt['label'] }}
                                         </div>
-                                        <div class="text-xs text-slate-500 leading-snug">
-                                            {{ $opt['unit'] }}
+                                        <div class="mt-1 inline-flex items-center gap-1.5 max-w-full text-[11.5px] sm:text-xs font-medium text-slate-500 leading-none">
+                                            <svg class="w-3.5 h-3.5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"/>
+                                            </svg>
+                                            <span class="truncate">{{ $opt['unit'] }}</span>
                                         </div>
                                     </div>
                                 </div>
 
-                                <span class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200/90 text-xs font-semibold shrink-0 group-hover:bg-[#0f172a] group-hover:text-white group-hover:border-[#0f172a] transition">
+                                <span class="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs font-semibold shrink-0 shadow-sm shadow-indigo-500/25 group-hover:from-blue-700 group-hover:to-indigo-700 group-hover:shadow-md group-hover:shadow-indigo-500/30 transition">
                                     Masuk
                                 </span>
                             </button>
                         </form>
-                    @endforeach
+                    @empty
+                        <div class="bg-white rounded-2xl border border-dashed border-slate-300 px-4 py-6 text-center">
+                            <p class="text-xs font-semibold text-slate-700">Belum ada role aktif pada akun ini.</p>
+                            <p class="text-[11.5px] text-slate-500 mt-1">Hubungi administrator untuk menambahkan akses role.</p>
+                        </div>
+                    @endforelse
                 </div>
             </div>
         </div>
-
     </div>
 </body>
 </html>
