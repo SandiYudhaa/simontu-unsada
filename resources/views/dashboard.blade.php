@@ -368,7 +368,7 @@
         <div class="hero-banner-grad px-5 py-4 text-white flex items-center justify-between gap-3 shrink-0">
             <div class="min-w-0">
                 <div id="dtKode" class="text-[11px] font-mono text-blue-100">-</div>
-                <div class="font-display font-bold text-sm leading-tight truncate">Ringkasan Detail Penugasan &amp; Bukti Foto</div>
+                <div class="font-display font-bold text-sm leading-tight">Detail Penugasan</div>
             </div>
             <button type="button" onclick="closeTaskDetailModal()" class="p-1 rounded-lg text-white/80 hover:text-white hover:bg-white/15 text-lg leading-none px-2 transition" aria-label="Tutup">&times;</button>
         </div>
@@ -482,7 +482,10 @@
         document.getElementById('dtLokasi').textContent    = (row.dataset.unit || '-') + ' — ' + (row.dataset.lokasi || '-');
         document.getElementById('dtPelapor').textContent   = row.dataset.pelapor || '-';
         document.getElementById('dtPic').textContent       = row.dataset.pic || '-';
-        document.getElementById('dtStatus').textContent    = (row.dataset.status || '-') + ' (' + (row.dataset.progres || '0') + '%) | ' + (row.dataset.tanggal || '-') + ' s.d. ' + (row.dataset.deadline || '-');
+        const tglMulai = row.dataset.tanggal || '-';
+        const tglBatas = row.dataset.deadline || '-';
+        const jadwalTeks = (tglBatas && tglBatas !== '-') ? (tglMulai + ' s.d. ' + tglBatas) : tglMulai;
+        document.getElementById('dtStatus').textContent    = (row.dataset.status || '-') + ' (' + (row.dataset.progres || '0') + '%) • ' + jadwalTeks;
         document.getElementById('dtDeskripsi').textContent = row.dataset.deskripsi || '-';
         document.getElementById('dtCatatan').textContent   = row.dataset.catatan || '-';
 
