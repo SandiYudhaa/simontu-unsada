@@ -27,6 +27,26 @@
             letter-spacing: -0.015em;
         }
         .tabular-nums { font-variant-numeric: tabular-nums; }
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.85rem center;
+            background-size: 0.95rem 0.95rem;
+            padding-right: 2.35rem !important;
+        }
+        input[type="date"],
+        input[type="month"] {
+            padding-right: 0.9rem;
+        }
+        input[type="date"]::-webkit-calendar-picker-indicator,
+        input[type="month"]::-webkit-calendar-picker-indicator {
+            opacity: 0.65;
+            cursor: pointer;
+            margin-right: 0.15rem;
+        }
 
         .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
         .custom-scroll::-webkit-scrollbar-track { background: transparent; }
@@ -245,13 +265,10 @@
         </div>
 
         <div class="p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-slate-800/80 space-y-2 shrink-0">
-            <div class="side-text rounded-xl bg-slate-800/50 border border-slate-700/50 px-3 py-2 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 ring-4 ring-emerald-400/20 shrink-0"></span>
-                    <div class="min-w-0">
-                        <div class="text-xs font-semibold text-slate-100 truncate leading-tight">{{ $authUser->role_name }}</div>
-                        <div class="text-[10px] text-slate-400 truncate leading-tight mt-0.5">{{ $authUser->satker_kode }}</div>
-                    </div>
+            <div class="side-text rounded-xl bg-slate-800/50 border border-slate-700/50 px-3.5 py-2 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <div class="text-xs font-semibold text-slate-100 truncate leading-tight">{{ $authUser->role_name }}</div>
+                    <div class="text-[10px] text-slate-400 truncate leading-tight mt-0.5">{{ $authUser->satker_kode }}</div>
                 </div>
                 <span id="mobileClockWib" class="md:hidden text-[10.5px] font-semibold text-blue-300 tabular-nums shrink-0">--:--:-- WIB</span>
             </div>
