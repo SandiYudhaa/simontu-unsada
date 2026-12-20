@@ -183,7 +183,7 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 gap-3.5">
                     <div>
                         <label for="regPassword" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Kata Sandi</label>
                         <div class="relative">
