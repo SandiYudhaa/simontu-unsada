@@ -126,10 +126,8 @@
                                         <div class="font-display font-bold text-sm sm:text-[15px] text-slate-900 leading-snug">
                                             {{ $opt['label'] }}
                                         </div>
-                                        <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-500">
-                                            <span class="font-semibold text-slate-700">{{ $user->uname }}</span>
-                                            <span class="text-slate-300">&bull;</span>
-                                            <span>{{ $opt['unit'] }}</span>
+                                        <div class="text-xs text-slate-500 leading-snug">
+                                            {{ $opt['unit'] }}
                                         </div>
                                     </div>
                                 </div>
