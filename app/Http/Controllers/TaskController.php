@@ -2,23 +2,60 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Satker, Task, User};
+use App\Models\{MasterReferensi, Satker, Task, User};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{Auth, Storage};
 
 class TaskController extends Controller
 {
+    private function masterOptions(): array
+    {
+        $kategoriList = MasterReferensi::daftarAktif(
+            MasterReferensi::GRUP_KATEGORI_TUGAS,
+            ['Complain', 'Instruksi Pimpinan', 'Pemeliharaan Rutin', 'Pengembangan Sistem']
+        );
+
+        $subKategoriList = MasterReferensi::daftarAktif(
+            MasterReferensi::GRUP_TOPIK_KELUHAN,
+            PelaporController::SUB_KATEGORI_LIST
+        );
+
+        $prioritasList = MasterReferensi::daftarAktif(
+            MasterReferensi::GRUP_PRIORITAS,
+            ['Tinggi', 'Sedang', 'Rendah']
+        );
+
+        $statusAwalList = MasterReferensi::daftarAktif(
+            MasterReferensi::GRUP_STATUS_AWAL,
+            ['Ditugaskan']
+        );
+
+        return [
+            'kategoriList'      => $kategoriList,
+            'subKategoriList'   => $subKategoriList,
+            'prioritasList'     => $prioritasList,
+            'statusAwalList'    => $statusAwalList,
+            'defaultStatusAwal' => $statusAwalList[0] ?? 'Ditugaskan',
+        ];
+    }
+
     private function scopedTaskQuery(User $user, Request $request)
     {
-        $query = Task::with(['pic.roleUser.satker', 'targetSatker', 'pelapor'])->latest('id');
+        $query = Task::with(['pic.roleUser.satker', 'pics.roleUser.satker', 'targetSatker', 'pelapor'])->latest('id');
 
         if ($user->isStaff()) {
-            $query->where('pic_user_id', $user->id);
+            $query->where(function ($sub) use ($user) {
+                $sub->where('pic_user_id', $user->id)
+                    ->orWhereHas('pics', fn ($p) => $p->where('users.id', $user->id));
+            });
         } elseif ($user->isKepala()) {
             $satkerId = $user->satker_id;
-            $query->where(function ($sub) use ($satkerId) {
+            $query->where(function ($sub) use ($satkerId, $user) {
                 $sub->where('target_satker_id', $satkerId)
-                    ->orWhereHas('pic.roleUser', fn ($r) => $r->where('satker_id', $satkerId));
+                    ->orWhere('pic_user_id', $user->id)
+                    ->orWhereHas('pic.roleUser', fn ($r) => $r->where('satker_id', $satkerId))
+                    ->orWhereHas('pics', fn ($p) => $p->where('users.id', $user->id))
+                    ->orWhereHas('pics.roleUser', fn ($r) => $r->where('satker_id', $satkerId));
             });
         }
 
@@ -26,18 +63,24 @@ class TaskController extends Controller
             $query->where('jenis', $request->jenis);
         }
         if ($request->filled('pic_user_id') && !$user->isStaff()) {
-            $query->where('pic_user_id', $request->pic_user_id);
+            $picId = (int) $request->pic_user_id;
+            $query->where(function ($sub) use ($picId) {
+                $sub->where('pic_user_id', $picId)
+                    ->orWhereHas('pics', fn ($p) => $p->where('users.id', $picId));
+            });
         }
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
-        if ($request->filled('q')) {
-            $q = trim((string) $request->q);
-            $query->where(function ($sub) use ($q) {
-                $sub->where('judul', 'like', "%{$q}%")
-                    ->orWhere('lokasi', 'like', "%{$q}%")
-                    ->orWhere('kode_tiket', 'like', "%{$q}%")
-                    ->orWhere('sub_kategori', 'like', "%{$q}%");
+        $searchKeyword = trim((string) ($request->q ?? $request->search ?? ''));
+        if ($searchKeyword !== '') {
+            $query->where(function ($sub) use ($searchKeyword) {
+                $sub->where('judul', 'like', "%{$searchKeyword}%")
+                    ->orWhere('lokasi', 'like', "%{$searchKeyword}%")
+                    ->orWhere('kode_tiket', 'like', "%{$searchKeyword}%")
+                    ->orWhere('sub_kategori', 'like', "%{$searchKeyword}%")
+                    ->orWhereHas('pics', fn ($p) => $p->where('nama', 'like', "%{$searchKeyword}%"))
+                    ->orWhereHas('pic', fn ($p) => $p->where('nama', 'like', "%{$searchKeyword}%"));
             });
         }
 
@@ -53,9 +96,40 @@ class TaskController extends Controller
             return false;
         }
 
-        $task->loadMissing('pic.roleUser');
-        return (int) $task->target_satker_id === (int) $user->satker_id
-            || (int) ($task->pic?->satker_id ?? 0) === (int) $user->satker_id;
+        $task->loadMissing(['pic.roleUser', 'pics.roleUser']);
+        if ((int) $task->target_satker_id === (int) $user->satker_id) {
+            return true;
+        }
+        if ((int) ($task->pic?->satker_id ?? 0) === (int) $user->satker_id) {
+            return true;
+        }
+        if ($task->hasPic((int) $user->id)) {
+            return true;
+        }
+        return $task->pics->contains(fn ($p) => (int) $p->satker_id === (int) $user->satker_id);
+    }
+
+    private function allowedPicList(User $user)
+    {
+        return User::with(['karyawan', 'roleUser.role', 'roleUser.satker'])
+            ->where('status', 'Aktif')
+            ->get()
+            ->filter(function ($u) use ($user) {
+                if ((int) $u->id === (int) $user->id) {
+                    return true;
+                }
+                if ($user->isAdmin()) {
+                    return $u->isStaff() || $u->isKepala() || $u->isAdmin();
+                }
+                if ($user->isKepala()) {
+                    return ($u->isStaff() || $u->isKepala()) && (int) $u->satker_id === (int) $user->satker_id;
+                }
+                return false;
+            })
+            ->sortBy(function ($u) use ($user) {
+                return ((int) $u->id === (int) $user->id ? '0_' : '1_') . mb_strtolower((string) $u->nama);
+            })
+            ->values();
     }
 
     public function index(Request $request)
@@ -69,23 +143,13 @@ class TaskController extends Controller
             : collect();
 
         $satkers = Satker::where('kode_satker', '!=', 'EKSTERNAL')->orderBy('id')->get();
-        $picList = User::with(['karyawan', 'roleUser.role', 'roleUser.satker'])
-            ->where('status', 'Aktif')
-            ->get()
-            ->filter(function ($u) use ($user) {
-                if (!$u->isStaff()) {
-                    return false;
-                }
-                if ($user->isKepala()) {
-                    return (int) $u->satker_id === (int) $user->satker_id;
-                }
-                return true;
-            })
-            ->values();
+        $picList = $this->allowedPicList($user);
+        $master = $this->masterOptions();
 
-        $subKategoriList = PelaporController::SUB_KATEGORI_LIST;
-
-        return view('tasks.index', compact('user', 'tasks', 'incomingTasks', 'picList', 'satkers', 'subKategoriList'));
+        return view('tasks.index', array_merge(
+            compact('user', 'tasks', 'incomingTasks', 'picList', 'satkers'),
+            $master
+        ));
     }
 
     public function store(Request $request)
@@ -93,28 +157,40 @@ class TaskController extends Controller
         $user = Auth::user()->load('roleUser.satker');
         abort_if($user->isStaff(), 403);
 
+        $master = $this->masterOptions();
+
         $data = $request->validate([
             'tanggal'          => 'required|date',
-            'jenis'            => 'required|in:Complain,Instruksi Pimpinan,Pemeliharaan Rutin,Pengembangan Sistem',
+            'jenis'            => 'required|string|max:100',
             'sub_kategori'     => 'nullable|string|max:100',
             'judul'            => 'required|string|max:200',
             'deskripsi'        => 'nullable|string|max:2000',
             'lokasi'           => 'required|string|max:150',
             'target_satker_id' => 'nullable|exists:satkers,id',
-            'pic_user_id'      => 'required|exists:users,id',
+            'pic_user_ids'     => 'required|array|min:1',
+            'pic_user_ids.*'   => 'integer|exists:users,id',
             'deadline'         => 'required|date',
-            'prioritas'        => 'required|in:Tinggi,Sedang,Rendah',
-            'status'           => 'required|in:Pending,In Progress',
+            'prioritas'        => 'required|string|max:50',
+            'poin'             => 'required|integer|min:1|max:1000',
             'catatan'          => 'nullable|string|max:2000',
             'foto_keluhan'     => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ], [
-            'foto_keluhan.image' => 'Lampiran harus berformat JPG, PNG, atau WEBP.',
-            'foto_keluhan.max'   => 'Ukuran foto maksimal 2 MB.',
+            'pic_user_ids.required' => 'Pilih minimal 1 PIC penanggung jawab tugas.',
+            'pic_user_ids.min'      => 'Pilih minimal 1 PIC penanggung jawab tugas.',
+            'poin.required'         => 'Poin tugas wajib diisi.',
+            'poin.min'              => 'Poin tugas minimal 1.',
+            'foto_keluhan.image'    => 'Lampiran harus berformat JPG, PNG, atau WEBP.',
+            'foto_keluhan.max'      => 'Ukuran foto maksimal 2 MB.',
         ]);
 
-        $pic = User::with('roleUser')->findOrFail($data['pic_user_id']);
-        if ($user->isKepala() && (int) $pic->satker_id !== (int) $user->satker_id) {
-            return back()->with('error', 'Kepala unit hanya dapat menugaskan staff di unitnya.');
+        $picIds = collect($data['pic_user_ids'])->map(fn ($id) => (int) $id)->unique()->values()->all();
+        $pics = User::with('roleUser')->whereIn('id', $picIds)->get();
+
+        if ($user->isKepala()) {
+            $invalidPic = $pics->first(fn ($p) => (int) $p->id !== (int) $user->id && (int) $p->satker_id !== (int) $user->satker_id);
+            if ($invalidPic) {
+                return back()->withInput()->with('error', 'Kepala unit hanya dapat menugaskan diri sendiri atau anggota di unitnya.');
+            }
         }
 
         if ($request->hasFile('foto_keluhan')) {
@@ -123,15 +199,30 @@ class TaskController extends Controller
             unset($data['foto_keluhan']);
         }
 
+        $firstPic = $pics->firstWhere('id', $picIds[0]) ?? $pics->first();
         $nextNum = (Task::max('id') ?? 0) + 1;
-        $data['kode_tiket']       = 'TKT-' . now('Asia/Jakarta')->format('Y') . '-' . str_pad((string) $nextNum, 3, '0', STR_PAD_LEFT);
-        $data['judul']            = trim($data['judul']);
-        $data['lokasi']           = trim($data['lokasi']);
-        $data['target_satker_id'] = $data['target_satker_id'] ?? $pic->satker_id ?? $user->satker_id;
-        $data['progres']          = $data['status'] === 'In Progress' ? 25 : 0;
-        $data['completed_date']   = null;
 
-        Task::create($data);
+        $task = Task::create([
+            'tanggal'          => $data['tanggal'],
+            'jenis'            => trim($data['jenis']),
+            'sub_kategori'     => $data['sub_kategori'] ?? null,
+            'judul'            => trim($data['judul']),
+            'deskripsi'        => $data['deskripsi'] ?? null,
+            'lokasi'           => trim($data['lokasi']),
+            'target_satker_id' => $data['target_satker_id'] ?? $firstPic?->satker_id ?? $user->satker_id,
+            'kode_tiket'       => 'TKT-' . now('Asia/Jakarta')->format('Y') . '-' . str_pad((string) $nextNum, 3, '0', STR_PAD_LEFT),
+            'pic_user_id'      => $picIds[0],
+            'deadline'         => $data['deadline'],
+            'prioritas'        => trim($data['prioritas']),
+            'poin'             => (int) $data['poin'],
+            'progres'          => 0,
+            'status'           => $master['defaultStatusAwal'],
+            'completed_date'   => null,
+            'catatan'          => $data['catatan'] ?? null,
+            'foto_keluhan'     => $data['foto_keluhan'] ?? null,
+        ]);
+
+        $task->pics()->sync($picIds);
 
         return redirect()->route('tasks.index')->with('success', 'Tugas baru berhasil ditambahkan.');
     }
@@ -141,44 +232,65 @@ class TaskController extends Controller
         $user = Auth::user()->load('roleUser.satker');
         abort_unless($this->canManageUnitTask($user, $task), 403);
 
+        $master = $this->masterOptions();
+
         $data = $request->validate([
             'target_satker_id' => 'required|exists:satkers,id',
-            'pic_user_id'      => 'nullable|exists:users,id',
+            'pic_user_ids'     => 'nullable|array',
+            'pic_user_ids.*'   => 'integer|exists:users,id',
+            'pic_user_id'      => 'nullable|integer|exists:users,id',
             'deadline'         => 'nullable|date',
-            'prioritas'        => 'required|in:Tinggi,Sedang,Rendah',
+            'prioritas'        => 'required|string|max:50',
+            'poin'             => 'nullable|integer|min:1|max:1000',
         ]);
 
-        if (empty($data['pic_user_id'])) {
+        $rawIds = $data['pic_user_ids'] ?? [];
+        if (empty($rawIds) && !empty($data['pic_user_id'])) {
+            $rawIds = [(int) $data['pic_user_id']];
+        }
+        $picIds = collect($rawIds)->filter()->map(fn ($id) => (int) $id)->unique()->values()->all();
+
+        if (empty($picIds)) {
             $targetSatker = Satker::find($data['target_satker_id']);
             $task->update([
                 'target_satker_id' => $data['target_satker_id'],
                 'pic_user_id'      => null,
-                'prioritas'        => $data['prioritas'],
+                'prioritas'        => trim($data['prioritas']),
+                'poin'             => (int) ($data['poin'] ?? $task->poin ?? 10),
                 'deadline'         => $data['deadline'] ?? $task->deadline,
                 'status'           => 'Menunggu Penugasan',
                 'dibaca_at'        => null,
             ]);
+            $task->pics()->sync([]);
             $unitName = $targetSatker ? $targetSatker->kode_satker : 'Unit Tujuan';
 
             return redirect()->route('tasks.index')->with('success', "Laporan {$task->kode_tiket} diteruskan ke {$unitName}.");
         }
 
-        $pic = User::with('roleUser')->findOrFail($data['pic_user_id']);
-        if ($user->isKepala() && (int) $pic->satker_id !== (int) $user->satker_id) {
-            return back()->with('error', 'PIC harus berasal dari unit Anda.');
+        $pics = User::with('roleUser')->whereIn('id', $picIds)->get();
+        if ($user->isKepala()) {
+            $invalidPic = $pics->first(fn ($p) => (int) $p->id !== (int) $user->id && (int) $p->satker_id !== (int) $user->satker_id);
+            if ($invalidPic) {
+                return back()->with('error', 'PIC harus berasal dari unit Anda atau diri sendiri.');
+            }
         }
 
+        $firstPic = $pics->firstWhere('id', $picIds[0]) ?? $pics->first();
+
         $task->update([
-            'target_satker_id' => $pic->satker_id ?? $data['target_satker_id'],
-            'pic_user_id'      => $pic->id,
+            'target_satker_id' => $firstPic?->satker_id ?? $data['target_satker_id'],
+            'pic_user_id'      => $picIds[0],
             'deadline'         => $data['deadline'] ?: now('Asia/Jakarta')->addDays(2)->toDateString(),
-            'prioritas'        => $data['prioritas'],
-            'status'           => 'Pending',
+            'prioritas'        => trim($data['prioritas']),
+            'poin'             => (int) ($data['poin'] ?? $task->poin ?? 10),
+            'status'           => $master['defaultStatusAwal'],
             'progres'          => 0,
             'dibaca_at'        => $task->dibaca_at ?? now(),
         ]);
+        $task->pics()->sync($picIds);
 
-        return redirect()->route('tasks.index')->with('success', "Laporan ditugaskan kepada {$pic->nama}.");
+        $namaPics = $pics->pluck('nama')->implode(', ');
+        return redirect()->route('tasks.index')->with('success', "Laporan ditugaskan kepada {$namaPics}.");
     }
 
     public function toggleNotificationRead(Request $request, Task $task)
@@ -236,44 +348,74 @@ class TaskController extends Controller
 
         $data = $request->validate([
             'tanggal'          => 'required|date',
-            'jenis'            => 'required|in:Complain,Instruksi Pimpinan,Pemeliharaan Rutin,Pengembangan Sistem',
+            'jenis'            => 'required|string|max:100',
             'sub_kategori'     => 'nullable|string|max:100',
             'judul'            => 'required|string|max:200',
             'deskripsi'        => 'nullable|string|max:2000',
             'lokasi'           => 'required|string|max:150',
             'target_satker_id' => 'nullable|exists:satkers,id',
-            'pic_user_id'      => 'required|exists:users,id',
+            'pic_user_ids'     => 'required|array|min:1',
+            'pic_user_ids.*'   => 'integer|exists:users,id',
             'deadline'         => 'required|date',
-            'prioritas'        => 'required|in:Tinggi,Sedang,Rendah',
-            'status'           => 'required|in:Menunggu Penugasan,Pending,In Progress,Selesai,Terlambat',
+            'prioritas'        => 'required|string|max:50',
+            'poin'             => 'required|integer|min:1|max:1000',
+            'status'           => 'required|string|max:60',
             'catatan'          => 'nullable|string|max:2000',
+        ], [
+            'pic_user_ids.required' => 'Pilih minimal 1 PIC penanggung jawab tugas.',
+            'poin.required'         => 'Poin tugas wajib diisi.',
         ]);
 
-        $pic = User::with('roleUser')->findOrFail($data['pic_user_id']);
-        if ($user->isKepala() && (int) $pic->satker_id !== (int) $user->satker_id) {
-            return back()->with('error', 'Kepala unit hanya dapat menugaskan staff di unitnya.');
+        $picIds = collect($data['pic_user_ids'])->map(fn ($id) => (int) $id)->unique()->values()->all();
+        $pics = User::with('roleUser')->whereIn('id', $picIds)->get();
+
+        if ($user->isKepala()) {
+            $invalidPic = $pics->first(fn ($p) => (int) $p->id !== (int) $user->id && (int) $p->satker_id !== (int) $user->satker_id);
+            if ($invalidPic) {
+                return back()->with('error', 'Kepala unit hanya dapat menugaskan diri sendiri atau anggota di unitnya.');
+            }
         }
 
-        $data['judul']            = trim($data['judul']);
-        $data['lokasi']           = trim($data['lokasi']);
-        $data['target_satker_id'] = $data['target_satker_id'] ?? $pic->satker_id ?? $task->target_satker_id;
+        $firstPic = $pics->firstWhere('id', $picIds[0]) ?? $pics->first();
 
-        if ($data['status'] === 'Selesai') {
-            $data['progres']        = 100;
-            $data['completed_date'] = $task->completed_date ?? now('Asia/Jakarta')->toDateString();
+        $payload = [
+            'tanggal'          => $data['tanggal'],
+            'jenis'            => trim($data['jenis']),
+            'sub_kategori'     => $data['sub_kategori'] ?? null,
+            'judul'            => trim($data['judul']),
+            'deskripsi'        => $data['deskripsi'] ?? null,
+            'lokasi'           => trim($data['lokasi']),
+            'target_satker_id' => $data['target_satker_id'] ?? $firstPic?->satker_id ?? $task->target_satker_id,
+            'pic_user_id'      => $picIds[0],
+            'deadline'         => $data['deadline'],
+            'prioritas'        => trim($data['prioritas']),
+            'poin'             => (int) $data['poin'],
+            'status'           => trim($data['status']),
+            'catatan'          => $data['catatan'] ?? null,
+        ];
+
+        if ($payload['status'] === 'Selesai') {
+            $payload['progres']        = 100;
+            $payload['completed_date'] = $task->completed_date ?? now('Asia/Jakarta')->toDateString();
         } else {
-            $data['completed_date'] = null;
+            $payload['completed_date'] = null;
+            if ($task->progres === 100) {
+                $payload['progres'] = 75;
+            }
         }
 
-        $task->update($data);
+        $task->update($payload);
+        $task->pics()->sync($picIds);
 
-        return redirect()->route('tasks.index')->with('success', 'Data tugas berhasil diperbarui.');
+        return redirect()->route('tasks.index')->with('success', 'Data penugasan berhasil diperbarui.');
     }
 
     public function updateProgress(Request $request, Task $task)
     {
         $user = Auth::user()->load('roleUser.satker');
-        if ($user->isStaff() && (int) $task->pic_user_id !== (int) $user->id) {
+        $task->loadMissing(['pic.roleUser', 'pics.roleUser']);
+
+        if ($user->isStaff() && !$task->hasPic((int) $user->id)) {
             abort(403, 'Akses ditolak.');
         }
         if ($user->isKepala() && !$this->canManageUnitTask($user, $task)) {
@@ -287,9 +429,13 @@ class TaskController extends Controller
             'catatan'      => 'nullable|string|max:2000',
             'foto_selesai' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ], [
-            'foto_selesai.image' => 'Bukti penyelesaian harus berformat JPG, PNG, atau WEBP.',
+            'foto_selesai.image' => 'Bukti foto harus berformat JPG, PNG, atau WEBP.',
             'foto_selesai.max'   => 'Ukuran foto maksimal 2 MB.',
         ]);
+
+        if (!$request->hasFile('foto_selesai') && empty($task->foto_selesai)) {
+            return back()->with('error', 'Foto bukti progres wajib diunggah terlebih dahulu sebelum memperbarui progres tugas.');
+        }
 
         if ($request->has('checklist_submitted') || $request->has('steps')) {
             $pct = min(4, count(array_unique($data['steps'] ?? []))) * 25;
@@ -297,15 +443,11 @@ class TaskController extends Controller
             $pct = (int) ($data['progres'] ?? $task->progres);
         }
 
-        $status = $pct === 100 ? 'Selesai' : ($pct > 0 ? 'In Progress' : 'Pending');
+        $master = $this->masterOptions();
+        $status = $pct === 100 ? 'Selesai' : ($pct > 0 ? 'In Progress' : $master['defaultStatusAwal']);
 
-        if ($status === 'Selesai') {
-            if (!$request->hasFile('foto_selesai') && empty($task->foto_selesai)) {
-                return back()->with('error', 'Foto bukti penyelesaian wajib diunggah untuk status Selesai.');
-            }
-            if (trim((string) ($data['catatan'] ?? $task->catatan ?? '')) === '') {
-                return back()->with('error', 'Catatan hasil penanganan wajib diisi untuk status Selesai.');
-            }
+        if ($status === 'Selesai' && trim((string) ($data['catatan'] ?? $task->catatan ?? '')) === '') {
+            return back()->with('error', 'Catatan hasil penanganan wajib diisi untuk status Selesai.');
         }
 
         $fotoSelesaiPath = $task->foto_selesai;
@@ -357,7 +499,11 @@ class TaskController extends Controller
         $callback = function () use ($tasks) {
             $out = fopen('php://output', 'w');
             fprintf($out, chr(0xEF) . chr(0xBB) . chr(0xBF));
-            fputcsv($out, ['Kode Tiket', 'Tanggal', 'Kategori', 'Sub-Kategori', 'Tugas', 'Deskripsi', 'Lokasi', 'Unit', 'PIC', 'Deadline', 'Progres', 'Status', 'Bukti Foto Awal', 'Bukti Foto Selesai']);
+            fputcsv($out, [
+                'Kode Tiket', 'Tanggal', 'Kategori', 'Sub-Kategori', 'Tugas', 'Deskripsi',
+                'Lokasi', 'Unit', 'PIC', 'Poin Tugas', 'Poin per PIC', 'Deadline',
+                'Progres', 'Status', 'Bukti Foto Awal', 'Bukti Foto Selesai',
+            ]);
             foreach ($tasks as $t) {
                 fputcsv($out, [
                     $t->kode_tiket ?? 'TKT-' . $t->id,
@@ -368,7 +514,9 @@ class TaskController extends Controller
                     $t->deskripsi ?? '-',
                     $t->lokasi,
                     $t->targetSatker->kode_satker ?? '-',
-                    $t->pic->nama ?? '-',
+                    $t->pic_names,
+                    (int) ($t->poin ?? 10),
+                    $t->poin_per_pic,
                     $t->deadline ? $t->deadline->format('Y-m-d') : '-',
                     $t->progres . '%',
                     $t->status,

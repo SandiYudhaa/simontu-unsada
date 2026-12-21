@@ -9,6 +9,12 @@
     $wibNow       = now('Asia/Jakarta');
     $tanggalIndo  = $hariMap[(int) $wibNow->dayOfWeek] . ', ' . $wibNow->format('d') . ' ' . $bulanMap[(int) $wibNow->month] . ' ' . $wibNow->year;
     $incomingList = $incomingTasks ?? collect();
+    $myStatsData  = $myStats ?? ['total' => 0, 'done' => 0, 'in_progress' => 0, 'overdue' => 0, 'on_time_pct' => 100, 'poin' => 0];
+    $memberRows   = $unitMemberStats ?? [];
+    $dashFilterStatuses = collect(['Menunggu Penugasan', $defaultStatusAwal ?? 'Ditugaskan', 'In Progress', 'Terlambat', 'Selesai'])
+        ->filter()
+        ->unique()
+        ->values();
 @endphp
 
 <div class="space-y-5 pb-20 sm:pb-8">
@@ -23,7 +29,7 @@
                     Selamat datang, {{ $user->nama }}
                 </h2>
                 <p class="text-[13px] text-blue-100/90">
-                    Ringkasan progres pekerjaan dan ketepatan waktu tim.
+                    Ringkasan progres pekerjaan, poin kinerja, dan ketepatan waktu tim.
                 </p>
             </div>
 
@@ -66,9 +72,7 @@
                             <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold shrink-0">{{ $inc->targetSatker->kode_satker ?? 'Unit' }}</span>
                             <span class="text-xs font-semibold text-slate-800 break-words">{{ $inc->judul }}</span>
                         </div>
-                        <span class="text-[11px] text-slate-500 shrink-0">
-                            {{ $inc->lokasi }}
-                        </span>
+                        <span class="text-[11px] text-slate-500 shrink-0">{{ $inc->lokasi }}</span>
                     </div>
                 @endforeach
                 @if($incomingList->count() > 3)
@@ -80,77 +84,282 @@
         </div>
     @endif
 
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 items-stretch">
-        <a href="{{ route('tasks.index') }}" class="group bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/70 hover:border-blue-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex flex-col justify-between h-full">
-            <div class="flex items-start justify-between gap-2">
-                <span class="text-[11.5px] sm:text-xs font-medium text-slate-500 leading-tight min-h-[2rem] sm:min-h-0 flex items-center">Total Tugas</span>
-                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center shrink-0 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+    @if($user->isStaff())
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 items-stretch">
+            <a href="{{ route('tasks.index') }}" class="group bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/70 hover:border-blue-300 shadow-sm hover:shadow-md transition flex flex-col justify-between h-full">
+                <div class="flex items-start justify-between gap-2">
+                    <span class="text-[11.5px] sm:text-xs font-medium text-slate-500 leading-tight">Total Tugas Saya</span>
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/></svg>
+                    </div>
                 </div>
-            </div>
-            <div class="mt-2.5 sm:mt-3">
-                <div class="font-display text-2xl sm:text-3xl font-extrabold text-slate-800 tabular-nums leading-none">{{ $totalTask }}</div>
-                <div class="flex items-center justify-between gap-2 mt-1.5">
-                    <p class="text-[11px] text-slate-400 leading-snug">Seluruh tugas tercatat</p>
-                    <span class="hidden lg:inline text-[11px] font-semibold text-blue-600 opacity-0 group-hover:opacity-100 transition shrink-0">Lihat</span>
+                <div class="mt-2.5 sm:mt-3">
+                    <div class="font-display text-2xl sm:text-3xl font-extrabold text-slate-800 tabular-nums leading-none">{{ $myStatsData['total'] }}</div>
+                    <p class="text-[11px] text-slate-400 mt-1.5">Termasuk tugas tim</p>
                 </div>
-            </div>
-        </a>
+            </a>
 
-        <a href="{{ route('tasks.index') }}" class="group bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/70 hover:border-emerald-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex flex-col justify-between h-full">
-            <div class="flex items-start justify-between gap-2">
-                <span class="text-[11.5px] sm:text-xs font-medium text-slate-500 leading-tight min-h-[2rem] sm:min-h-0 flex items-center">Tugas Selesai</span>
-                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white flex items-center justify-center shrink-0 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            <a href="{{ route('tasks.index') }}" class="group bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/70 hover:border-emerald-300 shadow-sm hover:shadow-md transition flex flex-col justify-between h-full">
+                <div class="flex items-start justify-between gap-2">
+                    <span class="text-[11.5px] sm:text-xs font-medium text-slate-500 leading-tight">Tugas Selesai</span>
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                    </div>
                 </div>
-            </div>
-            <div class="mt-2.5 sm:mt-3">
-                <div class="font-display text-2xl sm:text-3xl font-extrabold text-emerald-600 tabular-nums leading-none">{{ $doneTask }}</div>
-                <div class="flex items-center justify-between gap-2 mt-1.5">
-                    <p class="text-[11px] text-slate-400 leading-snug">Sudah tuntas 100%</p>
-                    <span class="hidden lg:inline text-[11px] font-semibold text-emerald-600 opacity-0 group-hover:opacity-100 transition shrink-0">Lihat</span>
+                <div class="mt-2.5 sm:mt-3">
+                    <div class="font-display text-2xl sm:text-3xl font-extrabold text-emerald-600 tabular-nums leading-none">{{ $myStatsData['done'] }}</div>
+                    <p class="text-[11px] text-slate-400 mt-1.5">Tuntas 100%</p>
                 </div>
-            </div>
-        </a>
+            </a>
 
-        <a href="{{ route('tasks.index') }}" class="group bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/70 hover:border-indigo-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex flex-col justify-between h-full">
-            <div class="flex items-start justify-between gap-2">
-                <span class="text-[11.5px] sm:text-xs font-medium text-slate-500 leading-tight min-h-[2rem] sm:min-h-0 flex items-center">Sedang Diproses</span>
-                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white flex items-center justify-center shrink-0 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <a href="{{ route('tasks.index') }}" class="group bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/70 hover:border-indigo-300 shadow-sm hover:shadow-md transition flex flex-col justify-between h-full">
+                <div class="flex items-start justify-between gap-2">
+                    <span class="text-[11.5px] sm:text-xs font-medium text-slate-500 leading-tight">Sedang Diproses</span>
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
                 </div>
-            </div>
-            <div class="mt-2.5 sm:mt-3">
-                <div class="font-display text-2xl sm:text-3xl font-extrabold text-indigo-600 tabular-nums leading-none">{{ $progTask }}</div>
-                <div class="flex items-center justify-between gap-2 mt-1.5">
-                    <p class="text-[11px] text-slate-400 leading-snug">Aktif dikerjakan</p>
-                    <span class="hidden lg:inline text-[11px] font-semibold text-indigo-600 opacity-0 group-hover:opacity-100 transition shrink-0">Lihat</span>
+                <div class="mt-2.5 sm:mt-3">
+                    <div class="font-display text-2xl sm:text-3xl font-extrabold text-indigo-600 tabular-nums leading-none">{{ $myStatsData['in_progress'] }}</div>
+                    <p class="text-[11px] {{ $myStatsData['overdue'] > 0 ? 'text-rose-600 font-semibold' : 'text-slate-400' }} mt-1.5">
+                        {{ $myStatsData['overdue'] > 0 ? $myStatsData['overdue'] . ' terlambat' : 'Aktif dikerjakan' }}
+                    </p>
                 </div>
-            </div>
-        </a>
+            </a>
 
-        <a href="{{ route('monitoring.index') }}" class="group bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/70 hover:border-amber-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex flex-col justify-between h-full">
-            <div class="flex items-start justify-between gap-2">
-                <span class="text-[11.5px] sm:text-xs font-medium text-slate-500 leading-tight min-h-[2rem] sm:min-h-0 flex items-center">Ketepatan Waktu</span>
-                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-50 text-amber-600 group-hover:bg-amber-500 group-hover:text-white flex items-center justify-center shrink-0 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+            <a href="{{ route('monitoring.index') }}" class="group bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/70 hover:border-violet-300 shadow-sm hover:shadow-md transition flex flex-col justify-between h-full">
+                <div class="flex items-start justify-between gap-2">
+                    <span class="text-[11.5px] sm:text-xs font-medium text-slate-500 leading-tight">Total Poin Saya</span>
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                    </div>
+                </div>
+                <div class="mt-2.5 sm:mt-3">
+                    <div class="flex items-baseline gap-1.5">
+                        <span class="font-display text-2xl sm:text-3xl font-extrabold text-violet-700 tabular-nums leading-none">{{ $myStatsData['poin'] }}</span>
+                        <span class="text-[11px] font-semibold text-slate-400">Pts</span>
+                    </div>
+                    <div class="flex items-center justify-between text-[10px] text-slate-500 mt-2">
+                        <span>Ketepatan waktu</span>
+                        <span class="font-bold tabular-nums">{{ $myStatsData['on_time_pct'] }}%</span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-1.5 rounded-full mt-1 overflow-hidden">
+                        <div class="bg-blue-600 h-full rounded-full" style="width: {{ $myStatsData['on_time_pct'] }}%"></div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    @else
+        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <h3 class="text-sm font-bold text-slate-800">Statistik Tugas Saya</h3>
+                    <p class="text-[11px] text-slate-400">Tugas yang ditugaskan langsung kepada Anda ({{ $user->nama }})</p>
+                </div>
+                <button
+                    type="button"
+                    data-dash-collapse="dashBlockMyStats"
+                    data-storage-key="simontu_dash_my_stats"
+                    onclick="toggleDashBlock(this)"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition shrink-0"
+                >
+                    <span class="toggle-label">Sembunyikan</span>
+                    <svg class="toggle-chevron w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+            </div>
+
+            <div id="dashBlockMyStats" class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-3 items-stretch">
+                <div class="rounded-xl bg-slate-50/90 border border-slate-200/70 p-3.5 flex flex-col justify-between">
+                    <span class="text-[11px] font-medium text-slate-500">Tugas Saya</span>
+                    <div class="mt-2">
+                        <div class="font-display text-2xl font-extrabold text-slate-800 tabular-nums leading-none">{{ $myStatsData['total'] }}</div>
+                        <p class="text-[10.5px] text-slate-400 mt-1">Ditugaskan ke Anda</p>
+                    </div>
+                </div>
+
+                <div class="rounded-xl bg-emerald-50/60 border border-emerald-200/70 p-3.5 flex flex-col justify-between">
+                    <span class="text-[11px] font-medium text-emerald-800">Selesai</span>
+                    <div class="mt-2">
+                        <div class="font-display text-2xl font-extrabold text-emerald-600 tabular-nums leading-none">{{ $myStatsData['done'] }}</div>
+                        <p class="text-[10.5px] text-emerald-700/70 mt-1">Tuntas 100%</p>
+                    </div>
+                </div>
+
+                <div class="rounded-xl bg-indigo-50/60 border border-indigo-200/70 p-3.5 flex flex-col justify-between">
+                    <span class="text-[11px] font-medium text-indigo-800">Diproses / Terlambat</span>
+                    <div class="mt-2">
+                        <div class="font-display text-2xl font-extrabold text-indigo-600 tabular-nums leading-none">{{ $myStatsData['in_progress'] }}</div>
+                        <p class="text-[10.5px] mt-1 {{ $myStatsData['overdue'] > 0 ? 'text-rose-600 font-semibold' : 'text-indigo-700/70' }}">
+                            {{ $myStatsData['overdue'] }} terlambat aktif
+                        </p>
+                    </div>
+                </div>
+
+                <div class="rounded-xl bg-violet-50/60 border border-violet-200/70 p-3.5 flex flex-col justify-between">
+                    <span class="text-[11px] font-medium text-violet-800">Total Poin Saya</span>
+                    <div class="mt-2">
+                        <div class="flex items-baseline gap-1">
+                            <span class="font-display text-2xl font-extrabold text-violet-700 tabular-nums leading-none">{{ $myStatsData['poin'] }}</span>
+                            <span class="text-[11px] font-semibold text-violet-500">Pts</span>
+                        </div>
+                        <p class="text-[10.5px] text-violet-700/75 mt-1">Ketepatan {{ $myStatsData['on_time_pct'] }}%</p>
+                    </div>
                 </div>
             </div>
-            <div class="mt-2.5 sm:mt-3">
-                <div class="font-display text-2xl sm:text-3xl font-extrabold text-slate-800 tabular-nums leading-none">{{ $onTimePct }}%</div>
-                <div class="w-full bg-slate-100 h-1.5 rounded-full mt-2.5 overflow-hidden">
-                    <div class="bg-blue-600 h-full rounded-full transition-all duration-300" style="width: {{ $onTimePct }}%"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <h3 class="text-sm font-bold text-slate-800">
+                        {{ $user->isKepala() ? 'Statistik Member Unit (' . $user->satker_kode . ')' : 'Statistik Global & Member Staff' }}
+                    </h3>
+                    <p class="text-[11px] text-slate-400">
+                        {{ $user->isKepala() ? 'Ringkasan beban kerja, ketepatan waktu, dan poin tiap staf di unit Anda' : 'Ringkasan seluruh tugas unit dan capaian poin staf aktif' }}
+                    </p>
                 </div>
+                <button
+                    type="button"
+                    data-dash-collapse="dashBlockUnitStats"
+                    data-storage-key="simontu_dash_unit_stats"
+                    onclick="toggleDashBlock(this)"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition shrink-0"
+                >
+                    <span class="toggle-label">Sembunyikan</span>
+                    <svg class="toggle-chevron w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
             </div>
-        </a>
-    </div>
+
+            <div id="dashBlockUnitStats" class="mt-4 space-y-4">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 items-stretch">
+                    <a href="{{ route('tasks.index') }}" class="group rounded-xl p-3.5 border border-slate-200/80 hover:border-blue-300 bg-slate-50/50 hover:bg-white transition flex flex-col justify-between">
+                        <span class="text-[11px] font-medium text-slate-500">{{ $user->isKepala() ? 'Total Tugas Unit' : 'Total Tugas Global' }}</span>
+                        <div class="mt-2">
+                            <div class="font-display text-2xl font-extrabold text-slate-800 tabular-nums leading-none">{{ $totalTask }}</div>
+                            <p class="text-[10.5px] text-slate-400 mt-1">Seluruh tugas tercatat</p>
+                        </div>
+                    </a>
+
+                    <a href="{{ route('tasks.index') }}" class="group rounded-xl p-3.5 border border-slate-200/80 hover:border-emerald-300 bg-slate-50/50 hover:bg-white transition flex flex-col justify-between">
+                        <span class="text-[11px] font-medium text-slate-500">Tugas Selesai</span>
+                        <div class="mt-2">
+                            <div class="font-display text-2xl font-extrabold text-emerald-600 tabular-nums leading-none">{{ $doneTask }}</div>
+                            <p class="text-[10.5px] text-slate-400 mt-1">Sudah tuntas 100%</p>
+                        </div>
+                    </a>
+
+                    <a href="{{ route('tasks.index') }}" class="group rounded-xl p-3.5 border border-slate-200/80 hover:border-indigo-300 bg-slate-50/50 hover:bg-white transition flex flex-col justify-between">
+                        <span class="text-[11px] font-medium text-slate-500">Sedang Diproses</span>
+                        <div class="mt-2">
+                            <div class="font-display text-2xl font-extrabold text-indigo-600 tabular-nums leading-none">{{ $progTask }}</div>
+                            <p class="text-[10.5px] text-slate-400 mt-1">Aktif dikerjakan</p>
+                        </div>
+                    </a>
+
+                    <a href="{{ route('monitoring.index') }}" class="group rounded-xl p-3.5 border border-slate-200/80 hover:border-amber-300 bg-slate-50/50 hover:bg-white transition flex flex-col justify-between">
+                        <span class="text-[11px] font-medium text-slate-500">Ketepatan Waktu</span>
+                        <div class="mt-2">
+                            <div class="font-display text-2xl font-extrabold text-slate-800 tabular-nums leading-none">{{ $onTimePct }}%</div>
+                            <div class="w-full bg-slate-200/70 h-1.5 rounded-full mt-2 overflow-hidden">
+                                <div class="bg-blue-600 h-full rounded-full transition-all duration-300" style="width: {{ $onTimePct }}%"></div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                @if(count($memberRows) > 0)
+                    <div class="rounded-xl border border-slate-200/80 overflow-hidden">
+                        <div class="px-4 py-2.5 bg-slate-50/90 border-b border-slate-100 flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-slate-700">Ringkasan Per Member Staff ({{ count($memberRows) }})</span>
+                            <a href="{{ route('monitoring.index') }}" class="text-[11px] font-semibold text-blue-600 hover:underline">Lihat Monitoring Lengkap</a>
+                        </div>
+
+                        <div class="md:hidden divide-y divide-slate-100">
+                            @foreach($user->isAdmin() ? array_slice($memberRows, 0, 8) : $memberRows as $m)
+                                <div class="p-3.5 space-y-2 text-xs">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <div class="font-bold text-slate-800 truncate">{{ $m['nama'] }}</div>
+                                            <div class="text-[11px] text-slate-400 truncate">{{ $m['jabatan'] }} &bull; {{ $m['satker_kode'] }}</div>
+                                        </div>
+                                        <span class="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200/70 font-bold text-[11px] tabular-nums shrink-0">{{ $m['poin'] }} Pts</span>
+                                    </div>
+                                    <div class="grid grid-cols-4 gap-1.5 text-center text-[10.5px]">
+                                        <div class="rounded-lg bg-slate-50 py-1.5">
+                                            <div class="font-bold text-slate-800 tabular-nums">{{ $m['total'] }}</div>
+                                            <div class="text-slate-400">Total</div>
+                                        </div>
+                                        <div class="rounded-lg bg-emerald-50/70 py-1.5">
+                                            <div class="font-bold text-emerald-700 tabular-nums">{{ $m['done'] }}</div>
+                                            <div class="text-emerald-600">Selesai</div>
+                                        </div>
+                                        <div class="rounded-lg bg-blue-50/70 py-1.5">
+                                            <div class="font-bold text-blue-700 tabular-nums">{{ $m['in_progress'] }}</div>
+                                            <div class="text-blue-600">Proses</div>
+                                        </div>
+                                        <div class="rounded-lg bg-rose-50/70 py-1.5">
+                                            <div class="font-bold text-rose-700 tabular-nums">{{ $m['overdue'] }}</div>
+                                            <div class="text-rose-600">Telat</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        <div class="hidden md:block overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-white text-[10.5px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100">
+                                        <th class="py-2.5 pl-4 pr-3">Nama Staff</th>
+                                        <th class="py-2.5 px-3 text-center">Total</th>
+                                        <th class="py-2.5 px-3 text-center">Selesai</th>
+                                        <th class="py-2.5 px-3 text-center">Diproses</th>
+                                        <th class="py-2.5 px-3 text-center">Terlambat</th>
+                                        <th class="py-2.5 px-3 w-[150px]">Ketepatan Waktu</th>
+                                        <th class="py-2.5 pl-3 pr-4 text-right">Poin Kinerja</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    @foreach($user->isAdmin() ? array_slice($memberRows, 0, 8) : $memberRows as $m)
+                                        <tr class="hover:bg-slate-50/70 transition">
+                                            <td class="py-2.5 pl-4 pr-3">
+                                                <div class="font-semibold text-slate-800">{{ $m['nama'] }}</div>
+                                                <div class="text-[11px] text-slate-400">{{ $m['jabatan'] }} &bull; {{ $m['satker_kode'] }}</div>
+                                            </td>
+                                            <td class="py-2.5 px-3 text-center font-bold text-slate-700 tabular-nums">{{ $m['total'] }}</td>
+                                            <td class="py-2.5 px-3 text-center font-bold text-emerald-600 tabular-nums">{{ $m['done'] }}</td>
+                                            <td class="py-2.5 px-3 text-center font-bold text-indigo-600 tabular-nums">{{ $m['in_progress'] }}</td>
+                                            <td class="py-2.5 px-3 text-center font-bold {{ $m['overdue'] > 0 ? 'text-rose-600' : 'text-slate-400' }} tabular-nums">{{ $m['overdue'] }}</td>
+                                            <td class="py-2.5 px-3">
+                                                <div class="flex items-center gap-2">
+                                                    <div class="flex-1 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                                                        <div class="h-full rounded-full bg-blue-600" style="width: {{ $m['on_time_pct'] }}%"></div>
+                                                    </div>
+                                                    <span class="text-[11px] font-bold text-slate-600 tabular-nums w-8 text-right">{{ $m['on_time_pct'] }}%</span>
+                                                </div>
+                                            </td>
+                                            <td class="py-2.5 pl-3 pr-4 text-right whitespace-nowrap">
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200/70 font-bold text-[11px] tabular-nums">
+                                                    {{ $m['poin'] }} Pts
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                @endif
+            </div>
+        </div>
+    @endif
 
     <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden">
         <div class="px-4 sm:px-6 py-4 space-y-3 border-b border-slate-100">
             <div class="flex items-start sm:items-center justify-between gap-3">
                 <div class="min-w-0">
                     <h3 class="text-[15px] font-bold text-slate-800 leading-snug">Daftar Penugasan Terkini</h3>
-                    <p class="text-xs text-slate-400 mt-0.5">Pilih baris untuk melihat detail dan bukti foto</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Pilih baris untuk melihat detail, poin, dan bukti foto</p>
                 </div>
                 <a href="{{ route('tasks.index') }}" class="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 hover:border-blue-600 text-[11px] sm:text-xs font-semibold transition shrink-0 whitespace-nowrap">
                     <svg class="w-3.5 h-3.5 shrink-0 hidden sm:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
@@ -161,11 +370,11 @@
 
             <div class="grid grid-cols-3 sm:inline-flex sm:flex-wrap items-center gap-1 rounded-xl bg-slate-100/90 p-1 text-[11px] font-semibold">
                 <button type="button" onclick="filterRecentTasks('', this)" class="dash-filter-btn w-full sm:w-auto text-center px-2.5 py-1.5 rounded-lg bg-white text-blue-700 shadow-sm transition">Semua</button>
-                <button type="button" onclick="filterRecentTasks('Menunggu Penugasan', this)" class="dash-filter-btn w-full sm:w-auto text-center px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-800 transition">Masuk</button>
-                <button type="button" onclick="filterRecentTasks('Pending', this)" class="dash-filter-btn w-full sm:w-auto text-center px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-800 transition">Pending</button>
-                <button type="button" onclick="filterRecentTasks('In Progress', this)" class="dash-filter-btn w-full sm:w-auto text-center px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-800 transition">In Progress</button>
-                <button type="button" onclick="filterRecentTasks('Terlambat', this)" class="dash-filter-btn w-full sm:w-auto text-center px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-800 transition">Terlambat</button>
-                <button type="button" onclick="filterRecentTasks('Selesai', this)" class="dash-filter-btn w-full sm:w-auto text-center px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-800 transition">Selesai</button>
+                @foreach($dashFilterStatuses as $stLabel)
+                    <button type="button" onclick="filterRecentTasks('{{ $stLabel }}', this)" class="dash-filter-btn w-full sm:w-auto text-center px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-800 transition">
+                        {{ $stLabel === 'Menunggu Penugasan' ? 'Masuk' : $stLabel }}
+                    </button>
+                @endforeach
             </div>
         </div>
 
@@ -173,19 +382,21 @@
             @forelse($recentTasks as $t)
                 @php
                     $unitKode = $t->targetSatker->kode_satker ?? $t->pic?->satker_kode ?? '-';
+                    $picNamesText = $t->pic_names;
+                    $poinTotal = (int) ($t->poin ?? 10);
                     $badgeClass = match($t->status) {
                         'Selesai'            => 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70',
                         'Terlambat'          => 'bg-rose-50 text-rose-700 ring-1 ring-rose-200/70',
                         'In Progress'        => 'bg-blue-50 text-blue-700 ring-1 ring-blue-200/70',
                         'Menunggu Penugasan' => 'bg-amber-50 text-amber-700 ring-1 ring-amber-200/70',
-                        default              => 'bg-slate-100 text-slate-600 ring-1 ring-slate-200/70',
+                        default              => 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/70',
                     };
                     $barColor = match($t->status) {
                         'Selesai'            => 'bg-emerald-500',
                         'Terlambat'          => 'bg-rose-500',
                         'In Progress'        => 'bg-blue-600',
                         'Menunggu Penugasan' => 'bg-amber-400',
-                        default              => 'bg-slate-300',
+                        default              => 'bg-indigo-400',
                     };
                 @endphp
                 <div
@@ -197,7 +408,8 @@
                     data-unit="{{ $unitKode }}"
                     data-lokasi="{{ $t->lokasi }}"
                     data-pelapor="{{ $t->pelapor->nama ?? 'Internal' }}{{ $t->instansi_pelapor ? ' (' . $t->instansi_pelapor . ')' : '' }}"
-                    data-pic="{{ $t->pic->nama ?? 'Belum ditugaskan' }}"
+                    data-pic="{{ $picNamesText }}"
+                    data-poin="{{ $poinTotal }} Poin"
                     data-tanggal="{{ optional($t->tanggal)->format('d/m/Y') ?? '-' }}"
                     data-deadline="{{ $t->deadline ? $t->deadline->format('d/m/Y') : '-' }}"
                     data-progres="{{ $t->progres }}"
@@ -211,6 +423,7 @@
                         <div class="flex items-center gap-1.5 min-w-0">
                             <span class="font-mono text-[11px] font-bold text-blue-600 whitespace-nowrap">{{ $t->kode_tiket ?? 'TKT-' . $t->id }}</span>
                             <span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold whitespace-nowrap">{{ $unitKode }}</span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-violet-50 text-violet-700 text-[10px] font-bold whitespace-nowrap tabular-nums">{{ $poinTotal }} Pts</span>
                         </div>
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap shrink-0 {{ $badgeClass }}">
                             {{ $t->status }}
@@ -232,8 +445,8 @@
                         <div class="min-w-0">
                             <div class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">PIC</div>
                             <div class="mt-0.5 break-words">
-                                @if($t->pic)
-                                    <span class="font-medium text-slate-700">{{ $t->pic->nama }}</span>
+                                @if($picNamesText !== 'Belum ditugaskan')
+                                    <span class="font-medium text-slate-700">{{ $picNamesText }}</span>
                                 @else
                                     <span class="text-slate-400 italic">Belum ditugaskan</span>
                                 @endif
@@ -264,8 +477,9 @@
                         <th class="py-3.5 pl-5 pr-3 whitespace-nowrap w-[100px]">Tanggal</th>
                         <th class="py-3.5 px-3">Tugas &amp; Unit</th>
                         <th class="py-3.5 px-3 w-[135px]">Lokasi</th>
-                        <th class="py-3.5 px-3 w-[145px]">PIC</th>
-                        <th class="py-3.5 px-3 w-[175px]">Progres &amp; Status</th>
+                        <th class="py-3.5 px-3 w-[165px]">PIC</th>
+                        <th class="py-3.5 px-3 w-[80px]">Poin</th>
+                        <th class="py-3.5 px-3 w-[170px]">Progres &amp; Status</th>
                         <th class="py-3.5 pl-3 pr-5 text-right whitespace-nowrap w-[76px]">Aksi</th>
                     </tr>
                 </thead>
@@ -273,19 +487,21 @@
                     @forelse($recentTasks as $t)
                         @php
                             $unitKode = $t->targetSatker->kode_satker ?? $t->pic?->satker_kode ?? '-';
+                            $picNamesText = $t->pic_names;
+                            $poinTotal = (int) ($t->poin ?? 10);
                             $badgeClass = match($t->status) {
                                 'Selesai'            => 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70',
                                 'Terlambat'          => 'bg-rose-50 text-rose-700 ring-1 ring-rose-200/70',
                                 'In Progress'        => 'bg-blue-50 text-blue-700 ring-1 ring-blue-200/70',
                                 'Menunggu Penugasan' => 'bg-amber-50 text-amber-700 ring-1 ring-amber-200/70',
-                                default              => 'bg-slate-100 text-slate-600 ring-1 ring-slate-200/70',
+                                default              => 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/70',
                             };
                             $barColor = match($t->status) {
                                 'Selesai'            => 'bg-emerald-500',
                                 'Terlambat'          => 'bg-rose-500',
                                 'In Progress'        => 'bg-blue-600',
                                 'Menunggu Penugasan' => 'bg-amber-400',
-                                default              => 'bg-slate-300',
+                                default              => 'bg-indigo-400',
                             };
                         @endphp
                         <tr
@@ -297,7 +513,8 @@
                             data-unit="{{ $unitKode }}"
                             data-lokasi="{{ $t->lokasi }}"
                             data-pelapor="{{ $t->pelapor->nama ?? 'Internal' }}{{ $t->instansi_pelapor ? ' (' . $t->instansi_pelapor . ')' : '' }}"
-                            data-pic="{{ $t->pic->nama ?? 'Belum ditugaskan' }}"
+                            data-pic="{{ $picNamesText }}"
+                            data-poin="{{ $poinTotal }} Poin"
                             data-tanggal="{{ optional($t->tanggal)->format('d/m/Y') ?? '-' }}"
                             data-deadline="{{ $t->deadline ? $t->deadline->format('d/m/Y') : '-' }}"
                             data-progres="{{ $t->progres }}"
@@ -324,11 +541,14 @@
                                 {{ $t->lokasi }}
                             </td>
                             <td class="py-3.5 px-3 leading-snug break-words">
-                                @if($t->pic)
-                                    <span class="text-slate-700 font-medium">{{ $t->pic->nama }}</span>
+                                @if($picNamesText !== 'Belum ditugaskan')
+                                    <span class="text-slate-700 font-medium">{{ $picNamesText }}</span>
                                 @else
                                     <span class="text-slate-400 italic">Belum ditugaskan</span>
                                 @endif
+                            </td>
+                            <td class="py-3.5 px-3 whitespace-nowrap">
+                                <span class="px-2 py-0.5 rounded-md bg-violet-50 text-violet-700 font-bold text-[11px] tabular-nums">{{ $poinTotal }} Pts</span>
                             </td>
                             <td class="py-3.5 px-3">
                                 <div class="space-y-1.5">
@@ -351,11 +571,11 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-10 text-center text-slate-400 text-xs">Belum ada penugasan tercatat.</td>
+                            <td colspan="7" class="py-10 text-center text-slate-400 text-xs">Belum ada penugasan tercatat.</td>
                         </tr>
                     @endforelse
                     <tr id="recentTableEmptyFilter" class="hidden">
-                        <td colspan="6" class="py-10 text-center text-slate-400 text-xs">Tidak ada tugas dengan status tersebut.</td>
+                        <td colspan="7" class="py-10 text-center text-slate-400 text-xs">Tidak ada tugas dengan status tersebut.</td>
                     </tr>
                 </tbody>
             </table>
@@ -393,8 +613,9 @@
                     <div id="dtPic" class="font-semibold text-slate-700 mt-1 break-words">-</div>
                 </div>
                 <div class="rounded-xl border border-slate-100 p-3">
-                    <div class="text-[10px] font-bold uppercase text-slate-400">Tanggal / Status</div>
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Status, Jadwal &amp; Poin</div>
                     <div id="dtStatus" class="font-semibold text-blue-700 mt-1 break-words">-</div>
+                    <div id="dtPoin" class="text-[11px] font-bold text-violet-700 mt-0.5">-</div>
                 </div>
             </div>
 
@@ -415,7 +636,7 @@
                     <div id="dtFotoKeluhanBox" class="text-slate-400 italic text-[11px]">Tidak ada foto kondisi awal.</div>
                 </div>
                 <div class="rounded-xl border border-emerald-200/80 bg-emerald-50/30 p-3 space-y-2">
-                    <div class="text-[10px] font-bold uppercase text-emerald-700">Foto Bukti Selesai (After)</div>
+                    <div class="text-[10px] font-bold uppercase text-emerald-700">Foto Bukti Progres / Selesai</div>
                     <div id="dtFotoSelesaiBox" class="text-slate-400 italic text-[11px]">Belum ada foto bukti penyelesaian.</div>
                 </div>
             </div>
@@ -431,6 +652,40 @@
 
 @push('scripts')
 <script>
+    function applyDashBlockState(btn, collapsed) {
+        const target = document.getElementById(btn.dataset.dashCollapse);
+        if (!target) return;
+        target.classList.toggle('hidden', collapsed);
+        const label = btn.querySelector('.toggle-label');
+        const chevron = btn.querySelector('.toggle-chevron');
+        if (label) label.textContent = collapsed ? 'Tampilkan' : 'Sembunyikan';
+        if (chevron) chevron.classList.toggle('rotate-180', collapsed);
+    }
+
+    function toggleDashBlock(btn) {
+        const target = document.getElementById(btn.dataset.dashCollapse);
+        if (!target) return;
+        const willCollapse = !target.classList.contains('hidden');
+        applyDashBlockState(btn, willCollapse);
+        if (btn.dataset.storageKey) {
+            try {
+                localStorage.setItem(btn.dataset.storageKey, willCollapse ? '1' : '0');
+            } catch (e) {}
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('[data-dash-collapse]').forEach((btn) => {
+            const key = btn.dataset.storageKey;
+            if (!key) return;
+            try {
+                if (localStorage.getItem(key) === '1') {
+                    applyDashBlockState(btn, true);
+                }
+            } catch (e) {}
+        });
+    });
+
     function filterRecentTasks(status, tombolAktif) {
         document.querySelectorAll('.dash-filter-btn').forEach((btn) => {
             btn.className = 'dash-filter-btn w-full sm:w-auto text-center px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-800 transition';
@@ -486,6 +741,7 @@
         const tglBatas = row.dataset.deadline || '-';
         const jadwalTeks = (tglBatas && tglBatas !== '-') ? (tglMulai + ' s.d. ' + tglBatas) : tglMulai;
         document.getElementById('dtStatus').textContent    = (row.dataset.status || '-') + ' (' + (row.dataset.progres || '0') + '%) • ' + jadwalTeks;
+        document.getElementById('dtPoin').textContent      = row.dataset.poin || '-';
         document.getElementById('dtDeskripsi').textContent = row.dataset.deskripsi || '-';
         document.getElementById('dtCatatan').textContent   = row.dataset.catatan || '-';
 

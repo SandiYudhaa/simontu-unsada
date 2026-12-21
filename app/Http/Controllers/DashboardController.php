@@ -2,26 +2,69 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Task, User};
+use App\Models\{MasterReferensi, Task, User};
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\{Auth, Hash, Storage};
 
 class DashboardController extends Controller
 {
+    private function hitungPoinTugas(Collection $tasks): float
+    {
+        $poin = 0.0;
+        foreach ($tasks as $t) {
+            if ($t->status === 'Selesai') {
+                $isLate = $t->deadline && $t->completed_date && $t->completed_date->gt($t->deadline);
+                $share = (float) $t->poin_per_pic;
+                $poin += $isLate ? round($share * 0.5, 1) : $share;
+            } elseif ($t->status === 'Terlambat') {
+                $poin -= 5.0;
+            }
+        }
+        return round(max(0.0, $poin), 1);
+    }
+
+    private function ringkasanStatistik(Collection $tasks): array
+    {
+        $total = $tasks->count();
+        $done = $tasks->where('status', 'Selesai')->count();
+        $overdueActive = $tasks->where('status', 'Terlambat')->count();
+        $doneLate = $tasks->filter(fn ($t) => $t->status === 'Selesai' && $t->deadline && $t->completed_date && $t->completed_date->gt($t->deadline))->count();
+        $lateTotal = $overdueActive + $doneLate;
+        $inProgress = $tasks->filter(fn ($t) => !in_array($t->status, ['Selesai', 'Terlambat'], true))->count();
+        $onTimePct = $total === 0 ? 100 : max(0, (int) round((($total - $lateTotal) / $total) * 100));
+
+        return [
+            'total'       => $total,
+            'done'        => $done,
+            'in_progress' => $inProgress,
+            'overdue'     => $overdueActive,
+            'late_total'  => $lateTotal,
+            'on_time_pct' => $onTimePct,
+            'poin'        => $this->hitungPoinTugas($tasks),
+        ];
+    }
+
     public function index()
     {
         Task::syncOverdueTasks();
         $user = Auth::user()->load('roleUser.satker');
 
-        $query = Task::with(['pic', 'targetSatker', 'pelapor'])->latest('id');
+        $query = Task::with(['pic', 'pics', 'targetSatker', 'pelapor'])->latest('id');
         if ($user->isStaff()) {
-            $query->where('pic_user_id', $user->id);
+            $query->where(function ($sub) use ($user) {
+                $sub->where('pic_user_id', $user->id)
+                    ->orWhereHas('pics', fn ($p) => $p->where('users.id', $user->id));
+            });
         } elseif ($user->isKepala()) {
             $satkerId = $user->satker_id;
-            $query->where(function ($sub) use ($satkerId) {
+            $query->where(function ($sub) use ($satkerId, $user) {
                 $sub->where('target_satker_id', $satkerId)
-                    ->orWhereHas('pic.roleUser', fn ($r) => $r->where('satker_id', $satkerId));
+                    ->orWhere('pic_user_id', $user->id)
+                    ->orWhereHas('pic.roleUser', fn ($r) => $r->where('satker_id', $satkerId))
+                    ->orWhereHas('pics', fn ($p) => $p->where('users.id', $user->id))
+                    ->orWhereHas('pics.roleUser', fn ($r) => $r->where('satker_id', $satkerId));
             });
         }
 
@@ -30,18 +73,67 @@ class DashboardController extends Controller
             ? $tasks->where('status', 'Menunggu Penugasan')->values()
             : collect();
 
-        $totalTask = $tasks->count();
-        $doneTask  = $tasks->where('status', 'Selesai')->count();
-        $progTask  = $tasks->whereIn('status', ['In Progress', 'Pending', 'Menunggu Penugasan'])->count();
-        $doneLate  = $tasks->filter(fn ($t) => $t->status === 'Selesai' && $t->deadline && $t->completed_date && $t->completed_date->gt($t->deadline))->count();
-        $lateTask  = $tasks->where('status', 'Terlambat')->count() + $doneLate;
-        $onTimePct = $totalTask === 0 ? 100 : max(0, (int) round((($totalTask - $lateTask) / $totalTask) * 100));
+        $scopeStats = $this->ringkasanStatistik($tasks);
+        $totalTask  = $scopeStats['total'];
+        $doneTask   = $scopeStats['done'];
+        $progTask   = $scopeStats['in_progress'];
+        $onTimePct  = $scopeStats['on_time_pct'];
+
+        $myTasks = $tasks->filter(fn ($t) => $t->hasPic((int) $user->id))->values();
+        $myStats = $this->ringkasanStatistik($myTasks);
+
+        $unitMemberStats = [];
+        if ($user->isKepala() || $user->isAdmin()) {
+            $members = User::with(['karyawan', 'roleUser.role', 'roleUser.satker'])
+                ->where('status', 'Aktif')
+                ->get()
+                ->filter(function ($u) use ($user) {
+                    if (!$u->isStaff()) {
+                        return false;
+                    }
+                    if ($user->isKepala()) {
+                        return (int) $u->satker_id === (int) $user->satker_id;
+                    }
+                    return true;
+                })
+                ->values();
+
+            foreach ($members as $m) {
+                $mTasks = $tasks->filter(fn ($t) => $t->hasPic((int) $m->id))->values();
+                $st = $this->ringkasanStatistik($mTasks);
+                $unitMemberStats[] = [
+                    'id'          => $m->id,
+                    'nama'        => $m->nama,
+                    'satker_kode' => $m->satker_kode,
+                    'jabatan'     => $m->karyawan->jabatan ?? 'Staf Unit Kerja',
+                    'total'       => $st['total'],
+                    'done'        => $st['done'],
+                    'in_progress' => $st['in_progress'],
+                    'overdue'     => $st['overdue'],
+                    'on_time_pct' => $st['on_time_pct'],
+                    'poin'        => $st['poin'],
+                ];
+            }
+
+            usort($unitMemberStats, function ($a, $b) {
+                if ($b['poin'] !== $a['poin']) {
+                    return $b['poin'] <=> $a['poin'];
+                }
+                if ($b['done'] !== $a['done']) {
+                    return $b['done'] <=> $a['done'];
+                }
+                return strcmp($a['nama'], $b['nama']);
+            });
+        }
 
         $recentTasks = $tasks->take(8);
         $performanceRows = $this->buildPerformanceData($user, 'all');
+        $statusAwalList = MasterReferensi::daftarAktif(MasterReferensi::GRUP_STATUS_AWAL, ['Ditugaskan']);
+        $defaultStatusAwal = $statusAwalList[0] ?? 'Ditugaskan';
 
         return view('dashboard', compact(
             'user', 'totalTask', 'doneTask', 'progTask', 'onTimePct',
+            'myStats', 'unitMemberStats', 'defaultStatusAwal',
             'incomingTasks', 'recentTasks', 'performanceRows'
         ));
     }
@@ -93,7 +185,7 @@ class DashboardController extends Controller
 
     private function buildPerformanceData(User $authUser, string $periode = 'all'): array
     {
-        $staffUsers = User::with(['karyawan', 'roleUser.role', 'roleUser.satker', 'tasks', 'absensis'])
+        $staffUsers = User::with(['karyawan', 'roleUser.role', 'roleUser.satker', 'absensis'])
             ->get()
             ->filter(fn ($u) => $u->isStaff());
 
@@ -103,9 +195,11 @@ class DashboardController extends Controller
             $staffUsers = $staffUsers->filter(fn ($u) => (int) $u->satker_id === (int) $authUser->satker_id);
         }
 
+        $allTasks = Task::with(['pic', 'pics'])->get();
+
         $rows = [];
         foreach ($staffUsers as $u) {
-            $myTasks = $u->tasks;
+            $myTasks = $allTasks->filter(fn ($t) => $t->hasPic((int) $u->id))->values();
             $myAbsensis = $u->absensis;
 
             if ($periode !== 'all') {
@@ -123,28 +217,26 @@ class DashboardController extends Controller
             $doneOnTime = 0;
             $doneLate = 0;
             $stillOverdue = 0;
-            $poinTugas = 0;
+            $poinTugas = 0.0;
 
             foreach ($myTasks as $t) {
+                $share = (float) $t->poin_per_pic;
                 if ($t->status === 'Selesai') {
                     $isLate = $t->deadline && $t->completed_date && $t->completed_date->gt($t->deadline);
                     if ($isLate) {
                         $doneLate++;
-                        $poinTugas += 5;
+                        $poinTugas += round($share * 0.5, 1);
                     } else {
                         $doneOnTime++;
-                        $poinTugas += match ($t->prioritas) {
-                            'Tinggi' => 15,
-                            'Rendah' => 5,
-                            default  => 10,
-                        };
+                        $poinTugas += $share;
                     }
                 } elseif ($t->status === 'Terlambat') {
                     $stillOverdue++;
-                    $poinTugas -= 5;
+                    $poinTugas -= 5.0;
                 }
             }
 
+            $poinTugas = round($poinTugas, 1);
             $overdue = $stillOverdue + $doneLate;
             $avgProg = $total === 0 ? 0 : (int) round($myTasks->avg('progres'));
 
@@ -155,7 +247,7 @@ class DashboardController extends Controller
             $totalAbsen = $myAbsensis->count();
 
             $poinAbsensi = ($hadirTepat * 2) + ($hadirTelat * 1) - ($alpaCount * 3);
-            $totalPoin   = max(0, $poinTugas + $poinAbsensi);
+            $totalPoin   = round(max(0.0, $poinTugas + $poinAbsensi), 1);
             $hasActivity = $total > 0 || $totalAbsen > 0;
 
             if (!$hasActivity) {
