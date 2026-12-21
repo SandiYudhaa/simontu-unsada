@@ -88,11 +88,11 @@
                 </div>
 
                 <div class="hidden md:block pt-4 border-t border-white/15 space-y-2 text-xs text-blue-100">
-                    <div class="font-bold text-white text-[11px] uppercase tracking-wider">Keamanan Presensi</div>
+                    <div class="font-bold text-white text-[11px] uppercase tracking-wider">Panduan Singkat</div>
                     <ol class="space-y-1.5 list-decimal list-inside text-blue-100/90 leading-relaxed">
                         <li>Pilih <strong>Absen Masuk</strong> atau <strong>Absen Pulang</strong>.</li>
-                        <li>Isi <strong>Nama Lengkap</strong> dan <strong>NIDN / NIP</strong> akun internal aktif.</li>
-                        <li>Ambil foto langsung dari <strong>Kamera</strong> (tanpa unggah galeri) dengan cap waktu otomatis.</li>
+                        <li>Isi <strong>Nama Lengkap</strong> dan <strong>NIDN / NIP</strong> sesuai akun SIMONTU.</li>
+                        <li>Ambil foto kehadiran menggunakan kamera, lalu kirim presensi.</li>
                     </ol>
                 </div>
             </aside>
@@ -209,12 +209,7 @@
                         </div>
 
                         <div>
-                            <div class="flex items-center justify-between gap-2 mb-2">
-                                <label class="block text-xs sm:text-sm font-bold text-slate-700">4. Foto Kamera Langsung <span class="text-rose-500">*</span></label>
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[10.5px] font-semibold">
-                                    Khusus Kamera (Anti Unggah Galeri)
-                                </span>
-                            </div>
+                            <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">4. Foto Kehadiran <span class="text-rose-500">*</span></label>
 
                             <input id="pubFotoInput" type="file" name="foto_bukti" accept="image/jpeg,image/png,image/webp" class="hidden">
                             <input id="pubCamFallback" type="file" accept="image/*" capture="user" onchange="handleFallbackCamera(this)" class="hidden">
@@ -227,7 +222,7 @@
                                     </svg>
                                 </div>
                                 <div class="text-xs text-slate-600 leading-relaxed">
-                                    Ambil foto kehadiran secara langsung menggunakan kamera perangkat untuk menjamin keaslian presensi.
+                                    Ambil foto kehadiran menggunakan kamera perangkat Anda.
                                 </div>
                                 <button
                                     type="button"
