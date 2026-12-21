@@ -41,37 +41,37 @@
         <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
 
             <header class="hero-unsada text-white p-5 sm:p-6 space-y-4">
-                <div class="flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3.5 min-w-0">
-                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white p-2 shadow-md shrink-0 flex items-center justify-center">
-                            <img src="{{ asset('images/logo-unsada.png') }}" alt="Logo UNSADA" class="w-full h-full object-contain">
-                        </div>
-                        <div class="min-w-0">
-                            <div class="text-[11px] uppercase tracking-wider font-semibold text-blue-200">SIMONTU UNSADA</div>
-                            <h1 class="font-display font-extrabold text-xl sm:text-2xl tracking-tight leading-tight">Presensi Karyawan</h1>
-                            <p class="text-xs text-blue-100/90 mt-0.5 truncate">Universitas Darma Persada</p>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-col items-end gap-1 shrink-0">
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-mono font-semibold {{ $hasCampusIpConfig ? ($isCampusNetwork ? 'bg-emerald-400/20 border border-emerald-300/40 text-emerald-100' : 'bg-amber-400/20 border border-amber-300/40 text-amber-100') : 'bg-white/15 border border-white/20 text-blue-50' }}">
+                <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/10">
+                    <span class="text-[10.5px] sm:text-[11px] uppercase tracking-[0.16em] font-bold text-blue-200/95">SIMONTU UNSADA</span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-mono font-semibold {{ $hasCampusIpConfig ? ($isCampusNetwork ? 'bg-emerald-400/20 border border-emerald-300/40 text-emerald-100' : 'bg-amber-400/20 border border-amber-300/40 text-amber-100') : 'bg-white/10 border border-white/20 text-blue-50' }}">
                             <span class="w-1.5 h-1.5 rounded-full {{ $hasCampusIpConfig ? ($isCampusNetwork ? 'bg-emerald-300' : 'bg-amber-300') : 'bg-emerald-300' }}"></span>
                             <span>IP: {{ $clientIp ?: '-' }}</span>
                         </span>
                         @if($hasCampusIpConfig)
-                            <span class="text-[10px] font-medium {{ $isCampusNetwork ? 'text-emerald-200' : 'text-amber-200' }}">
+                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold {{ $isCampusNetwork ? 'bg-emerald-400/15 text-emerald-200' : 'bg-amber-400/15 text-amber-200' }}">
                                 {{ $isCampusNetwork ? 'Jaringan Kampus' : 'Di Luar Kampus' }}
                             </span>
                         @endif
                     </div>
                 </div>
 
-                <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
-                    <div>
-                        <div class="text-[10.5px] uppercase tracking-wider text-blue-200 font-semibold">Waktu Saat Ini</div>
-                        <div id="pubLiveDate" class="text-xs sm:text-sm text-blue-50 font-medium mt-0.5">Memuat tanggal...</div>
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white p-2 shadow-lg ring-4 ring-white/15 shrink-0 flex items-center justify-center">
+                        <img src="{{ asset('images/logo-unsada.png') }}" alt="Logo UNSADA" class="w-full h-full object-contain">
                     </div>
-                    <div id="pubLiveClock" class="text-xl sm:text-2xl font-display font-extrabold tabular-nums tracking-tight whitespace-nowrap">--:--:-- WIB</div>
+                    <div class="min-w-0">
+                        <h1 class="font-display font-extrabold text-xl sm:text-2xl tracking-tight leading-snug text-white">Presensi Karyawan</h1>
+                        <p class="text-xs sm:text-sm font-medium text-blue-100/90 mt-0.5">Universitas Darma Persada</p>
+                    </div>
+                </div>
+
+                <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 px-4 py-3 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="text-[10px] sm:text-[10.5px] uppercase tracking-wider text-blue-200 font-semibold">Waktu Saat Ini</div>
+                        <div id="pubLiveDate" class="text-xs sm:text-sm text-blue-50 font-medium mt-0.5 truncate">Memuat tanggal...</div>
+                    </div>
+                    <div id="pubLiveClock" class="text-lg sm:text-2xl font-display font-extrabold tabular-nums tracking-tight whitespace-nowrap shrink-0">--:--:-- WIB</div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3 text-xs">
