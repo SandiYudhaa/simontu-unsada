@@ -46,6 +46,34 @@ class DashboardController extends Controller
         ];
     }
 
+    private function resolvePeriode(Request $request): array
+    {
+        $nowJkt = now('Asia/Jakarta');
+        $defaultPeriode = $nowJkt->format('Y-m');
+        $requested = trim((string) $request->query('periode', $defaultPeriode));
+
+        if ($requested === 'all' || preg_match('/^\d{4}-\d{2}$/', $requested)) {
+            $selectedPeriode = $requested;
+        } else {
+            $selectedPeriode = $defaultPeriode;
+        }
+
+        $periodeOptions = [];
+        for ($m = 0; $m < 6; $m++) {
+            $dt = $nowJkt->copy()->startOfMonth()->subMonths($m);
+            $periodeOptions[$dt->format('Y-m')] = $dt->locale('id')->translatedFormat('F Y');
+        }
+        $periodeOptions['all'] = 'Semua Waktu';
+
+        $periodeLabel = $periodeOptions[$selectedPeriode] ?? (
+            $selectedPeriode === 'all'
+                ? 'Semua Waktu'
+                : Carbon::createFromFormat('Y-m', $selectedPeriode)->locale('id')->translatedFormat('F Y')
+        );
+
+        return [$selectedPeriode, $periodeOptions, $periodeLabel];
+    }
+
     public function index()
     {
         Task::syncOverdueTasks();
@@ -143,29 +171,7 @@ class DashboardController extends Controller
         Task::syncOverdueTasks();
         $user = Auth::user()->load('roleUser.satker');
 
-        $nowJkt = now('Asia/Jakarta');
-        $defaultPeriode = $nowJkt->format('Y-m');
-        $requested = trim((string) $request->query('periode', $defaultPeriode));
-
-        if ($requested === 'all' || preg_match('/^\d{4}-\d{2}$/', $requested)) {
-            $selectedPeriode = $requested;
-        } else {
-            $selectedPeriode = $defaultPeriode;
-        }
-
-        $periodeOptions = [];
-        for ($m = 0; $m < 6; $m++) {
-            $dt = $nowJkt->copy()->startOfMonth()->subMonths($m);
-            $periodeOptions[$dt->format('Y-m')] = $dt->locale('id')->translatedFormat('F Y');
-        }
-        $periodeOptions['all'] = 'Semua Waktu';
-
-        $periodeLabel = $periodeOptions[$selectedPeriode] ?? (
-            $selectedPeriode === 'all'
-                ? 'Semua Waktu'
-                : Carbon::createFromFormat('Y-m', $selectedPeriode)->locale('id')->translatedFormat('F Y')
-        );
-
+        [$selectedPeriode, $periodeOptions, $periodeLabel] = $this->resolvePeriode($request);
         $performanceRows = $this->buildPerformanceData($user, $selectedPeriode);
 
         return view('monitoring.index', compact(
@@ -174,6 +180,69 @@ class DashboardController extends Controller
             'selectedPeriode',
             'periodeOptions',
             'periodeLabel'
+        ));
+    }
+
+    public function cetakMonitoringPdf(Request $request)
+    {
+        Task::syncOverdueTasks();
+        $user = Auth::user()->load(['karyawan', 'roleUser.satker']);
+
+        [$selectedPeriode, $periodeOptions, $periodeLabel] = $this->resolvePeriode($request);
+        $unitFilter = trim((string) $request->query('unit', ''));
+
+        $performanceRows = $this->buildPerformanceData($user, $selectedPeriode);
+        if ($unitFilter !== '') {
+            $unitLower = mb_strtolower($unitFilter);
+            $performanceRows = array_values(array_filter(
+                $performanceRows,
+                fn ($r) => mb_strtolower((string) ($r['satker_kode'] ?? '')) === $unitLower
+            ));
+        }
+
+        $taskQuery = Task::with(['pic', 'pics', 'targetSatker'])->latest('tanggal')->latest('id');
+        if ($user->isStaff()) {
+            $taskQuery->where(function ($sub) use ($user) {
+                $sub->where('pic_user_id', $user->id)
+                    ->orWhereHas('pics', fn ($p) => $p->where('users.id', $user->id));
+            });
+        } elseif ($user->isKepala()) {
+            $satkerId = $user->satker_id;
+            $taskQuery->where(function ($sub) use ($satkerId) {
+                $sub->where('target_satker_id', $satkerId)
+                    ->orWhereHas('pic.roleUser', fn ($r) => $r->where('satker_id', $satkerId))
+                    ->orWhereHas('pics.roleUser', fn ($r) => $r->where('satker_id', $satkerId));
+            });
+        }
+
+        $taskRows = $taskQuery->get();
+
+        if ($selectedPeriode !== 'all') {
+            $taskRows = $taskRows->filter(function ($t) use ($selectedPeriode) {
+                $refDate = $t->tanggal ?? $t->created_at;
+                return $refDate && $refDate->format('Y-m') === $selectedPeriode;
+            })->values();
+        }
+
+        if ($unitFilter !== '') {
+            $unitLower = mb_strtolower($unitFilter);
+            $taskRows = $taskRows->filter(function ($t) use ($unitLower) {
+                $kode = mb_strtolower((string) ($t->targetSatker->kode_satker ?? $t->pic?->satker_kode ?? ''));
+                return $kode === $unitLower;
+            })->values();
+        }
+
+        $unitLabel = $unitFilter !== ''
+            ? strtoupper($unitFilter)
+            : ($user->isKepala() ? ($user->roleUser?->satker?->nama_satker ?? $user->satker_kode) : 'Semua Unit Kerja');
+
+        return view('monitoring.cetak_rekap', compact(
+            'user',
+            'performanceRows',
+            'taskRows',
+            'selectedPeriode',
+            'periodeLabel',
+            'unitLabel'
         ));
     }
 

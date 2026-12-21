@@ -63,6 +63,7 @@ Route::middleware(['auth', 'single.session'])->group(function () {
     Route::middleware('role:Admin,Kepala,Staff')->group(function () {
         Route::get('/dashboard',              [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/monitoring',             [DashboardController::class, 'monitoring'])->name('monitoring.index');
+        Route::get('/monitoring/cetak-pdf',   [DashboardController::class, 'cetakMonitoringPdf'])->name('monitoring.cetak');
         Route::get('/tasks',                  [TaskController::class, 'index'])->name('tasks.index');
         Route::patch('/tasks/{task}/progres', [TaskController::class, 'updateProgress'])->name('tasks.progress');
         Route::get('/tasks/export-csv',       [TaskController::class, 'exportCsv'])->name('tasks.export');
