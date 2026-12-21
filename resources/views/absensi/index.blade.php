@@ -153,8 +153,9 @@
                         <div class="md:col-span-2">
                             <label class="block text-[11px] font-semibold text-blue-100 mb-1">Mode Kerja</label>
                             <select name="mode_kerja" class="w-full rounded-xl bg-white/95 text-slate-800 px-3 py-2.5 text-xs font-semibold outline-none focus:ring-2 focus:ring-white/60">
-                                <option value="WFO">WFO (Kampus)</option>
-                                <option value="WFA">WFA / Luar</option>
+                                <option value="WFO" {{ ($defaultModeKerja ?? 'WFO') === 'WFO' ? 'selected' : '' }}>WFO (Kampus)</option>
+                                <option value="WFH" {{ ($defaultModeKerja ?? 'WFO') === 'WFH' ? 'selected' : '' }}>WFH (Rumah)</option>
+                                <option value="WFA" {{ ($defaultModeKerja ?? 'WFO') === 'WFA' ? 'selected' : '' }}>WFA / Luar</option>
                             </select>
                         </div>
                         <div class="md:col-span-3">
@@ -366,7 +367,7 @@
                             <span class="font-bold text-slate-800 text-xs tabular-nums">{{ $row->tanggal?->translatedFormat('d M Y') }}</span>
                             <div class="flex items-center gap-1.5 shrink-0">
                                 @if($isPresent && $row->label_lokasi_kerja !== '-')
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold {{ $row->dalam_jaringan_kampus === false ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-blue-50 text-blue-700 border border-blue-200' }}">{{ $row->label_lokasi_kerja }}</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold {{ strtoupper((string) $row->mode_kerja) === 'WFH' ? 'bg-teal-50 text-teal-700 border border-teal-200' : ($row->dalam_jaringan_kampus === false ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-blue-50 text-blue-700 border border-blue-200') }}">{{ $row->label_lokasi_kerja }}</span>
                                 @endif
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-[10.5px] font-semibold {{ $badgeClass }}">{{ $row->status }}</span>
                             </div>
@@ -454,7 +455,7 @@
                                 <td class="py-3 px-3 text-center whitespace-nowrap">
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-[10.5px] font-semibold {{ $badgeClass }}">{{ $row->status }}</span>
                                     @if($isPresent && $row->label_lokasi_kerja !== '-')
-                                        <div class="mt-1 text-[10px] font-semibold {{ $row->dalam_jaringan_kampus === false ? 'text-amber-600' : 'text-blue-600' }}">{{ $row->label_lokasi_kerja }}</div>
+                                        <div class="mt-1 text-[10px] font-semibold {{ strtoupper((string) $row->mode_kerja) === 'WFH' ? 'text-teal-600' : ($row->dalam_jaringan_kampus === false ? 'text-amber-600' : 'text-blue-600') }}">{{ $row->label_lokasi_kerja }}</div>
                                     @endif
                                 </td>
                                 <td class="py-3 px-3 text-slate-600 max-w-md">
@@ -887,7 +888,7 @@
                                 <div class="flex flex-col items-end gap-1 shrink-0">
                                     <span class="px-2.5 py-0.5 rounded-full border text-[10.5px] font-semibold {{ $badgeClass }}">{{ $st }}</span>
                                     @if($rec && $isPresent && $rec->label_lokasi_kerja !== '-')
-                                        <span class="px-2 py-0.5 rounded-full text-[9.5px] font-semibold {{ $rec->dalam_jaringan_kampus === false ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-blue-50 text-blue-700 border border-blue-200' }}">{{ $rec->label_lokasi_kerja }}</span>
+                                        <span class="px-2 py-0.5 rounded-full text-[9.5px] font-semibold {{ strtoupper((string) $rec->mode_kerja) === 'WFH' ? 'bg-teal-50 text-teal-700 border border-teal-200' : ($rec->dalam_jaringan_kampus === false ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-blue-50 text-blue-700 border border-blue-200') }}">{{ $rec->label_lokasi_kerja }}</span>
                                     @endif
                                 </div>
                             </div>
@@ -1015,7 +1016,7 @@
                                     <td class="py-3 px-3 text-center whitespace-nowrap">
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-[10.5px] font-semibold {{ $badgeClass }}">{{ $st }}</span>
                                         @if($rec && $isPresent && $rec->label_lokasi_kerja !== '-')
-                                            <div class="mt-1 text-[10px] font-semibold {{ $rec->dalam_jaringan_kampus === false ? 'text-amber-600' : 'text-blue-600' }}">{{ $rec->label_lokasi_kerja }}</div>
+                                            <div class="mt-1 text-[10px] font-semibold {{ strtoupper((string) $rec->mode_kerja) === 'WFH' ? 'text-teal-600' : ($rec->dalam_jaringan_kampus === false ? 'text-amber-600' : 'text-blue-600') }}">{{ $rec->label_lokasi_kerja }}</div>
                                         @endif
                                     </td>
                                     <td class="py-3 px-3 text-slate-600 max-w-xs">

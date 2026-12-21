@@ -167,7 +167,8 @@ class AbsensiController extends Controller
             $keterangan  = $catatanUser !== '' ? "{$lateNote} — {$catatanUser}" : $lateNote;
         }
 
-        $mode              = strtoupper($modeKerja) === 'WFA' ? 'WFA' : 'WFO';
+        $upperMode         = strtoupper($modeKerja);
+        $mode              = in_array($upperMode, ['WFO', 'WFH', 'WFA'], true) ? $upperMode : 'WFO';
         $hasCampusIpConfig = $setting->hasCampusIpConfig();
         $isCampusIp        = $hasCampusIpConfig ? $setting->isCampusIp($clientIp) : true;
         $dalamJaringan     = $mode === 'WFO' ? $isCampusIp : false;
@@ -267,6 +268,7 @@ class AbsensiController extends Controller
         $hasCampusIpConfig = $setting->hasCampusIpConfig();
         $isCampusNetwork   = $hasCampusIpConfig ? $setting->isCampusIp($clientIp) : true;
         $presensiPublikUrl = route('presensi.publik');
+        $defaultModeKerja  = $now->dayOfWeekIso === 5 ? 'WFH' : 'WFO';
 
         [$myYear, $myMonth] = explode('-', $bulan);
         $myBaseQuery = Absensi::where('user_id', $user->id)
@@ -452,6 +454,7 @@ class AbsensiController extends Controller
             'hasCampusIpConfig',
             'isCampusNetwork',
             'presensiPublikUrl',
+            'defaultModeKerja',
             'myRekap',
             'myAbsensis',
             'satkers',
@@ -469,7 +472,7 @@ class AbsensiController extends Controller
         $this->ensureInternal();
 
         $data = $request->validate([
-            'mode_kerja' => 'nullable|in:WFO,WFA',
+            'mode_kerja' => 'nullable|in:WFO,WFH,WFA',
             'keterangan' => 'nullable|string|max:500',
             'foto_bukti' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:20480',
         ]);
@@ -506,7 +509,7 @@ class AbsensiController extends Controller
 
         $lokasiLabel = $outsideWarning
             ? 'Ditandai Di Luar Jaringan Kampus / WFA'
-            : ($payload['mode_kerja'] === 'WFA' ? 'Mode WFA' : 'Mode WFO');
+            : ($payload['mode_kerja'] === 'WFH' ? 'Mode WFH' : ($payload['mode_kerja'] === 'WFA' ? 'Mode WFA' : 'Mode WFO'));
 
         return redirect()->route('absensi.index', ['tab' => 'saya'])
             ->with('success', "Absen masuk tercatat pukul {$now->format('H:i')} WIB ({$payload['status']} — {$lokasiLabel}).");
@@ -664,6 +667,7 @@ class AbsensiController extends Controller
         $clientIp          = $this->resolveClientIp($request);
         $hasCampusIpConfig = $setting->hasCampusIpConfig();
         $isCampusNetwork   = $hasCampusIpConfig ? $setting->isCampusIp($clientIp) : true;
+        $defaultModeKerja  = $now->dayOfWeekIso === 5 ? 'WFH' : 'WFO';
 
         return view('absensi.presensi_publik', compact(
             'setting',
@@ -671,7 +675,8 @@ class AbsensiController extends Controller
             'todayHoliday',
             'clientIp',
             'hasCampusIpConfig',
-            'isCampusNetwork'
+            'isCampusNetwork',
+            'defaultModeKerja'
         ));
     }
 
@@ -681,7 +686,7 @@ class AbsensiController extends Controller
             'nama'       => 'required|string|max:150',
             'nidn'       => 'required|string|max:50',
             'aksi'       => 'required|in:masuk,pulang',
-            'mode_kerja' => 'nullable|in:WFO,WFA',
+            'mode_kerja' => 'nullable|in:WFO,WFH,WFA',
             'keterangan' => 'nullable|string|max:500',
             'foto_bukti' => 'required|image|mimes:jpg,jpeg,png,webp|max:20480',
         ], [
@@ -749,7 +754,7 @@ class AbsensiController extends Controller
 
             $lokasiLabel = $outsideWarning
                 ? 'Ditandai Di Luar Jaringan Kampus / WFA'
-                : ($payload['mode_kerja'] === 'WFA' ? 'Mode WFA' : 'Mode WFO (Kampus)');
+                : ($payload['mode_kerja'] === 'WFH' ? 'Mode WFH' : ($payload['mode_kerja'] === 'WFA' ? 'Mode WFA' : 'Mode WFO (Kampus)'));
 
             return redirect()->route('presensi.publik')
                 ->with('success', "Presensi masuk {$matchedUser->nama} tercatat pukul {$now->format('H:i')} WIB ({$payload['status']} — {$lokasiLabel}).");

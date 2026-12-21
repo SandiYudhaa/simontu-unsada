@@ -177,19 +177,26 @@
 
                     <div id="pubModeKerjaBox">
                         <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">3. Mode Kerja <span class="text-rose-500">*</span></label>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                             <label class="cursor-pointer">
-                                <input type="radio" name="mode_kerja" value="WFO" class="peer sr-only" {{ old('mode_kerja', 'WFO') === 'WFO' ? 'checked' : '' }}>
-                                <div class="rounded-2xl border-2 border-slate-200 bg-slate-50/50 px-4 py-3 peer-checked:border-blue-500 peer-checked:bg-blue-50/80 peer-checked:text-blue-800 transition">
+                                <input type="radio" name="mode_kerja" value="WFO" class="peer sr-only" {{ old('mode_kerja', $defaultModeKerja ?? 'WFO') === 'WFO' ? 'checked' : '' }}>
+                                <div class="h-full rounded-2xl border-2 border-slate-200 bg-slate-50/50 px-3.5 py-3 peer-checked:border-blue-500 peer-checked:bg-blue-50/80 peer-checked:text-blue-800 transition">
                                     <div class="font-bold text-sm">WFO (Kampus)</div>
-                                    <div class="text-xs text-slate-500 mt-0.5">Hadir di lingkungan UNSADA</div>
+                                    <div class="text-[11px] text-slate-500 mt-0.5">Hadir di UNSADA</div>
                                 </div>
                             </label>
                             <label class="cursor-pointer">
-                                <input type="radio" name="mode_kerja" value="WFA" class="peer sr-only" {{ old('mode_kerja') === 'WFA' ? 'checked' : '' }}>
-                                <div class="rounded-2xl border-2 border-slate-200 bg-slate-50/50 px-4 py-3 peer-checked:border-indigo-500 peer-checked:bg-indigo-50/80 peer-checked:text-indigo-800 transition">
-                                    <div class="font-bold text-sm">WFA / Dinas Luar</div>
-                                    <div class="text-xs text-slate-500 mt-0.5">Tugas di luar area kampus</div>
+                                <input type="radio" name="mode_kerja" value="WFH" class="peer sr-only" {{ old('mode_kerja', $defaultModeKerja ?? 'WFO') === 'WFH' ? 'checked' : '' }}>
+                                <div class="h-full rounded-2xl border-2 border-slate-200 bg-slate-50/50 px-3.5 py-3 peer-checked:border-teal-500 peer-checked:bg-teal-50/80 peer-checked:text-teal-800 transition">
+                                    <div class="font-bold text-sm">WFH (Rumah)</div>
+                                    <div class="text-[11px] text-slate-500 mt-0.5">Bekerja dari rumah</div>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="mode_kerja" value="WFA" class="peer sr-only" {{ old('mode_kerja', $defaultModeKerja ?? 'WFO') === 'WFA' ? 'checked' : '' }}>
+                                <div class="h-full rounded-2xl border-2 border-slate-200 bg-slate-50/50 px-3.5 py-3 peer-checked:border-indigo-500 peer-checked:bg-indigo-50/80 peer-checked:text-indigo-800 transition">
+                                    <div class="font-bold text-sm">WFA / Luar</div>
+                                    <div class="text-[11px] text-slate-500 mt-0.5">Dinas luar kampus</div>
                                 </div>
                             </label>
                         </div>

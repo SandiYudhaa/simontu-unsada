@@ -41,6 +41,9 @@ class Absensi extends Model
             return '-';
         }
         $mode = strtoupper((string) ($this->mode_kerja ?? 'WFO'));
+        if ($mode === 'WFH') {
+            return 'WFH';
+        }
         if ($mode === 'WFA') {
             return 'WFA';
         }
