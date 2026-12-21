@@ -394,7 +394,7 @@
                             <span class="font-mono text-[11px] font-bold text-blue-600">{{ $t->kode_tiket ?? 'TKT-' . $t->id }}</span>
                             <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-[10px]">{{ $t->targetSatker->kode_satker ?? '-' }}</span>
                             <span class="px-1.5 py-0.5 rounded bg-violet-50 text-violet-700 border border-violet-200/70 font-bold text-[10px] tabular-nums">
-                                {{ $poinTotal }} Pts@if($picCollection->count() > 1) ({{ $poinPerOrg }}/org)@endif
+                                {{ $poinTotal }} Pts @if($picCollection->count() > 1) ({{ $poinPerOrg }}/org) @endif
                             </span>
                         </div>
                         <span class="px-2 py-0.5 rounded-full border text-[10px] font-semibold whitespace-nowrap {{ $badgeClass }}">{{ $t->status }}</span>
