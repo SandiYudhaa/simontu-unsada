@@ -2,16 +2,21 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Absensi, AbsensiSetting, Satker, User};
+use App\Models\{Absensi, AbsensiSetting, HariLiburAbsensi, Satker, User};
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\{Auth, Schema};
 
 class AbsensiController extends Controller
 {
     private function ensureInternal(): void
     {
         abort_if(Auth::user()->isPelapor(), 403, 'Akses ditolak.');
+    }
+
+    private function resolveClientIp(Request $request): string
+    {
+        return trim((string) $request->ip());
     }
 
     private function syncAlpaOtomatis(string $bulan, AbsensiSetting $setting): void
@@ -39,6 +44,8 @@ class AbsensiController extends Controller
             return;
         }
 
+        $holidayDates = HariLiburAbsensi::daftarTanggalBulan($bulan);
+
         $internalUsers = User::where('status', 'Aktif')
             ->whereDoesntHave('roleUser.role', fn ($r) => $r->where('nama_role', 'Pelapor'))
             ->get(['id', 'created_at']);
@@ -49,8 +56,9 @@ class AbsensiController extends Controller
 
         $candidateDates = [];
         for ($d = $monthStart->copy(); $d->lessThanOrEqualTo($lastCheckDate); $d->addDay()) {
-            if (in_array($d->dayOfWeekIso, $workingDays, true)) {
-                $candidateDates[] = $d->toDateString();
+            $dateStr = $d->toDateString();
+            if (in_array($d->dayOfWeekIso, $workingDays, true) && !in_array($dateStr, $holidayDates, true)) {
+                $candidateDates[] = $dateStr;
             }
         }
 
@@ -125,12 +133,61 @@ class AbsensiController extends Controller
                   ->orWhere('uname', 'like', '%' . $search . '%')
                   ->orWhereHas('karyawan', function ($k) use ($search) {
                       $k->where('nip', 'like', '%' . $search . '%')
+                        ->orWhere('nidn', 'like', '%' . $search . '%')
                         ->orWhere('jabatan', 'like', '%' . $search . '%');
                   });
             });
         }
 
         return $query->get();
+    }
+
+    private function buildCheckInPayload(AbsensiSetting $setting, Carbon $now, string $modeKerja, string $clientIp, string $catatanUser, string $sumberAbsen, ?string $fotoPath): array
+    {
+        [$hMasuk, $mMasuk] = array_map('intval', explode(':', $setting->jam_masuk));
+        $jadwalMasuk      = $now->copy()->setTime($hMasuk, $mMasuk, 0);
+        $batasToleransi   = $jadwalMasuk->copy()->addMinutes((int) $setting->toleransi_menit)->setSecond(59);
+
+        if ($now->lessThanOrEqualTo($batasToleransi)) {
+            $status     = 'Hadir';
+            $keterangan = $catatanUser;
+            if ($now->greaterThan($jadwalMasuk) && (int) $setting->toleransi_menit > 0) {
+                $tolNote    = 'Dalam batas toleransi';
+                $keterangan = $keterangan !== '' ? "{$keterangan} ({$tolNote})" : $tolNote;
+            }
+        } else {
+            $status      = 'Terlambat';
+            $lateMinutes = max(1, (int) $jadwalMasuk->diffInMinutes($now));
+            $jamTelat    = intdiv($lateMinutes, 60);
+            $menitTelat  = $lateMinutes % 60;
+            $durasiTelat = $jamTelat > 0
+                ? ($menitTelat > 0 ? "{$jamTelat} jam {$menitTelat} menit" : "{$jamTelat} jam")
+                : "{$menitTelat} menit";
+            $lateNote    = "Terlambat {$durasiTelat}";
+            $keterangan  = $catatanUser !== '' ? "{$lateNote} — {$catatanUser}" : $lateNote;
+        }
+
+        $mode              = strtoupper($modeKerja) === 'WFA' ? 'WFA' : 'WFO';
+        $hasCampusIpConfig = $setting->hasCampusIpConfig();
+        $isCampusIp        = $hasCampusIpConfig ? $setting->isCampusIp($clientIp) : true;
+        $dalamJaringan     = $mode === 'WFO' ? $isCampusIp : false;
+
+        if ($mode === 'WFO' && $hasCampusIpConfig && !$isCampusIp) {
+            $outsideNote = 'Di Luar Jaringan Kampus / WFA';
+            $keterangan  = $keterangan !== '' ? "{$keterangan} [{$outsideNote}]" : $outsideNote;
+        }
+
+        return [
+            'jam_masuk'             => $now->format('H:i:s'),
+            'status'                => $status,
+            'mode_kerja'            => $mode,
+            'ip_address'            => $clientIp !== '' ? $clientIp : null,
+            'dalam_jaringan_kampus' => $dalamJaringan,
+            'sumber_absen'          => $sumberAbsen,
+            'keterangan'            => $keterangan !== '' ? $keterangan : null,
+            'foto_bukti'            => $fotoPath,
+            '_outside_warning'      => ($mode === 'WFO' && $hasCampusIpConfig && !$isCampusIp),
+        ];
     }
 
     public function index(Request $request)
@@ -200,7 +257,16 @@ class AbsensiController extends Controller
             ->whereDate('tanggal', $today)
             ->first();
 
-        $isEarlyCheckout = $now->format('H:i') < $setting->jam_pulang;
+        $isEarlyCheckout   = $now->format('H:i') < $setting->jam_pulang;
+        $todayHoliday      = HariLiburAbsensi::cekTanggal($today);
+        $selectedHoliday   = HariLiburAbsensi::cekTanggal($tanggal);
+        $holidays          = ($user->isAdmin() && Schema::hasTable('hari_libur_absensi'))
+            ? HariLiburAbsensi::orderByDesc('tanggal')->get()
+            : collect();
+        $clientIp          = $this->resolveClientIp($request);
+        $hasCampusIpConfig = $setting->hasCampusIpConfig();
+        $isCampusNetwork   = $hasCampusIpConfig ? $setting->isCampusIp($clientIp) : true;
+        $presensiPublikUrl = route('presensi.publik');
 
         [$myYear, $myMonth] = explode('-', $bulan);
         $myBaseQuery = Absensi::where('user_id', $user->id)
@@ -233,7 +299,7 @@ class AbsensiController extends Controller
         $selectedDateCarbon = Carbon::createFromFormat('Y-m-d', $tanggal, 'Asia/Jakarta');
         $prevDate           = $selectedDateCarbon->copy()->subDay()->toDateString();
         $nextDate           = $selectedDateCarbon->copy()->addDay()->toDateString();
-        $isSelectedWorkday  = in_array($selectedDateCarbon->dayOfWeekIso, $setting->workingDaysArray(), true);
+        $isSelectedWorkday  = in_array($selectedDateCarbon->dayOfWeekIso, $setting->workingDaysArray(), true) && !$selectedHoliday;
 
         if ($canViewRecap && $tab === 'rekap') {
             $scopedEmployees = $this->getScopedEmployees($user, $satkerFilter, $search);
@@ -322,7 +388,7 @@ class AbsensiController extends Controller
                     ->groupBy('user_id');
 
                 $employeeSummaries = $scopedEmployees->map(function ($emp) use ($records) {
-                    $rows = $records->get($emp->id, collect());
+                    $rows  = $records->get($emp->id, collect());
                     $hadir = $rows->where('status', 'Hadir')->count();
                     $telat = $rows->where('status', 'Terlambat')->count();
                     $total = $rows->count();
@@ -343,7 +409,7 @@ class AbsensiController extends Controller
                     ->groupBy('user_id');
 
                 $employeeSummaries = $scopedEmployees->map(function ($emp) use ($records) {
-                    $rows = $records->get($emp->id, collect());
+                    $rows  = $records->get($emp->id, collect());
                     $hadir = $rows->where('status', 'Hadir')->count();
                     $telat = $rows->where('status', 'Terlambat')->count();
                     $total = $rows->count();
@@ -379,6 +445,13 @@ class AbsensiController extends Controller
             'search',
             'todayAbsensi',
             'isEarlyCheckout',
+            'todayHoliday',
+            'selectedHoliday',
+            'holidays',
+            'clientIp',
+            'hasCampusIpConfig',
+            'isCampusNetwork',
+            'presensiPublikUrl',
             'myRekap',
             'myAbsensis',
             'satkers',
@@ -396,6 +469,7 @@ class AbsensiController extends Controller
         $this->ensureInternal();
 
         $data = $request->validate([
+            'mode_kerja' => 'nullable|in:WFO,WFA',
             'keterangan' => 'nullable|string|max:500',
             'foto_bukti' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
@@ -408,46 +482,34 @@ class AbsensiController extends Controller
             return back()->with('error', 'Absensi hari ini sudah tercatat.');
         }
 
-        [$hMasuk, $mMasuk] = array_map('intval', explode(':', $setting->jam_masuk));
-        $jadwalMasuk    = $now->copy()->setTime($hMasuk, $mMasuk, 0);
-        $batasToleransi = $jadwalMasuk->copy()->addMinutes((int) $setting->toleransi_menit)->setSecond(59);
-
-        $catatanUser = trim((string) ($data['keterangan'] ?? ''));
-
-        if ($now->lessThanOrEqualTo($batasToleransi)) {
-            $status     = 'Hadir';
-            $keterangan = $catatanUser;
-            if ($now->greaterThan($jadwalMasuk) && (int) $setting->toleransi_menit > 0) {
-                $tolNote    = 'Dalam batas toleransi';
-                $keterangan = $keterangan !== '' ? "{$keterangan} ({$tolNote})" : $tolNote;
-            }
-        } else {
-            $status      = 'Terlambat';
-            $lateMinutes = max(1, (int) $jadwalMasuk->diffInMinutes($now));
-            $jamTelat    = intdiv($lateMinutes, 60);
-            $menitTelat  = $lateMinutes % 60;
-            $durasiTelat = $jamTelat > 0
-                ? ($menitTelat > 0 ? "{$jamTelat} jam {$menitTelat} menit" : "{$jamTelat} jam")
-                : "{$menitTelat} menit";
-            $lateNote    = "Terlambat {$durasiTelat}";
-            $keterangan  = $catatanUser !== '' ? "{$lateNote} — {$catatanUser}" : $lateNote;
-        }
-
         $fotoPath = $request->hasFile('foto_bukti')
             ? $request->file('foto_bukti')->store('absensi/bukti', 'public')
             : null;
 
-        Absensi::create([
-            'user_id'    => Auth::id(),
-            'tanggal'    => $today,
-            'jam_masuk'  => $now->format('H:i:s'),
-            'status'     => $status,
-            'keterangan' => $keterangan !== '' ? $keterangan : null,
-            'foto_bukti' => $fotoPath,
-        ]);
+        $payload = $this->buildCheckInPayload(
+            $setting,
+            $now,
+            (string) ($data['mode_kerja'] ?? 'WFO'),
+            $this->resolveClientIp($request),
+            trim((string) ($data['keterangan'] ?? '')),
+            'dashboard',
+            $fotoPath
+        );
+
+        $outsideWarning = $payload['_outside_warning'];
+        unset($payload['_outside_warning']);
+
+        Absensi::create(array_merge([
+            'user_id' => Auth::id(),
+            'tanggal' => $today,
+        ], $payload));
+
+        $lokasiLabel = $outsideWarning
+            ? 'Ditandai Di Luar Jaringan Kampus / WFA'
+            : ($payload['mode_kerja'] === 'WFA' ? 'Mode WFA' : 'Mode WFO');
 
         return redirect()->route('absensi.index', ['tab' => 'saya'])
-            ->with('success', "Absen masuk tercatat pukul {$now->format('H:i')} WIB ({$status}).");
+            ->with('success', "Absen masuk tercatat pukul {$now->format('H:i')} WIB ({$payload['status']} — {$lokasiLabel}).");
     }
 
     public function checkOut(Request $request)
@@ -522,13 +584,15 @@ class AbsensiController extends Controller
             : null;
 
         Absensi::create([
-            'user_id'    => Auth::id(),
-            'tanggal'    => $today,
-            'jam_masuk'  => null,
-            'jam_pulang' => null,
-            'status'     => $data['status'],
-            'keterangan' => $data['keterangan'],
-            'foto_bukti' => $fotoPath,
+            'user_id'      => Auth::id(),
+            'tanggal'      => $today,
+            'jam_masuk'    => null,
+            'jam_pulang'   => null,
+            'status'       => $data['status'],
+            'ip_address'   => $this->resolveClientIp($request) ?: null,
+            'sumber_absen' => 'dashboard',
+            'keterangan'   => $data['keterangan'],
+            'foto_bukti'   => $fotoPath,
         ]);
 
         return redirect()->route('absensi.index', ['tab' => 'saya'])
@@ -545,6 +609,7 @@ class AbsensiController extends Controller
             'jam_pulang'      => 'required|date_format:H:i',
             'hari_kerja'      => 'required|array|min:1',
             'hari_kerja.*'    => 'in:1,2,3,4,5,6,7',
+            'ip_kampus'       => 'nullable|string|max:2000',
         ]);
 
         $setting = AbsensiSetting::current();
@@ -553,9 +618,177 @@ class AbsensiController extends Controller
             'toleransi_menit' => (int) $data['toleransi_menit'],
             'jam_pulang'      => $data['jam_pulang'],
             'hari_kerja'      => collect($data['hari_kerja'])->map(fn ($d) => (int) $d)->unique()->sort()->implode(','),
+            'ip_kampus'       => trim((string) ($data['ip_kampus'] ?? '')) ?: null,
         ]);
 
-        return back()->with('success', "Jadwal kerja diperbarui ({$setting->jam_masuk} – {$setting->jam_pulang} WIB).");
+        return back()->with('success', "Jadwal kerja & jaringan kampus diperbarui ({$setting->jam_masuk} – {$setting->jam_pulang} WIB).");
+    }
+
+    public function storeHoliday(Request $request)
+    {
+        abort_unless(Auth::user()->isAdmin(), 403);
+
+        $data = $request->validate([
+            'tanggal'    => 'required|date',
+            'keterangan' => 'required|string|max:150',
+        ]);
+
+        HariLiburAbsensi::updateOrCreate(
+            ['tanggal' => $data['tanggal']],
+            ['keterangan' => trim($data['keterangan'])]
+        );
+
+        Absensi::whereDate('tanggal', $data['tanggal'])
+            ->where('status', 'Alpa')
+            ->delete();
+
+        return back()->with('success', "Hari libur tanggal {$data['tanggal']} berhasil disimpan.");
+    }
+
+    public function destroyHoliday(HariLiburAbsensi $holiday)
+    {
+        abort_unless(Auth::user()->isAdmin(), 403);
+
+        $tgl = $holiday->tanggal?->format('Y-m-d') ?? '';
+        $holiday->delete();
+
+        return back()->with('success', "Hari libur tanggal {$tgl} berhasil dihapus.");
+    }
+
+    public function showPresensiPublik(Request $request)
+    {
+        $setting           = AbsensiSetting::current();
+        $now               = now('Asia/Jakarta');
+        $today             = $now->toDateString();
+        $todayHoliday      = HariLiburAbsensi::cekTanggal($today);
+        $clientIp          = $this->resolveClientIp($request);
+        $hasCampusIpConfig = $setting->hasCampusIpConfig();
+        $isCampusNetwork   = $hasCampusIpConfig ? $setting->isCampusIp($clientIp) : true;
+
+        return view('absensi.presensi_publik', compact(
+            'setting',
+            'today',
+            'todayHoliday',
+            'clientIp',
+            'hasCampusIpConfig',
+            'isCampusNetwork'
+        ));
+    }
+
+    public function submitPresensiPublik(Request $request)
+    {
+        $data = $request->validate([
+            'nama'       => 'required|string|max:150',
+            'nidn'       => 'required|string|max:50',
+            'aksi'       => 'required|in:masuk,pulang',
+            'mode_kerja' => 'nullable|in:WFO,WFA',
+            'keterangan' => 'nullable|string|max:500',
+            'foto_bukti' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ], [
+            'nama.required'       => 'Nama lengkap wajib diisi.',
+            'nidn.required'       => 'NIDN atau NIP wajib diisi.',
+            'foto_bukti.required' => 'Foto kehadiran wajib diambil atau diunggah.',
+            'foto_bukti.image'    => 'File bukti harus berupa gambar (JPG, PNG, atau WEBP).',
+            'foto_bukti.max'      => 'Ukuran foto maksimal 2 MB.',
+        ]);
+
+        $inputNama = mb_strtolower(preg_replace('/\s+/', ' ', trim($data['nama'])));
+        $inputNidn = trim($data['nidn']);
+
+        $candidates = User::with(['karyawan', 'roleUser.role'])
+            ->where('status', 'Aktif')
+            ->whereDoesntHave('roleUser.role', fn ($r) => $r->where('nama_role', 'Pelapor'))
+            ->whereHas('karyawan', function ($q) use ($inputNidn) {
+                $q->where('nidn', $inputNidn)
+                  ->orWhere('nip', $inputNidn);
+            })
+            ->get();
+
+        $matchedUser = $candidates->first(function ($u) use ($inputNama) {
+            $userNama = mb_strtolower(preg_replace('/\s+/', ' ', trim((string) $u->nama)));
+            return $userNama === $inputNama;
+        });
+
+        if (!$matchedUser) {
+            return back()->withInput()->with('error', 'Data Nama dan NIDN/NIP tidak cocok dengan akun karyawan internal aktif. Pastikan ejaan sesuai data kepegawaian (akun Pelapor tidak dapat absen di halaman ini).');
+        }
+
+        $setting  = AbsensiSetting::current();
+        $now      = now('Asia/Jakarta');
+        $today    = $now->toDateString();
+        $clientIp = $this->resolveClientIp($request);
+
+        $existing = Absensi::where('user_id', $matchedUser->id)
+            ->whereDate('tanggal', $today)
+            ->first();
+
+        if ($data['aksi'] === 'masuk') {
+            if ($existing) {
+                return back()->withInput()->with('error', "Absen masuk untuk {$matchedUser->nama} hari ini sudah tercatat.");
+            }
+
+            $fotoPath = $request->file('foto_bukti')->store('absensi/bukti', 'public');
+
+            $payload = $this->buildCheckInPayload(
+                $setting,
+                $now,
+                (string) ($data['mode_kerja'] ?? 'WFO'),
+                $clientIp,
+                trim((string) ($data['keterangan'] ?? '')),
+                'publik',
+                $fotoPath
+            );
+
+            $outsideWarning = $payload['_outside_warning'];
+            unset($payload['_outside_warning']);
+
+            Absensi::create(array_merge([
+                'user_id' => $matchedUser->id,
+                'tanggal' => $today,
+            ], $payload));
+
+            $lokasiLabel = $outsideWarning
+                ? 'Ditandai Di Luar Jaringan Kampus / WFA'
+                : ($payload['mode_kerja'] === 'WFA' ? 'Mode WFA' : 'Mode WFO (Kampus)');
+
+            return redirect()->route('presensi.publik')
+                ->with('success', "Presensi masuk {$matchedUser->nama} tercatat pukul {$now->format('H:i')} WIB ({$payload['status']} — {$lokasiLabel}).");
+        }
+
+        if (!$existing) {
+            return back()->withInput()->with('error', "{$matchedUser->nama} belum tercatat melakukan absen masuk hari ini.");
+        }
+
+        if (!in_array($existing->status, ['Hadir', 'Terlambat'], true)) {
+            return back()->withInput()->with('error', "Status {$matchedUser->nama} hari ini adalah {$existing->status}, tidak dapat melakukan absen pulang.");
+        }
+
+        if ($existing->jam_pulang) {
+            return back()->withInput()->with('error', "Absen pulang {$matchedUser->nama} hari ini sudah tercatat pukul " . substr($existing->jam_pulang, 0, 5) . ' WIB.');
+        }
+
+        $fotoPath      = $request->file('foto_bukti')->store('absensi/bukti', 'public');
+        $keterangan    = trim((string) ($existing->keterangan ?? ''));
+        $catatanPulang = trim((string) ($data['keterangan'] ?? ''));
+
+        if ($now->format('H:i') < $setting->jam_pulang) {
+            $earlyNote = "Pulang lebih awal sebelum {$setting->jam_pulang} WIB";
+            if ($catatanPulang !== '') {
+                $earlyNote .= " ({$catatanPulang})";
+            }
+            $keterangan = $keterangan !== '' ? "{$keterangan} | {$earlyNote}" : $earlyNote;
+        } elseif ($catatanPulang !== '') {
+            $keterangan = $keterangan !== '' ? "{$keterangan} | Pulang: {$catatanPulang}" : "Pulang: {$catatanPulang}";
+        }
+
+        $existing->update([
+            'jam_pulang' => $now->format('H:i:s'),
+            'keterangan' => $keterangan !== '' ? $keterangan : null,
+            'foto_bukti' => $existing->foto_bukti ?: $fotoPath,
+        ]);
+
+        return redirect()->route('presensi.publik')
+            ->with('success', "Presensi pulang {$matchedUser->nama} tercatat pukul {$now->format('H:i')} WIB.");
     }
 
     public function adjust(Request $request, Absensi $absensi)
@@ -676,8 +909,8 @@ class AbsensiController extends Controller
             fwrite($out, "\xEF\xBB\xBF");
 
             fputcsv($out, [
-                'Tanggal', 'NIP', 'Nama Karyawan', 'Unit / Satker', 'Jabatan',
-                'Jam Masuk', 'Jam Pulang', 'Durasi Kerja', 'Status', 'Keterangan',
+                'Tanggal', 'NIP', 'NIDN', 'Nama Karyawan', 'Unit / Satker', 'Jabatan',
+                'Jam Masuk', 'Jam Pulang', 'Durasi Kerja', 'Status', 'Mode / Jaringan', 'IP Address', 'Sumber', 'Keterangan',
             ]);
 
             foreach ($rows as $row) {
@@ -685,6 +918,7 @@ class AbsensiController extends Controller
                 fputcsv($out, [
                     $row->tanggal ? $row->tanggal->format('Y-m-d') : '',
                     $row->user?->karyawan?->nip ?: 'Belum diisi',
+                    $row->user?->karyawan?->nidn ?: '-',
                     $row->user?->nama ?: '',
                     $row->user?->roleUser?->satker?->nama_satker ?: 'Belum diatur',
                     $row->user?->karyawan?->jabatan ?: 'Staf Unit Kerja',
@@ -692,6 +926,9 @@ class AbsensiController extends Controller
                     $row->jam_pulang ? substr($row->jam_pulang, 0, 5) : ($isPresent ? 'Belum pulang' : 'Tidak hadir'),
                     $row->jam_masuk && $row->jam_pulang ? $row->durasi_kerja : ($isPresent ? 'Menunggu pulang' : 'Tidak hadir'),
                     $row->status,
+                    $row->label_lokasi_kerja,
+                    $row->ip_address ?: '-',
+                    $row->sumber_absen === 'publik' ? 'Link Presensi' : 'Dashboard',
                     $row->keterangan ?: 'Tidak ada catatan',
                 ]);
             }

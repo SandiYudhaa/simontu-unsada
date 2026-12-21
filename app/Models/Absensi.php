@@ -15,19 +15,39 @@ class Absensi extends Model
         'jam_masuk',
         'jam_pulang',
         'status',
+        'mode_kerja',
+        'ip_address',
+        'dalam_jaringan_kampus',
+        'sumber_absen',
         'keterangan',
         'foto_bukti',
     ];
 
     protected $casts = [
-        'tanggal' => 'date',
+        'tanggal'               => 'date',
+        'dalam_jaringan_kampus' => 'boolean',
     ];
 
-    protected $appends = ['foto_bukti_url'];
+    protected $appends = ['foto_bukti_url', 'label_lokasi_kerja'];
 
     public function getFotoBuktiUrlAttribute(): ?string
     {
         return $this->foto_bukti ? asset('storage/' . ltrim($this->foto_bukti, '/')) : null;
+    }
+
+    public function getLabelLokasiKerjaAttribute(): string
+    {
+        if (!in_array($this->status, ['Hadir', 'Terlambat'], true)) {
+            return '-';
+        }
+        $mode = strtoupper((string) ($this->mode_kerja ?? 'WFO'));
+        if ($mode === 'WFA') {
+            return 'WFA';
+        }
+        if ($this->dalam_jaringan_kampus === false) {
+            return 'Di Luar Jaringan Kampus / WFA';
+        }
+        return 'WFO (Kampus)';
     }
 
     public function getDurasiKerjaAttribute(): string

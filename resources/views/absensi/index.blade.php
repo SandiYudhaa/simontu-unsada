@@ -45,16 +45,39 @@
             </div>
 
             @if($user->isAdmin())
-                <button
-                    type="button"
-                    onclick="openSettingJadwalModal()"
-                    class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 hover:border-blue-200 text-xs font-semibold transition"
-                >
-                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
-                    </svg>
-                    <span>Atur Jadwal ({{ $setting->jam_masuk }} – {{ $setting->jam_pulang }} WIB)</span>
-                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button
+                        type="button"
+                        id="btnCopyPresensiLink"
+                        onclick="copyPresensiPublikLink('{{ $presensiPublikUrl }}')"
+                        class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition"
+                    >
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                        </svg>
+                        <span id="copyPresensiLinkText">Salin Link Presensi</span>
+                    </button>
+                    <button
+                        type="button"
+                        onclick="openHariLiburModal()"
+                        class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-semibold transition"
+                    >
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        <span>Hari Libur ({{ $holidays->count() }})</span>
+                    </button>
+                    <button
+                        type="button"
+                        onclick="openSettingJadwalModal()"
+                        class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-50 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 hover:border-blue-200 text-xs font-semibold transition"
+                    >
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
+                        </svg>
+                        <span>Atur Jadwal ({{ $setting->jam_masuk }} – {{ $setting->jam_pulang }} WIB)</span>
+                    </button>
+                </div>
             @endif
         </div>
     @endif
@@ -74,6 +97,19 @@
                         <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/15 border border-white/15 text-[11px] font-medium text-blue-50">
                             Pulang {{ $setting->jam_pulang }} WIB &bull; {{ $setting->workingDaysLabel() }}
                         </span>
+                        @if($hasCampusIpConfig)
+                            @if($isCampusNetwork)
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-[11px] font-semibold text-emerald-100">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
+                                    Jaringan Kampus
+                                </span>
+                            @else
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-[11px] font-semibold text-amber-100">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
+                                    Di Luar Jaringan Kampus
+                                </span>
+                            @endif
+                        @endif
                     </div>
 
                     <div>
@@ -97,16 +133,30 @@
                 </div>
             </div>
 
+            @if($todayHoliday)
+                <div class="mt-3 rounded-xl bg-amber-400/20 border border-amber-300/40 px-3.5 py-2.5 text-xs text-amber-50 flex items-center gap-2">
+                    <span class="font-bold">Hari Libur:</span>
+                    <span>{{ $todayHoliday->keterangan }} (tidak wajib absen &amp; tidak dihitung Alpa).</span>
+                </div>
+            @endif
+
             <div class="mt-4 pt-4 border-t border-white/15">
                 @if(!$todayAbsensi)
                     <form action="{{ route('absensi.checkin') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
                         @csrf
-                        <div class="md:col-span-5">
+                        <div class="md:col-span-2">
+                            <label class="block text-[11px] font-semibold text-blue-100 mb-1">Mode Kerja</label>
+                            <select name="mode_kerja" class="w-full rounded-xl bg-white/95 text-slate-800 px-3 py-2.5 text-xs font-semibold outline-none focus:ring-2 focus:ring-white/60">
+                                <option value="WFO">WFO (Kampus)</option>
+                                <option value="WFA">WFA / Luar</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-3">
                             <label class="block text-[11px] font-semibold text-blue-100 mb-1">Catatan Kehadiran</label>
                             <input
                                 type="text"
                                 name="keterangan"
-                                placeholder="Opsional (mis. WFO / Dinas Luar)"
+                                placeholder="Opsional (mis. Dinas Luar)"
                                 class="w-full rounded-xl bg-white/95 text-slate-800 placeholder-slate-400 px-3.5 py-2.5 text-xs outline-none focus:ring-2 focus:ring-white/60"
                             >
                         </div>
@@ -178,6 +228,11 @@
                             <span class="px-3 py-1 rounded-full font-bold {{ $todayAbsensi->status === 'Hadir' ? 'bg-emerald-400/25 text-emerald-100 border border-emerald-300/40' : 'bg-amber-400/25 text-amber-100 border border-amber-300/40' }}">
                                 {{ $todayAbsensi->status }}
                             </span>
+                            @if($todayAbsensi->label_lokasi_kerja !== '-')
+                                <span class="px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25 text-white text-[11px] font-semibold">
+                                    {{ $todayAbsensi->label_lokasi_kerja }}
+                                </span>
+                            @endif
                             <span>Masuk: <strong class="tabular-nums">{{ substr($todayAbsensi->jam_masuk, 0, 5) }} WIB</strong></span>
                             @if($todayAbsensi->keterangan)
                                 <span class="text-blue-100">&bull; {{ $todayAbsensi->keterangan }}</span>
@@ -385,6 +440,9 @@
                                 </td>
                                 <td class="py-3 px-3 text-center whitespace-nowrap">
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-[10.5px] font-semibold {{ $badgeClass }}">{{ $row->status }}</span>
+                                    @if($isPresent && $row->label_lokasi_kerja !== '-')
+                                        <div class="mt-1 text-[10px] font-semibold {{ $row->dalam_jaringan_kampus === false ? 'text-amber-600' : 'text-blue-600' }}">{{ $row->label_lokasi_kerja }}</div>
+                                    @endif
                                 </td>
                                 <td class="py-3 px-3 text-slate-600 max-w-md">
                                     @if($row->keterangan)
@@ -702,6 +760,12 @@
                 <div id="detailPagination" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs text-slate-500"></div>
 
             @elseif($mode === 'harian')
+                @if($selectedHoliday)
+                    <div class="mb-3 rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-800 flex items-center gap-2">
+                        <span class="font-bold">Tanggal Merah / Hari Libur:</span>
+                        <span>{{ $selectedHoliday->keterangan }}</span>
+                    </div>
+                @endif
                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5 sm:gap-3">
                     @foreach([
                         ['key' => 'Hadir',       'val' => $dailySummary['hadir'],       'cls' => 'text-emerald-600', 'act' => 'border-emerald-400 bg-emerald-50/40'],
@@ -912,6 +976,9 @@
                                     </td>
                                     <td class="py-3 px-3 text-center whitespace-nowrap">
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-[10.5px] font-semibold {{ $badgeClass }}">{{ $st }}</span>
+                                        @if($rec && $isPresent && $rec->label_lokasi_kerja !== '-')
+                                            <div class="mt-1 text-[10px] font-semibold {{ $rec->dalam_jaringan_kampus === false ? 'text-amber-600' : 'text-blue-600' }}">{{ $rec->label_lokasi_kerja }}</div>
+                                        @endif
                                     </td>
                                     <td class="py-3 px-3 text-slate-600 max-w-xs">
                                         @if($rec?->keterangan)
@@ -1262,6 +1329,20 @@
                 </div>
             </div>
 
+            <div>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <label class="block font-semibold text-slate-700">Daftar IP / Prefix Jaringan Kampus UNSADA</label>
+                    <span class="text-[10.5px] text-slate-500">IP Anda: <strong class="font-mono text-blue-700">{{ $clientIp ?: '-' }}</strong></span>
+                </div>
+                <textarea
+                    name="ip_kampus"
+                    rows="3"
+                    placeholder="Contoh (pisahkan baris atau koma):&#10;36.93.99.14&#10;103.10.20.*&#10;192.168.1.0/24"
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 font-mono text-[11px] outline-none focus:bg-white focus:border-blue-500"
+                >{{ $setting->ip_kampus }}</textarea>
+                <p class="mt-1 text-[10.5px] text-slate-500 leading-relaxed">Kosongkan jika tidak ingin membedakan IP kampus. Jika diisi, absen WFO dari luar daftar IP tetap diterima dan otomatis ditandai <strong>Di Luar Jaringan Kampus / WFA</strong>.</p>
+            </div>
+
             <div class="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 pt-3 border-t border-slate-100">
                 <button type="button" onclick="closeSettingJadwalModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold transition">Batal</button>
                 <button type="submit" class="px-5 py-2.5 rounded-xl btn-primary-grad text-white font-semibold shadow-sm transition">Simpan</button>
@@ -1316,6 +1397,53 @@
                 <button type="submit" class="px-5 py-2.5 rounded-xl btn-primary-grad text-white font-semibold shadow-sm transition">Simpan</button>
             </div>
         </form>
+    </div>
+</div>
+
+<div id="hariLiburModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+        <div class="hero-banner-grad px-5 py-3.5 text-white flex items-center justify-between shrink-0">
+            <div>
+                <div class="font-display font-bold text-sm">Kelola Hari Libur / Tanggal Merah</div>
+                <div class="text-[11px] text-blue-100 mt-0.5">Tanggal libur tidak akan dihitung Alpa oleh sistem</div>
+            </div>
+            <button type="button" onclick="closeHariLiburModal()" class="text-white/80 hover:text-white text-xl leading-none px-1">&times;</button>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-4 text-xs overflow-y-auto">
+            <form action="{{ route('absensi.holidays.store') }}" method="POST" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+                @csrf
+                <div class="sm:col-span-4">
+                    <label class="block font-semibold text-slate-700 mb-1">Tanggal *</label>
+                    <input type="date" name="tanggal" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
+                </div>
+                <div class="sm:col-span-5">
+                    <label class="block font-semibold text-slate-700 mb-1">Keterangan Libur *</label>
+                    <input type="text" name="keterangan" required maxlength="150" placeholder="Mis. Libur Nasional / Cuti Bersama" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
+                </div>
+                <div class="sm:col-span-3">
+                    <button type="submit" class="w-full px-3 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm transition">Tambah</button>
+                </div>
+            </form>
+
+            <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
+                @forelse($holidays as $h)
+                    <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 px-3.5 py-2.5 bg-white">
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-800 tabular-nums">{{ $h->tanggal?->translatedFormat('d F Y') }}</div>
+                            <div class="text-[11px] text-slate-500 truncate">{{ $h->keterangan }}</div>
+                        </div>
+                        <form action="{{ route('absensi.holidays.destroy', $h) }}" method="POST" onsubmit="return confirm('Hapus hari libur ini?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 font-semibold text-[11px] transition shrink-0">Hapus</button>
+                        </form>
+                    </div>
+                @empty
+                    <div class="py-6 text-center text-slate-400">Belum ada tanggal libur yang ditambahkan.</div>
+                @endforelse
+            </div>
+        </div>
     </div>
 </div>
 @endif
@@ -1435,6 +1563,23 @@
     function openSettingJadwalModal() { const m = document.getElementById('settingJadwalModal'); m?.classList.remove('hidden'); m?.classList.add('flex'); }
     function closeSettingJadwalModal() { const m = document.getElementById('settingJadwalModal'); m?.classList.add('hidden'); m?.classList.remove('flex'); }
 
+    function openHariLiburModal() { const m = document.getElementById('hariLiburModal'); m?.classList.remove('hidden'); m?.classList.add('flex'); }
+    function closeHariLiburModal() { const m = document.getElementById('hariLiburModal'); m?.classList.add('hidden'); m?.classList.remove('flex'); }
+
+    function copyPresensiPublikLink(url) {
+        const label = document.getElementById('copyPresensiLinkText');
+        const done = () => {
+            if (!label) return;
+            label.textContent = 'Link Tersalin!';
+            setTimeout(() => { label.textContent = 'Salin Link Presensi'; }, 2000);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(url).then(done).catch(() => prompt('Salin link presensi:', url));
+        } else {
+            prompt('Salin link presensi:', url);
+        }
+    }
+
     function toggleAdjustTimeFields() {
         const st = document.getElementById('adjStatus')?.value || '';
         const box = document.getElementById('adjTimeFields');
@@ -1454,11 +1599,12 @@
     }
     function closeAdjustModal() { const m = document.getElementById('adjustAbsensiModal'); m?.classList.add('hidden'); m?.classList.remove('flex'); }
 
-    ['izinModal', 'settingJadwalModal', 'adjustAbsensiModal'].forEach((id) => {
+    ['izinModal', 'settingJadwalModal', 'hariLiburModal', 'adjustAbsensiModal'].forEach((id) => {
         document.getElementById(id)?.addEventListener('click', (e) => {
             if (e.target.id !== id) return;
             if (id === 'izinModal') closeIzinModal();
             if (id === 'settingJadwalModal') closeSettingJadwalModal();
+            if (id === 'hariLiburModal') closeHariLiburModal();
             if (id === 'adjustAbsensiModal') closeAdjustModal();
         });
     });
@@ -1468,6 +1614,7 @@
             closeAbsensiLightbox();
             closeIzinModal();
             closeSettingJadwalModal();
+            closeHariLiburModal();
             closeAdjustModal();
         }
     });

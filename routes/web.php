@@ -21,6 +21,9 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
+Route::get('/presensi',  [AbsensiController::class, 'showPresensiPublik'])->name('presensi.publik');
+Route::post('/presensi', [AbsensiController::class, 'submitPresensiPublik'])->name('presensi.publik.submit');
+
 Route::middleware('guest')->group(function () {
     Route::get('/login',                   [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login',                  [AuthController::class, 'login'])->name('login.post');
@@ -75,8 +78,10 @@ Route::middleware(['auth', 'single.session'])->group(function () {
         Route::get('/absensi/export-csv',     [AbsensiController::class, 'exportCsv'])->name('absensi.export');
 
         Route::middleware('role:Admin')->group(function () {
-            Route::put('/absensi/settings',   [AbsensiController::class, 'updateSettings'])->name('absensi.settings.update');
-            Route::put('/absensi/{absensi}',  [AbsensiController::class, 'adjust'])->name('absensi.adjust');
+            Route::put('/absensi/settings',            [AbsensiController::class, 'updateSettings'])->name('absensi.settings.update');
+            Route::post('/absensi/holidays',           [AbsensiController::class, 'storeHoliday'])->name('absensi.holidays.store');
+            Route::delete('/absensi/holidays/{holiday}', [AbsensiController::class, 'destroyHoliday'])->name('absensi.holidays.destroy');
+            Route::put('/absensi/{absensi}',           [AbsensiController::class, 'adjust'])->name('absensi.adjust');
         });
     });
 
