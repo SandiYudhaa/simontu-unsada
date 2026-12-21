@@ -53,13 +53,17 @@
                         </div>
                     </div>
 
-                    @if($hasCampusIpConfig)
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold shrink-0 {{ $isCampusNetwork ? 'bg-emerald-400/20 border border-emerald-300/40 text-emerald-100' : 'bg-amber-400/20 border border-amber-300/40 text-amber-100' }}">
-                            <span class="w-2 h-2 rounded-full {{ $isCampusNetwork ? 'bg-emerald-300' : 'bg-amber-300' }}"></span>
-                            <span class="hidden sm:inline">{{ $isCampusNetwork ? 'Jaringan Kampus' : 'Di Luar Kampus' }}</span>
-                            <span class="sm:hidden">{{ $isCampusNetwork ? 'Kampus' : 'Luar' }}</span>
+                    <div class="flex flex-col items-end gap-1 shrink-0">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-mono font-semibold {{ $hasCampusIpConfig ? ($isCampusNetwork ? 'bg-emerald-400/20 border border-emerald-300/40 text-emerald-100' : 'bg-amber-400/20 border border-amber-300/40 text-amber-100') : 'bg-white/15 border border-white/20 text-blue-50' }}">
+                            <span class="w-1.5 h-1.5 rounded-full {{ $hasCampusIpConfig ? ($isCampusNetwork ? 'bg-emerald-300' : 'bg-amber-300') : 'bg-emerald-300' }}"></span>
+                            <span>IP: {{ $clientIp ?: '-' }}</span>
                         </span>
-                    @endif
+                        @if($hasCampusIpConfig)
+                            <span class="text-[10px] font-medium {{ $isCampusNetwork ? 'text-emerald-200' : 'text-amber-200' }}">
+                                {{ $isCampusNetwork ? 'Jaringan Kampus' : 'Di Luar Kampus' }}
+                            </span>
+                        @endif
+                    </div>
                 </div>
 
                 <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">

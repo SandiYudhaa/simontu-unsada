@@ -875,6 +875,9 @@
                                 <div class="min-w-0 space-y-1">
                                     <div class="flex flex-wrap items-center gap-1.5">
                                         <span class="font-bold text-slate-800 text-xs leading-snug">{{ $emp->nama }}</span>
+                                        @if($emp->roleUser?->role?->nama_role)
+                                            <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold text-[10px]">{{ $emp->roleUser->role->nama_role }}</span>
+                                        @endif
                                         <span class="px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-700 font-semibold text-[10px]">{{ $emp->roleUser?->satker?->nama_satker ?: 'Unit belum diatur' }}</span>
                                     </div>
                                     <div class="text-[11px] text-slate-500 leading-snug">
@@ -905,10 +908,20 @@
                             </div>
 
                             <div class="flex items-start justify-between gap-2 pt-2 border-t border-slate-200/60">
-                                <div class="text-[11px] text-slate-600 leading-relaxed break-words">
-                                    {{ $rec?->keterangan ?: ($st === 'Belum Absen' ? 'Belum absen' : 'Tidak ada catatan') }}
-                                    @if($rec?->foto_bukti_url)
-                                        <button type="button" onclick="openAbsensiLightbox('{{ $rec->foto_bukti_url }}')" class="ml-1.5 text-blue-600 font-semibold hover:underline">Bukti</button>
+                                <div class="text-[11px] text-slate-600 leading-relaxed break-words space-y-1">
+                                    <div>
+                                        {{ $rec?->keterangan ?: ($st === 'Belum Absen' ? 'Belum absen' : 'Tidak ada catatan') }}
+                                        @if($rec?->foto_bukti_url)
+                                            <button type="button" onclick="openAbsensiLightbox('{{ $rec->foto_bukti_url }}')" class="ml-1.5 text-blue-600 font-semibold hover:underline">Bukti</button>
+                                        @endif
+                                    </div>
+                                    @if($rec?->ip_address)
+                                        <div class="inline-flex items-center gap-1.5 text-[10px] font-mono text-slate-500 bg-white border border-slate-200 rounded-md px-1.5 py-0.5">
+                                            <span>IP: {{ $rec->ip_address }}</span>
+                                            @if($rec->sumber_absen === 'publik')
+                                                <span class="font-sans font-semibold text-blue-600">(Link Presensi)</span>
+                                            @endif
+                                        </div>
                                     @endif
                                 </div>
                                 <div class="flex items-center gap-1.5 shrink-0">
@@ -977,6 +990,9 @@
                                     <td class="py-3 px-3">
                                         <div class="flex flex-wrap items-center gap-1.5">
                                             <span class="font-semibold text-slate-800">{{ $emp->nama }}</span>
+                                            @if($emp->roleUser?->role?->nama_role)
+                                                <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold text-[10px]">{{ $emp->roleUser->role->nama_role }}</span>
+                                            @endif
                                             @if($emp->roleUser?->satker?->nama_satker)
                                                 <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold text-[10px]">{{ $emp->roleUser->satker->nama_satker }}</span>
                                             @endif
@@ -1011,6 +1027,14 @@
                                             <span class="text-[11px] text-slate-400 italic">Jadwal mendatang</span>
                                         @else
                                             <span class="text-[11px] text-slate-400 italic">Tidak ada catatan</span>
+                                        @endif
+                                        @if($rec?->ip_address)
+                                            <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                                                <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-mono text-[10px]">IP: {{ $rec->ip_address }}</span>
+                                                @if($rec->sumber_absen === 'publik')
+                                                    <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold text-[10px]">Link Presensi</span>
+                                                @endif
+                                            </div>
                                         @endif
                                         @if($rec?->foto_bukti_url)
                                             <button type="button" onclick="openAbsensiLightbox('{{ $rec->foto_bukti_url }}')" class="inline-flex items-center gap-1 mt-1 text-[11px] font-semibold text-blue-600 hover:underline">Lihat Bukti</button>
@@ -1341,10 +1365,10 @@
             </div>
 
             <div>
-                <label class="block font-semibold text-slate-700 mb-2">Hari Kerja Aktif *</label>
+                <label class="block font-semibold text-slate-700 mb-1.5">Hari Kerja Aktif *</label>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     @foreach([1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu', 7 => 'Minggu'] as $dNum => $dName)
-                        <label class="flex items-center gap-2 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50/50 hover:border-blue-200 text-slate-700 font-medium cursor-pointer transition select-none has-[:checked]:bg-blue-50 has-[:checked]:border-blue-400 has-[:checked]:text-blue-700">
+                        <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50/50 hover:border-blue-200 text-slate-700 font-medium cursor-pointer transition select-none has-[:checked]:bg-blue-50 has-[:checked]:border-blue-400 has-[:checked]:text-blue-700">
                             <input type="checkbox" name="hari_kerja[]" value="{{ $dNum }}" {{ in_array($dNum, $workingDays, true) ? 'checked' : '' }} class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0">
                             <span class="truncate">{{ $dName }}</span>
                         </label>
@@ -1353,17 +1377,26 @@
             </div>
 
             <div>
-                <div class="flex items-center justify-between gap-2 mb-1">
-                    <label class="block font-semibold text-slate-700">Daftar IP / Prefix Jaringan Kampus UNSADA</label>
-                    <span class="text-[10.5px] text-slate-500">IP Anda: <strong class="font-mono text-blue-700">{{ $clientIp ?: '-' }}</strong></span>
+                <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
+                    <label for="settingIpKampus" class="font-semibold text-slate-700">IP Jaringan Kampus</label>
+                    @if($clientIp)
+                        <button
+                            type="button"
+                            onclick="appendMyIpToSetting('{{ $clientIp }}')"
+                            title="Klik untuk menambahkan IP Anda"
+                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-mono text-[10.5px] font-semibold transition"
+                        >
+                            <span>IP Anda: {{ $clientIp }}</span>
+                        </button>
+                    @endif
                 </div>
                 <textarea
+                    id="settingIpKampus"
                     name="ip_kampus"
-                    rows="3"
-                    placeholder="Contoh (pisahkan baris atau koma):&#10;36.93.99.14&#10;103.10.20.*&#10;192.168.1.0/24"
-                    class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 font-mono text-[11px] outline-none focus:bg-white focus:border-blue-500"
+                    rows="2"
+                    placeholder="36.93.99.14, 103.10.20.*"
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 font-mono text-[11px] outline-none focus:bg-white focus:border-blue-500"
                 >{{ $setting->ip_kampus }}</textarea>
-                <p class="mt-1 text-[10.5px] text-slate-500 leading-relaxed">Kosongkan jika tidak ingin membedakan IP kampus. Jika diisi, absen WFO dari luar daftar IP tetap diterima dan otomatis ditandai <strong>Di Luar Jaringan Kampus / WFA</strong>.</p>
             </div>
 
             <div class="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 pt-3 border-t border-slate-100">
@@ -1604,6 +1637,13 @@
     function closeIzinModal() { const m = document.getElementById('izinModal'); m?.classList.add('hidden'); m?.classList.remove('flex'); }
 
     function openSettingJadwalModal() { const m = document.getElementById('settingJadwalModal'); m?.classList.remove('hidden'); m?.classList.add('flex'); }
+    function appendMyIpToSetting(ip) {
+        const ta = document.getElementById('settingIpKampus');
+        if (!ta || !ip) return;
+        const cur = ta.value.trim();
+        if (cur.split(/[\r\n,;]+/).map(s => s.trim()).includes(ip)) return;
+        ta.value = cur ? (cur + '\n' + ip) : ip;
+    }
     function closeSettingJadwalModal() { const m = document.getElementById('settingJadwalModal'); m?.classList.add('hidden'); m?.classList.remove('flex'); }
 
     function openHariLiburModal() { const m = document.getElementById('hariLiburModal'); m?.classList.remove('hidden'); m?.classList.add('flex'); }
