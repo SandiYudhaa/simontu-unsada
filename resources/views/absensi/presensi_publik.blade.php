@@ -66,12 +66,12 @@
                     </div>
                 </div>
 
-                <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 px-4 py-3 flex items-center justify-between gap-3">
-                    <div class="min-w-0">
+                <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                    <div>
                         <div class="text-[10px] sm:text-[10.5px] uppercase tracking-wider text-blue-200 font-semibold">Waktu Saat Ini</div>
-                        <div id="pubLiveDate" class="text-xs sm:text-sm text-blue-50 font-medium mt-0.5 truncate">Memuat tanggal...</div>
+                        <div id="pubLiveDate" class="text-xs sm:text-sm text-blue-50 font-medium mt-0.5">Memuat tanggal...</div>
                     </div>
-                    <div id="pubLiveClock" class="text-lg sm:text-2xl font-display font-extrabold tabular-nums tracking-tight whitespace-nowrap shrink-0">--:--:-- WIB</div>
+                    <div id="pubLiveClock" class="text-xl sm:text-2xl font-display font-extrabold tabular-nums tracking-tight whitespace-nowrap shrink-0">--:--:-- WIB</div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3 text-xs">
