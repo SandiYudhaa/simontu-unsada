@@ -66,12 +66,17 @@
                     </div>
                 </div>
 
-                <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                    <div>
-                        <div class="text-[10px] sm:text-[10.5px] uppercase tracking-wider text-blue-200 font-semibold">Waktu Saat Ini</div>
-                        <div id="pubLiveDate" class="text-xs sm:text-sm text-blue-50 font-medium mt-0.5">Memuat tanggal...</div>
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                    <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 sm:px-4 py-2.5">
+                        <div class="text-[10.5px] text-blue-200 font-medium">Tanggal</div>
+                        <div id="pubLiveDate" class="font-bold text-sm sm:text-base leading-snug mt-0.5">Memuat...</div>
+                        <div id="pubLiveDay" class="text-[10.5px] text-blue-200 mt-0.5">-</div>
                     </div>
-                    <div id="pubLiveClock" class="text-xl sm:text-2xl font-display font-extrabold tabular-nums tracking-tight whitespace-nowrap shrink-0">--:--:-- WIB</div>
+                    <div class="rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 sm:px-4 py-2.5">
+                        <div class="text-[10.5px] text-blue-200 font-medium">Waktu Saat Ini</div>
+                        <div id="pubLiveClock" class="font-display font-extrabold text-sm sm:text-base tabular-nums tracking-tight leading-snug mt-0.5 whitespace-nowrap">--:--:-- WIB</div>
+                        <div class="text-[10.5px] text-emerald-200 mt-0.5">Waktu Indonesia Barat</div>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3 text-xs">
@@ -326,10 +331,16 @@
         function updatePubClock() {
             const now = new Date();
             const dEl = document.getElementById('pubLiveDate');
+            const dayEl = document.getElementById('pubLiveDay');
             const cEl = document.getElementById('pubLiveClock');
             if (dEl) {
                 dEl.textContent = new Intl.DateTimeFormat('id-ID', {
-                    weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta'
+                    day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta'
+                }).format(now);
+            }
+            if (dayEl) {
+                dayEl.textContent = new Intl.DateTimeFormat('id-ID', {
+                    weekday: 'long', timeZone: 'Asia/Jakarta'
                 }).format(now);
             }
             if (cEl) {
