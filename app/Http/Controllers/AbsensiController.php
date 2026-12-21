@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\{Absensi, AbsensiSetting, HariLiburAbsensi, Satker, User};
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\{Auth, Schema};
+use Illuminate\Support\Facades\{Auth, Schema, Storage};
 
 class AbsensiController extends Controller
 {
@@ -800,6 +800,8 @@ class AbsensiController extends Controller
             'jam_masuk'  => 'nullable|date_format:H:i',
             'jam_pulang' => 'nullable|date_format:H:i',
             'keterangan' => 'nullable|string|max:500',
+            'hapus_foto' => 'nullable|boolean',
+            'foto_bukti' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:20480',
         ]);
 
         $isPresentStatus = in_array($data['status'], ['Hadir', 'Terlambat'], true);
@@ -813,11 +815,24 @@ class AbsensiController extends Controller
             $keterangan = 'Disesuaikan oleh Admin';
         }
 
+        $fotoPath = $absensi->foto_bukti;
+        if ($request->boolean('hapus_foto') && $fotoPath) {
+            Storage::disk('public')->delete($fotoPath);
+            $fotoPath = null;
+        }
+        if ($request->hasFile('foto_bukti')) {
+            if ($fotoPath) {
+                Storage::disk('public')->delete($fotoPath);
+            }
+            $fotoPath = $request->file('foto_bukti')->store('absensi/bukti', 'public');
+        }
+
         $absensi->update([
             'status'     => $data['status'],
             'jam_masuk'  => $isPresentStatus && !empty($data['jam_masuk']) ? $data['jam_masuk'] . ':00' : null,
             'jam_pulang' => $isPresentStatus && !empty($data['jam_pulang']) ? $data['jam_pulang'] . ':00' : null,
             'keterangan' => $keterangan !== '' ? $keterangan : null,
+            'foto_bukti' => $fotoPath,
         ]);
 
         return back()->with('success', 'Data absensi berhasil diperbarui.');

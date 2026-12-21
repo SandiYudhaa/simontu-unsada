@@ -256,7 +256,8 @@
                                         <div id="pubFotoMeta" class="text-xs text-slate-500">-</div>
                                     </div>
                                     <div class="flex sm:flex-col gap-2 shrink-0">
-                                        <button type="button" onclick="resetPubPhoto()" class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:border-blue-400 text-blue-700 font-semibold text-xs transition">Ganti Foto</button>
+                                        <button type="button" onclick="document.getElementById('pubCamPicker').click()" class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:border-blue-400 text-blue-700 font-semibold text-xs transition">Foto Ulang</button>
+                                        <button type="button" onclick="resetPubPhoto()" class="flex-1 px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-600 hover:text-white text-rose-600 font-semibold text-xs transition">Hapus Foto</button>
                                     </div>
                                 </div>
                             </div>

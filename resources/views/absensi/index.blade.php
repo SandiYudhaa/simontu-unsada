@@ -649,6 +649,7 @@
                                         data-jam_masuk="{{ $row->jam_masuk ? substr($row->jam_masuk, 0, 5) : '' }}"
                                         data-jam_pulang="{{ $row->jam_pulang ? substr($row->jam_pulang, 0, 5) : '' }}"
                                         data-keterangan="{{ $row->keterangan ?? '' }}"
+                                        data-foto="{{ $row->foto_bukti_url ?? '' }}"
                                         class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold text-[11px] shrink-0"
                                     >
                                         Sesuaikan
@@ -741,6 +742,7 @@
                                                 data-jam_masuk="{{ $row->jam_masuk ? substr($row->jam_masuk, 0, 5) : '' }}"
                                                 data-jam_pulang="{{ $row->jam_pulang ? substr($row->jam_pulang, 0, 5) : '' }}"
                                                 data-keterangan="{{ $row->keterangan ?? '' }}"
+                                        data-foto="{{ $row->foto_bukti_url ?? '' }}"
                                                 class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 font-semibold text-[11px] transition"
                                             >
                                                 Sesuaikan
@@ -900,6 +902,7 @@
                                             data-jam_masuk="{{ $rec->jam_masuk ? substr($rec->jam_masuk, 0, 5) : '' }}"
                                             data-jam_pulang="{{ $rec->jam_pulang ? substr($rec->jam_pulang, 0, 5) : '' }}"
                                             data-keterangan="{{ $rec->keterangan ?? '' }}"
+                                            data-foto="{{ $rec->foto_bukti_url ?? '' }}"
                                             class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold text-[11px]"
                                         >
                                             Sesuaikan
@@ -1007,6 +1010,7 @@
                                                     data-jam_masuk="{{ $rec->jam_masuk ? substr($rec->jam_masuk, 0, 5) : '' }}"
                                                     data-jam_pulang="{{ $rec->jam_pulang ? substr($rec->jam_pulang, 0, 5) : '' }}"
                                                     data-keterangan="{{ $rec->keterangan ?? '' }}"
+                                            data-foto="{{ $rec->foto_bukti_url ?? '' }}"
                                                     class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 font-semibold text-[11px] transition"
                                                 >
                                                     Sesuaikan
@@ -1361,7 +1365,7 @@
             <button type="button" onclick="closeAdjustModal()" class="text-white/80 hover:text-white text-xl leading-none px-1 shrink-0">&times;</button>
         </div>
 
-        <form id="adjustAbsensiForm" method="POST" class="p-4 sm:p-5 space-y-4 text-xs overflow-y-auto">
+        <form id="adjustAbsensiForm" method="POST" enctype="multipart/form-data" class="p-4 sm:p-5 space-y-4 text-xs overflow-y-auto">
             @csrf
             @method('PUT')
 
@@ -1390,6 +1394,25 @@
             <div>
                 <label for="adjKeterangan" class="block font-semibold text-slate-700 mb-1">Keterangan</label>
                 <textarea id="adjKeterangan" name="keterangan" rows="3" placeholder="Catatan penyesuaian..." class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 outline-none focus:border-blue-500"></textarea>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2.5">
+                <div class="font-semibold text-slate-700">Foto Bukti Kehadiran</div>
+                <div id="adjCurrentFotoWrap" class="hidden flex items-center gap-3 bg-white rounded-lg border border-slate-200 p-2">
+                    <img id="adjCurrentFotoImg" src="" alt="Foto bukti saat ini" class="w-14 h-14 rounded-lg object-cover border border-slate-200 shrink-0 cursor-pointer" onclick="openAbsensiLightbox(this.src)">
+                    <div class="flex-1 min-w-0 space-y-1">
+                        <div class="text-[11px] text-slate-600 font-medium">Foto saat ini tersimpan</div>
+                        <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-rose-600 cursor-pointer select-none">
+                            <input id="adjHapusFoto" type="checkbox" name="hapus_foto" value="1" class="rounded border-rose-300 text-rose-600 focus:ring-rose-500">
+                            <span>Hapus foto bukti ini</span>
+                        </label>
+                    </div>
+                </div>
+                <div id="adjNoFotoText" class="text-[11px] text-slate-400 italic">Belum ada foto bukti terlampir.</div>
+                <div>
+                    <label for="adjFotoInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Ganti / Unggah Foto Baru (Opsional, maks. 20 MB)</label>
+                    <input id="adjFotoInput" type="file" name="foto_bukti" accept="image/jpeg,image/png,image/webp" class="w-full text-[11px] text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                </div>
             </div>
 
             <div class="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 pt-3 border-t border-slate-100">
@@ -1594,6 +1617,22 @@
         document.getElementById('adjJamMasuk').value         = btn.dataset.jam_masuk || '';
         document.getElementById('adjJamPulang').value        = btn.dataset.jam_pulang || '';
         document.getElementById('adjKeterangan').value       = btn.dataset.keterangan || '';
+        const fotoUrl = btn.dataset.foto || '';
+        const fotoWrap = document.getElementById('adjCurrentFotoWrap');
+        const noFotoText = document.getElementById('adjNoFotoText');
+        const fotoImg = document.getElementById('adjCurrentFotoImg');
+        const hapusCb = document.getElementById('adjHapusFoto');
+        const fotoInp = document.getElementById('adjFotoInput');
+        if (hapusCb) hapusCb.checked = false;
+        if (fotoInp) fotoInp.value = '';
+        if (fotoUrl) {
+            if (fotoImg) fotoImg.src = fotoUrl;
+            fotoWrap?.classList.remove('hidden');
+            noFotoText?.classList.add('hidden');
+        } else {
+            fotoWrap?.classList.add('hidden');
+            noFotoText?.classList.remove('hidden');
+        }
         toggleAdjustTimeFields();
         m?.classList.remove('hidden'); m?.classList.add('flex');
     }
