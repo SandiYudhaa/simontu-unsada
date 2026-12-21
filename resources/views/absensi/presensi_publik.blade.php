@@ -36,12 +36,12 @@
         }
     </style>
 </head>
-<body class="min-h-screen bg-unsada-page text-slate-800 antialiased flex flex-col justify-center py-4 px-3 sm:py-8 sm:px-6 lg:py-10">
+<body class="min-h-screen bg-unsada-page text-slate-800 antialiased flex flex-col justify-center py-4 px-3 sm:py-8 sm:px-6">
     <div class="w-full max-w-5xl mx-auto">
-        <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden grid grid-cols-1 md:grid-cols-12">
 
-            <aside class="hero-unsada text-white p-5 sm:p-7 lg:p-8 lg:col-span-5 flex flex-col justify-between gap-6">
-                <div class="space-y-5">
+            <aside class="hero-unsada text-white p-5 sm:p-6 md:p-7 md:col-span-5 flex flex-col justify-between gap-5">
+                <div class="space-y-4">
                     <div class="flex items-center gap-3.5">
                         <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white p-2 shadow-md shrink-0 flex items-center justify-center">
                             <img src="{{ asset('images/logo-unsada.png') }}" alt="Logo UNSADA" class="w-full h-full object-contain">
@@ -53,12 +53,12 @@
                         </div>
                     </div>
 
-                    <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-4 flex items-center justify-between lg:block">
+                    <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-4 flex items-center justify-between md:block">
                         <div>
-                            <div class="text-[11px] uppercase tracking-wider text-blue-200 font-semibold">Waktu Saat Ini</div>
+                            <div class="text-[10.5px] uppercase tracking-wider text-blue-200 font-semibold">Waktu Saat Ini</div>
                             <div id="pubLiveDate" class="text-xs sm:text-sm text-blue-50 font-medium mt-0.5">Memuat tanggal...</div>
                         </div>
-                        <div id="pubLiveClock" class="text-xl sm:text-2xl lg:text-3xl font-display font-extrabold tabular-nums tracking-tight lg:mt-2 whitespace-nowrap">--:--:-- WIB</div>
+                        <div id="pubLiveClock" class="text-xl sm:text-2xl md:text-3xl font-display font-extrabold tabular-nums tracking-tight md:mt-2 whitespace-nowrap">--:--:-- WIB</div>
                     </div>
 
                     <div class="grid grid-cols-2 gap-2.5 text-xs">
@@ -87,17 +87,17 @@
                     @endif
                 </div>
 
-                <div class="hidden lg:block pt-5 border-t border-white/15 space-y-2.5 text-xs text-blue-100">
-                    <div class="font-bold text-white text-xs uppercase tracking-wider">Panduan Cepat</div>
+                <div class="hidden md:block pt-4 border-t border-white/15 space-y-2 text-xs text-blue-100">
+                    <div class="font-bold text-white text-[11px] uppercase tracking-wider">Keamanan Presensi</div>
                     <ol class="space-y-1.5 list-decimal list-inside text-blue-100/90 leading-relaxed">
                         <li>Pilih <strong>Absen Masuk</strong> atau <strong>Absen Pulang</strong>.</li>
-                        <li>Isi <strong>Nama Lengkap</strong> dan <strong>NIDN / NIP</strong> sesuai akun SIMONTU.</li>
-                        <li>Ambil foto kehadiran lewat kamera atau pilih dari galeri (maks. 20 MB).</li>
+                        <li>Isi <strong>Nama Lengkap</strong> dan <strong>NIDN / NIP</strong> akun internal aktif.</li>
+                        <li>Ambil foto langsung dari <strong>Kamera</strong> (tanpa unggah galeri) dengan cap waktu otomatis.</li>
                     </ol>
                 </div>
             </aside>
 
-            <section class="p-5 sm:p-7 lg:p-8 lg:col-span-7 flex flex-col justify-between">
+            <section class="p-5 sm:p-6 md:p-7 md:col-span-7 flex flex-col justify-between">
                 <div class="space-y-4">
                     @if($todayHoliday)
                         <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3">
@@ -209,58 +209,88 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">4. Foto Kehadiran <span class="text-rose-500">*</span> <span class="font-normal text-slate-500">(Wajib, maks. 20 MB)</span></label>
-                            <input id="pubFotoInput" type="file" name="foto_bukti" accept="image/jpeg,image/png,image/webp" class="hidden">
-                            <input id="pubCamPicker" type="file" accept="image/*" capture="user" onchange="handleSourcePhoto(this)" class="hidden">
-                            <input id="pubGalleryPicker" type="file" accept="image/jpeg,image/png,image/webp" onchange="handleSourcePhoto(this)" class="hidden">
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <label class="block text-xs sm:text-sm font-bold text-slate-700">4. Foto Kamera Langsung <span class="text-rose-500">*</span></label>
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[10.5px] font-semibold">
+                                    Khusus Kamera (Anti Unggah Galeri)
+                                </span>
+                            </div>
 
-                            <div id="pubFotoTrigger" class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 p-4 text-center space-y-3">
-                                <div class="text-xs text-slate-600">Pilih cara unggah foto bukti kehadiran (otomatis dikompres agar cepat):</div>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <input id="pubFotoInput" type="file" name="foto_bukti" accept="image/jpeg,image/png,image/webp" class="hidden">
+                            <input id="pubCamFallback" type="file" accept="image/*" capture="user" onchange="handleFallbackCamera(this)" class="hidden">
+
+                            <div id="pubCamIdle" class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 p-4 sm:p-5 text-center space-y-3">
+                                <div class="mx-auto w-11 h-11 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    </svg>
+                                </div>
+                                <div class="text-xs text-slate-600 leading-relaxed">
+                                    Ambil foto kehadiran secara langsung menggunakan kamera perangkat untuk menjamin keaslian presensi.
+                                </div>
+                                <button
+                                    type="button"
+                                    onclick="startLiveCamera()"
+                                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm transition active:scale-[0.99]"
+                                >
+                                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                                    </svg>
+                                    <span>Buka Kamera Sekarang</span>
+                                </button>
+                            </div>
+
+                            <div id="pubCamLiveWrap" class="hidden rounded-2xl border border-slate-200 bg-slate-900 overflow-hidden shadow-md">
+                                <div class="relative aspect-[4/3] sm:aspect-video bg-black flex items-center justify-center overflow-hidden">
+                                    <video id="pubCamVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+                                    <div class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-slate-900/70 backdrop-blur-sm text-white text-[10.5px] font-semibold flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                                        <span>Kamera Aktif</span>
+                                    </div>
                                     <button
                                         type="button"
-                                        onclick="document.getElementById('pubCamPicker').click()"
-                                        class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm transition active:scale-[0.99]"
+                                        onclick="switchLiveCamera()"
+                                        title="Balik Kamera"
+                                        class="absolute top-2.5 right-2.5 px-3 py-1.5 rounded-full bg-slate-900/70 hover:bg-slate-900 text-white text-[11px] font-semibold backdrop-blur-sm transition"
                                     >
-                                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                        </svg>
-                                        <span>Ambil dari Kamera</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onclick="document.getElementById('pubGalleryPicker').click()"
-                                        class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-xs sm:text-sm transition active:scale-[0.99]"
-                                    >
-                                        <svg class="w-4 h-4 shrink-0 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                                        </svg>
-                                        <span>Pilih dari Galeri</span>
+                                        Balik Kamera
                                     </button>
                                 </div>
-                                <div class="text-[11px] text-slate-400">Format JPG, PNG, atau WEBP &bull; Maksimal 20 MB</div>
+                                <div class="p-3 bg-slate-900 flex items-center justify-between gap-2.5">
+                                    <button type="button" onclick="stopLiveCamera(true)" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition">
+                                        Batal
+                                    </button>
+                                    <button type="button" onclick="captureLivePhoto()" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs sm:text-sm shadow transition active:scale-[0.98]">
+                                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                                            <circle cx="12" cy="13" r="3"/>
+                                        </svg>
+                                        <span>Ambil Foto</span>
+                                    </button>
+                                </div>
                             </div>
 
                             <div id="pubFotoPreviewWrap" class="hidden rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
                                 <div class="flex flex-col sm:flex-row sm:items-center gap-3.5">
-                                    <div class="w-full sm:w-24 h-40 sm:h-24 rounded-xl border border-slate-200 bg-white overflow-hidden shrink-0">
+                                    <div class="w-full sm:w-28 h-44 sm:h-24 rounded-xl border border-slate-200 bg-white overflow-hidden shrink-0">
                                         <img id="pubFotoPreview" src="" alt="Pratinjau foto presensi" class="w-full h-full object-cover">
                                     </div>
                                     <div class="flex-1 min-w-0 space-y-1">
                                         <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
                                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                            <span id="pubFotoStatusText">Foto siap dikirim</span>
+                                            <span id="pubFotoStatusText">Foto kamera siap dikirim</span>
                                         </div>
                                         <div id="pubFotoName" class="font-bold text-slate-800 text-xs sm:text-sm truncate">-</div>
                                         <div id="pubFotoMeta" class="text-xs text-slate-500">-</div>
                                     </div>
                                     <div class="flex sm:flex-col gap-2 shrink-0">
-                                        <button type="button" onclick="document.getElementById('pubCamPicker').click()" class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:border-blue-400 text-blue-700 font-semibold text-xs transition">Foto Ulang</button>
+                                        <button type="button" onclick="startLiveCamera()" class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:border-blue-400 text-blue-700 font-semibold text-xs transition">Foto Ulang</button>
                                         <button type="button" onclick="resetPubPhoto()" class="flex-1 px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-600 hover:text-white text-rose-600 font-semibold text-xs transition">Hapus Foto</button>
                                     </div>
                                 </div>
                             </div>
+
                             <div id="pubFotoError" class="hidden mt-2 rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-semibold text-rose-700"></div>
                         </div>
 
@@ -286,9 +316,40 @@
                     </form>
                 </div>
 
-                <div class="mt-6 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500">
-                    <span>Khusus karyawan internal aktif (Admin, Kepala, Staff).</span>
-                    <a href="{{ route('login') }}" class="text-blue-600 hover:text-blue-700 font-bold hover:underline">Masuk ke Dashboard SIMONTU</a>
+                <div class="mt-6 rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div class="flex items-start gap-2.5 min-w-0">
+                        <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mt-0.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-slate-700">Khusus Karyawan Internal Aktif</div>
+                            <div class="text-[11px] text-slate-500 leading-snug">Berlaku untuk Admin, Kepala Unit, dan Staff UNSADA</div>
+                        </div>
+                    </div>
+
+                    @auth
+                        <a
+                            href="{{ route(Auth::user()->isPelapor() ? 'pelapor.index' : 'dashboard') }}"
+                            class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 hover:border-blue-600 text-xs font-bold shadow-sm transition shrink-0"
+                        >
+                            <span>Buka Dashboard SIMONTU</span>
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </a>
+                    @else
+                        <a
+                            href="{{ route('login') }}"
+                            class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 hover:border-blue-600 text-xs font-bold shadow-sm transition shrink-0"
+                        >
+                            <span>Masuk ke Dashboard SIMONTU</span>
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </a>
+                    @endauth
                 </div>
             </section>
         </div>
@@ -321,11 +382,10 @@
         }
         toggleModeKerjaBox();
 
-        const PUB_ALLOWED = ['image/jpeg', 'image/png', 'image/webp'];
-        const PUB_MAX = 20 * 1024 * 1024;
-        const PUB_COMPRESS_THRESHOLD = 1.5 * 1024 * 1024;
+        let activeStream = null;
+        let currentFacingMode = 'user';
         let pubPreviewUrl = null;
-        let isCompressingPhoto = false;
+        let isProcessingPhoto = false;
 
         function formatPubSize(bytes) {
             if (bytes < 1024) return bytes + ' B';
@@ -333,26 +393,98 @@
             return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
         }
 
-        function resetPubPhoto() {
-            document.getElementById('pubFotoInput').value = '';
-            document.getElementById('pubCamPicker').value = '';
-            document.getElementById('pubGalleryPicker').value = '';
-            document.getElementById('pubFotoPreviewWrap').classList.add('hidden');
-            document.getElementById('pubFotoTrigger').classList.remove('hidden');
-            document.getElementById('pubFotoError').classList.add('hidden');
+        function getWibStampText() {
+            const now = new Date();
+            const tgl = new Intl.DateTimeFormat('id-ID', {
+                day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta'
+            }).format(now);
+            const jam = new Intl.DateTimeFormat('id-ID', {
+                hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'Asia/Jakarta'
+            }).format(now).replace(/\./g, ':');
+            return `SIMONTU UNSADA | ${tgl} ${jam} WIB`;
         }
 
-        function compressImageFile(file) {
+        function stopLiveCamera(showIdle = false) {
+            if (activeStream) {
+                activeStream.getTracks().forEach((t) => t.stop());
+                activeStream = null;
+            }
+            const video = document.getElementById('pubCamVideo');
+            if (video) video.srcObject = null;
+            document.getElementById('pubCamLiveWrap')?.classList.add('hidden');
+            if (showIdle) {
+                const hasFile = document.getElementById('pubFotoInput')?.files?.length > 0;
+                if (hasFile) {
+                    document.getElementById('pubFotoPreviewWrap')?.classList.remove('hidden');
+                } else {
+                    document.getElementById('pubCamIdle')?.classList.remove('hidden');
+                }
+            }
+        }
+
+        async function startLiveCamera() {
+            const errEl = document.getElementById('pubFotoError');
+            errEl.classList.add('hidden');
+            errEl.textContent = '';
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                document.getElementById('pubCamFallback')?.click();
+                return;
+            }
+
+            stopLiveCamera(false);
+            try {
+                activeStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: currentFacingMode }, width: { ideal: 1280 }, height: { ideal: 960 } },
+                    audio: false
+                });
+                const video = document.getElementById('pubCamVideo');
+                video.srcObject = activeStream;
+                document.getElementById('pubCamIdle')?.classList.add('hidden');
+                document.getElementById('pubFotoPreviewWrap')?.classList.add('hidden');
+                document.getElementById('pubCamLiveWrap')?.classList.remove('hidden');
+            } catch (e) {
+                document.getElementById('pubCamFallback')?.click();
+            }
+        }
+
+        async function switchLiveCamera() {
+            currentFacingMode = currentFacingMode === 'user' ? 'environment' : 'user';
+            await startLiveCamera();
+        }
+
+        function setCapturedFile(file) {
+            const mainInput = document.getElementById('pubFotoInput');
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            mainInput.files = dt.files;
+
+            if (pubPreviewUrl) URL.revokeObjectURL(pubPreviewUrl);
+            pubPreviewUrl = URL.createObjectURL(file);
+            document.getElementById('pubFotoPreview').src = pubPreviewUrl;
+            document.getElementById('pubFotoName').textContent = file.name;
+            document.getElementById('pubFotoMeta').textContent = `${formatPubSize(file.size)} (Kamera Langsung)`;
+            document.getElementById('pubFotoStatusText').textContent = 'Foto kamera siap dikirim';
+
+            document.getElementById('pubCamIdle')?.classList.add('hidden');
+            document.getElementById('pubCamLiveWrap')?.classList.add('hidden');
+            document.getElementById('pubFotoPreviewWrap')?.classList.remove('hidden');
+        }
+
+        function renderCanvasWithWatermark(sourceEl, srcW, srcH, targetBytes = 700 * 1024) {
             return new Promise((resolve) => {
-                const img = new Image();
-                const objUrl = URL.createObjectURL(file);
-                img.onload = () => {
-                    URL.revokeObjectURL(objUrl);
-                    const maxDim = 1600;
-                    let w = img.naturalWidth || img.width;
-                    let h = img.naturalHeight || img.height;
-                    if (w > maxDim || h > maxDim) {
-                        const ratio = Math.min(maxDim / w, maxDim / h);
+                const stamp = getWibStampText();
+                const attempts = [
+                    { maxDim: 1280, q: 0.80 },
+                    { maxDim: 1024, q: 0.68 },
+                    { maxDim: 860,  q: 0.56 },
+                ];
+                const tryStep = (idx) => {
+                    const cfg = attempts[idx];
+                    let w = srcW;
+                    let h = srcH;
+                    if (w > cfg.maxDim || h > cfg.maxDim) {
+                        const ratio = Math.min(cfg.maxDim / w, cfg.maxDim / h);
                         w = Math.round(w * ratio);
                         h = Math.round(h * ratio);
                     }
@@ -360,97 +492,109 @@
                     canvas.width = w;
                     canvas.height = h;
                     const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, w, h);
+                    ctx.drawImage(sourceEl, 0, 0, w, h);
+
+                    const fontSize = Math.max(14, Math.round(w * 0.024));
+                    ctx.font = `600 ${fontSize}px Inter, sans-serif`;
+                    const textW = ctx.measureText(stamp).width;
+                    const padX = Math.round(fontSize * 0.7);
+                    const padY = Math.round(fontSize * 0.45);
+                    const boxW = textW + padX * 2;
+                    const boxH = fontSize + padY * 2;
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+                    ctx.fillRect(12, h - boxH - 12, boxW, boxH);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(stamp, 12 + padX, h - 12 - boxH / 2);
+
                     canvas.toBlob((blob) => {
-                        if (!blob || blob.size >= file.size) {
-                            resolve(file);
-                            return;
+                        if (!blob) { resolve(null); return; }
+                        if (blob.size <= targetBytes || idx === attempts.length - 1) {
+                            const ts = new Date().toISOString().replace(/[-:T.Z]/g, '').slice(0, 14);
+                            resolve(new File([blob], `presensi_${ts}.jpg`, { type: 'image/jpeg', lastModified: Date.now() }));
+                        } else {
+                            tryStep(idx + 1);
                         }
-                        const baseName = (file.name || 'presensi').replace(/\.[^.]+$/, '');
-                        resolve(new File([blob], baseName + '.jpg', { type: 'image/jpeg', lastModified: Date.now() }));
-                    }, 'image/jpeg', 0.82);
+                    }, 'image/jpeg', cfg.q);
                 };
-                img.onerror = () => {
-                    URL.revokeObjectURL(objUrl);
-                    resolve(file);
-                };
-                img.src = objUrl;
+                tryStep(0);
             });
         }
 
-        async function handleSourcePhoto(picker) {
-            const errEl = document.getElementById('pubFotoError');
-            const wrapEl = document.getElementById('pubFotoPreviewWrap');
-            const imgEl = document.getElementById('pubFotoPreview');
-            const nameEl = document.getElementById('pubFotoName');
-            const metaEl = document.getElementById('pubFotoMeta');
-            const statusEl = document.getElementById('pubFotoStatusText');
-            const triggerEl = document.getElementById('pubFotoTrigger');
-            const mainInput = document.getElementById('pubFotoInput');
+        async function captureLivePhoto() {
+            const video = document.getElementById('pubCamVideo');
+            if (!video || !video.videoWidth) return;
+            isProcessingPhoto = true;
             const submitBtn = document.getElementById('pubSubmitBtn');
-
-            errEl.classList.add('hidden');
-            errEl.textContent = '';
-
-            const rawFile = picker.files?.[0];
-            if (!rawFile) return;
-
-            if (rawFile.type && !PUB_ALLOWED.includes(rawFile.type)) {
-                picker.value = '';
-                errEl.textContent = 'Format foto harus JPG, PNG, atau WEBP.';
-                errEl.classList.remove('hidden');
-                return;
-            }
-
-            if (rawFile.size > PUB_MAX) {
-                picker.value = '';
-                errEl.textContent = 'Ukuran foto melebihi 20 MB. Pilih gambar lebih kecil.';
-                errEl.classList.remove('hidden');
-                return;
-            }
-
-            isCompressingPhoto = true;
             if (submitBtn) submitBtn.disabled = true;
 
-            let finalFile = rawFile;
-            let compressedNote = '';
-            if (rawFile.size > PUB_COMPRESS_THRESHOLD) {
-                finalFile = await compressImageFile(rawFile);
-                if (finalFile.size < rawFile.size) {
-                    compressedNote = ` (dioptimalkan dari ${formatPubSize(rawFile.size)})`;
-                }
+            const file = await renderCanvasWithWatermark(video, video.videoWidth, video.videoHeight);
+            stopLiveCamera(false);
+            if (file) {
+                setCapturedFile(file);
             }
-
-            const dt = new DataTransfer();
-            dt.items.add(finalFile);
-            mainInput.files = dt.files;
-
-            if (pubPreviewUrl) URL.revokeObjectURL(pubPreviewUrl);
-            pubPreviewUrl = URL.createObjectURL(finalFile);
-            imgEl.src = pubPreviewUrl;
-            nameEl.textContent = finalFile.name;
-            metaEl.textContent = formatPubSize(finalFile.size) + compressedNote;
-            statusEl.textContent = 'Foto siap dikirim';
-
-            triggerEl.classList.add('hidden');
-            wrapEl.classList.remove('hidden');
-
-            isCompressingPhoto = false;
+            isProcessingPhoto = false;
             if (submitBtn) submitBtn.disabled = false;
         }
+
+        async function handleFallbackCamera(picker) {
+            const rawFile = picker.files?.[0];
+            if (!rawFile) return;
+            const errEl = document.getElementById('pubFotoError');
+            errEl.classList.add('hidden');
+
+            if (rawFile.size > 20 * 1024 * 1024) {
+                picker.value = '';
+                errEl.textContent = 'Ukuran foto melebihi 20 MB.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            isProcessingPhoto = true;
+            const submitBtn = document.getElementById('pubSubmitBtn');
+            if (submitBtn) submitBtn.disabled = true;
+
+            const img = new Image();
+            const objUrl = URL.createObjectURL(rawFile);
+            img.onload = async () => {
+                URL.revokeObjectURL(objUrl);
+                const file = await renderCanvasWithWatermark(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
+                setCapturedFile(file || rawFile);
+                isProcessingPhoto = false;
+                if (submitBtn) submitBtn.disabled = false;
+            };
+            img.onerror = () => {
+                URL.revokeObjectURL(objUrl);
+                setCapturedFile(rawFile);
+                isProcessingPhoto = false;
+                if (submitBtn) submitBtn.disabled = false;
+            };
+            img.src = objUrl;
+        }
+
+        function resetPubPhoto() {
+            stopLiveCamera(false);
+            document.getElementById('pubFotoInput').value = '';
+            document.getElementById('pubCamFallback').value = '';
+            document.getElementById('pubFotoPreviewWrap').classList.add('hidden');
+            document.getElementById('pubCamIdle').classList.remove('hidden');
+            document.getElementById('pubFotoError').classList.add('hidden');
+        }
+
+        window.addEventListener('beforeunload', () => stopLiveCamera(false));
 
         document.getElementById('presensiPublikForm')?.addEventListener('submit', (e) => {
             const input = document.getElementById('pubFotoInput');
             const errEl = document.getElementById('pubFotoError');
-            if (isCompressingPhoto) {
+            if (isProcessingPhoto) {
                 e.preventDefault();
                 return;
             }
             if (!input.files || !input.files.length) {
                 e.preventDefault();
-                errEl.textContent = 'Foto kehadiran wajib diambil atau dipilih sebelum mengirim presensi.';
+                errEl.textContent = 'Silakan ambil foto kehadiran menggunakan kamera terlebih dahulu.';
                 errEl.classList.remove('hidden');
-                document.getElementById('pubFotoTrigger')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                document.getElementById('pubCamIdle')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
         });
     </script>

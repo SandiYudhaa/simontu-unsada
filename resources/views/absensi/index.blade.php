@@ -19,7 +19,7 @@
     $showSatkerSeparately = $userSatker !== '' && !str_contains(mb_strtolower($userJabatan), mb_strtolower($userSatker));
 @endphp
 
-<div class="space-y-5">
+<div class="space-y-5 pb-20 md:pb-6">
     @if($canViewRecap)
         <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
             <div class="grid grid-cols-2 sm:inline-flex items-center gap-1.5">
@@ -45,7 +45,7 @@
             </div>
 
             @if($user->isAdmin())
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="pt-2 border-t border-slate-100 sm:pt-0 sm:border-t-0 grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2">
                     <button
                         type="button"
                         id="btnCopyPresensiLink"
@@ -70,7 +70,7 @@
                     <button
                         type="button"
                         onclick="openSettingJadwalModal()"
-                        class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-50 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 hover:border-blue-200 text-xs font-semibold transition"
+                        class="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 hover:border-blue-200 text-xs font-semibold transition"
                     >
                         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
@@ -90,12 +90,17 @@
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/15 text-[11px] font-semibold">
                             <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse shrink-0"></span>
                             <span>Masuk {{ $setting->jam_masuk }} WIB</span>
-                            @if($setting->toleransi_menit > 0)
-                                <span class="text-blue-100 font-medium">&bull; Toleransi {{ $setting->toleransi_menit }} mnt</span>
-                            @endif
                         </span>
+                        @if($setting->toleransi_menit > 0)
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-medium text-blue-100">
+                                Toleransi {{ $setting->toleransi_menit }} mnt
+                            </span>
+                        @endif
                         <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/15 border border-white/15 text-[11px] font-medium text-blue-50">
-                            Pulang {{ $setting->jam_pulang }} WIB &bull; {{ $setting->workingDaysLabel() }}
+                            Pulang {{ $setting->jam_pulang }} WIB
+                        </span>
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-medium text-blue-100">
+                            {{ $setting->workingDaysLabel() }}
                         </span>
                         @if($hasCampusIpConfig)
                             @if($isCampusNetwork)
@@ -114,15 +119,16 @@
 
                     <div>
                         <h2 class="text-xl sm:text-2xl font-display font-extrabold tracking-tight leading-snug">{{ $user->nama }}</h2>
-                        <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-blue-100">
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-white/15 font-mono text-[11px] font-semibold text-white">
+                        <div class="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-blue-100">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-white/15 font-mono text-[11px] font-semibold text-white">
                                 NIP {{ $user->karyawan?->nip ?: 'Belum diisi' }}
                             </span>
-                            <span class="text-white/90 font-medium">{{ $userJabatan }}</span>
                             @if($showSatkerSeparately)
-                                <span class="text-white/50">&bull;</span>
-                                <span class="text-blue-100">{{ $userSatker }}</span>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-white/20 text-[11px] font-semibold text-white">
+                                    {{ $userSatker }}
+                                </span>
                             @endif
+                            <span class="text-white/90 font-medium">{{ $userJabatan }}</span>
                         </div>
                     </div>
                 </div>
@@ -235,7 +241,7 @@
                             @endif
                             <span>Masuk: <strong class="tabular-nums">{{ substr($todayAbsensi->jam_masuk, 0, 5) }} WIB</strong></span>
                             @if($todayAbsensi->keterangan)
-                                <span class="text-blue-100">&bull; {{ $todayAbsensi->keterangan }}</span>
+                                <span class="text-blue-100">Catatan: {{ $todayAbsensi->keterangan }}</span>
                             @endif
                         </div>
 
@@ -258,9 +264,11 @@
                 @else
                     <div class="bg-white/15 border border-white/20 rounded-xl p-3.5 sm:p-4 space-y-3">
                         <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-2 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2 min-w-0">
                                 <span class="px-3 py-1 rounded-full bg-white/20 border border-white/20 text-white font-bold text-xs">{{ $todayAbsensi->status }}</span>
-                                <span class="text-[11px] text-blue-100 hidden sm:inline">Status kehadiran hari ini</span>
+                                @if($todayAbsensi->label_lokasi_kerja !== '-')
+                                    <span class="px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-blue-50 text-[11px] font-semibold">{{ $todayAbsensi->label_lokasi_kerja }}</span>
+                                @endif
                             </div>
                             <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/30 text-[11px] text-emerald-100 font-semibold shrink-0">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
@@ -291,16 +299,16 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+        <div class="grid grid-cols-6 md:grid-cols-5 gap-2.5 sm:gap-3">
             @foreach([
-                ['key' => 'Hadir',     'val' => $myRekap['hadir'],     'color' => 'text-emerald-600', 'ring' => 'border-emerald-400 ring-2 ring-emerald-100'],
-                ['key' => 'Terlambat', 'val' => $myRekap['terlambat'], 'color' => 'text-amber-600',   'ring' => 'border-amber-400 ring-2 ring-amber-100'],
-                ['key' => 'Izin',      'val' => $myRekap['izin'],      'color' => 'text-sky-600',     'ring' => 'border-sky-400 ring-2 ring-sky-100'],
-                ['key' => 'Sakit',     'val' => $myRekap['sakit'],     'color' => 'text-rose-600',    'ring' => 'border-rose-400 ring-2 ring-rose-100'],
-                ['key' => 'Alpa',      'val' => $myRekap['alpa'],      'color' => 'text-slate-700',   'ring' => 'border-slate-500 ring-2 ring-slate-200'],
+                ['key' => 'Hadir',     'val' => $myRekap['hadir'],     'color' => 'text-emerald-600', 'ring' => 'border-emerald-400 ring-2 ring-emerald-100', 'span' => 'col-span-3 md:col-span-1'],
+                ['key' => 'Terlambat', 'val' => $myRekap['terlambat'], 'color' => 'text-amber-600',   'ring' => 'border-amber-400 ring-2 ring-amber-100',     'span' => 'col-span-3 md:col-span-1'],
+                ['key' => 'Izin',      'val' => $myRekap['izin'],      'color' => 'text-sky-600',     'ring' => 'border-sky-400 ring-2 ring-sky-100',         'span' => 'col-span-2 md:col-span-1'],
+                ['key' => 'Sakit',     'val' => $myRekap['sakit'],     'color' => 'text-rose-600',    'ring' => 'border-rose-400 ring-2 ring-rose-100',       'span' => 'col-span-2 md:col-span-1'],
+                ['key' => 'Alpa',      'val' => $myRekap['alpa'],      'color' => 'text-slate-700',   'ring' => 'border-slate-500 ring-2 ring-slate-200',     'span' => 'col-span-2 md:col-span-1'],
             ] as $kpi)
                 <a href="{{ route('absensi.index', ['tab' => 'saya', 'bulan' => $bulan, 'status' => $statusFilter === $kpi['key'] ? '' : $kpi['key']]) }}"
-                   class="{{ $loop->last ? 'col-span-2 sm:col-span-1 ' : '' }}bg-white rounded-2xl border {{ $statusFilter === $kpi['key'] ? $kpi['ring'] : 'border-slate-200/70 hover:border-slate-300' }} shadow-sm p-3.5 sm:p-4 transition">
+                   class="{{ $kpi['span'] }} bg-white rounded-2xl border {{ $statusFilter === $kpi['key'] ? $kpi['ring'] : 'border-slate-200/70 hover:border-slate-300' }} shadow-sm p-3 sm:p-4 transition">
                     <div class="text-xs font-medium text-slate-500">{{ $kpi['key'] }}</div>
                     <div class="text-2xl font-extrabold {{ $kpi['color'] }} tabular-nums mt-1">{{ $kpi['val'] }}</div>
                 </a>
@@ -356,7 +364,12 @@
                     <div class="paginated-card rounded-xl border border-slate-200/80 bg-slate-50/40 p-3 space-y-2.5">
                         <div class="flex items-center justify-between gap-2">
                             <span class="font-bold text-slate-800 text-xs tabular-nums">{{ $row->tanggal?->translatedFormat('d M Y') }}</span>
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-[10.5px] font-semibold {{ $badgeClass }}">{{ $row->status }}</span>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                @if($isPresent && $row->label_lokasi_kerja !== '-')
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold {{ $row->dalam_jaringan_kampus === false ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-blue-50 text-blue-700 border border-blue-200' }}">{{ $row->label_lokasi_kerja }}</span>
+                                @endif
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-[10.5px] font-semibold {{ $badgeClass }}">{{ $row->status }}</span>
+                            </div>
                         </div>
                         <div class="grid grid-cols-3 gap-2 text-center">
                             <div class="rounded-lg bg-white border border-slate-200/70 py-1.5 px-2">
@@ -542,8 +555,8 @@
                         <div class="min-w-0">
                             <div class="font-bold text-slate-800 text-sm truncate">{{ $selectedUser->nama }}</div>
                             <div class="text-[11px] text-slate-500">
-                                NIP: {{ $selectedUser->karyawan?->nip ?: 'Belum diisi' }} &bull;
-                                {{ $selectedUser->roleUser?->satker?->nama_satker ?: 'Unit belum diatur' }} &bull;
+                                <span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[10.5px] font-semibold mr-1.5">NIP {{ $selectedUser->karyawan?->nip ?: 'Belum diisi' }}</span>
+                                <span class="inline-flex items-center px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-[10.5px] font-semibold mr-1.5">{{ $selectedUser->roleUser?->satker?->nama_satker ?: 'Unit belum diatur' }}</span>
                                 {{ $mode === 'tahunan' ? 'Tahun ' . $tahun : $bulanLabel }}
                             </div>
                         </div>
@@ -794,7 +807,7 @@
                            class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-semibold">&lsaquo;</a>
 
                         <input type="date" name="tanggal" value="{{ $tanggal }}" onchange="this.form.submit()"
-                               class="flex-1 sm:flex-none rounded-xl border border-slate-200 bg-white px-3 py-2 font-semibold text-slate-700 outline-none focus:border-blue-500">
+                               class="flex-1 sm:flex-none min-w-[152px] rounded-xl border border-slate-200 bg-white px-3 py-2 font-semibold text-slate-700 outline-none focus:border-blue-500">
 
                         <a href="{{ route('absensi.index', ['tab' => 'rekap', 'mode' => 'harian', 'tanggal' => $nextDate, 'satker_id' => $satkerFilter, 'q' => $search]) }}"
                            class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-semibold">&rsaquo;</a>
@@ -859,13 +872,21 @@
                         @endphp
                         <div class="paginated-card rounded-xl border border-slate-200/80 bg-slate-50/40 p-3 space-y-2.5">
                             <div class="flex items-start justify-between gap-2">
-                                <div class="min-w-0">
-                                    <div class="font-bold text-slate-800 text-xs leading-snug">{{ $emp->nama }}</div>
-                                    <div class="text-[11px] text-slate-500 mt-0.5">
-                                        {{ $emp->roleUser?->satker?->nama_satker ?: 'Unit belum diatur' }} &bull; {{ $emp->karyawan?->jabatan ?: 'Staf' }}
+                                <div class="min-w-0 space-y-1">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="font-bold text-slate-800 text-xs leading-snug">{{ $emp->nama }}</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-700 font-semibold text-[10px]">{{ $emp->roleUser?->satker?->nama_satker ?: 'Unit belum diatur' }}</span>
+                                    </div>
+                                    <div class="text-[11px] text-slate-500 leading-snug">
+                                        {{ $emp->karyawan?->jabatan ?: 'Staf Unit Kerja' }}
                                     </div>
                                 </div>
-                                <span class="px-2.5 py-0.5 rounded-full border text-[10.5px] font-semibold shrink-0 {{ $badgeClass }}">{{ $st }}</span>
+                                <div class="flex flex-col items-end gap-1 shrink-0">
+                                    <span class="px-2.5 py-0.5 rounded-full border text-[10.5px] font-semibold {{ $badgeClass }}">{{ $st }}</span>
+                                    @if($rec && $isPresent && $rec->label_lokasi_kerja !== '-')
+                                        <span class="px-2 py-0.5 rounded-full text-[9.5px] font-semibold {{ $rec->dalam_jaringan_kampus === false ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-blue-50 text-blue-700 border border-blue-200' }}">{{ $rec->label_lokasi_kerja }}</span>
+                                    @endif
+                                </div>
                             </div>
 
                             <div class="grid grid-cols-3 gap-2 text-center">
@@ -960,10 +981,8 @@
                                                 <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold text-[10px]">{{ $emp->roleUser->satker->nama_satker }}</span>
                                             @endif
                                         </div>
-                                        <div class="text-[11px] text-slate-500 mt-0.5">
-                                            <span class="font-mono text-slate-400">{{ $emp->karyawan?->nip ?: 'NIP belum diisi' }}</span>
-                                            &bull; {{ $emp->karyawan?->jabatan ?: 'Staf Unit Kerja' }}
-                                        </div>
+                                        <div class="text-[11px] text-slate-500 mt-0.5">{{ $emp->karyawan?->jabatan ?: 'Staf Unit Kerja' }}</div>
+                                        <div class="text-[10.5px] font-mono text-slate-400 mt-0.5">NIP: {{ $emp->karyawan?->nip ?: 'Belum diisi' }}</div>
                                     </td>
                                     <td class="py-3 px-3 text-center whitespace-nowrap">
                                         @if($rec?->jam_masuk)
@@ -1098,7 +1117,7 @@
                                 <div class="min-w-0">
                                     <div class="font-bold text-slate-800 text-xs">{{ $emp->nama }}</div>
                                     <div class="text-[11px] text-slate-500 mt-0.5">
-                                        {{ $emp->roleUser?->satker?->nama_satker ?: 'Unit belum diatur' }} &bull; {{ $emp->roleUser?->role?->nama_role ?: 'Staff' }}
+                                        <span class="px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-700 font-semibold text-[10px] mr-1">{{ $emp->roleUser?->satker?->nama_satker ?: 'Unit belum diatur' }}</span><span>{{ $emp->roleUser?->role?->nama_role ?: 'Staff' }}</span>
                                     </div>
                                 </div>
                                 <span class="px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums shrink-0 {{ $sum->persen >= 80 ? 'bg-emerald-50 text-emerald-700' : ($sum->persen >= 50 ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-600') }}">
@@ -1183,7 +1202,7 @@
                                         </div>
                                         <div class="text-[11px] text-slate-500 mt-0.5">
                                             <span class="font-mono text-slate-400">{{ $emp->karyawan?->nip ?: 'NIP belum diisi' }}</span>
-                                            &bull; {{ $emp->roleUser?->role?->nama_role ?: 'Staff' }}
+                                            <span class="ml-1.5 px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold text-[10px]">{{ $emp->roleUser?->role?->nama_role ?: 'Staff' }}</span>
                                         </div>
                                     </td>
                                     <td class="py-3 px-2.5 text-center font-bold text-emerald-600 tabular-nums">{{ $sum->hadir }}</td>
@@ -1239,7 +1258,7 @@
                 <textarea name="keterangan" rows="3" required placeholder="Alasan izin atau keterangan sakit..." class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 outline-none focus:border-blue-500"></textarea>
             </div>
             <div class="space-y-2">
-                <label for="izinFotoInput" class="block font-semibold text-slate-700">Lampiran Bukti <span class="font-normal text-slate-400">(Opsional &bull; JPG, PNG, WEBP maks. 20 MB)</span></label>
+                <label for="izinFotoInput" class="block font-semibold text-slate-700">Lampiran Bukti <span class="font-normal text-slate-400">(Opsional, JPG/PNG/WEBP maks. 20 MB)</span></label>
                 <input
                     id="izinFotoInput"
                     type="file"
@@ -1411,7 +1430,8 @@
                 <div id="adjNoFotoText" class="text-[11px] text-slate-400 italic">Belum ada foto bukti terlampir.</div>
                 <div>
                     <label for="adjFotoInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Ganti / Unggah Foto Baru (Opsional, maks. 20 MB)</label>
-                    <input id="adjFotoInput" type="file" name="foto_bukti" accept="image/jpeg,image/png,image/webp" class="w-full text-[11px] text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                    <input id="adjFotoInput" type="file" name="foto_bukti" accept="image/jpeg,image/png,image/webp" onchange="compressInputPhotoForNginx(this, 'adjFotoStatus')" class="w-full text-[11px] text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                    <div id="adjFotoStatus" class="hidden mt-1 text-[10.5px] font-medium text-emerald-700"></div>
                 </div>
             </div>
 
@@ -1612,7 +1632,7 @@
     function openAdjustModal(btn) {
         const m = document.getElementById('adjustAbsensiModal');
         document.getElementById('adjustAbsensiForm').action = btn.dataset.action;
-        document.getElementById('adjSubtitle').textContent   = `${btn.dataset.nama} • ${btn.dataset.tanggal}`;
+        document.getElementById('adjSubtitle').textContent   = `${btn.dataset.nama} — ${btn.dataset.tanggal}`;
         document.getElementById('adjStatus').value           = btn.dataset.status || 'Hadir';
         document.getElementById('adjJamMasuk').value         = btn.dataset.jam_masuk || '';
         document.getElementById('adjJamPulang').value        = btn.dataset.jam_pulang || '';
@@ -1625,6 +1645,8 @@
         const fotoInp = document.getElementById('adjFotoInput');
         if (hapusCb) hapusCb.checked = false;
         if (fotoInp) fotoInp.value = '';
+        const adjSt = document.getElementById('adjFotoStatus');
+        if (adjSt) { adjSt.textContent = ''; adjSt.classList.add('hidden'); }
         if (fotoUrl) {
             if (fotoImg) fotoImg.src = fotoUrl;
             fotoWrap?.classList.remove('hidden');
@@ -1715,7 +1737,7 @@
         reader.onload = (e) => {
             if (img) img.src = e.target.result;
             if (nameEl) nameEl.textContent = file.name;
-            if (metaEl) metaEl.textContent = formatAbsBytes(file.size) + ' • ' + file.type.replace('image/', '').toUpperCase();
+            if (metaEl) metaEl.textContent = formatAbsBytes(file.size) + ' (' + file.type.replace('image/', '').toUpperCase() + ')';
             if (btnTxt) btnTxt.textContent = file.name;
             wrap?.classList.remove('hidden');
         };
@@ -1757,7 +1779,7 @@
         reader.onload = (e) => {
             if (img) img.src = e.target.result;
             if (nameEl) nameEl.textContent = file.name;
-            if (metaEl) metaEl.textContent = formatAbsBytes(file.size) + ' • ' + file.type.replace('image/', '').toUpperCase();
+            if (metaEl) metaEl.textContent = formatAbsBytes(file.size) + ' (' + file.type.replace('image/', '').toUpperCase() + ')';
             dz?.classList.add('hidden');
             wrap?.classList.remove('hidden');
         };
@@ -1771,5 +1793,104 @@
         document.getElementById('izinFotoDropzone')?.classList.remove('hidden');
         document.getElementById('izinFotoError')?.classList.add('hidden');
     }
+
+    function compressAbsImageFile(file, targetBytes = 750 * 1024) {
+        return new Promise((resolve) => {
+            if (!file || file.size <= targetBytes) {
+                resolve(file);
+                return;
+            }
+            const img = new Image();
+            const objUrl = URL.createObjectURL(file);
+            img.onload = () => {
+                URL.revokeObjectURL(objUrl);
+                const baseName = (file.name || 'bukti').replace(/\.[^.]+$/, '');
+                const attempts = [
+                    { maxDim: 1400, q: 0.78 },
+                    { maxDim: 1100, q: 0.68 },
+                    { maxDim: 900,  q: 0.56 },
+                    { maxDim: 720,  q: 0.45 },
+                ];
+                const tryStep = (idx) => {
+                    const cfg = attempts[idx];
+                    let w = img.naturalWidth || img.width;
+                    let h = img.naturalHeight || img.height;
+                    if (w > cfg.maxDim || h > cfg.maxDim) {
+                        const ratio = Math.min(cfg.maxDim / w, cfg.maxDim / h);
+                        w = Math.round(w * ratio);
+                        h = Math.round(h * ratio);
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    canvas.toBlob((blob) => {
+                        if (!blob) { resolve(file); return; }
+                        if (blob.size <= targetBytes || idx === attempts.length - 1) {
+                            resolve(new File([blob], baseName + '.jpg', { type: 'image/jpeg', lastModified: Date.now() }));
+                        } else {
+                            tryStep(idx + 1);
+                        }
+                    }, 'image/jpeg', cfg.q);
+                };
+                tryStep(0);
+            };
+            img.onerror = () => {
+                URL.revokeObjectURL(objUrl);
+                resolve(file);
+            };
+            img.src = objUrl;
+        });
+    }
+
+    async function compressInputPhotoForNginx(input, statusElId = null) {
+        const file = input.files?.[0];
+        const statusEl = statusElId ? document.getElementById(statusElId) : null;
+        if (!file) {
+            if (statusEl) statusEl.classList.add('hidden');
+            return;
+        }
+        const err = validateAbsImage(file);
+        if (err) {
+            input.value = '';
+            if (statusEl) {
+                statusEl.textContent = err;
+                statusEl.className = 'mt-1 text-[10.5px] font-semibold text-rose-600';
+                statusEl.classList.remove('hidden');
+            }
+            return;
+        }
+        const form = input.closest('form');
+        const submitBtn = form?.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+        if (statusEl) {
+            statusEl.textContent = 'Mengoptimalkan ukuran foto...';
+            statusEl.className = 'mt-1 text-[10.5px] font-medium text-blue-600';
+            statusEl.classList.remove('hidden');
+        }
+        const compressed = await compressAbsImageFile(file);
+        const dt = new DataTransfer();
+        dt.items.add(compressed);
+        input.files = dt.files;
+        if (statusEl) {
+            statusEl.textContent = compressed.size < file.size
+                ? `Siap unggah: ${formatAbsBytes(compressed.size)} (dioptimalkan dari ${formatAbsBytes(file.size)})`
+                : `Siap unggah: ${formatAbsBytes(compressed.size)}`;
+            statusEl.className = 'mt-1 text-[10.5px] font-medium text-emerald-700';
+            statusEl.classList.remove('hidden');
+        }
+        if (submitBtn) submitBtn.disabled = false;
+    }
+
+    ['checkinFotoInput', 'izinFotoInput'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener('change', () => {
+                const file = el.files?.[0];
+                if (!file || validateAbsImage(file) || file.size <= 750 * 1024) return;
+                compressInputPhotoForNginx(el);
+            });
+        }
+    });
 </script>
 @endpush
