@@ -161,7 +161,7 @@
                             >
                         </div>
                         <div class="md:col-span-3">
-                            <label for="checkinFotoInput" class="block text-[11px] font-semibold text-blue-100 mb-1">Foto Bukti (Opsional, maks. 2 MB)</label>
+                            <label for="checkinFotoInput" class="block text-[11px] font-semibold text-blue-100 mb-1">Foto Bukti (Opsional, maks. 20 MB)</label>
                             <input
                                 id="checkinFotoInput"
                                 type="file"
@@ -1235,7 +1235,7 @@
                 <textarea name="keterangan" rows="3" required placeholder="Alasan izin atau keterangan sakit..." class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 outline-none focus:border-blue-500"></textarea>
             </div>
             <div class="space-y-2">
-                <label for="izinFotoInput" class="block font-semibold text-slate-700">Lampiran Bukti <span class="font-normal text-slate-400">(Opsional &bull; JPG, PNG, WEBP maks. 2 MB)</span></label>
+                <label for="izinFotoInput" class="block font-semibold text-slate-700">Lampiran Bukti <span class="font-normal text-slate-400">(Opsional &bull; JPG, PNG, WEBP maks. 20 MB)</span></label>
                 <input
                     id="izinFotoInput"
                     type="file"
@@ -1255,7 +1255,7 @@
                         </div>
                         <div class="min-w-0">
                             <div class="font-semibold text-slate-700 text-xs">Pilih foto surat / bukti izin</div>
-                            <div class="text-[10.5px] text-slate-400">JPG, PNG, WEBP maks. 2 MB</div>
+                            <div class="text-[10.5px] text-slate-400">JPG, PNG, WEBP maks. 20 MB</div>
                         </div>
                     </div>
                     <span class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-blue-700 font-semibold text-[11px] shrink-0">Pilih Foto</span>
@@ -1620,7 +1620,7 @@
     });
 
     const ABS_ALLOWED_IMG = ['image/jpeg', 'image/png', 'image/webp'];
-    const ABS_MAX_IMG_BYTES = 2 * 1024 * 1024;
+    const ABS_MAX_IMG_BYTES = 20 * 1024 * 1024;
 
     function formatAbsBytes(bytes) {
         if (bytes < 1024) return bytes + ' B';
@@ -1631,7 +1631,7 @@
     function validateAbsImage(file) {
         if (!file) return null;
         if (!ABS_ALLOWED_IMG.includes(file.type)) return 'Format file tidak didukung. Gunakan JPG, PNG, atau WEBP.';
-        if (file.size > ABS_MAX_IMG_BYTES) return 'Ukuran foto melebihi 2 MB. Pilih file lebih kecil.';
+        if (file.size > ABS_MAX_IMG_BYTES) return 'Ukuran foto melebihi 20 MB. Pilih file lebih kecil.';
         return null;
     }
 

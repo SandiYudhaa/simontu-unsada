@@ -471,7 +471,7 @@ class AbsensiController extends Controller
         $data = $request->validate([
             'mode_kerja' => 'nullable|in:WFO,WFA',
             'keterangan' => 'nullable|string|max:500',
-            'foto_bukti' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'foto_bukti' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:20480',
         ]);
 
         $setting = AbsensiSetting::current();
@@ -569,7 +569,7 @@ class AbsensiController extends Controller
         $data = $request->validate([
             'status'     => 'required|in:Izin,Sakit',
             'keterangan' => 'required|string|max:500',
-            'foto_bukti' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'foto_bukti' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:20480',
         ]);
 
         $now   = now('Asia/Jakarta');
@@ -683,13 +683,13 @@ class AbsensiController extends Controller
             'aksi'       => 'required|in:masuk,pulang',
             'mode_kerja' => 'nullable|in:WFO,WFA',
             'keterangan' => 'nullable|string|max:500',
-            'foto_bukti' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'foto_bukti' => 'required|image|mimes:jpg,jpeg,png,webp|max:20480',
         ], [
             'nama.required'       => 'Nama lengkap wajib diisi.',
             'nidn.required'       => 'NIDN atau NIP wajib diisi.',
             'foto_bukti.required' => 'Foto kehadiran wajib diambil atau diunggah.',
             'foto_bukti.image'    => 'File bukti harus berupa gambar (JPG, PNG, atau WEBP).',
-            'foto_bukti.max'      => 'Ukuran foto maksimal 2 MB.',
+            'foto_bukti.max'      => 'Ukuran foto maksimal 20 MB.',
         ]);
 
         $inputNama = mb_strtolower(preg_replace('/\s+/', ' ', trim($data['nama'])));
