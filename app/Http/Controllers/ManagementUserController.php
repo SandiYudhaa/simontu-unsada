@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Karyawan, Role, RoleUser, Satker, Task, User};
+use App\Models\{Karyawan, MasterReferensi, Role, RoleUser, Satker, Task, User};
+use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{Auth, Hash};
 
@@ -310,5 +311,95 @@ class ManagementUserController extends Controller
 
         $satker->delete();
         return redirect()->route('mgmt.satker')->with('success', 'Unit kerja berhasil dihapus.');
+    }
+
+    public function referensi()
+    {
+        $this->ensureAdmin();
+        $items = MasterReferensi::orderBy('grup')
+            ->orderBy('urutan')
+            ->orderBy('id')
+            ->get();
+
+        return view('management.referensi', compact('items'));
+    }
+
+    public function storeReferensi(Request $request)
+    {
+        $this->ensureAdmin();
+        $validGroups = array_keys(MasterReferensi::GRUP_LABELS);
+
+        $data = $request->validate([
+            'grup'       => ['required', 'string', Rule::in($validGroups)],
+            'nama'       => [
+                'required',
+                'string',
+                'max:120',
+                Rule::unique('master_referensi', 'nama')->where(fn ($q) => $q->where('grup', $request->input('grup'))),
+            ],
+            'keterangan' => 'nullable|string|max:255',
+            'urutan'     => 'required|integer|min:1|max:999',
+            'aktif'      => 'required|in:0,1',
+        ], [
+            'nama.unique' => 'Nama item sudah terdaftar pada kelompok master tersebut.',
+        ]);
+
+        MasterReferensi::create([
+            'grup'       => $data['grup'],
+            'nama'       => trim($data['nama']),
+            'keterangan' => trim((string) ($data['keterangan'] ?? '')) ?: null,
+            'urutan'     => (int) $data['urutan'],
+            'aktif'      => (bool) ((int) $data['aktif']),
+        ]);
+
+        return redirect()
+            ->route('mgmt.referensi', ['grup' => $data['grup']])
+            ->with('success', 'Data master berhasil ditambahkan.');
+    }
+
+    public function updateReferensi(Request $request, MasterReferensi $referensi)
+    {
+        $this->ensureAdmin();
+        $validGroups = array_keys(MasterReferensi::GRUP_LABELS);
+
+        $data = $request->validate([
+            'grup'       => ['required', 'string', Rule::in($validGroups)],
+            'nama'       => [
+                'required',
+                'string',
+                'max:120',
+                Rule::unique('master_referensi', 'nama')
+                    ->where(fn ($q) => $q->where('grup', $request->input('grup')))
+                    ->ignore($referensi->id),
+            ],
+            'keterangan' => 'nullable|string|max:255',
+            'urutan'     => 'required|integer|min:1|max:999',
+            'aktif'      => 'required|in:0,1',
+        ], [
+            'nama.unique' => 'Nama item sudah terdaftar pada kelompok master tersebut.',
+        ]);
+
+        $referensi->update([
+            'grup'       => $data['grup'],
+            'nama'       => trim($data['nama']),
+            'keterangan' => trim((string) ($data['keterangan'] ?? '')) ?: null,
+            'urutan'     => (int) $data['urutan'],
+            'aktif'      => (bool) ((int) $data['aktif']),
+        ]);
+
+        return redirect()
+            ->route('mgmt.referensi', ['grup' => $data['grup']])
+            ->with('success', 'Data master berhasil diperbarui.');
+    }
+
+    public function destroyReferensi(MasterReferensi $referensi)
+    {
+        $this->ensureAdmin();
+        $grup = $referensi->grup;
+        $referensi->delete();
+
+        return redirect()
+            ->route('mgmt.referensi', ['grup' => $grup])
+            ->with('success', 'Data master berhasil dihapus.');
     }
 }

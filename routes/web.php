@@ -54,7 +54,7 @@ Route::middleware(['auth', 'single.session'])->group(function () {
 
     Route::post('/ai-assistant', [AiAssistantController::class, 'chat'])->name('ai.chat');
 
-    Route::middleware('role:Pelapor')->prefix('pelapor')->name('pelapor.')->group(function () {
+    Route::prefix('pelapor')->name('pelapor.')->group(function () {
         Route::get('/',              [PelaporController::class, 'index'])->name('index');
         Route::post('/',             [PelaporController::class, 'store'])->name('store');
         Route::post('/{task}/foto',  [PelaporController::class, 'updateFoto'])->name('foto.update');
@@ -103,5 +103,10 @@ Route::middleware(['auth', 'single.session'])->group(function () {
         Route::post('/satker',                  [ManagementUserController::class, 'storeSatker'])->name('satker.store');
         Route::put('/satker/{satker}',          [ManagementUserController::class, 'updateSatker'])->name('satker.update');
         Route::delete('/satker/{satker}',       [ManagementUserController::class, 'destroySatker'])->name('satker.destroy');
+
+        Route::get('/referensi',                [ManagementUserController::class, 'referensi'])->name('referensi');
+        Route::post('/referensi',               [ManagementUserController::class, 'storeReferensi'])->name('referensi.store');
+        Route::put('/referensi/{referensi}',    [ManagementUserController::class, 'updateReferensi'])->name('referensi.update');
+        Route::delete('/referensi/{referensi}', [ManagementUserController::class, 'destroyReferensi'])->name('referensi.destroy');
     });
 });

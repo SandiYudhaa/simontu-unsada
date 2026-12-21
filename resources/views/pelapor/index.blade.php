@@ -1,14 +1,14 @@
 @extends('layouts.app')
-@section('page_title', 'Laporan Saya')
+@section('page_title', 'Tiket Laporan')
 
 @section('content')
 <div class="space-y-6">
 
     <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
         <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3 sm:p-5 flex flex-col justify-between">
-            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-snug">Total Laporan</span>
+            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-snug">Total Tiket Laporan</span>
             <div class="font-display text-2xl sm:text-[28px] font-extrabold text-slate-800 mt-1.5 tabular-nums">{{ $reports->count() }}</div>
-            <div class="hidden sm:block text-[11px] text-slate-400 mt-1">Seluruh tiket yang pernah dikirim</div>
+            <div class="hidden sm:block text-[11px] text-slate-400 mt-1">Seluruh tiket laporan yang dikirim</div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3 sm:p-5 flex flex-col justify-between">
             <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-snug">Diproses</span>
@@ -25,15 +25,15 @@
     <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-                <h3 class="text-sm font-bold text-slate-800">Buat Laporan / Pengaduan Baru</h3>
-                <p class="text-xs text-slate-400 mt-0.5">Isi rincian kendala dan lampirkan foto kondisi awal.</p>
+                <h3 class="text-sm font-bold text-slate-800">Buat Tiket Laporan Baru</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Isi rincian kendala atau permintaan dan lampirkan foto kondisi awal.</p>
             </div>
         </div>
 
         <form action="{{ route('pelapor.store') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             @csrf
             <div>
-                <label class="block font-semibold text-slate-700 mb-1.5">Unit Kerja Tujuan *</label>
+                <label class="block font-semibold text-slate-700 mb-1.5">Unit Kerja Tujuan <span class="text-rose-500">*</span></label>
                 <select name="target_satker_id" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                     @foreach($satkers as $s)
                         <option value="{{ $s->id }}" @selected(old('target_satker_id') == $s->id)>{{ $s->kode_satker === $s->nama_satker ? $s->nama_satker : $s->kode_satker . ' — ' . $s->nama_satker }}</option>
@@ -42,16 +42,16 @@
             </div>
 
             <div>
-                <label class="block font-semibold text-slate-700 mb-1.5">Kategori Layanan *</label>
+                <label class="block font-semibold text-slate-700 mb-1.5">Kategori Tugas <span class="text-rose-500">*</span></label>
                 <select name="jenis" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                    <option value="Complain" @selected(old('jenis') === 'Complain')>Complain / Pengaduan Kendala</option>
-                    <option value="Pemeliharaan Rutin" @selected(old('jenis') === 'Pemeliharaan Rutin')>Pemeliharaan Rutin</option>
-                    <option value="Pengembangan Sistem" @selected(old('jenis') === 'Pengembangan Sistem')>Pengembangan Sistem</option>
+                    @foreach($kategoriList as $kat)
+                        <option value="{{ $kat }}" @selected(old('jenis') === $kat)>{{ $kat }}</option>
+                    @endforeach
                 </select>
             </div>
 
             <div>
-                <label class="block font-semibold text-slate-700 mb-1.5">Topik / Jenis Keluhan *</label>
+                <label class="block font-semibold text-slate-700 mb-1.5">Topik / Jenis Keluhan <span class="text-rose-500">*</span></label>
                 <select name="sub_kategori" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                     <option value="">-- Pilih Jenis Keluhan --</option>
                     @foreach($subKategoriList as $sk)
@@ -61,22 +61,31 @@
             </div>
 
             <div>
-                <label class="block font-semibold text-slate-700 mb-1.5">Lokasi Spesifik (Gedung / Lantai / Ruang) *</label>
+                <label class="block font-semibold text-slate-700 mb-1.5">Lokasi Spesifik (Gedung / Lantai / Ruang) <span class="text-rose-500">*</span></label>
                 <input type="text" name="lokasi" value="{{ old('lokasi') }}" required placeholder="Contoh: Gedung FT Lt. 2 Ruang Lab Jaringan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
             </div>
 
             <div>
-                <label class="block font-semibold text-slate-700 mb-1.5">Judul Singkat Laporan *</label>
+                <label class="block font-semibold text-slate-700 mb-1.5">Judul Singkat Tiket Laporan <span class="text-rose-500">*</span></label>
                 <input type="text" name="judul" value="{{ old('judul') }}" required placeholder="Contoh: Wi-Fi Lab Jaringan tidak terhubung ke internet" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
             </div>
 
             <div>
-                <label class="block font-semibold text-slate-700 mb-1.5">Asal Instansi / Fakultas / Bagian</label>
-                <input type="text" name="instansi_pelapor" value="{{ old('instansi_pelapor') }}" placeholder="Contoh: Fakultas Teknik / Prodi Teknologi Informasi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                <label class="block font-semibold text-slate-700 mb-1.5">Prioritas <span class="text-rose-500">*</span></label>
+                <select name="prioritas" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                    @foreach($prioritasList as $pr)
+                        <option value="{{ $pr }}" @selected(old('prioritas', 'Sedang') === $pr)>{{ $pr }}</option>
+                    @endforeach
+                </select>
             </div>
 
             <div class="md:col-span-2">
-                <label class="block font-semibold text-slate-700 mb-1.5">Uraian Detail Keluhan *</label>
+                <label class="block font-semibold text-slate-700 mb-1.5">Asal Instansi / Fakultas / Unit Kerja</label>
+                <input type="text" name="instansi_pelapor" value="{{ old('instansi_pelapor', !$user->isPelapor() ? $user->satker_name : '') }}" placeholder="Contoh: Fakultas Teknik / Prodi Teknologi Informasi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+            </div>
+
+            <div class="md:col-span-2">
+                <label class="block font-semibold text-slate-700 mb-1.5">Uraian Detail Keluhan <span class="text-rose-500">*</span></label>
                 <textarea name="deskripsi" rows="3" required placeholder="Jelaskan kronologi kendala, perangkat/fasilitas yang bermasalah, atau kondisi di lokasi..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">{{ old('deskripsi') }}</textarea>
             </div>
 
@@ -111,10 +120,10 @@
                             </div>
                             <div class="min-w-0">
                                 <div class="font-semibold text-slate-700 text-xs sm:text-[13px]">Pilih foto kondisi awal atau tarik file ke sini</div>
-                                <div class="text-[11px] text-slate-400 mt-0.5">Foto otomatis tersimpan saat laporan dikirim.</div>
+                                <div class="text-[11px] text-slate-400 mt-0.5">Foto otomatis tersimpan saat tiket laporan dikirim.</div>
                             </div>
                         </div>
-                        <span class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-white border border-slate-200 text-blue-700 font-semibold text-xs shadow-xs group-hover:border-blue-300 group-hover:bg-blue-50 transition shrink-0">
+                        <span class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-white border border-slate-200 text-blue-700 font-semibold text-xs shadow-sm group-hover:border-blue-300 group-hover:bg-blue-50 transition shrink-0">
                             Pilih Foto
                         </span>
                     </div>
@@ -138,7 +147,7 @@
                             </div>
                             <div id="pelaporFotoName" class="font-semibold text-slate-800 text-xs truncate">-</div>
                             <div id="pelaporFotoMeta" class="text-[11px] text-slate-500">-</div>
-                            <p class="text-[11px] text-slate-400">Foto akan tersimpan otomatis ketika Anda menekan tombol <span class="font-semibold text-slate-600">Kirim Laporan</span>.</p>
+                            <p class="text-[11px] text-slate-400">Foto akan tersimpan otomatis ketika Anda menekan tombol <span class="font-semibold text-slate-600">Kirim Tiket Laporan</span>.</p>
                         </div>
 
                         <div class="flex items-center gap-2 sm:flex-col sm:items-stretch sm:w-28 shrink-0">
@@ -164,8 +173,8 @@
             </div>
 
             <div class="md:col-span-2 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-slate-100 pt-4 mt-1">
-                <p class="text-[11px] text-slate-400 text-center sm:text-left">Pastikan lokasi dan detail kendala sudah sesuai sebelum mengirim laporan.</p>
-                <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl btn-primary-grad text-white font-semibold text-xs shadow-sm shrink-0">Kirim Laporan</button>
+                <p class="text-[11px] text-slate-400 text-center sm:text-left">Pastikan lokasi dan detail kendala sudah sesuai sebelum mengirim tiket laporan.</p>
+                <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl btn-primary-grad text-white font-semibold text-xs shadow-sm shrink-0">Kirim Tiket Laporan</button>
             </div>
         </form>
     </div>
@@ -173,8 +182,8 @@
     <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-4">
         <div class="flex items-center justify-between">
             <div>
-                <h3 class="text-sm font-bold text-slate-800">Status Laporan &amp; Bukti Penanganan</h3>
-                <p class="text-xs text-slate-400 mt-0.5">Riwayat laporan, progres pengerjaan, dan lampiran foto bukti.</p>
+                <h3 class="text-sm font-bold text-slate-800">Status Tiket Laporan &amp; Bukti Penanganan</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Riwayat tiket laporan, progres pengerjaan, dan lampiran foto bukti.</p>
             </div>
         </div>
 
@@ -237,7 +246,7 @@
                     </button>
                 </div>
             @empty
-                <div class="py-8 text-center text-xs text-slate-400">Belum ada laporan dikirim.</div>
+                <div class="py-8 text-center text-xs text-slate-400">Belum ada tiket laporan dikirim.</div>
             @endforelse
         </div>
 
@@ -248,7 +257,7 @@
                         <th class="py-3 px-3">Kode Tiket</th>
                         <th class="py-3 px-3">Tanggal</th>
                         <th class="py-3 px-3">Unit Tujuan</th>
-                        <th class="py-3 px-3">Laporan &amp; Lokasi</th>
+                        <th class="py-3 px-3">Tiket Laporan &amp; Lokasi</th>
                         <th class="py-3 px-3">PIC Ditugaskan</th>
                         <th class="py-3 px-3">Progres</th>
                         <th class="py-3 px-3">Status</th>
@@ -308,7 +317,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="8" class="py-10 text-center text-slate-400">Belum ada laporan dikirim.</td></tr>
+                        <tr><td colspan="8" class="py-10 text-center text-slate-400">Belum ada tiket laporan dikirim.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -321,7 +330,7 @@
         <div class="hero-banner-grad px-4 sm:px-5 py-4 text-white flex items-center justify-between gap-3 shrink-0">
             <div class="min-w-0">
                 <div id="pdTiket" class="text-[11px] font-mono text-blue-100">-</div>
-                <div class="font-display font-bold text-sm truncate">Detail Laporan &amp; Bukti Penanganan</div>
+                <div class="font-display font-bold text-sm truncate">Detail Tiket Laporan &amp; Bukti Penanganan</div>
             </div>
             <button type="button" onclick="closePelaporDetailModal()" class="p-1 rounded-lg text-white/80 hover:text-white hover:bg-white/15 text-lg leading-none px-2">&times;</button>
         </div>
@@ -396,7 +405,7 @@
                             <button
                                 id="pdSubmitFotoBtn"
                                 type="submit"
-                                class="hidden flex-1 px-3 py-1.5 rounded-lg btn-primary-grad text-white font-semibold text-[11px] shadow-xs text-center"
+                                class="hidden flex-1 px-3 py-1.5 rounded-lg btn-primary-grad text-white font-semibold text-[11px] shadow-sm text-center"
                             >
                                 Simpan Foto
                             </button>

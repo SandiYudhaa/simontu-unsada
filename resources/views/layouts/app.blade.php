@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('page_title', 'Dashboard') — SIMONTU UNSADA</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-unsada.png') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo-unsada.png') }}?v=2">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -230,9 +232,9 @@
                                 <span class="side-text">Daftar Role</span>
                             </a>
                         @elseif($authUser->isPelapor())
-                            <a href="{{ route('pelapor.index') }}" title="Laporan Saya" class="sidebar-item {{ request()->routeIs('pelapor.*') ? 'active' : '' }}">
+                            <a href="{{ route('pelapor.index') }}" title="Tiket Laporan" class="sidebar-item {{ request()->routeIs('pelapor.*') ? 'active' : '' }}">
                                 <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                                <span class="side-text">Laporan Saya</span>
+                                <span class="side-text">Tiket Laporan</span>
                             </a>
                         @else
                             <a href="{{ route('dashboard') }}" title="Dashboard" class="sidebar-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
@@ -277,6 +279,10 @@
                         <a href="{{ route('mgmt.satker') }}" title="Unit Kerja" class="sidebar-item {{ request()->routeIs('mgmt.satker') ? 'active' : '' }}">
                             <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
                             <span class="side-text">Unit Kerja</span>
+                        </a>
+                        <a href="{{ route('mgmt.referensi') }}" title="Data Master" class="sidebar-item {{ request()->routeIs('mgmt.referensi') ? 'active' : '' }}">
+                            <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
+                            <span class="side-text">Data Master</span>
                         </a>
                     </nav>
                 </div>
@@ -574,7 +580,7 @@
                             </a>
                             <a href="{{ $authUser->isPelapor() ? route('pelapor.index') : route('dashboard') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 hover:bg-blue-50 hover:text-blue-700 font-medium transition">
                                 <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                                <span>{{ $authUser->isPelapor() ? 'Laporan Saya' : 'Dashboard' }}</span>
+                                <span>{{ $authUser->isPelapor() ? 'Tiket Laporan' : 'Dashboard' }}</span>
                             </a>
                         </div>
 

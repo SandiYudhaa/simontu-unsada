@@ -2,12 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Satker, Task};
+use App\Models\{MasterReferensi, Satker, Task};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{Auth, Storage};
+use Illuminate\Validation\Rule;
 
 class PelaporController extends Controller
 {
+    public const KATEGORI_LIST = [
+        'Complain',
+        'Pemeliharaan Rutin',
+        'Pengembangan Sistem',
+    ];
+
     public const SUB_KATEGORI_LIST = [
         'Gangguan Jaringan / Wi-Fi',
         'Perangkat Keras (PC / Printer / Proyektor)',
@@ -15,6 +22,13 @@ class PelaporController extends Controller
         'Sarana & Prasarana Ruangan',
         'Permintaan Instalasi / Layanan Teknis',
         'Lainnya',
+    ];
+
+    public const PRIORITAS_LIST = [
+        'Rendah',
+        'Sedang',
+        'Tinggi',
+        'Darurat',
     ];
 
     public function index()
@@ -26,24 +40,34 @@ class PelaporController extends Controller
             ->where('pelapor_user_id', $user->id)
             ->latest('id')
             ->get();
-        $subKategoriList = self::SUB_KATEGORI_LIST;
 
-        return view('pelapor.index', compact('user', 'satkers', 'reports', 'subKategoriList'));
+        $kategoriList    = MasterReferensi::daftarAktif(MasterReferensi::GRUP_KATEGORI_TUGAS, self::KATEGORI_LIST);
+        $subKategoriList = MasterReferensi::daftarAktif(MasterReferensi::GRUP_TOPIK_KELUHAN, self::SUB_KATEGORI_LIST);
+        $prioritasList   = MasterReferensi::daftarAktif(MasterReferensi::GRUP_PRIORITAS, self::PRIORITAS_LIST);
+
+        return view('pelapor.index', compact('user', 'satkers', 'reports', 'kategoriList', 'subKategoriList', 'prioritasList'));
     }
 
     public function store(Request $request)
     {
         $user = Auth::user();
+        $kategoriList  = MasterReferensi::daftarAktif(MasterReferensi::GRUP_KATEGORI_TUGAS, self::KATEGORI_LIST);
+        $prioritasList = MasterReferensi::daftarAktif(MasterReferensi::GRUP_PRIORITAS, self::PRIORITAS_LIST);
+        $statusAwalList = MasterReferensi::daftarAktif(MasterReferensi::GRUP_STATUS_AWAL, ['Menunggu Penugasan']);
+        $defaultStatus = $statusAwalList[0] ?? 'Menunggu Penugasan';
+
         $data = $request->validate([
             'target_satker_id' => 'required|exists:satkers,id',
-            'jenis'            => 'required|in:Complain,Pemeliharaan Rutin,Pengembangan Sistem',
-            'sub_kategori'     => 'required|string|max:100',
+            'jenis'            => ['required', 'string', 'max:120', Rule::in($kategoriList)],
+            'sub_kategori'     => 'required|string|max:120',
+            'prioritas'        => ['nullable', 'string', 'max:40', Rule::in($prioritasList)],
             'judul'            => 'required|string|max:200',
             'lokasi'           => 'required|string|max:150',
             'instansi_pelapor' => 'nullable|string|max:150',
             'deskripsi'        => 'required|string|max:2000',
             'foto_keluhan'     => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ], [
+            'jenis.required'        => 'Kategori tugas wajib dipilih.',
             'sub_kategori.required' => 'Topik keluhan wajib dipilih.',
             'deskripsi.required'    => 'Uraian keluhan wajib diisi.',
             'foto_keluhan.image'    => 'Lampiran harus berformat JPG, PNG, atau WEBP.',
@@ -60,6 +84,10 @@ class PelaporController extends Controller
         $kode    = 'TKT-' . now('Asia/Jakarta')->format('Y') . '-' . str_pad((string) $nextNum, 3, '0', STR_PAD_LEFT);
         $satker  = Satker::find($data['target_satker_id']);
 
+        $defaultInstansi = !$user->isPelapor()
+            ? ($user->satker_name ?: 'Unit Internal')
+            : 'Pihak Eksternal';
+
         Task::create([
             'kode_tiket'       => $kode,
             'tanggal'          => now('Asia/Jakarta')->toDateString(),
@@ -71,11 +99,11 @@ class PelaporController extends Controller
             'target_satker_id' => $data['target_satker_id'],
             'pic_user_id'      => null,
             'pelapor_user_id'  => $user->id,
-            'instansi_pelapor' => trim((string) ($data['instansi_pelapor'] ?? '')) ?: 'Pihak Eksternal',
+            'instansi_pelapor' => trim((string) ($data['instansi_pelapor'] ?? '')) ?: $defaultInstansi,
             'deadline'         => null,
-            'prioritas'        => 'Sedang',
+            'prioritas'        => $data['prioritas'] ?? (in_array('Sedang', $prioritasList, true) ? 'Sedang' : ($prioritasList[0] ?? 'Sedang')),
             'progres'          => 0,
-            'status'           => 'Menunggu Penugasan',
+            'status'           => $defaultStatus,
             'catatan'          => null,
             'foto_keluhan'     => $fotoPath,
         ]);
@@ -84,7 +112,7 @@ class PelaporController extends Controller
 
         return redirect()
             ->route('pelapor.index')
-            ->with('success', "Laporan {$kode} berhasil dikirim ke {$unitLabel}.");
+            ->with('success', "Tiket laporan {$kode} berhasil dikirim ke {$unitLabel}.");
     }
 
     public function updateFoto(Request $request, Task $task)
@@ -93,7 +121,7 @@ class PelaporController extends Controller
         abort_unless((int) $task->pelapor_user_id === (int) $user->id, 403, 'Akses ditolak.');
 
         if ($task->status === 'Selesai') {
-            return back()->with('error', 'Laporan yang sudah selesai tidak dapat diubah foto buktinya.');
+            return back()->with('error', 'Tiket laporan yang sudah selesai tidak dapat diubah foto buktinya.');
         }
 
         $request->validate([
@@ -116,6 +144,6 @@ class PelaporController extends Controller
 
         return redirect()
             ->route('pelapor.index')
-            ->with('success', "Foto bukti kendala untuk {$kode} berhasil disimpan.");
+            ->with('success', "Foto bukti kendala untuk tiket laporan {$kode} berhasil disimpan.");
     }
 }
