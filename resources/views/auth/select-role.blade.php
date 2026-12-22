@@ -1,3 +1,4 @@
+{{-- Halaman Pemilihan Role Aktif bagi pengguna yang memiliki lebih dari satu peran di SIMONTU UNSADA --}}
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -10,7 +11,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    {{-- Gaya CSS khusus untuk penyesuaian tampilan dan responsivitas --}}
     <style>
+        html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+        body { overflow-x: clip; }
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
             -webkit-font-smoothing: antialiased;
@@ -88,6 +92,7 @@
                             <span>Profil</span>
                         </a>
 
+                        {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
                         <form action="{{ route('logout') }}" method="POST" class="flex-1 sm:flex-none">
                             @csrf
                             <button
@@ -105,6 +110,7 @@
             </div>
 
             <div class="p-5 sm:p-6 bg-slate-50/95 space-y-4">
+                {{-- Menampilkan pesan umpan balik (flash message) dari sesi server --}}
                 @if(session('error'))
                     <div class="bg-rose-50 border border-rose-200 text-rose-700 text-xs px-4 py-3 rounded-xl font-semibold flex items-start gap-2.5 leading-snug">
                         <svg class="w-4 h-4 shrink-0 text-rose-500 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -129,7 +135,9 @@
                 </div>
 
                 <div class="role-list-scroll space-y-2.5 max-h-[340px] sm:max-h-[380px] overflow-y-auto">
+                    {{-- Perulangan data disertai tampilan cadangan apabila daftar masih kosong --}}
                     @forelse($roleOptions as $opt)
+                        {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
                         <form action="{{ route('role.enter') }}" method="POST">
                             @csrf
                             <input type="hidden" name="role_user_id" value="{{ $opt['role_user_id'] }}">
@@ -138,14 +146,14 @@
                                 class="role-card group w-full text-left bg-white rounded-2xl border border-slate-200/90 px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3 cursor-pointer shadow-sm shadow-slate-900/[0.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
                             >
                                 <div class="min-w-0">
-                                    <div class="font-display font-bold text-[14px] sm:text-[15px] text-slate-900 leading-snug truncate group-hover:text-indigo-700 transition">
+                                    <div class="font-display font-bold text-[14px] sm:text-[15px] text-slate-900 leading-snug leading-snug break-words group-hover:text-indigo-700 transition">
                                         {{ $opt['label'] }}
                                     </div>
                                     <div class="mt-1 inline-flex items-center gap-1.5 max-w-full text-[11.5px] sm:text-xs font-medium text-slate-500 leading-none">
                                         <svg class="w-3.5 h-3.5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"/>
                                         </svg>
-                                        <span class="truncate">{{ $opt['unit'] }}</span>
+                                        <span class="leading-snug break-words">{{ $opt['unit'] }}</span>
                                     </div>
                                 </div>
 
@@ -164,12 +172,14 @@
             </div>
         </div>
     </div>
+    {{-- Skrip JavaScript untuk mengatur interaksi dan logika sisi klien --}}
     <script>
         (function () {
             const checkUrl = @json(route('session.check'));
             const loginUrl = @json(route('login'));
             let stopped = false;
 
+            // Menjalankan fungsi verifyActiveSession untuk mendukung interaksi antarmuka
             async function verifyActiveSession() {
                 if (stopped) return;
                 try {
@@ -195,6 +205,7 @@
             }
 
             setInterval(verifyActiveSession, 10000);
+            // Menangani event global pada dokumen untuk interaksi pengguna
             document.addEventListener('visibilitychange', () => {
                 if (!document.hidden) verifyActiveSession();
             });

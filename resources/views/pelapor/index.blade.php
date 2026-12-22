@@ -1,9 +1,13 @@
+{{-- Halaman Tiket Laporan untuk mengajukan keluhan baru, mengunggah bukti foto, dan memantau riwayat penanganan --}}
 @extends('layouts.app')
+{{-- Menetapkan judul halaman yang tampil pada tab browser dan header atas --}}
 @section('page_title', 'Tiket Laporan')
 
+{{-- Memulai bagian konten utama halaman --}}
 @section('content')
 <div class="space-y-6">
 
+    {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
     <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
         <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3 sm:p-5 flex flex-col justify-between">
             <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-snug">Total Tiket Laporan</span>
@@ -30,11 +34,13 @@
             </div>
         </div>
 
+        {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
         <form action="{{ route('pelapor.store') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             @csrf
             <div>
                 <label class="block font-semibold text-slate-700 mb-1.5">Unit Kerja Tujuan <span class="text-rose-500">*</span></label>
                 <select name="target_satker_id" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                    {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                     @foreach($satkers as $s)
                         <option value="{{ $s->id }}" @selected(old('target_satker_id') == $s->id)>{{ $s->kode_satker === $s->nama_satker ? $s->nama_satker : $s->kode_satker . ' — ' . $s->nama_satker }}</option>
                     @endforeach
@@ -44,6 +50,7 @@
             <div>
                 <label class="block font-semibold text-slate-700 mb-1.5">Kategori Tugas <span class="text-rose-500">*</span></label>
                 <select name="jenis" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                    {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                     @foreach($kategoriList as $kat)
                         <option value="{{ $kat }}" @selected(old('jenis') === $kat)>{{ $kat }}</option>
                     @endforeach
@@ -54,6 +61,7 @@
                 <label class="block font-semibold text-slate-700 mb-1.5">Topik / Jenis Keluhan <span class="text-rose-500">*</span></label>
                 <select name="sub_kategori" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                     <option value="">-- Pilih Jenis Keluhan --</option>
+                    {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                     @foreach($subKategoriList as $sk)
                         <option value="{{ $sk }}" @selected(old('sub_kategori') === $sk)>{{ $sk }}</option>
                     @endforeach
@@ -73,6 +81,7 @@
             <div>
                 <label class="block font-semibold text-slate-700 mb-1.5">Prioritas <span class="text-rose-500">*</span></label>
                 <select name="prioritas" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                    {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                     @foreach($prioritasList as $pr)
                         <option value="{{ $pr }}" @selected(old('prioritas', 'Sedang') === $pr)>{{ $pr }}</option>
                     @endforeach
@@ -91,7 +100,7 @@
 
             <div class="md:col-span-2 space-y-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-1">
-                    <label for="pelaporFotoInput" class="block font-semibold text-slate-700">Foto Bukti Kendala <span class="font-normal text-slate-400">(Opsional • JPG, PNG, WEBP maks. 2 MB)</span></label>
+                    <label for="pelaporFotoInput" class="block font-semibold text-slate-700">Foto Bukti Kendala <span class="font-normal text-slate-400">(Opsional | JPG, PNG, WEBP maks. 2 MB)</span></label>
                 </div>
 
                 <input
@@ -145,7 +154,7 @@
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                 Foto siap dilampirkan
                             </div>
-                            <div id="pelaporFotoName" class="font-semibold text-slate-800 text-xs truncate">-</div>
+                            <div id="pelaporFotoName" class="font-semibold text-slate-800 text-xs break-all">-</div>
                             <div id="pelaporFotoMeta" class="text-[11px] text-slate-500">-</div>
                             <p class="text-[11px] text-slate-400">Foto akan tersimpan otomatis ketika Anda menekan tombol <span class="font-semibold text-slate-600">Kirim Tiket Laporan</span>.</p>
                         </div>
@@ -188,8 +197,11 @@
         </div>
 
         <div class="md:hidden space-y-3">
+            {{-- Perulangan data disertai tampilan cadangan apabila daftar masih kosong --}}
             @forelse($reports as $r)
+                {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
                 @php
+                    // Menentukan kelas warna tampilan sesuai kondisi item
                     $badgeClass = match($r->status) {
                         'Selesai'            => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                         'Terlambat'          => 'bg-rose-50 text-rose-700 border-rose-200',
@@ -209,7 +221,7 @@
 
                     <div>
                         <div class="font-semibold text-slate-800 text-xs leading-snug">{{ $r->judul }}</div>
-                        <div class="text-[11px] text-slate-500 mt-0.5">{{ $r->sub_kategori ?: $r->jenis }} • {{ $r->lokasi }}</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">{{ $r->sub_kategori ?: $r->jenis }} | {{ $r->lokasi }}</div>
                     </div>
 
                     <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1 border-t border-slate-200/70">
@@ -231,7 +243,7 @@
                         data-can-upload="{{ $r->status !== 'Selesai' ? '1' : '0' }}"
                         data-tiket="{{ $r->kode_tiket ?? 'TKT-' . $r->id }}"
                         data-judul="{{ $r->judul }}"
-                        data-kategori="{{ $r->jenis }}{{ $r->sub_kategori ? ' • ' . $r->sub_kategori : '' }}"
+                        data-kategori="{{ $r->jenis }}{{ $r->sub_kategori ? ' | ' . $r->sub_kategori : '' }}"
                         data-unit="{{ $r->targetSatker->kode_satker ?? '-' }}"
                         data-lokasi="{{ $r->lokasi }}"
                         data-pic="{{ $r->pic->nama ?? 'Menunggu penugasan' }}"
@@ -250,8 +262,11 @@
             @endforelse
         </div>
 
+        {{-- Pembungkus tabel responsif agar dapat digulir secara horizontal pada layar kecil --}}
         <div class="hidden md:block overflow-x-auto">
+            {{-- Tabel utama untuk menampilkan data secara terstruktur --}}
             <table class="w-full text-left text-xs border-collapse">
+                {{-- Bagian kepala tabel berisi judul masing-masing kolom --}}
                 <thead>
                     <tr class="bg-slate-50 text-slate-500 uppercase text-[10px] tracking-wider border-y border-slate-200 whitespace-nowrap">
                         <th class="py-3 px-3">Kode Tiket</th>
@@ -264,9 +279,13 @@
                         <th class="py-3 px-3 text-right">Bukti &amp; Detail</th>
                     </tr>
                 </thead>
+                {{-- Bagian isi tabel yang memuat baris data secara dinamis --}}
                 <tbody class="divide-y divide-slate-100">
+                    {{-- Perulangan data disertai tampilan cadangan apabila daftar masih kosong --}}
                     @forelse($reports as $r)
+                        {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
                         @php
+                            // Menentukan kelas warna tampilan sesuai kondisi item
                             $badgeClass = match($r->status) {
                                 'Selesai'            => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                                 'Terlambat'          => 'bg-rose-50 text-rose-700 border-rose-200',
@@ -301,7 +320,7 @@
                                     data-can-upload="{{ $r->status !== 'Selesai' ? '1' : '0' }}"
                                     data-tiket="{{ $r->kode_tiket ?? 'TKT-' . $r->id }}"
                                     data-judul="{{ $r->judul }}"
-                                    data-kategori="{{ $r->jenis }}{{ $r->sub_kategori ? ' • ' . $r->sub_kategori : '' }}"
+                                    data-kategori="{{ $r->jenis }}{{ $r->sub_kategori ? ' | ' . $r->sub_kategori : '' }}"
                                     data-unit="{{ $r->targetSatker->kode_satker ?? '-' }}"
                                     data-lokasi="{{ $r->lokasi }}"
                                     data-pic="{{ $r->pic->nama ?? 'Menunggu penugasan' }}"
@@ -325,12 +344,13 @@
     </div>
 </div>
 
+{{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="pelaporDetailModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/55 backdrop-blur-[2px] p-3 sm:p-4">
     <div class="bg-white w-full max-w-2xl max-h-[90vh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
         <div class="hero-banner-grad px-4 sm:px-5 py-4 text-white flex items-center justify-between gap-3 shrink-0">
             <div class="min-w-0">
                 <div id="pdTiket" class="text-[11px] font-mono text-blue-100">-</div>
-                <div class="font-display font-bold text-sm truncate">Detail Tiket Laporan &amp; Bukti Penanganan</div>
+                <div class="font-display font-bold text-sm leading-snug">Detail Tiket Laporan &amp; Bukti Penanganan</div>
             </div>
             <button type="button" onclick="closePelaporDetailModal()" class="p-1 rounded-lg text-white/80 hover:text-white hover:bg-white/15 text-lg leading-none px-2">&times;</button>
         </div>
@@ -341,6 +361,7 @@
                 <div id="pdKategori" class="text-[11px] text-slate-500">-</div>
             </div>
 
+            {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div class="rounded-xl border border-slate-100 p-3">
                     <div class="text-[10px] font-bold uppercase text-slate-400">Unit &amp; Lokasi</div>
@@ -356,6 +377,7 @@
                 </div>
             </div>
 
+            {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="rounded-xl border border-slate-100 p-3">
                     <div class="text-[10px] font-bold uppercase text-slate-400">Uraian Keluhan Awal</div>
@@ -367,6 +389,7 @@
                 </div>
             </div>
 
+            {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="rounded-xl border border-slate-200/80 p-3 space-y-2.5 flex flex-col justify-between">
                     <div class="space-y-2">
@@ -374,6 +397,7 @@
                         <div id="pdFotoKeluhanBox" class="text-slate-400 italic text-[11px]">Tidak ada lampiran foto awal.</div>
                     </div>
 
+                    {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
                     <form id="pdUploadFotoForm" method="POST" enctype="multipart/form-data" class="hidden pt-2.5 border-t border-slate-100 space-y-2">
                         @csrf
                         <input
@@ -387,7 +411,7 @@
                         <div id="pdUploadFotoPreviewWrap" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-2 flex items-center gap-2.5">
                             <img id="pdUploadFotoPreview" src="" alt="Pratinjau foto baru" class="w-12 h-12 rounded-lg object-contain bg-white border border-slate-200 shrink-0">
                             <div class="min-w-0 flex-1">
-                                <div id="pdUploadFotoName" class="text-[11px] font-semibold text-slate-700 truncate">-</div>
+                                <div id="pdUploadFotoName" class="text-[11px] font-semibold text-slate-700 break-all">-</div>
                                 <div id="pdUploadFotoSize" class="text-[10px] text-slate-400">-</div>
                             </div>
                             <button type="button" onclick="clearModalFoto()" class="text-[11px] font-semibold text-rose-600 hover:underline shrink-0">Batal</button>
@@ -434,17 +458,21 @@
 </div>
 @endsection
 
+{{-- Menambahkan skrip JavaScript khusus untuk interaktivitas halaman ini --}}
 @push('scripts')
+{{-- Skrip JavaScript untuk mengatur interaksi dan logika sisi klien --}}
 <script>
     const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
     const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 
+    // Mengonversi ukuran berkas dalam byte ke satuan KB atau MB agar mudah dibaca
     function formatBytes(bytes) {
         if (bytes < 1024) return bytes + ' B';
         if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
         return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
     }
 
+    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih pengguna
     function validateImageFile(file) {
         if (!file) return null;
         if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
@@ -456,6 +484,7 @@
         return null;
     }
 
+    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih pengguna
     function handlePelaporFotoChange(input) {
         const file = input.files?.[0];
         const dropzone = document.getElementById('pelaporFotoDropzone');
@@ -488,13 +517,14 @@
         reader.onload = (e) => {
             previewImg.src = e.target.result;
             nameEl.textContent = file.name;
-            metaEl.textContent = formatBytes(file.size) + ' • ' + file.type.replace('image/', '').toUpperCase();
+            metaEl.textContent = formatBytes(file.size) + ' | ' + file.type.replace('image/', '').toUpperCase();
             dropzone.classList.add('hidden');
             previewCard.classList.remove('hidden');
         };
         reader.readAsDataURL(file);
     }
 
+    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih pengguna
     function clearPelaporFoto() {
         const input = document.getElementById('pelaporFotoInput');
         const dropzone = document.getElementById('pelaporFotoDropzone');
@@ -509,18 +539,21 @@
         errEl?.classList.add('hidden');
     }
 
+    // Menjalankan fungsi handleDropzoneDragOver untuk mendukung interaksi antarmuka
     function handleDropzoneDragOver(event) {
         event.preventDefault();
         const dz = document.getElementById('pelaporFotoDropzone');
         dz?.classList.add('border-blue-500', 'bg-blue-50/60');
     }
 
+    // Menjalankan fungsi handleDropzoneDragLeave untuk mendukung interaksi antarmuka
     function handleDropzoneDragLeave(event) {
         event.preventDefault();
         const dz = document.getElementById('pelaporFotoDropzone');
         dz?.classList.remove('border-blue-500', 'bg-blue-50/60');
     }
 
+    // Menjalankan fungsi handleDropzoneDrop untuk mendukung interaksi antarmuka
     function handleDropzoneDrop(event) {
         event.preventDefault();
         const dz = document.getElementById('pelaporFotoDropzone');
@@ -536,6 +569,7 @@
         }
     }
 
+    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih pengguna
     function handleModalFotoChange(input) {
         const file = input.files?.[0];
         const wrap = document.getElementById('pdUploadFotoPreviewWrap');
@@ -575,6 +609,7 @@
         reader.readAsDataURL(file);
     }
 
+    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih pengguna
     function clearModalFoto() {
         const input = document.getElementById('pdUploadFotoInput');
         const wrap = document.getElementById('pdUploadFotoPreviewWrap');
@@ -586,6 +621,7 @@
         errEl?.classList.add('hidden');
     }
 
+    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih pengguna
     function openImageLightbox(src) {
         if (!src) return;
         const box = document.getElementById('pelaporImageLightbox');
@@ -595,12 +631,14 @@
         box.classList.add('flex');
     }
 
+    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih pengguna
     function closeImageLightbox() {
         const box = document.getElementById('pelaporImageLightbox');
         box?.classList.add('hidden');
         box?.classList.remove('flex');
     }
 
+    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih pengguna
     function renderEvidencePhoto(containerId, url, emptyText) {
         const box = document.getElementById(containerId);
         if (!box) return;
@@ -614,6 +652,7 @@
         }
     }
 
+    // Mengelola interaksi panel dan pengiriman pesan Asisten AI SIMONTU
     function openPelaporDetailModal(btn) {
         document.getElementById('pdTiket').textContent     = btn.dataset.tiket || '-';
         document.getElementById('pdJudul').textContent     = btn.dataset.judul || '-';
@@ -645,6 +684,7 @@
         modal.classList.add('flex');
     }
 
+    // Mengelola interaksi panel dan pengiriman pesan Asisten AI SIMONTU
     function closePelaporDetailModal() {
         const modal = document.getElementById('pelaporDetailModal');
         modal.classList.add('hidden');
@@ -654,6 +694,7 @@
     document.getElementById('pelaporDetailModal')?.addEventListener('click', (e) => {
         if (e.target.id === 'pelaporDetailModal') closePelaporDetailModal();
     });
+    // Menangani event global pada dokumen untuk interaksi pengguna
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             closeImageLightbox();

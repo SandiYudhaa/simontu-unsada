@@ -1,3 +1,4 @@
+{{-- Halaman Masuk (Login) SIMONTU UNSADA untuk autentikasi pengguna berbasis email atau username dan kata sandi --}}
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -10,7 +11,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    {{-- Gaya CSS khusus untuk penyesuaian tampilan dan responsivitas --}}
     <style>
+        html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+        body { overflow-x: clip; }
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
             -webkit-font-smoothing: antialiased;
@@ -113,8 +117,11 @@
                 <p class="text-[13px] sm:text-sm text-slate-500 mt-1 leading-relaxed">Masuk untuk mengakses portal SIMONTU.</p>
             </div>
 
+            {{-- Menampilkan pesan umpan balik (flash message) dari sesi server --}}
             @if(session('security_alert'))
+                {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
                 @php
+                    // Menyiapkan variabel $secAlert untuk kebutuhan tampilan
                     $secAlert = session('security_alert');
                 @endphp
                 <div id="securityAlertBox" class="bg-rose-50/95 border border-rose-200/90 text-rose-950 rounded-2xl p-3.5 sm:p-4 shadow-sm shadow-rose-950/[0.03] transition-all duration-500 ease-out">
@@ -125,7 +132,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.008v.008H12v-.008zM10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
                                 </svg>
                             </div>
-                            <div class="text-[13px] font-bold text-rose-900 leading-snug truncate">
+                            <div class="text-[13px] font-bold text-rose-900 leading-snug leading-snug break-words">
                                 {{ $secAlert['title'] ?? 'Sesi Berakhir Otomatis' }}
                             </div>
                         </div>
@@ -138,14 +145,17 @@
                     <p class="text-[12px] text-rose-800/90 leading-relaxed text-justify mt-2">
                         {{ $secAlert['message'] ?? 'Akun ini baru saja masuk dari perangkat atau browser lain. Jika ini bukan Anda, segera masuk kembali dan ganti kata sandi.' }}
                     </p>
+                    {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                     @if(!empty($secAlert['time']) || !empty($secAlert['ip']))
                         <div class="mt-2.5 pt-2.5 border-t border-rose-200/75 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px] leading-snug">
+                            {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                             @if(!empty($secAlert['time']))
                                 <div class="text-rose-700/85">
                                     <span class="font-medium">Waktu:</span>
                                     <span class="font-semibold text-rose-900 tabular-nums">{{ $secAlert['time'] }}</span>
                                 </div>
                             @endif
+                            {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                             @if(!empty($secAlert['ip']))
                                 <div class="text-rose-700/85">
                                     <span class="font-medium">IP:</span>
@@ -156,6 +166,7 @@
                     @endif
                 </div>
             @endif
+            {{-- Menampilkan pesan umpan balik (flash message) dari sesi server --}}
             @if(session('success'))
                 <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 text-[12.5px] leading-5 px-3.5 py-3 sm:px-4 rounded-xl font-semibold flex items-start gap-2.5">
                     <span class="h-5 w-4 flex items-center justify-center shrink-0">
@@ -164,6 +175,7 @@
                     <span class="min-w-0 flex-1">{{ session('success') }}</span>
                 </div>
             @endif
+            {{-- Menampilkan pesan umpan balik (flash message) dari sesi server --}}
             @if(session('info'))
                 <div class="bg-blue-50 border border-blue-200 text-blue-700 text-[12.5px] leading-5 px-3.5 py-3 sm:px-4 rounded-xl font-semibold flex items-start gap-2.5">
                     <span class="h-5 w-4 flex items-center justify-center shrink-0">
@@ -172,6 +184,7 @@
                     <span class="min-w-0 flex-1">{{ session('info') }}</span>
                 </div>
             @endif
+            {{-- Menampilkan pesan umpan balik (flash message) dari sesi server --}}
             @if(session('error'))
                 <div class="bg-rose-50 border border-rose-200 text-rose-700 text-[12.5px] leading-5 px-3.5 py-3 sm:px-4 rounded-xl font-semibold flex items-start gap-2.5">
                     <span class="h-5 w-4 flex items-center justify-center shrink-0">
@@ -180,10 +193,14 @@
                     <span class="min-w-0 flex-1">{{ session('error') }}</span>
                 </div>
             @endif
+            {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
             @php
+                // Menyiapkan variabel $lockoutRemaining untuk kebutuhan tampilan
                 $lockoutRemaining = max((int) ($lockoutSeconds ?? 0), (int) session('lockout_seconds', 0));
+                // Menyiapkan variabel $lockedUname untuk kebutuhan tampilan
                 $lockedUname = (string) ($lockedUname ?? session('lockout_uname', old('uname', '')));
             @endphp
+            {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
             @if($lockoutRemaining > 0)
                 <div id="loginLockoutBox" class="bg-amber-50/95 border border-amber-200/90 text-amber-950 px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-xl flex items-center justify-between gap-3">
                     <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -206,6 +223,7 @@
                 </div>
             @endif
 
+            {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
             <form id="loginForm" action="{{ route('login.post') }}" method="POST" class="space-y-4">
                 @csrf
                 <div>
@@ -271,7 +289,9 @@
         </div>
     </div>
 
+    {{-- Skrip JavaScript untuk mengatur interaksi dan logika sisi klien --}}
     <script>
+        // Mengatur visibilitas atau validasi input kata sandi
         function togglePassword(inputId) {
             const input = document.getElementById(inputId);
             if (input) {
@@ -286,18 +306,21 @@
         let loginLockoutSec = {{ $lockoutRemaining }};
         let loginTimerInterval = null;
 
+        // Memperbarui tampilan waktu atau hitung mundur secara langsung
         function formatCountdown(sec) {
             const m = String(Math.floor(sec / 60)).padStart(2, '0');
             const s = String(sec % 60).padStart(2, '0');
             return `${m}:${s}`;
         }
 
+        // Menjalankan fungsi isCurrentUnameLocked untuk mendukung interaksi antarmuka
         function isCurrentUnameLocked() {
             if (loginLockoutSec <= 0) return false;
             if (!lockedUname || !loginUname) return true;
             return loginUname.value.trim().toLowerCase() === lockedUname;
         }
 
+        // Menjalankan fungsi applyLoginLockoutState untuk mendukung interaksi antarmuka
         function applyLoginLockoutState() {
             const box = document.getElementById('loginLockoutBox');
             const timerEl = document.getElementById('loginLockoutTimer');
@@ -351,6 +374,7 @@
             });
         }
 
+        // Menjalankan fungsi makeLogoOuterTransparent untuk mendukung interaksi antarmuka
         function makeLogoOuterTransparent(img) {
             if (!img || img.dataset.bgCleaned === '1' || !img.naturalWidth) return;
             try {
@@ -401,6 +425,7 @@
             if (!alertBox) return;
 
             let dismissed = false;
+            // Menjalankan fungsi hideAlert untuk mendukung interaksi antarmuka
             function hideAlert() {
                 if (dismissed) return;
                 dismissed = true;
@@ -418,6 +443,7 @@
             setTimeout(hideAlert, 10000);
         })();
 
+        // Inisialisasi fungsi dan event listener saat dokumen selesai dimuat
         document.addEventListener('DOMContentLoaded', () => {
             const logo = document.getElementById('logoUnsadaImg');
             if (!logo) return;

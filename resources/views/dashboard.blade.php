@@ -1,16 +1,28 @@
+{{-- Halaman ringkasan utama Dashboard untuk memantau statistik tugas, progres unit, dan daftar penugasan terbaru --}}
 @extends('layouts.app')
 
+{{-- Menetapkan judul halaman yang tampil pada tab browser dan header atas --}}
 @section('page_title', 'Dashboard')
 
+{{-- Memulai bagian konten utama halaman --}}
 @section('content')
+{{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
 @php
+    // Daftar nama hari dalam bahasa Indonesia untuk format tanggal
     $hariMap      = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    // Daftar nama bulan dalam bahasa Indonesia untuk tampilan periode
     $bulanMap     = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    // Menyiapkan variabel $wibNow untuk kebutuhan tampilan
     $wibNow       = now('Asia/Jakarta');
+    // Menyiapkan variabel $tanggalIndo untuk kebutuhan tampilan
     $tanggalIndo  = $hariMap[(int) $wibNow->dayOfWeek] . ', ' . $wibNow->format('d') . ' ' . $bulanMap[(int) $wibNow->month] . ' ' . $wibNow->year;
+    // Menyiapkan koleksi data untuk ditampilkan pada tabel dan kartu
     $incomingList = $incomingTasks ?? collect();
+    // Menyiapkan variabel $myStatsData untuk kebutuhan tampilan
     $myStatsData  = $myStats ?? ['total' => 0, 'done' => 0, 'in_progress' => 0, 'overdue' => 0, 'on_time_pct' => 100, 'poin' => 0];
+    // Menyiapkan koleksi data untuk ditampilkan pada tabel dan kartu
     $memberRows   = $unitMemberStats ?? [];
+    // Menentukan kelas gaya atau label berdasarkan status data
     $dashFilterStatuses = collect(['Menunggu Penugasan', $defaultStatusAwal ?? 'Ditugaskan', 'In Progress', 'Terlambat', 'Selesai'])
         ->filter()
         ->unique()
@@ -33,6 +45,7 @@
                 </p>
             </div>
 
+            {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 w-full lg:w-auto shrink-0">
                 <a href="{{ route('tasks.index') }}" class="col-span-2 sm:col-span-1 h-10 inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-white text-blue-700 hover:bg-blue-50 font-semibold text-xs whitespace-nowrap shadow-sm hover:shadow transition">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
@@ -51,6 +64,7 @@
         </div>
     </div>
 
+    {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
     @if(!$user->isStaff() && $incomingList->count() > 0)
         <div class="bg-amber-50/95 border border-amber-200/90 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -65,6 +79,7 @@
             </div>
 
             <div class="space-y-2 pt-2.5 border-t border-amber-200/70">
+                {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                 @foreach($incomingList->take(3) as $inc)
                     <div class="rounded-xl bg-white/90 border border-amber-200/70 px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3">
                         <div class="flex flex-wrap items-center gap-1.5 min-w-0">
@@ -75,6 +90,7 @@
                         <span class="text-[11px] text-slate-500 shrink-0">{{ $inc->lokasi }}</span>
                     </div>
                 @endforeach
+                {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                 @if($incomingList->count() > 3)
                     <div class="text-[11px] font-semibold text-amber-800 px-1">
                         +{{ $incomingList->count() - 3 }} laporan masuk lainnya menunggu penugasan
@@ -84,7 +100,9 @@
         </div>
     @endif
 
+    {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
     @if($user->isStaff())
+        {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 items-stretch">
             <a href="{{ route('tasks.index') }}" class="group bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/70 hover:border-blue-300 shadow-sm hover:shadow-md transition flex flex-col justify-between h-full">
                 <div class="flex items-start justify-between gap-2">
@@ -168,6 +186,7 @@
                 </button>
             </div>
 
+            {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div id="dashBlockMyStats" class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-3 items-stretch">
                 <div class="rounded-xl bg-slate-50/90 border border-slate-200/70 p-3.5 flex flex-col justify-between">
                     <span class="text-[11px] font-medium text-slate-500">Tugas Saya</span>
@@ -231,6 +250,7 @@
             </div>
 
             <div id="dashBlockUnitStats" class="mt-4 space-y-4">
+                {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-3 items-stretch">
                     <a href="{{ route('tasks.index') }}" class="group rounded-xl p-3.5 border border-slate-200/80 hover:border-blue-300 bg-slate-50/50 hover:bg-white transition flex flex-col justify-between">
                         <span class="text-[11px] font-medium text-slate-500">{{ $user->isKepala() ? 'Total Tugas Unit' : 'Total Tugas Global' }}</span>
@@ -267,6 +287,7 @@
                     </a>
                 </div>
 
+                {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                 @if(count($memberRows) > 0)
                     <div class="rounded-xl border border-slate-200/80 overflow-hidden">
                         <div class="px-4 py-2.5 bg-slate-50/90 border-b border-slate-100 flex items-center justify-between gap-2">
@@ -275,15 +296,17 @@
                         </div>
 
                         <div class="md:hidden divide-y divide-slate-100">
+                            {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                             @foreach($user->isAdmin() ? array_slice($memberRows, 0, 8) : $memberRows as $m)
                                 <div class="p-3.5 space-y-2 text-xs">
                                     <div class="flex items-start justify-between gap-2">
                                         <div class="min-w-0">
-                                            <div class="font-bold text-slate-800 truncate">{{ $m['nama'] }}</div>
-                                            <div class="text-[11px] text-slate-400 truncate">{{ $m['jabatan'] }} &bull; {{ $m['satker_kode'] }}</div>
+                                            <div class="font-bold text-slate-800 leading-snug break-words">{{ $m['nama'] }}</div>
+                                            <div class="text-[11px] text-slate-400 leading-snug break-words">{{ $m['jabatan'] }} | {{ $m['satker_kode'] }}</div>
                                         </div>
                                         <span class="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200/70 font-bold text-[11px] tabular-nums shrink-0">{{ $m['poin'] }} Pts</span>
                                     </div>
+                                    {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                                     <div class="grid grid-cols-4 gap-1.5 text-center text-[10.5px]">
                                         <div class="rounded-lg bg-slate-50 py-1.5">
                                             <div class="font-bold text-slate-800 tabular-nums">{{ $m['total'] }}</div>
@@ -306,8 +329,11 @@
                             @endforeach
                         </div>
 
+                        {{-- Pembungkus tabel responsif agar dapat digulir secara horizontal pada layar kecil --}}
                         <div class="hidden md:block overflow-x-auto">
+                            {{-- Tabel utama untuk menampilkan data secara terstruktur --}}
                             <table class="w-full text-left border-collapse text-xs">
+                                {{-- Bagian kepala tabel berisi judul masing-masing kolom --}}
                                 <thead>
                                     <tr class="bg-white text-[10.5px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100">
                                         <th class="py-2.5 pl-4 pr-3">Nama Staff</th>
@@ -319,12 +345,14 @@
                                         <th class="py-2.5 pl-3 pr-4 text-right">Poin Kinerja</th>
                                     </tr>
                                 </thead>
+                                {{-- Bagian isi tabel yang memuat baris data secara dinamis --}}
                                 <tbody class="divide-y divide-slate-100">
+                                    {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                                     @foreach($user->isAdmin() ? array_slice($memberRows, 0, 8) : $memberRows as $m)
                                         <tr class="hover:bg-slate-50/70 transition">
                                             <td class="py-2.5 pl-4 pr-3">
                                                 <div class="font-semibold text-slate-800">{{ $m['nama'] }}</div>
-                                                <div class="text-[11px] text-slate-400">{{ $m['jabatan'] }} &bull; {{ $m['satker_kode'] }}</div>
+                                                <div class="text-[11px] text-slate-400">{{ $m['jabatan'] }} | {{ $m['satker_kode'] }}</div>
                                             </td>
                                             <td class="py-2.5 px-3 text-center font-bold text-slate-700 tabular-nums">{{ $m['total'] }}</td>
                                             <td class="py-2.5 px-3 text-center font-bold text-emerald-600 tabular-nums">{{ $m['done'] }}</td>
@@ -368,8 +396,10 @@
                 </a>
             </div>
 
+            {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="grid grid-cols-3 sm:inline-flex sm:flex-wrap items-center gap-1 rounded-xl bg-slate-100/90 p-1 text-[11px] font-semibold">
                 <button type="button" onclick="filterRecentTasks('', this)" class="dash-filter-btn w-full sm:w-auto text-center px-2.5 py-1.5 rounded-lg bg-white text-blue-700 shadow-sm transition">Semua</button>
+                {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                 @foreach($dashFilterStatuses as $stLabel)
                     <button type="button" onclick="filterRecentTasks('{{ $stLabel }}', this)" class="dash-filter-btn w-full sm:w-auto text-center px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-800 transition">
                         {{ $stLabel === 'Menunggu Penugasan' ? 'Masuk' : $stLabel }}
@@ -379,11 +409,17 @@
         </div>
 
         <div id="recentTaskMobileList" class="md:hidden divide-y divide-slate-100">
+            {{-- Perulangan data disertai tampilan cadangan apabila daftar masih kosong --}}
             @forelse($recentTasks as $t)
+                {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
                 @php
+                    // Menyiapkan variabel $unitKode untuk kebutuhan tampilan
                     $unitKode = $t->targetSatker->kode_satker ?? $t->pic?->satker_kode ?? '-';
+                    // Menyiapkan variabel $picNamesText untuk kebutuhan tampilan
                     $picNamesText = $t->pic_names;
+                    // Menghitung total keseluruhan data untuk kartu ringkasan
                     $poinTotal = (int) ($t->poin ?? 10);
+                    // Menentukan kelas warna tampilan sesuai kondisi item
                     $badgeClass = match($t->status) {
                         'Selesai'            => 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70',
                         'Terlambat'          => 'bg-rose-50 text-rose-700 ring-1 ring-rose-200/70',
@@ -391,6 +427,7 @@
                         'Menunggu Penugasan' => 'bg-amber-50 text-amber-700 ring-1 ring-amber-200/70',
                         default              => 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/70',
                     };
+                    // Menentukan kelas warna tampilan sesuai kondisi item
                     $barColor = match($t->status) {
                         'Selesai'            => 'bg-emerald-500',
                         'Terlambat'          => 'bg-rose-500',
@@ -404,7 +441,7 @@
                     data-status="{{ $t->status }}"
                     data-tiket="{{ $t->kode_tiket ?? 'TKT-' . $t->id }}"
                     data-judul="{{ $t->judul }}"
-                    data-kategori="{{ ($t->jenis ?? '-') . ($t->sub_kategori ? ' • ' . $t->sub_kategori : '') }}"
+                    data-kategori="{{ ($t->jenis ?? '-') . ($t->sub_kategori ? ' | ' . $t->sub_kategori : '') }}"
                     data-unit="{{ $unitKode }}"
                     data-lokasi="{{ $t->lokasi }}"
                     data-pelapor="{{ $t->pelapor->nama ?? 'Internal' }}{{ $t->instansi_pelapor ? ' (' . $t->instansi_pelapor . ')' : '' }}"
@@ -433,10 +470,11 @@
                     <div class="space-y-0.5">
                         <div class="font-semibold text-sm text-slate-800 leading-snug break-words">{{ $t->judul }}</div>
                         <div class="text-[11px] text-slate-500 leading-snug break-words">
-                            {{ $t->sub_kategori ?: ($t->jenis ?? '-') }} &bull; <span class="text-slate-400 tabular-nums">{{ optional($t->tanggal)->format('d/m/Y') }}</span>
+                            {{ $t->sub_kategori ?: ($t->jenis ?? '-') }} | <span class="text-slate-400 tabular-nums">{{ optional($t->tanggal)->format('d/m/Y') }}</span>
                         </div>
                     </div>
 
+                    {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                     <div class="grid grid-cols-2 gap-2.5 rounded-xl bg-slate-50/90 border border-slate-100 p-2.5 text-[11px]">
                         <div class="min-w-0">
                             <div class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Lokasi</div>
@@ -445,6 +483,7 @@
                         <div class="min-w-0">
                             <div class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">PIC</div>
                             <div class="mt-0.5 break-words">
+                                {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                 @if($picNamesText !== 'Belum ditugaskan')
                                     <span class="font-medium text-slate-700">{{ $picNamesText }}</span>
                                 @else
@@ -470,8 +509,11 @@
             <div id="recentMobileEmptyFilter" class="hidden py-10 text-center text-slate-400 text-xs">Tidak ada tugas dengan status tersebut.</div>
         </div>
 
+        {{-- Pembungkus tabel responsif agar dapat digulir secara horizontal pada layar kecil --}}
         <div class="hidden md:block overflow-x-auto">
+            {{-- Tabel utama untuk menampilkan data secara terstruktur --}}
             <table class="w-full text-left border-collapse">
+                {{-- Bagian kepala tabel berisi judul masing-masing kolom --}}
                 <thead>
                     <tr class="bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-100">
                         <th class="py-3.5 pl-5 pr-3 whitespace-nowrap w-[100px]">Tanggal</th>
@@ -483,12 +525,19 @@
                         <th class="py-3.5 pl-3 pr-5 text-right whitespace-nowrap w-[76px]">Aksi</th>
                     </tr>
                 </thead>
+                {{-- Bagian isi tabel yang memuat baris data secara dinamis --}}
                 <tbody id="recentTaskBody" class="divide-y divide-slate-100 text-xs">
+                    {{-- Perulangan data disertai tampilan cadangan apabila daftar masih kosong --}}
                     @forelse($recentTasks as $t)
+                        {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
                         @php
+                            // Menyiapkan variabel $unitKode untuk kebutuhan tampilan
                             $unitKode = $t->targetSatker->kode_satker ?? $t->pic?->satker_kode ?? '-';
+                            // Menyiapkan variabel $picNamesText untuk kebutuhan tampilan
                             $picNamesText = $t->pic_names;
+                            // Menghitung total keseluruhan data untuk kartu ringkasan
                             $poinTotal = (int) ($t->poin ?? 10);
+                            // Menentukan kelas warna tampilan sesuai kondisi item
                             $badgeClass = match($t->status) {
                                 'Selesai'            => 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70',
                                 'Terlambat'          => 'bg-rose-50 text-rose-700 ring-1 ring-rose-200/70',
@@ -496,6 +545,7 @@
                                 'Menunggu Penugasan' => 'bg-amber-50 text-amber-700 ring-1 ring-amber-200/70',
                                 default              => 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/70',
                             };
+                            // Menentukan kelas warna tampilan sesuai kondisi item
                             $barColor = match($t->status) {
                                 'Selesai'            => 'bg-emerald-500',
                                 'Terlambat'          => 'bg-rose-500',
@@ -509,7 +559,7 @@
                             data-status="{{ $t->status }}"
                             data-tiket="{{ $t->kode_tiket ?? 'TKT-' . $t->id }}"
                             data-judul="{{ $t->judul }}"
-                            data-kategori="{{ ($t->jenis ?? '-') . ($t->sub_kategori ? ' • ' . $t->sub_kategori : '') }}"
+                            data-kategori="{{ ($t->jenis ?? '-') . ($t->sub_kategori ? ' | ' . $t->sub_kategori : '') }}"
                             data-unit="{{ $unitKode }}"
                             data-lokasi="{{ $t->lokasi }}"
                             data-pelapor="{{ $t->pelapor->nama ?? 'Internal' }}{{ $t->instansi_pelapor ? ' (' . $t->instansi_pelapor . ')' : '' }}"
@@ -533,6 +583,7 @@
                                     <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold">{{ $unitKode }}</span>
                                 </div>
                                 <div class="font-semibold text-slate-800 leading-snug break-words">{{ $t->judul }}</div>
+                                {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                 @if($t->sub_kategori)
                                     <div class="text-[11px] text-slate-500 mt-0.5 leading-snug break-words">{{ $t->sub_kategori }}</div>
                                 @endif
@@ -541,6 +592,7 @@
                                 {{ $t->lokasi }}
                             </td>
                             <td class="py-3.5 px-3 leading-snug break-words">
+                                {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                 @if($picNamesText !== 'Belum ditugaskan')
                                     <span class="text-slate-700 font-medium">{{ $picNamesText }}</span>
                                 @else
@@ -583,6 +635,7 @@
     </div>
 </div>
 
+{{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="dashTaskDetailModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4">
     <div class="bg-white w-full max-w-2xl max-h-[90vh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
         <div class="hero-banner-grad px-5 py-4 text-white flex items-center justify-between gap-3 shrink-0">
@@ -599,6 +652,7 @@
                 <div id="dtKategori" class="text-[11px] text-slate-500 break-words">-</div>
             </div>
 
+            {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="rounded-xl border border-slate-100 p-3">
                     <div class="text-[10px] font-bold uppercase text-slate-400">Unit &amp; Lokasi</div>
@@ -619,6 +673,7 @@
                 </div>
             </div>
 
+            {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="rounded-xl border border-slate-100 p-3">
                     <div class="text-[10px] font-bold uppercase text-slate-400">Uraian Keluhan / Instruksi Awal</div>
@@ -630,6 +685,7 @@
                 </div>
             </div>
 
+            {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="rounded-xl border border-slate-200/80 p-3 space-y-2">
                     <div class="text-[10px] font-bold uppercase text-slate-500">Foto Kondisi Awal (Before)</div>
@@ -650,8 +706,11 @@
 </div>
 @endsection
 
+{{-- Menambahkan skrip JavaScript khusus untuk interaktivitas halaman ini --}}
 @push('scripts')
+{{-- Skrip JavaScript untuk mengatur interaksi dan logika sisi klien --}}
 <script>
+    // Menjalankan fungsi applyDashBlockState untuk mendukung interaksi antarmuka
     function applyDashBlockState(btn, collapsed) {
         const target = document.getElementById(btn.dataset.dashCollapse);
         if (!target) return;
@@ -662,6 +721,7 @@
         if (chevron) chevron.classList.toggle('rotate-180', collapsed);
     }
 
+    // Menjalankan fungsi toggleDashBlock untuk mendukung interaksi antarmuka
     function toggleDashBlock(btn) {
         const target = document.getElementById(btn.dataset.dashCollapse);
         if (!target) return;
@@ -674,6 +734,7 @@
         }
     }
 
+    // Inisialisasi fungsi dan event listener saat dokumen selesai dimuat
     document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('[data-dash-collapse]').forEach((btn) => {
             const key = btn.dataset.storageKey;
@@ -686,6 +747,7 @@
         });
     });
 
+    // Menyaring baris data secara langsung berdasarkan pencarian atau filter
     function filterRecentTasks(status, tombolAktif) {
         document.querySelectorAll('.dash-filter-btn').forEach((btn) => {
             btn.className = 'dash-filter-btn w-full sm:w-auto text-center px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-800 transition';
@@ -716,6 +778,7 @@
         if (emptyMobile) emptyMobile.classList.toggle('hidden', total === 0 || visibleCount > 0);
     }
 
+    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih pengguna
     function renderDashPhoto(containerId, url, emptyText) {
         const box = document.getElementById(containerId);
         if (!box) return;
@@ -729,6 +792,7 @@
         }
     }
 
+    // Mengelola interaksi panel dan pengiriman pesan Asisten AI SIMONTU
     function openTaskDetailModal(row) {
         const modal = document.getElementById('dashTaskDetailModal');
         document.getElementById('dtKode').textContent      = row.dataset.tiket || '-';
@@ -740,7 +804,7 @@
         const tglMulai = row.dataset.tanggal || '-';
         const tglBatas = row.dataset.deadline || '-';
         const jadwalTeks = (tglBatas && tglBatas !== '-') ? (tglMulai + ' s.d. ' + tglBatas) : tglMulai;
-        document.getElementById('dtStatus').textContent    = (row.dataset.status || '-') + ' (' + (row.dataset.progres || '0') + '%) • ' + jadwalTeks;
+        document.getElementById('dtStatus').textContent    = (row.dataset.status || '-') + ' (' + (row.dataset.progres || '0') + '%) | ' + jadwalTeks;
         document.getElementById('dtPoin').textContent      = row.dataset.poin || '-';
         document.getElementById('dtDeskripsi').textContent = row.dataset.deskripsi || '-';
         document.getElementById('dtCatatan').textContent   = row.dataset.catatan || '-';
@@ -752,6 +816,7 @@
         modal.classList.add('flex');
     }
 
+    // Mengelola interaksi panel dan pengiriman pesan Asisten AI SIMONTU
     function closeTaskDetailModal() {
         const modal = document.getElementById('dashTaskDetailModal');
         modal.classList.add('hidden');
@@ -761,6 +826,7 @@
     document.getElementById('dashTaskDetailModal')?.addEventListener('click', (e) => {
         if (e.target.id === 'dashTaskDetailModal') closeTaskDetailModal();
     });
+    // Menangani event global pada dokumen untuk interaksi pengguna
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closeTaskDetailModal();
     });

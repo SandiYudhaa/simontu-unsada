@@ -1,3 +1,4 @@
+{{-- Halaman Verifikasi Kode OTP untuk mengonfirmasi kepemilikan email saat pendaftaran atau pemulihan akun --}}
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -10,7 +11,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    {{-- Gaya CSS khusus untuk penyesuaian tampilan dan responsivitas --}}
     <style>
+        html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+        body { overflow-x: clip; }
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
             -webkit-font-smoothing: antialiased;
@@ -31,19 +35,28 @@
 </head>
 <body class="min-h-[100dvh] flex flex-col md:items-center md:justify-center md:p-6 lg:p-0 lg:items-stretch lg:justify-start bg-[#eef2f7] lg:bg-[#f8fafc] overflow-x-hidden">
     <div class="w-full flex-1 flex flex-col md:flex-none md:flex-row md:max-w-[940px] md:rounded-3xl md:overflow-hidden md:shadow-2xl md:shadow-slate-300/70 md:border md:border-slate-200/80 md:bg-white lg:flex-1 lg:max-w-none lg:min-h-[100dvh] lg:rounded-none lg:shadow-none lg:border-0 lg:bg-[#f8fafc]">
+    {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
     @php
+        // Menyiapkan variabel $pendingReg untuk kebutuhan tampilan
         $pendingReg = session('pending_registration', []);
+        // Menyiapkan variabel $targetEmail untuk kebutuhan tampilan
         $targetEmail = $email ?? ($pendingReg['email'] ?? 'email Anda');
+        // Menyiapkan variabel $nowTs untuk kebutuhan tampilan
         $nowTs = now()->timestamp;
 
+        // Validasi kondisi sebelum memproses nilai tampilan
         if (isset($resendWait)) {
+            // Menyiapkan variabel $computedResendWait untuk kebutuhan tampilan
             $computedResendWait = max(0, (int) $resendWait);
         } elseif (isset($resendAt)) {
+            // Menyiapkan variabel $computedResendWait untuk kebutuhan tampilan
             $computedResendWait = max(0, (int) $resendAt - $nowTs);
         } else {
+            // Menyiapkan variabel $computedResendWait untuk kebutuhan tampilan
             $computedResendWait = max(0, (int) ($pendingReg['resend_at'] ?? 0) - $nowTs);
         }
 
+        // Menyiapkan variabel $computedExpiresWait untuk kebutuhan tampilan
         $computedExpiresWait = isset($expiresWait)
             ? max(0, (int) $expiresWait)
             : max(0, (int) ($pendingReg['expires_at'] ?? 0) - $nowTs);
@@ -136,6 +149,7 @@
                 </p>
             </div>
 
+            {{-- Menampilkan pesan umpan balik (flash message) dari sesi server --}}
             @if(session('success'))
                 <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 text-[12.5px] leading-5 px-3.5 py-3 sm:px-4 rounded-xl font-semibold flex items-start gap-2.5">
                     <span class="h-5 w-4 flex items-center justify-center shrink-0">
@@ -144,6 +158,7 @@
                     <span class="min-w-0 flex-1">{{ session('success') }}</span>
                 </div>
             @endif
+            {{-- Menampilkan pesan umpan balik (flash message) dari sesi server --}}
             @if(session('error'))
                 <div class="bg-rose-50 border border-rose-200 text-rose-700 text-[12.5px] leading-5 px-3.5 py-3 sm:px-4 rounded-xl font-semibold flex items-start gap-2.5">
                     <span class="h-5 w-4 flex items-center justify-center shrink-0">
@@ -152,6 +167,7 @@
                     <span class="min-w-0 flex-1">{{ session('error') }}</span>
                 </div>
             @endif
+            {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
             @if($errors->any())
                 <div class="bg-rose-50 border border-rose-200 text-rose-700 text-[12.5px] leading-5 px-3.5 py-3 sm:px-4 rounded-xl font-semibold flex items-start gap-2.5">
                     <span class="h-5 w-4 flex items-center justify-center shrink-0">
@@ -161,6 +177,7 @@
                 </div>
             @endif
 
+            {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
             <form id="otpForm" action="{{ route('otp.verify') }}" method="POST" class="space-y-4">
                 @csrf
                 <div>
@@ -203,6 +220,7 @@
                     </span>
                 </div>
 
+                {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
                 <form id="resendOtpForm" action="{{ route('otp.resend') }}" method="POST">
                     @csrf
                     <button
@@ -236,6 +254,7 @@
         </div>
     </div>
 
+    {{-- Skrip JavaScript untuk mengatur interaksi dan logika sisi klien --}}
     <script>
         const otpInput = document.getElementById('otpInput');
         const otpForm = document.getElementById('otpForm');
@@ -255,6 +274,7 @@
             });
         }
 
+        // Menjalankan fungsi formatMMSS untuk mendukung interaksi antarmuka
         function formatMMSS(totalSeconds) {
             const s = Math.max(0, Number(totalSeconds) || 0);
             const m = Math.floor(s / 60);
@@ -266,6 +286,7 @@
         const expiryBadge = document.getElementById('expiryBadge');
         let expiresSeconds = Number(@json($computedExpiresWait));
 
+        // Memperbarui tampilan waktu atau hitung mundur secara langsung
         function tickExpiryTimer() {
             if (!expiryTimerText) return;
             if (expiresSeconds > 0) {
@@ -288,6 +309,7 @@
         const resendOtpForm = document.getElementById('resendOtpForm');
         let waitSeconds = Number(@json($computedResendWait));
 
+        // Memperbarui tampilan waktu atau hitung mundur secara langsung
         function tickResendTimer() {
             if (!btnResend || !resendBadge || !resendStatusText) return;
             if (waitSeconds > 0) {
@@ -316,6 +338,7 @@
             });
         }
 
+        // Menjalankan fungsi makeLogoOuterTransparent untuk mendukung interaksi antarmuka
         function makeLogoOuterTransparent(img) {
             if (!img || img.dataset.bgCleaned === '1' || !img.naturalWidth) return;
             try {
@@ -361,6 +384,7 @@
             }
         }
 
+        // Inisialisasi fungsi dan event listener saat dokumen selesai dimuat
         document.addEventListener('DOMContentLoaded', () => {
             const logo = document.getElementById('logoUnsadaImg');
             if (!logo) return;

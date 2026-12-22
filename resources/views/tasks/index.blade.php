@@ -1,7 +1,12 @@
+{{-- Halaman Task Manager untuk mengelola laporan masuk, penugasan multi-PIC, pembaruan progres 4 tahap, dan ekspor CSV --}}
 @extends('layouts.app')
+{{-- Menetapkan judul halaman yang tampil pada tab browser dan header atas --}}
 @section('page_title', $user->isStaff() ? 'Tugas Saya' : 'Task Manager')
+{{-- Memulai bagian konten utama halaman --}}
 @section('content')
+{{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
 @php
+    // Menyiapkan daftar atau kelas warna berdasarkan status data
     $statusFilterOptions = collect(['Menunggu Penugasan', $defaultStatusAwal ?? 'Ditugaskan', 'Pending', 'In Progress', 'Selesai', 'Terlambat'])
         ->filter()
         ->unique()
@@ -9,6 +14,7 @@
 @endphp
 
 <div class="space-y-5 pb-20 sm:pb-8">
+{{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
 @if(!$user->isStaff() && $incomingTasks->count() > 0)
     <div id="panel-laporan-masuk" class="bg-amber-50 border border-amber-200/90 rounded-2xl p-4 sm:p-6">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
@@ -32,7 +38,9 @@
         </div>
 
         <div id="panelLaporanMasukBody" class="space-y-3.5 mt-4 pt-4 border-t border-amber-200">
+            {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
             @foreach($incomingTasks as $inc)
+                {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
                 <form action="{{ route('tasks.assign', $inc) }}" method="POST" class="bg-white rounded-xl border border-amber-200/80 p-4 sm:p-5 space-y-4 shadow-sm">
                     @csrf
                     @method('PATCH')
@@ -42,6 +50,7 @@
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <span class="font-mono text-[11px] font-bold text-blue-600">{{ $inc->kode_tiket ?? 'TKT-' . $inc->id }}</span>
                                 <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">{{ $inc->targetSatker->kode_satker ?? 'Unit' }}</span>
+                                {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                 @if($inc->sub_kategori)
                                     <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[10px] font-semibold">{{ $inc->sub_kategori }}</span>
                                 @endif
@@ -52,16 +61,18 @@
 
                             <div class="font-bold text-slate-800 text-sm leading-snug break-words">{{ $inc->judul }}</div>
 
+                            {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                             @if($inc->deskripsi)
                                 <div class="text-xs text-slate-600 leading-relaxed break-words">{{ $inc->deskripsi }}</div>
                             @endif
 
                             <div class="text-[11px] text-slate-500 break-words">
                                 Lokasi: <span class="font-medium text-slate-700">{{ $inc->lokasi }}</span>
-                                &bull; Pelapor: <span class="font-medium text-slate-700">{{ $inc->pelapor->nama ?? 'Pelapor' }}</span> ({{ $inc->instansi_pelapor ?? 'Eksternal' }})
+                                | Pelapor: <span class="font-medium text-slate-700">{{ $inc->pelapor->nama ?? 'Pelapor' }}</span> ({{ $inc->instansi_pelapor ?? 'Eksternal' }})
                             </div>
                         </div>
 
+                        {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                         @if($inc->foto_keluhan_url)
                             <div class="shrink-0">
                                 <a href="{{ $inc->foto_keluhan_url }}" target="_blank" rel="noopener" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-semibold transition">
@@ -73,10 +84,12 @@
                     </div>
 
                     <div class="pt-3.5 border-t border-slate-100 space-y-3.5">
+                        {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
                             <div class="lg:col-span-2 min-w-0">
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Unit Tujuan</label>
                                 <select name="target_satker_id" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 bg-white text-xs font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                    {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                                     @foreach($satkers as $s)
                                         <option value="{{ $s->id }}" {{ (int)$inc->target_satker_id === (int)$s->id ? 'selected' : '' }}>{{ $s->kode_satker }}</option>
                                     @endforeach
@@ -88,10 +101,12 @@
                                     Tugaskan PIC <span class="font-normal text-slate-400">(Kosongkan untuk teruskan ke unit)</span>
                                 </label>
                                 <div class="max-h-32 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50/50 p-2 space-y-1">
+                                    {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                                     @foreach($picList as $p)
                                         <label class="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-white cursor-pointer text-[11px]">
                                             <input type="checkbox" name="pic_user_ids[]" value="{{ $p->id }}" class="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0">
-                                            <span class="font-medium text-slate-700 truncate">
+                                            <span class="font-medium text-slate-700 leading-snug break-words">
+                                                {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                                 {{ $p->nama }}@if((int)$p->id === (int)$user->id) <span class="text-blue-600 font-bold">(Saya)</span>@endif
                                             </span>
                                             <span class="text-[10px] text-slate-400 ml-auto shrink-0">{{ $p->satker_kode }}</span>
@@ -108,6 +123,7 @@
                             <div class="lg:col-span-2 min-w-0">
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Prioritas</label>
                                 <select name="prioritas" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 bg-white text-xs font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                    {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                                     @foreach($prioritasList as $pr)
                                         <option value="{{ $pr }}" {{ $inc->prioritas === $pr ? 'selected' : '' }}>{{ $pr }}</option>
                                     @endforeach
@@ -131,6 +147,7 @@
     </div>
 @endif
 
+{{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
 @if(!$user->isStaff())
     <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6">
         <div class="flex items-center justify-between gap-3">
@@ -153,6 +170,7 @@
         </div>
 
         <div id="panelTambahTugasBody" class="mt-4 pt-4 border-t border-slate-100">
+            {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
             <form action="{{ route('tasks.store') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs">
                 @csrf
                 <div class="min-w-0">
@@ -162,6 +180,7 @@
                 <div class="min-w-0">
                     <label class="block font-semibold text-slate-700 mb-1.5">Kategori *</label>
                     <select name="jenis" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                        {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                         @foreach($kategoriList as $kat)
                             <option value="{{ $kat }}" {{ old('jenis') === $kat ? 'selected' : '' }}>{{ $kat }}</option>
                         @endforeach
@@ -171,6 +190,7 @@
                     <label class="block font-semibold text-slate-700 mb-1.5">Topik / Jenis Keluhan</label>
                     <select name="sub_kategori" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                         <option value="">-- Pilih Topik --</option>
+                        {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                         @foreach($subKategoriList as $sk)
                             <option value="{{ $sk }}" {{ old('sub_kategori') === $sk ? 'selected' : '' }}>{{ $sk }}</option>
                         @endforeach
@@ -191,8 +211,10 @@
                 </div>
                 <div class="min-w-0">
                     <label class="block font-semibold text-slate-700 mb-1.5">Prioritas &amp; Poin Tugas *</label>
+                    {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                     <div class="grid grid-cols-2 gap-2">
                         <select name="prioritas" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                            {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                             @foreach($prioritasList as $pr)
                                 <option value="{{ $pr }}" {{ old('prioritas', 'Sedang') === $pr ? 'selected' : '' }}>{{ $pr }}</option>
                             @endforeach
@@ -217,9 +239,12 @@
                             class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] outline-none focus:border-blue-500"
                         >
                         <div id="createPicList" class="max-h-36 overflow-y-auto space-y-1 pr-1">
+                            {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
                             @php
+                                // Menyiapkan daftar PIC penanggung jawab tugas
                                 $oldPicIds = collect(old('pic_user_ids', []))->map(fn ($id) => (int) $id)->all();
                             @endphp
+                            {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                             @foreach($picList as $p)
                                 <label class="pic-check-item flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-white cursor-pointer transition" data-name="{{ mb_strtolower($p->nama . ' ' . $p->satker_kode) }}">
                                     <input
@@ -230,8 +255,9 @@
                                         {{ in_array((int) $p->id, $oldPicIds, true) ? 'checked' : '' }}
                                         class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0"
                                     >
-                                    <span class="font-medium text-slate-700 truncate">
+                                    <span class="font-medium text-slate-700 leading-snug break-words">
                                         {{ $p->nama }}
+                                        {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                         @if((int)$p->id === (int)$user->id)
                                             <span class="ml-1 px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 text-[10px] font-bold">Saya</span>
                                         @endif
@@ -250,7 +276,7 @@
                 </div>
 
                 <div class="sm:col-span-2 lg:col-span-4 space-y-2">
-                    <label for="taskFotoAwalInput" class="block font-semibold text-slate-700">Foto Kondisi Awal <span class="font-normal text-slate-400">(Opsional &bull; JPG, PNG, WEBP maks. 2 MB)</span></label>
+                    <label for="taskFotoAwalInput" class="block font-semibold text-slate-700">Foto Kondisi Awal <span class="font-normal text-slate-400">(Opsional | JPG, PNG, WEBP maks. 2 MB)</span></label>
                     <input
                         id="taskFotoAwalInput"
                         type="file"
@@ -291,7 +317,7 @@
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                     Foto siap dilampirkan
                                 </div>
-                                <div id="taskFotoAwalName" class="font-semibold text-slate-800 text-xs truncate">-</div>
+                                <div id="taskFotoAwalName" class="font-semibold text-slate-800 text-xs leading-snug break-all">-</div>
                                 <div id="taskFotoAwalMeta" class="text-[11px] text-slate-500">-</div>
                             </div>
                             <div class="flex items-center gap-2 sm:flex-col sm:items-stretch sm:w-28 shrink-0">
@@ -347,6 +373,7 @@
             </div>
             <select id="taskStatusFilter" onchange="filterTaskRows()" class="rounded-xl border border-slate-200 px-3 py-2 bg-white text-xs font-medium text-slate-700 outline-none focus:border-blue-500 w-full sm:w-auto">
                 <option value="">Semua Status</option>
+                {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                 @foreach($statusFilterOptions as $stOpt)
                     <option value="{{ $stOpt }}">{{ $stOpt }}</option>
                 @endforeach
@@ -362,8 +389,11 @@
 
     <div id="panelDaftarTugasBody" class="mt-5">
         <div id="taskMobileList" class="md:hidden space-y-3">
+            {{-- Perulangan data disertai tampilan cadangan apabila daftar masih kosong --}}
             @forelse($tasks as $t)
+                {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
                 @php
+                    // Menyiapkan variabel $barColor untuk kebutuhan tampilan
                     $barColor = match($t->status) {
                         'Selesai'            => 'bg-emerald-500',
                         'Terlambat'          => 'bg-rose-500',
@@ -371,6 +401,7 @@
                         'Menunggu Penugasan' => 'bg-amber-400',
                         default              => 'bg-indigo-400',
                     };
+                    // Menentukan kelas gaya tampilan sesuai kondisi item
                     $badgeClass = match($t->status) {
                         'Selesai'            => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                         'Terlambat'          => 'bg-rose-50 text-rose-700 border-rose-200',
@@ -378,14 +409,21 @@
                         'Menunggu Penugasan' => 'bg-amber-50 text-amber-700 border-amber-200',
                         default              => 'bg-indigo-50 text-indigo-700 border-indigo-200',
                     };
+                    // Menyiapkan daftar PIC penanggung jawab tugas
                     $picCollection = $t->allPics();
+                    // Menyiapkan daftar PIC penanggung jawab tugas
                     $picNamesText = $t->pic_names;
+                    // Menyiapkan daftar PIC penanggung jawab tugas
                     $picIdsJson = json_encode($t->picIds());
+                    // Menghitung jumlah data untuk ringkasan indikator
                     $poinTotal = (int) ($t->poin ?? 10);
+                    // Menyiapkan variabel $poinPerOrg untuk kebutuhan tampilan
                     $poinPerOrg = $t->poin_per_pic;
+                    // Menyiapkan variabel $searchBlob untuk kebutuhan tampilan
                     $searchBlob = mb_strtolower(
                         ($t->kode_tiket ?? ('TKT-' . $t->id)) . ' ' . $t->judul . ' ' . ($t->sub_kategori ?? '') . ' ' . $t->lokasi . ' ' . $picNamesText . ' ' . ($t->targetSatker->kode_satker ?? '')
                     );
+                    // Menyiapkan variabel $ringkasanTugas untuk kebutuhan tampilan
                     $ringkasanTugas = $t->deskripsi ?: $t->catatan;
                 @endphp
                 <div class="task-card rounded-2xl border border-slate-200/80 bg-white p-3.5 space-y-3 shadow-sm" data-search="{{ $searchBlob }}" data-status="{{ $t->status }}">
@@ -394,6 +432,7 @@
                             <span class="font-mono text-[11px] font-bold text-blue-600">{{ $t->kode_tiket ?? 'TKT-' . $t->id }}</span>
                             <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-[10px]">{{ $t->targetSatker->kode_satker ?? '-' }}</span>
                             <span class="px-1.5 py-0.5 rounded bg-violet-50 text-violet-700 border border-violet-200/70 font-bold text-[10px] tabular-nums">
+                                {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                 {{ $poinTotal }} Pts @if($picCollection->count() > 1) ({{ $poinPerOrg }}/org) @endif
                             </span>
                         </div>
@@ -403,13 +442,16 @@
                     <div class="space-y-1">
                         <div class="font-bold text-slate-800 text-[13px] leading-snug break-words">{{ $t->judul }}</div>
                         <div class="text-[11px] font-medium text-slate-500 leading-snug whitespace-normal break-words">
-                            {{ $t->jenis }}@if($t->sub_kategori) &bull; {{ $t->sub_kategori }}@endif
+                            {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
+                            {{ $t->jenis }}@if($t->sub_kategori) | {{ $t->sub_kategori }}@endif
                         </div>
+                        {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                         @if($ringkasanTugas)
                             <div class="text-[11px] text-slate-400 leading-relaxed line-clamp-2 break-words">{{ $ringkasanTugas }}</div>
                         @endif
                     </div>
 
+                    {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                     <div class="grid grid-cols-2 gap-2.5 rounded-xl bg-slate-50/90 border border-slate-100 p-2.5 text-[11px]">
                         <div class="min-w-0">
                             <div class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Lokasi</div>
@@ -418,6 +460,7 @@
                         <div class="min-w-0">
                             <div class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">PIC ({{ $picCollection->count() }})</div>
                             <div class="mt-0.5 break-words">
+                                {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                 @if($picCollection->isNotEmpty())
                                     <span class="font-medium text-slate-700">{{ $picNamesText }}</span>
                                 @else
@@ -447,13 +490,14 @@
                         </div>
                     </div>
 
+                    {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                     <div class="grid grid-cols-2 gap-2 pt-2.5 border-t border-slate-100">
                         <button
                             type="button"
                             onclick="openTaskDetailModal(this)"
                             data-tiket="{{ $t->kode_tiket ?? 'TKT-' . $t->id }}"
                             data-judul="{{ $t->judul }}"
-                            data-kategori="{{ $t->jenis }}{{ $t->sub_kategori ? ' • ' . $t->sub_kategori : '' }}"
+                            data-kategori="{{ $t->jenis }}{{ $t->sub_kategori ? ' | ' . $t->sub_kategori : '' }}"
                             data-unit="{{ $t->targetSatker->kode_satker ?? '-' }}"
                             data-lokasi="{{ $t->lokasi }}"
                             data-pelapor="{{ $t->pelapor->nama ?? 'Internal' }}{{ $t->instansi_pelapor ? ' (' . $t->instansi_pelapor . ')' : '' }}"
@@ -469,6 +513,7 @@
                             Detail
                         </button>
 
+                        {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                         @if($t->status !== 'Menunggu Penugasan')
                             <button
                                 type="button"
@@ -489,6 +534,7 @@
                             </button>
                         @endif
 
+                        {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                         @if(!$user->isStaff())
                             <button
                                 type="button"
@@ -513,6 +559,7 @@
                                 Edit
                             </button>
 
+                            {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
                             <form action="{{ route('tasks.destroy', $t) }}" method="POST" onsubmit="return confirm('Hapus tugas ini secara permanen?')">
                                 @csrf
                                 @method('DELETE')
@@ -527,9 +574,12 @@
             <div id="taskFilterEmptyMobile" class="hidden py-10 text-center text-slate-400 text-xs">Tidak ada tugas yang sesuai pencarian atau filter.</div>
         </div>
 
+        {{-- Pembungkus tabel responsif agar dapat digulir horizontal pada layar kecil --}}
         <div class="hidden md:block overflow-x-auto">
             <div class="inline-block min-w-full align-middle">
+                {{-- Tabel utama untuk menampilkan data secara terstruktur --}}
                 <table class="w-full text-left border-collapse">
+                    {{-- Bagian kepala tabel berisi judul masing-masing kolom --}}
                     <thead>
                         <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold text-slate-400">
                             <th class="py-3 pr-3 min-w-[250px]">Tugas &amp; Keluhan</th>
@@ -541,9 +591,13 @@
                             <th class="py-3 pl-3 text-right whitespace-nowrap w-[1%]">Aksi</th>
                         </tr>
                     </thead>
+                    {{-- Bagian isi tabel yang memuat baris data secara dinamis --}}
                     <tbody id="taskTableBody" class="divide-y divide-slate-100 text-xs">
+                        {{-- Perulangan data disertai tampilan cadangan apabila daftar masih kosong --}}
                         @forelse($tasks as $t)
+                            {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
                             @php
+                                // Menyiapkan variabel $barColor untuk kebutuhan tampilan
                                 $barColor = match($t->status) {
                                     'Selesai'            => 'bg-emerald-500',
                                     'Terlambat'          => 'bg-rose-500',
@@ -551,6 +605,7 @@
                                     'Menunggu Penugasan' => 'bg-amber-400',
                                     default              => 'bg-indigo-400',
                                 };
+                                // Menentukan kelas gaya tampilan sesuai kondisi item
                                 $badgeClass = match($t->status) {
                                     'Selesai'            => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                                     'Terlambat'          => 'bg-rose-50 text-rose-700 border-rose-200',
@@ -558,14 +613,21 @@
                                     'Menunggu Penugasan' => 'bg-amber-50 text-amber-700 border-amber-200',
                                     default              => 'bg-indigo-50 text-indigo-700 border-indigo-200',
                                 };
+                                // Menyiapkan daftar PIC penanggung jawab tugas
                                 $picCollection = $t->allPics();
+                                // Menyiapkan daftar PIC penanggung jawab tugas
                                 $picNamesText = $t->pic_names;
+                                // Menyiapkan daftar PIC penanggung jawab tugas
                                 $picIdsJson = json_encode($t->picIds());
+                                // Menghitung jumlah data untuk ringkasan indikator
                                 $poinTotal = (int) ($t->poin ?? 10);
+                                // Menyiapkan variabel $poinPerOrg untuk kebutuhan tampilan
                                 $poinPerOrg = $t->poin_per_pic;
+                                // Menyiapkan variabel $searchBlob untuk kebutuhan tampilan
                                 $searchBlob = mb_strtolower(
                                     ($t->kode_tiket ?? ('TKT-' . $t->id)) . ' ' . $t->judul . ' ' . ($t->sub_kategori ?? '') . ' ' . $t->lokasi . ' ' . $picNamesText . ' ' . ($t->targetSatker->kode_satker ?? '')
                                 );
+                                // Menyiapkan variabel $ringkasanTugas untuk kebutuhan tampilan
                                 $ringkasanTugas = $t->deskripsi ?: $t->catatan;
                             @endphp
                             <tr class="task-row hover:bg-slate-50/80 transition align-top" data-search="{{ $searchBlob }}" data-status="{{ $t->status }}">
@@ -573,17 +635,21 @@
                                     <div class="flex flex-wrap items-center gap-1.5 mb-1">
                                         <span class="font-mono text-[10px] font-bold text-blue-600">{{ $t->kode_tiket ?? 'TKT-' . $t->id }}</span>
                                         <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-[10px]">{{ $t->targetSatker->kode_satker ?? '-' }}</span>
+                                        {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                         @if($t->foto_keluhan_url)
                                             <span class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-semibold">Foto Awal</span>
                                         @endif
+                                        {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                         @if($t->foto_selesai_url)
                                             <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-semibold">Bukti Foto</span>
                                         @endif
                                     </div>
                                     <div class="font-semibold text-slate-800 leading-snug break-words">{{ $t->judul }}</div>
                                     <div class="text-[11px] font-medium text-slate-500 mt-1 leading-snug whitespace-normal break-words">
-                                        {{ $t->jenis }}@if($t->sub_kategori) &bull; {{ $t->sub_kategori }}@endif
+                                        {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
+                                        {{ $t->jenis }}@if($t->sub_kategori) | {{ $t->sub_kategori }}@endif
                                     </div>
+                                    {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                     @if($ringkasanTugas)
                                         <div class="text-[11px] text-slate-400 mt-0.5 leading-relaxed line-clamp-2 break-words" title="{{ $ringkasanTugas }}">
                                             {{ $ringkasanTugas }}
@@ -594,8 +660,10 @@
                                     <div class="whitespace-normal break-words leading-snug">{{ $t->lokasi }}</div>
                                 </td>
                                 <td class="py-3.5 px-3 max-w-[190px]">
+                                    {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                     @if($picCollection->isNotEmpty())
                                         <div class="flex flex-wrap gap-1">
+                                            {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                                             @foreach($picCollection as $picItem)
                                                 <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium text-[11px] leading-tight">
                                                     {{ $picItem->nama }}
@@ -610,6 +678,7 @@
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-violet-50 text-violet-700 border border-violet-200/70 font-bold text-[11px] tabular-nums">
                                         {{ $poinTotal }} Pts
                                     </span>
+                                    {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                     @if($picCollection->count() > 1)
                                         <div class="text-[10px] text-slate-400 mt-0.5 tabular-nums">{{ $poinPerOrg }} / org</div>
                                     @endif
@@ -638,7 +707,7 @@
                                             onclick="openTaskDetailModal(this)"
                                             data-tiket="{{ $t->kode_tiket ?? 'TKT-' . $t->id }}"
                                             data-judul="{{ $t->judul }}"
-                                            data-kategori="{{ $t->jenis }}{{ $t->sub_kategori ? ' • ' . $t->sub_kategori : '' }}"
+                                            data-kategori="{{ $t->jenis }}{{ $t->sub_kategori ? ' | ' . $t->sub_kategori : '' }}"
                                             data-unit="{{ $t->targetSatker->kode_satker ?? '-' }}"
                                             data-lokasi="{{ $t->lokasi }}"
                                             data-pelapor="{{ $t->pelapor->nama ?? 'Internal' }}{{ $t->instansi_pelapor ? ' (' . $t->instansi_pelapor . ')' : '' }}"
@@ -654,6 +723,7 @@
                                             Detail
                                         </button>
 
+                                        {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                         @if($t->status !== 'Menunggu Penugasan')
                                             <button
                                                 type="button"
@@ -674,6 +744,7 @@
                                             </button>
                                         @endif
 
+                                        {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                         @if(!$user->isStaff())
                                             <button
                                                 type="button"
@@ -698,6 +769,7 @@
                                                 Edit
                                             </button>
 
+                                            {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
                                             <form action="{{ route('tasks.destroy', $t) }}" method="POST" onsubmit="return confirm('Hapus tugas ini secara permanen?')" class="inline">
                                                 @csrf
                                                 @method('DELETE')
@@ -723,12 +795,13 @@
 </div>
 </div>
 
+{{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="taskDetailModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4">
     <div class="bg-white w-full max-w-2xl max-h-[90vh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
         <div class="hero-banner-grad px-5 py-4 text-white flex items-center justify-between gap-3 shrink-0">
             <div class="min-w-0">
                 <div id="tdTiket" class="text-[11px] font-mono text-blue-100">-</div>
-                <div class="font-display font-bold text-sm truncate">Detail Penugasan &amp; Bukti Foto</div>
+                <div class="font-display font-bold text-sm leading-snug break-words">Detail Penugasan &amp; Bukti Foto</div>
             </div>
             <button type="button" onclick="closeTaskDetailModal()" class="p-1 rounded-lg text-white/80 hover:text-white hover:bg-white/15 text-lg leading-none px-2">&times;</button>
         </div>
@@ -739,6 +812,7 @@
                 <div id="tdKategori" class="text-[11px] text-slate-500 break-words">-</div>
             </div>
 
+            {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="rounded-xl border border-slate-100 p-3">
                     <div class="text-[10px] font-bold uppercase text-slate-400">Unit &amp; Lokasi</div>
@@ -759,6 +833,7 @@
                 </div>
             </div>
 
+            {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="rounded-xl border border-slate-100 p-3">
                     <div class="text-[10px] font-bold uppercase text-slate-400">Uraian Keluhan / Instruksi Awal</div>
@@ -770,6 +845,7 @@
                 </div>
             </div>
 
+            {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="rounded-xl border border-slate-200/80 p-3 space-y-2">
                     <div class="text-[10px] font-bold uppercase text-slate-500">Foto Kondisi Awal (Before)</div>
@@ -788,7 +864,9 @@
     </div>
 </div>
 
+{{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
 @if(!$user->isStaff())
+{{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="editTaskModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4">
     <div class="bg-white w-full max-w-2xl max-h-[92vh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
         <div class="hero-banner-grad px-5 py-3.5 text-white flex items-center justify-between gap-3 shrink-0">
@@ -799,10 +877,12 @@
             <button type="button" onclick="closeEditTaskModal()" class="p-1 rounded-lg text-white/80 hover:text-white hover:bg-white/15 text-lg leading-none px-2 transition" aria-label="Tutup">&times;</button>
         </div>
 
+        {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
         <form id="editTaskForm" method="POST" class="flex flex-col flex-1 min-h-0 text-xs">
             @csrf
             @method('PUT')
 
+            {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="p-5 overflow-y-auto flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div class="min-w-0">
                     <label class="block font-semibold text-slate-700 mb-1">Tanggal *</label>
@@ -815,6 +895,7 @@
                 <div class="min-w-0">
                     <label class="block font-semibold text-slate-700 mb-1">Kategori *</label>
                     <select id="etJenis" name="jenis" required class="w-full rounded-xl border border-slate-200 px-3 py-2 bg-white outline-none focus:border-blue-500">
+                        {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                         @foreach($kategoriList as $kat)
                             <option value="{{ $kat }}">{{ $kat }}</option>
                         @endforeach
@@ -824,6 +905,7 @@
                     <label class="block font-semibold text-slate-700 mb-1">Topik / Jenis Keluhan</label>
                     <select id="etSubKategori" name="sub_kategori" class="w-full rounded-xl border border-slate-200 px-3 py-2 bg-white outline-none focus:border-blue-500">
                         <option value="">-- Pilih Topik --</option>
+                        {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                         @foreach($subKategoriList as $sk)
                             <option value="{{ $sk }}">{{ $sk }}</option>
                         @endforeach
@@ -840,6 +922,7 @@
                 <div class="min-w-0">
                     <label class="block font-semibold text-slate-700 mb-1">Unit Tujuan</label>
                     <select id="etSatker" name="target_satker_id" class="w-full rounded-xl border border-slate-200 px-3 py-2 bg-white outline-none focus:border-blue-500">
+                        {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                         @foreach($satkers as $s)
                             <option value="{{ $s->id }}">{{ $s->kode_satker }} - {{ $s->nama_satker }}</option>
                         @endforeach
@@ -848,6 +931,7 @@
                 <div class="min-w-0">
                     <label class="block font-semibold text-slate-700 mb-1">Prioritas *</label>
                     <select id="etPrioritas" name="prioritas" required class="w-full rounded-xl border border-slate-200 px-3 py-2 bg-white outline-none focus:border-blue-500">
+                        {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                         @foreach($prioritasList as $pr)
                             <option value="{{ $pr }}">{{ $pr }}</option>
                         @endforeach
@@ -855,9 +939,11 @@
                 </div>
                 <div class="min-w-0">
                     <label class="block font-semibold text-slate-700 mb-1">Poin Tugas &amp; Status *</label>
+                    {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                     <div class="grid grid-cols-2 gap-2">
                         <input id="etPoin" type="number" name="poin" min="1" max="1000" required class="w-full rounded-xl border border-slate-200 px-3 py-2 font-semibold tabular-nums outline-none focus:border-blue-500">
                         <select id="etStatus" name="status" required class="w-full rounded-xl border border-slate-200 px-3 py-2 bg-white outline-none focus:border-blue-500">
+                            {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                             @foreach($statusFilterOptions as $stOpt)
                                 <option value="{{ $stOpt }}">{{ $stOpt }}</option>
                             @endforeach
@@ -877,6 +963,7 @@
                             class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] outline-none focus:border-blue-500"
                         >
                         <div id="editPicList" class="max-h-36 overflow-y-auto space-y-1 pr-1">
+                            {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                             @foreach($picList as $p)
                                 <label class="pic-check-item flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-white cursor-pointer transition" data-name="{{ mb_strtolower($p->nama . ' ' . $p->satker_kode) }}">
                                     <input
@@ -886,8 +973,9 @@
                                         onchange="updatePicCount('editPicList', 'editPicCountBadge')"
                                         class="et-pic-checkbox w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0"
                                     >
-                                    <span class="font-medium text-slate-700 truncate">
+                                    <span class="font-medium text-slate-700 leading-snug break-words">
                                         {{ $p->nama }}
+                                        {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                         @if((int)$p->id === (int)$user->id)
                                             <span class="ml-1 px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 text-[10px] font-bold">Saya</span>
                                         @endif
@@ -917,16 +1005,18 @@
 </div>
 @endif
 
+{{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="progressModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4">
     <div class="bg-white w-full max-w-xl max-h-[92vh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
         <div class="hero-banner-grad px-5 py-3.5 text-white flex items-center justify-between gap-3 shrink-0">
             <div class="min-w-0">
                 <div class="font-display font-bold text-sm leading-tight">Perbarui Progres Tugas</div>
-                <div id="pmSubtitle" class="text-[11px] text-blue-100 truncate mt-0.5">-</div>
+                <div id="pmSubtitle" class="text-[11px] text-blue-100 leading-snug break-words mt-0.5">-</div>
             </div>
             <button type="button" onclick="closeProgressModal()" class="p-1 rounded-lg text-white/80 hover:text-white hover:bg-white/15 text-lg leading-none px-2 transition" aria-label="Tutup">&times;</button>
         </div>
 
+        {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
         <form id="progressModalForm" method="POST" enctype="multipart/form-data" class="flex flex-col flex-1 min-h-0 text-xs">
             @csrf
             @method('PATCH')
@@ -957,7 +1047,9 @@
 
                 <div class="space-y-2">
                     <div class="font-semibold text-slate-700">Centang Tahapan Selesai (25% per tahap)</div>
+                    {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
                     @php
+                        // Menyiapkan variabel $stageLabels untuk kebutuhan tampilan
                         $stageLabels = [
                             1 => ['Tahap 1', 'Identifikasi dan analisis kendala'],
                             2 => ['Tahap 2', 'Penanganan dan pengerjaan teknis'],
@@ -965,7 +1057,9 @@
                             4 => ['Tahap 4', 'Finalisasi dan penyelesaian tugas'],
                         ];
                     @endphp
+                    {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                         @foreach($stageLabels as $idx => [$kode, $ket])
                             <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50/40 cursor-pointer transition">
                                 <input
@@ -1026,7 +1120,7 @@
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                     Siap disimpan
                                 </div>
-                                <div id="pmNewFotoName" class="font-semibold text-slate-800 text-xs truncate">-</div>
+                                <div id="pmNewFotoName" class="font-semibold text-slate-800 text-xs leading-snug break-all">-</div>
                                 <div id="pmNewFotoMeta" class="text-[10px] text-slate-500">-</div>
                             </div>
                             <div class="flex items-center gap-2 sm:flex-col sm:items-stretch sm:w-24 shrink-0">
@@ -1062,11 +1156,14 @@
 </div>
 @endsection
 
+{{-- Menambahkan skrip JavaScript khusus untuk interaktivitas halaman ini --}}
 @push('scripts')
+{{-- Skrip JavaScript untuk mengatur interaksi dan logika sisi klien --}}
 <script>
     let currentHasExistingFinishPhoto = false;
     const DEFAULT_STATUS_AWAL = @json($defaultStatusAwal ?? 'Ditugaskan');
 
+    // Menjalankan fungsi applyPanelState untuk mendukung interaksi antarmuka
     function applyPanelState(btn, collapsed) {
         const targetId = btn.dataset.collapseToggle;
         const body = document.getElementById(targetId);
@@ -1078,6 +1175,7 @@
         if (chevron) chevron.classList.toggle('rotate-180', collapsed);
     }
 
+    // Mengubah status tampil atau sembunyi pada komponen antarmuka
     function toggleTaskPanel(btn) {
         const targetId = btn.dataset.collapseToggle;
         const body = document.getElementById(targetId);
@@ -1091,6 +1189,7 @@
         }
     }
 
+    // Inisialisasi fungsi dan event listener saat dokumen selesai dimuat
     document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('[data-collapse-toggle]').forEach((btn) => {
             const key = btn.dataset.storageKey;
@@ -1104,6 +1203,7 @@
         updatePicCount('createPicList', 'createPicCountBadge');
     });
 
+    // Menyaring daftar data secara langsung berdasarkan pencarian atau filter
     function filterPicChecklist(input, listId) {
         const q = (input.value || '').toLowerCase().trim();
         document.querySelectorAll(`#${listId} .pic-check-item`).forEach((item) => {
@@ -1112,6 +1212,7 @@
         });
     }
 
+    // Mengelola pilihan dan penghitungan daftar centang PIC
     function updatePicCount(listId, badgeId) {
         const list = document.getElementById(listId);
         const badge = document.getElementById(badgeId);
@@ -1120,6 +1221,7 @@
         badge.textContent = `${count} dipilih`;
     }
 
+    // Menyaring daftar data secara langsung berdasarkan pencarian atau filter
     function filterTaskRows() {
         const keyword = (document.getElementById('taskSearchInput')?.value || '').toLowerCase().trim();
         const status  = document.getElementById('taskStatusFilter')?.value || '';
@@ -1166,6 +1268,7 @@
         }
     }
 
+    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih
     function renderDetailPhoto(containerId, url, emptyText) {
         const box = document.getElementById(containerId);
         if (!box) return;
@@ -1179,6 +1282,7 @@
         }
     }
 
+    // Membuka jendela modal dan memuat data terkait
     function openTaskDetailModal(btn) {
         document.getElementById('tdTiket').textContent     = btn.dataset.tiket || '-';
         document.getElementById('tdJudul').textContent     = btn.dataset.judul || '-';
@@ -1199,12 +1303,14 @@
         modal.classList.add('flex');
     }
 
+    // Menutup jendela modal yang sedang aktif
     function closeTaskDetailModal() {
         const modal = document.getElementById('taskDetailModal');
         modal.classList.add('hidden');
         modal.classList.remove('flex');
     }
 
+    // Menjalankan fungsi ensureSelectValue untuk mendukung interaksi antarmuka
     function ensureSelectValue(selectEl, val) {
         if (!selectEl || !val) return;
         const exists = Array.from(selectEl.options).some((opt) => opt.value === val);
@@ -1217,6 +1323,7 @@
         selectEl.value = val;
     }
 
+    // Membuka jendela modal dan memuat data terkait
     function openEditTaskModal(btn) {
         const modal = document.getElementById('editTaskModal');
         const form = document.getElementById('editTaskForm');
@@ -1256,6 +1363,7 @@
         modal.classList.add('flex');
     }
 
+    // Menutup jendela modal yang sedang aktif
     function closeEditTaskModal() {
         const modal = document.getElementById('editTaskModal');
         if (!modal) return;
@@ -1266,12 +1374,14 @@
     const TASK_ALLOWED_IMG = ['image/jpeg', 'image/png', 'image/webp'];
     const TASK_MAX_IMG_BYTES = 2 * 1024 * 1024;
 
+    // Mengonversi ukuran berkas dari byte ke satuan KB atau MB
     function formatTaskBytes(bytes) {
         if (bytes < 1024) return bytes + ' B';
         if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
         return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
     }
 
+    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih
     function validateTaskImage(file) {
         if (!file) return null;
         if (!TASK_ALLOWED_IMG.includes(file.type)) return 'Format file tidak didukung. Gunakan JPG, PNG, atau WEBP.';
@@ -1279,6 +1389,7 @@
         return null;
     }
 
+    // Menjalankan fungsi openTaskLightbox untuk mendukung interaksi antarmuka
     function openTaskLightbox(src) {
         if (!src) return;
         const box = document.getElementById('taskImageLightbox');
@@ -1288,22 +1399,26 @@
         box?.classList.add('flex');
     }
 
+    // Menjalankan fungsi closeTaskLightbox untuk mendukung interaksi antarmuka
     function closeTaskLightbox() {
         const box = document.getElementById('taskImageLightbox');
         box?.classList.add('hidden');
         box?.classList.remove('flex');
     }
 
+    // Menjalankan fungsi handleTaskDzOver untuk mendukung interaksi antarmuka
     function handleTaskDzOver(e, dzId) {
         e.preventDefault();
         document.getElementById(dzId)?.classList.add('border-blue-500', 'bg-blue-50/60');
     }
 
+    // Menjalankan fungsi handleTaskDzLeave untuk mendukung interaksi antarmuka
     function handleTaskDzLeave(e, dzId) {
         e.preventDefault();
         document.getElementById(dzId)?.classList.remove('border-blue-500', 'bg-blue-50/60');
     }
 
+    // Menjalankan fungsi handleTaskDzDrop untuk mendukung interaksi antarmuka
     function handleTaskDzDrop(e, dzId, inputId, handler) {
         e.preventDefault();
         document.getElementById(dzId)?.classList.remove('border-blue-500', 'bg-blue-50/60');
@@ -1317,6 +1432,7 @@
         }
     }
 
+    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih
     function handleTaskFotoAwalChange(input) {
         const file = input.files?.[0];
         const dz = document.getElementById('taskFotoAwalDropzone');
@@ -1343,13 +1459,14 @@
         reader.onload = (e) => {
             if (img) img.src = e.target.result;
             if (nameEl) nameEl.textContent = file.name;
-            if (metaEl) metaEl.textContent = formatTaskBytes(file.size) + ' • ' + file.type.replace('image/', '').toUpperCase();
+            if (metaEl) metaEl.textContent = formatTaskBytes(file.size) + ' | ' + file.type.replace('image/', '').toUpperCase();
             dz?.classList.add('hidden');
             card?.classList.remove('hidden');
         };
         reader.readAsDataURL(file);
     }
 
+    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih
     function clearTaskFotoAwal() {
         const input = document.getElementById('taskFotoAwalInput');
         if (input) input.value = '';
@@ -1358,6 +1475,7 @@
         document.getElementById('taskFotoAwalError')?.classList.add('hidden');
     }
 
+    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih
     function previewProgressPhoto(input) {
         const file = input.files?.[0];
         const dz   = document.getElementById('pmFotoDropzone');
@@ -1387,13 +1505,14 @@
         reader.onload = (e) => {
             img.src = e.target.result;
             if (nameEl) nameEl.textContent = file.name;
-            if (metaEl) metaEl.textContent = formatTaskBytes(file.size) + ' • ' + file.type.replace('image/', '').toUpperCase();
+            if (metaEl) metaEl.textContent = formatTaskBytes(file.size) + ' | ' + file.type.replace('image/', '').toUpperCase();
             dz?.classList.add('hidden');
             wrap.classList.remove('hidden');
         };
         reader.readAsDataURL(file);
     }
 
+    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih
     function clearProgressPhoto() {
         const input = document.getElementById('pmFotoSelesai');
         if (input) input.value = '';
@@ -1402,6 +1521,7 @@
         document.getElementById('pmFotoError')?.classList.add('hidden');
     }
 
+    // Membuka jendela modal dan memuat data terkait
     function openProgressModal(btn) {
         const modal = document.getElementById('progressModal');
         const form  = document.getElementById('progressModalForm');
@@ -1452,12 +1572,14 @@
         modal.classList.add('flex');
     }
 
+    // Menutup jendela modal yang sedang aktif
     function closeProgressModal() {
         const modal = document.getElementById('progressModal');
         modal.classList.add('hidden');
         modal.classList.remove('flex');
     }
 
+    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih
     function recalcProgressPreview() {
         const checked = document.querySelectorAll('.pm-step-checkbox:checked').length;
         const pct = Math.min(4, checked) * 25;
@@ -1534,6 +1656,7 @@
     document.getElementById('editTaskModal')?.addEventListener('click', (e) => {
         if (e.target.id === 'editTaskModal') closeEditTaskModal();
     });
+    // Menangani event global pada dokumen untuk interaksi pengguna
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             closeProgressModal();

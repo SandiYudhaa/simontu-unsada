@@ -1,20 +1,32 @@
+{{-- Halaman pengelolaan Role dan penempatan Unit Kerja untuk setiap pengguna SIMONTU UNSADA --}}
 @extends('layouts.app')
 
+{{-- Menetapkan judul halaman yang tampil pada tab browser dan header atas --}}
 @section('page_title', 'Role & Unit Pengguna')
 
+{{-- Memulai bagian konten utama halaman --}}
 @section('content')
+{{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
 @php
+    // Menghitung total keseluruhan data untuk kartu ringkasan
     $totalRoles      = $roles->count();
+    // Menghitung total keseluruhan data untuk kartu ringkasan
     $totalAssigned   = $roleUsers->count();
+    // Menghitung total keseluruhan data untuk kartu ringkasan
     $totalSatker     = $satkers->count();
+    // Menyiapkan informasi akun pengguna yang sedang masuk
     $mappedUserIds   = $roleUsers->pluck('user_id')->all();
+    // Menyiapkan informasi akun pengguna yang sedang masuk
     $unmappedUsers   = $users->reject(fn ($u) => in_array($u->id, $mappedUserIds, true))->values();
+    // Menyiapkan koleksi data untuk ditampilkan pada tabel dan kartu
     $mappedUsersList = $users->filter(fn ($u) => in_array($u->id, $mappedUserIds, true))->values();
+    // Menghitung jumlah data berdasarkan kategori terkait
     $unmappedCount   = $unmappedUsers->count();
 @endphp
 
 <div class="space-y-5 pb-20 sm:pb-8">
 
+    {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 items-stretch">
         <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3.5 sm:p-5 flex flex-col justify-between gap-1">
             <div class="text-xs font-medium text-slate-500">Total Role</div>
@@ -44,6 +56,7 @@
         </div>
     </div>
 
+    {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-4">
@@ -52,6 +65,7 @@
 
             </div>
 
+            {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
             <form action="{{ route('mgmt.roles.store') }}" method="POST" class="flex items-center gap-2 text-xs">
                 @csrf
                 <input
@@ -66,8 +80,11 @@
                 </button>
             </form>
 
+            {{-- Pembungkus tabel responsif agar dapat digulir secara horizontal pada layar kecil --}}
             <div class="overflow-x-auto">
+                {{-- Tabel utama untuk menampilkan data secara terstruktur --}}
                 <table class="w-full text-left border-collapse">
+                    {{-- Bagian kepala tabel berisi judul masing-masing kolom --}}
                     <thead>
                         <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold text-slate-400">
                             <th class="py-3 px-3">Role</th>
@@ -75,10 +92,15 @@
                             <th class="py-3 px-3 text-right">Aksi</th>
                         </tr>
                     </thead>
+                    {{-- Bagian isi tabel yang memuat baris data secara dinamis --}}
                     <tbody class="divide-y divide-slate-100 text-xs">
+                        {{-- Perulangan data disertai tampilan cadangan apabila daftar masih kosong --}}
                         @forelse($roles as $r)
+                            {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
                             @php
+                                // Menghitung jumlah data berdasarkan kategori terkait
                                 $jumlahPengguna = $roleUsers->where('role_id', $r->id)->count();
+                                // Menentukan kelas warna tampilan sesuai kondisi item
                                 $roleBadge = match($r->nama_role) {
                                     'Admin'   => 'bg-purple-50 text-purple-700 border-purple-200',
                                     'Kepala'  => 'bg-blue-50 text-blue-700 border-blue-200',
@@ -95,11 +117,13 @@
                                 </td>
                                 <td class="py-3 px-3 text-center font-semibold text-slate-600 tabular-nums">{{ $jumlahPengguna }}</td>
                                 <td class="py-3 px-3 text-right">
+                                    {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                     @if($jumlahPengguna > 0)
                                         <span title="Role sedang dipakai pengguna" class="inline-block px-2.5 py-1 rounded-lg bg-slate-50 text-slate-400 border border-slate-200 text-[10.5px] font-medium">
                                             Dipakai
                                         </span>
                                     @else
+                                        {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
                                         <form action="{{ route('mgmt.roles.destroy', $r) }}" method="POST" onsubmit="return confirm('Hapus role {{ $r->nama_role }}?')" class="inline">
                                             @csrf
                                             @method('DELETE')
@@ -129,8 +153,10 @@
                 <span id="editingUserBadge" class="hidden px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-semibold"></span>
             </div>
 
+            {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
             <form id="assignRoleForm" action="{{ route('mgmt.role-users.assign') }}" method="POST" class="space-y-3 text-xs bg-slate-50/80 border border-slate-200/70 rounded-xl p-4 transition">
                 @csrf
+                {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                     <div class="sm:col-span-5 space-y-1.5">
                         <div class="flex items-center justify-between">
@@ -144,8 +170,10 @@
                             >
                         </div>
                         <select id="assignUser" name="user_id" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 bg-white outline-none focus:border-blue-500">
+                            {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                             @if($unmappedUsers->isNotEmpty())
                                 <optgroup label="Belum Diatur ({{ $unmappedUsers->count() }})">
+                                    {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                                     @foreach($unmappedUsers as $u)
                                         <option value="{{ $u->id }}" data-search="{{ mb_strtolower($u->nama . ' ' . $u->uname) }}" data-unmapped="1">
                                             {{ $u->nama }} ({{ $u->uname }}) — Belum diatur
@@ -154,6 +182,7 @@
                                 </optgroup>
                             @endif
                             <optgroup label="Sudah Diatur ({{ $mappedUsersList->count() }})">
+                                {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                                 @foreach($mappedUsersList as $u)
                                     <option value="{{ $u->id }}" data-search="{{ mb_strtolower($u->nama . ' ' . $u->uname) }}" data-unmapped="0">
                                         {{ $u->nama }} ({{ $u->uname }})
@@ -166,6 +195,7 @@
                     <div class="sm:col-span-2">
                         <label for="assignRole" class="block font-semibold text-slate-700 mb-1.5">Role</label>
                         <select id="assignRole" name="role_id" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 bg-white outline-none focus:border-blue-500">
+                            {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                             @foreach($roles as $r)
                                 <option value="{{ $r->id }}">{{ $r->nama_role }}</option>
                             @endforeach
@@ -175,8 +205,11 @@
                     <div class="sm:col-span-3">
                         <label for="assignSatker" class="block font-semibold text-slate-700 mb-1.5">Unit Kerja</label>
                         <select id="assignSatker" name="satker_id" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 bg-white outline-none focus:border-blue-500">
+                            {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                             @foreach($satkers as $s)
+                                {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
                                 @php
+                                    // Menyiapkan variabel $sameSatker untuk kebutuhan tampilan
                                     $sameSatker = mb_strtolower(trim($s->kode_satker ?? '')) === mb_strtolower(trim($s->nama_satker ?? ''));
                                 @endphp
                                 <option value="{{ $s->id }}">{{ $sameSatker ? $s->nama_satker : $s->kode_satker . ' — ' . $s->nama_satker }}</option>
@@ -192,6 +225,7 @@
                 </div>
             </form>
 
+            {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 text-xs">
                 <div class="relative col-span-2 sm:w-56">
                     <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -209,6 +243,7 @@
 
                 <select id="roleMapFilter" onchange="applyRoleMapFilters(1)" class="w-full sm:w-auto rounded-xl border border-slate-200 px-3 py-2 bg-white font-medium text-slate-700 outline-none focus:border-blue-500">
                     <option value="">Semua Role</option>
+                    {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                     @foreach($roles as $r)
                         <option value="{{ $r->nama_role }}">{{ $r->nama_role }}</option>
                     @endforeach
@@ -216,14 +251,18 @@
 
                 <select id="unitMapFilter" onchange="applyRoleMapFilters(1)" class="w-full sm:w-auto rounded-xl border border-slate-200 px-3 py-2 bg-white font-medium text-slate-700 outline-none focus:border-blue-500">
                     <option value="">Semua Unit</option>
+                    {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                     @foreach($satkers as $s)
                         <option value="{{ $s->id }}">{{ $s->nama_satker }}</option>
                     @endforeach
                 </select>
             </div>
 
+            {{-- Pembungkus tabel responsif agar dapat digulir secara horizontal pada layar kecil --}}
             <div class="overflow-x-auto">
+                {{-- Tabel utama untuk menampilkan data secara terstruktur --}}
                 <table class="w-full text-left border-collapse">
+                    {{-- Bagian kepala tabel berisi judul masing-masing kolom --}}
                     <thead>
                         <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold text-slate-400">
                             <th class="py-3 px-2.5 sm:px-3">Pengguna</th>
@@ -232,16 +271,26 @@
                             <th class="py-3 px-2.5 sm:px-3 text-right">Aksi</th>
                         </tr>
                     </thead>
+                    {{-- Bagian isi tabel yang memuat baris data secara dinamis --}}
                     <tbody id="roleMapTableBody" class="divide-y divide-slate-100 text-xs">
+                        {{-- Perulangan data disertai tampilan cadangan apabila daftar masih kosong --}}
                         @forelse($roleUsers as $ru)
+                            {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
                             @php
+                                // Menyiapkan informasi akun pengguna yang sedang masuk
                                 $namaUser   = $ru->user->nama ?? '';
+                                // Menyiapkan informasi akun pengguna yang sedang masuk
                                 $unameUser  = $ru->user->uname ?? '';
+                                // Menyiapkan variabel $namaRole untuk kebutuhan tampilan
                                 $namaRole   = $ru->role->nama_role ?? 'Belum diatur';
+                                // Menyiapkan variabel $kodeSatker untuk kebutuhan tampilan
                                 $kodeSatker = trim($ru->satker->kode_satker ?? '');
+                                // Menyiapkan variabel $namaSatker untuk kebutuhan tampilan
                                 $namaSatker = trim($ru->satker->nama_satker ?? '');
+                                // Menyiapkan variabel $sameUnit untuk kebutuhan tampilan
                                 $sameUnit   = mb_strtolower($kodeSatker) === mb_strtolower($namaSatker);
 
+                                // Menentukan kelas warna tampilan sesuai kondisi item
                                 $badgeClass = match($namaRole) {
                                     'Admin'   => 'bg-purple-50 text-purple-700 border-purple-200',
                                     'Kepala'  => 'bg-blue-50 text-blue-700 border-blue-200',
@@ -250,6 +299,7 @@
                                     default   => 'bg-slate-100 text-slate-700 border-slate-200',
                                 };
 
+                                // Menyiapkan variabel $searchKey untuk kebutuhan tampilan
                                 $searchKey = mb_strtolower($namaUser . ' ' . $unameUser . ' ' . $namaRole . ' ' . $kodeSatker . ' ' . $namaSatker);
                             @endphp
                             <tr
@@ -260,6 +310,7 @@
                             >
                                 <td class="py-3 px-2.5 sm:px-3">
                                     <div class="font-semibold text-slate-800 leading-snug">{{ $namaUser }}</div>
+                                    {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                     @if($unameUser)
                                         <div class="text-[11px] font-mono text-slate-400">{{ $unameUser }}</div>
                                     @endif
@@ -273,6 +324,7 @@
                                     </div>
                                 </td>
                                 <td class="hidden sm:table-cell py-3 px-3 whitespace-nowrap">
+                                    {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                     @if($namaSatker === '')
                                         <span class="text-[11px] text-slate-400 italic">Unit belum diatur</span>
                                     @elseif($sameUnit)
@@ -299,6 +351,7 @@
                                         >
                                             Ubah
                                         </button>
+                                        {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
                                         <form action="{{ route('mgmt.role-users.destroy', $ru) }}" method="POST" onsubmit="return confirm('Hapus pengaturan role untuk {{ $namaUser }}?')" class="inline">
                                             @csrf
                                             @method('DELETE')
@@ -344,9 +397,12 @@
 </div>
 @endsection
 
+{{-- Menambahkan skrip JavaScript khusus untuk interaktivitas halaman ini --}}
 @push('scripts')
+{{-- Skrip JavaScript untuk mengatur interaksi dan logika sisi klien --}}
 <script>
 
+    // Menyaring baris data secara langsung berdasarkan pencarian atau filter
     function filterAssignUserSelect() {
         const kw = (document.getElementById('assignUserQuickSearch')?.value || '').trim().toLowerCase();
         const select = document.getElementById('assignUser');
@@ -364,6 +420,7 @@
         }
     }
 
+    // Menjalankan fungsi focusUnmappedUser untuk mendukung interaksi antarmuka
     function focusUnmappedUser() {
         const select = document.getElementById('assignUser');
         const form = document.getElementById('assignRoleForm');
@@ -378,6 +435,7 @@
         }
     }
 
+    // Menjalankan fungsi editRoleMapping untuk mendukung interaksi antarmuka
     function editRoleMapping(btn) {
         const selectUser = document.getElementById('assignUser');
         const selectRole = document.getElementById('assignRole');
@@ -406,6 +464,7 @@
         }
     }
 
+    // Menjalankan fungsi renderRolePaginationButtons untuk mendukung interaksi antarmuka
     function renderRolePaginationButtons(containerEl, currentPage, totalPages) {
         if (!containerEl) return;
         containerEl.innerHTML = '';
@@ -452,6 +511,7 @@
         containerEl.appendChild(makeBtn('Berikutnya', currentPage + 1, currentPage >= totalPages, false));
     }
 
+    // Menyaring baris data secara langsung berdasarkan pencarian atau filter
     function applyRoleMapFilters(page = 1) {
         const keyword  = (document.getElementById('roleMapSearch')?.value || '').trim().toLowerCase();
         const role     = document.getElementById('roleMapFilter')?.value || '';

@@ -1,3 +1,4 @@
+{{-- Halaman Atur Ulang Kata Sandi untuk pemulihan akses akun melalui verifikasi OTP email --}}
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -10,7 +11,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    {{-- Gaya CSS khusus untuk penyesuaian tampilan dan responsivitas --}}
     <style>
+        html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+        body { overflow-x: clip; }
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
             -webkit-font-smoothing: antialiased;
@@ -108,12 +112,19 @@
 
     <div class="flex-1 md:w-1/2 bg-[#f8fafc] md:bg-white lg:bg-[#f8fafc] flex flex-col items-center justify-start md:justify-center px-4 pt-5 pb-8 sm:px-8 sm:pt-6 md:p-8 lg:p-14">
         <div class="w-full max-w-[450px] bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 md:rounded-none md:shadow-none md:border-0 md:p-2 lg:rounded-3xl lg:shadow-xl lg:shadow-slate-200/70 lg:border lg:border-slate-100 lg:p-9 p-5 sm:p-8 space-y-5">
+            {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
             @php
+                // Menyiapkan variabel $lockoutRemaining untuk kebutuhan tampilan
                 $lockoutRemaining = max((int) ($lockoutSeconds ?? 0), (int) session('lockout_seconds', 0));
+                // Menyiapkan variabel $lockedUname untuk kebutuhan tampilan
                 $lockedUname      = (string) ($lockedUname ?? session('lockout_uname', old('uname', '')));
+                // Menyiapkan variabel $lockedEmail untuk kebutuhan tampilan
                 $lockedEmail      = (string) ($lockedEmail ?? old('email', ''));
+                // Menentukan flag kondisi hak akses atau status tampilan
                 $isStepTwo        = !empty($hasOtpSession);
+                // Menyiapkan variabel $resendSec untuk kebutuhan tampilan
                 $resendSec        = (int) ($resendWait ?? 0);
+                // Menyiapkan variabel $expiresSec untuk kebutuhan tampilan
                 $expiresSec       = (int) ($expiresWait ?? 0);
             @endphp
 
@@ -128,6 +139,7 @@
                 </p>
             </div>
 
+            {{-- Menampilkan pesan umpan balik (flash message) dari sesi server --}}
             @if(session('success'))
                 <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 text-[12.5px] leading-5 px-3.5 py-3 sm:px-4 rounded-xl font-semibold flex items-start gap-2.5">
                     <span class="h-5 w-4 flex items-center justify-center shrink-0">
@@ -137,6 +149,7 @@
                 </div>
             @endif
 
+            {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
             @if($lockoutRemaining > 0)
                 <div id="forgotLockoutBox" class="bg-amber-50/95 border border-amber-200/90 text-amber-950 px-3.5 py-3 sm:px-4 sm:py-3.5 rounded-xl flex items-center justify-between gap-3">
                     <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -159,7 +172,9 @@
                 </div>
             @endif
 
+            {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
             @if(!$isStepTwo)
+                {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
                 <form id="forgotRequestForm" action="{{ route('password.otp.send') }}" method="POST" class="space-y-4">
                     @csrf
                     <div>
@@ -181,8 +196,9 @@
                     <div class="flex items-center justify-between gap-3">
                         <div class="min-w-0">
                             <div class="text-[11px] font-medium text-slate-500">Kode OTP dikirim ke</div>
-                            <div class="font-bold text-slate-800 truncate mt-0.5 text-[13px]">{{ $maskedEmail }}</div>
+                            <div class="font-bold text-slate-800 leading-snug break-all mt-0.5 text-[13px]">{{ $maskedEmail }}</div>
                         </div>
+                        {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
                         <form action="{{ route('password.otp.cancel') }}" method="POST" class="shrink-0">
                             @csrf
                             <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-xs font-semibold text-slate-700 hover:text-blue-700 shadow-sm transition">
@@ -200,6 +216,7 @@
                         <strong id="forgotOtpExpiresTimer" class="px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200/80 text-blue-700 font-mono text-xs font-bold tabular-nums">10:00</strong>
                     </div>
 
+                    {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
                     <form id="forgotResendForm" action="{{ route('password.otp.resend') }}" method="POST" class="pt-0.5">
                         @csrf
                         <button
@@ -215,6 +232,7 @@
                     </form>
                 </div>
 
+                {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
                 <form id="forgotResetForm" action="{{ route('password.reset.post') }}" method="POST" class="space-y-4">
                     @csrf
                     <div>
@@ -279,7 +297,9 @@
         </div>
     </div>
 
+    {{-- Skrip JavaScript untuk mengatur interaksi dan logika sisi klien --}}
     <script>
+        // Mengatur visibilitas atau validasi input kata sandi
         function togglePassword(inputId) {
             const input = document.getElementById(inputId);
             if (input) {
@@ -287,6 +307,7 @@
             }
         }
 
+        // Memperbarui tampilan waktu atau hitung mundur secara langsung
         function formatCountdown(sec) {
             const m = String(Math.floor(sec / 60)).padStart(2, '0');
             const s = String(sec % 60).padStart(2, '0');
@@ -303,6 +324,7 @@
         const resetForm = document.getElementById('forgotResetForm');
         const resetBtn  = document.getElementById('btnForgotSubmit');
 
+        // Menjalankan fungsi isForgotLockedNow untuk mendukung interaksi antarmuka
         function isForgotLockedNow() {
             if (forgotLockoutSec <= 0) return false;
             if (forgotUnameInput && lockedForgotUname) {
@@ -313,6 +335,7 @@
             return true;
         }
 
+        // Menjalankan fungsi applyForgotLockoutState untuk mendukung interaksi antarmuka
         function applyForgotLockoutState() {
             const box = document.getElementById('forgotLockoutBox');
             const timerEl = document.getElementById('forgotLockoutTimer');
@@ -381,6 +404,7 @@
         const resendLabel = document.getElementById('forgotResendLabel');
         const resendForm = document.getElementById('forgotResendForm');
 
+        // Menjalankan fungsi applyResendState untuk mendukung interaksi antarmuka
         function applyResendState() {
             if (!resendBtn) return;
             if (resendSec > 0) {
@@ -410,6 +434,7 @@
 
         let expiresSec = {{ $expiresSec }};
         const expiresEl = document.getElementById('forgotOtpExpiresTimer');
+        // Menjalankan fungsi applyExpiresState untuk mendukung interaksi antarmuka
         function applyExpiresState() {
             if (!expiresEl) return;
             if (expiresSec > 0) {
@@ -435,6 +460,7 @@
         const fp2 = document.getElementById('forgotPasswordConfirm');
         const fMismatch = document.getElementById('forgotMismatchMsg');
 
+        // Menghitung dan memperbarui status progres checklist tugas
         function checkForgotMatch() {
             if (!fp1 || !fp2 || !fMismatch) return true;
             const mismatch = fp2.value.length > 0 && fp1.value !== fp2.value;
@@ -463,6 +489,7 @@
             });
         }
 
+        // Menjalankan fungsi makeLogoOuterTransparent untuk mendukung interaksi antarmuka
         function makeLogoOuterTransparent(img) {
             if (!img || img.dataset.bgCleaned === '1' || !img.naturalWidth) return;
             try {
@@ -508,6 +535,7 @@
             }
         }
 
+        // Inisialisasi fungsi dan event listener saat dokumen selesai dimuat
         document.addEventListener('DOMContentLoaded', () => {
             const logo = document.getElementById('logoUnsadaImg');
             if (!logo) return;

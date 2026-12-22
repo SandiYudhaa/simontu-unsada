@@ -1,17 +1,31 @@
+{{-- Halaman Monitoring Kinerja Staff yang menampilkan akumulasi poin tugas, absensi, peringkat, dan ekspor laporan --}}
 @extends('layouts.app')
+{{-- Menetapkan judul halaman yang tampil pada tab browser dan header atas --}}
 @section('page_title', 'Monitoring Kinerja')
 
+{{-- Memulai bagian konten utama halaman --}}
 @section('content')
+{{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
 @php
+    // Menyiapkan koleksi data untuk ditampilkan pada tabel dan kartu
     $rowsCollection = collect($performanceRows);
+    // Menghitung total keseluruhan data untuk kartu ringkasan
     $totalKaryawan  = $rowsCollection->count();
+    // Menyaring data yang berstatus aktif
     $aktifRows      = $rowsCollection->filter(fn ($r) => !empty($r['has_activity']));
+    // Menghitung nilai persentase atau rata-rata indikator kinerja
     $rataPoin       = $aktifRows->count() > 0 ? round($aktifRows->avg('total_poin'), 1) : 0;
+    // Menentukan data dengan capaian poin tertinggi pada periode aktif
     $topRow         = $aktifRows->first();
+    // Menyiapkan variabel $poinTertinggi untuk kebutuhan tampilan
     $poinTertinggi  = $topRow['total_poin'] ?? 0;
+    // Menentukan data dengan capaian poin tertinggi pada periode aktif
     $topNama        = $topRow['nama'] ?? 'Belum ada aktivitas';
+    // Menghitung total keseluruhan data untuk kartu ringkasan
     $totalTerlambat = $rowsCollection->sum('overdue');
+    // Menentukan data dengan capaian poin tertinggi pada periode aktif
     $unitOptions    = $rowsCollection->pluck('satker_kode')->filter()->unique()->sort()->values();
+    // Menyiapkan variabel $fmtPoin untuk kebutuhan tampilan
     $fmtPoin        = fn ($v) => rtrim(rtrim(number_format((float) $v, 1, '.', ''), '0'), '.');
 @endphp
 
@@ -20,17 +34,19 @@
         <div class="min-w-0">
             <h3 class="text-sm sm:text-base font-bold text-slate-800">Rekapitulasi Poin Kinerja Staff</h3>
             <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
-                Akumulasi poin tugas (dibagi rata untuk Multi-PIC) dan absensi &bull; Periode <span class="font-semibold text-slate-700">{{ $periodeLabel }}</span>
+                Akumulasi poin tugas (dibagi rata untuk Multi-PIC) dan absensi | Periode <span class="font-semibold text-slate-700">{{ $periodeLabel }}</span>
             </p>
         </div>
 
         <div class="flex flex-col sm:flex-row sm:items-center gap-2 shrink-0">
+            {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
             <form method="GET" action="{{ route('monitoring.index') }}" class="w-full sm:w-auto">
                 <select
                     name="periode"
                     onchange="this.form.submit()"
                     class="w-full sm:w-40 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                 >
+                    {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                     @foreach($periodeOptions as $val => $label)
                         <option value="{{ $val }}" @selected($selectedPeriode === $val)>{{ $label }}</option>
                     @endforeach
@@ -51,29 +67,30 @@
         </div>
     </div>
 
+    {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
     <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3.5 sm:p-4 space-y-1">
             <div class="text-[11px] sm:text-xs font-medium text-slate-500">Staff Dinilai</div>
             <div class="text-2xl font-extrabold text-slate-800 tabular-nums">{{ $totalKaryawan }}</div>
-            <div class="text-[10.5px] text-slate-400 truncate">{{ $aktifRows->count() }} aktif periode ini</div>
+            <div class="text-[10.5px] text-slate-400 leading-snug break-words">{{ $aktifRows->count() }} aktif periode ini</div>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3.5 sm:p-4 space-y-1">
             <div class="text-[11px] sm:text-xs font-medium text-slate-500">Rata-rata Poin</div>
             <div class="text-2xl font-extrabold text-blue-600 tabular-nums">{{ $fmtPoin($rataPoin) }} <span class="text-xs font-semibold text-blue-400">pt</span></div>
-            <div class="text-[10.5px] text-slate-400 truncate">Dari staff aktif</div>
+            <div class="text-[10.5px] text-slate-400 leading-snug break-words">Dari staff aktif</div>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3.5 sm:p-4 space-y-1">
             <div class="text-[11px] sm:text-xs font-medium text-slate-500">Poin Tertinggi</div>
             <div class="text-2xl font-extrabold text-emerald-600 tabular-nums">{{ $fmtPoin($poinTertinggi) }} <span class="text-xs font-semibold text-emerald-400">pt</span></div>
-            <div class="text-[10.5px] text-slate-500 truncate">{{ $topNama }}</div>
+            <div class="text-[10.5px] text-slate-500 leading-snug break-words">{{ $topNama }}</div>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3.5 sm:p-4 space-y-1">
             <div class="text-[11px] sm:text-xs font-medium text-slate-500">Tugas Terlambat</div>
             <div class="text-2xl font-extrabold text-rose-600 tabular-nums">{{ $totalTerlambat }}</div>
-            <div class="text-[10.5px] text-slate-400 truncate">Melewati deadline</div>
+            <div class="text-[10.5px] text-slate-400 leading-snug break-words">Melewati deadline</div>
         </div>
     </div>
 
@@ -92,9 +109,11 @@
                     placeholder="Cari nama staff atau jabatan..."
                     class="rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 w-full sm:w-52"
                 >
+                {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                 @if($unitOptions->count() > 1)
                     <select id="perfUnitFilter" onchange="applyPerformanceFilter(true)" class="rounded-xl border border-slate-200 px-3 py-2 bg-white text-xs font-medium text-slate-700 outline-none focus:border-blue-500 w-full sm:w-auto">
                         <option value="">Semua Unit</option>
+                        {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                         @foreach($unitOptions as $unitKode)
                             <option value="{{ mb_strtolower($unitKode) }}">{{ $unitKode }}</option>
                         @endforeach
@@ -112,9 +131,13 @@
         </div>
 
         <div id="perfMobileList" class="md:hidden space-y-3">
+            {{-- Perulangan data disertai tampilan cadangan apabila daftar masih kosong --}}
             @forelse($performanceRows as $i => $r)
+                {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
                 @php
+                    // Menyiapkan variabel $gradeCode untuk kebutuhan tampilan
                     $gradeCode = $r['grade_code'] ?? '-';
+                    // Menentukan kelas warna tampilan sesuai kondisi item
                     $gradeClass = match($gradeCode) {
                         'A' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                         'B' => 'bg-blue-50 text-blue-700 border-blue-200',
@@ -122,16 +145,23 @@
                         'D' => 'bg-rose-50 text-rose-700 border-rose-200',
                         default => 'bg-slate-100 text-slate-600 border-slate-200',
                     };
+                    // Membentuk inisial nama pengguna sebagai avatar cadangan
                     $inisial = collect(explode(' ', trim($r['nama'] ?? 'K')))
                         ->filter()->take(2)
                         ->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
+                    // Menyiapkan variabel $searchKey untuk kebutuhan tampilan
                     $searchKey = mb_strtolower(($r['nama'] ?? '') . ' ' . ($r['satker_kode'] ?? '') . ' ' . ($r['jabatan'] ?? ''));
+                    // Menyiapkan variabel $unitKey untuk kebutuhan tampilan
                     $unitKey = mb_strtolower($r['satker_kode'] ?? '');
+                    // Menentukan kelas warna tampilan sesuai kondisi item
                     $rankBadge = ($i === 0 && ($r['total_poin'] ?? 0) > 0)
                         ? 'bg-amber-100 text-amber-800 border border-amber-200'
                         : 'bg-slate-200/70 text-slate-700';
+                    // Menyiapkan variabel $ptTugas untuk kebutuhan tampilan
                     $ptTugas = (float) ($r['poin_tugas'] ?? 0);
+                    // Menyiapkan variabel $ptAbsen untuk kebutuhan tampilan
                     $ptAbsen = (float) ($r['poin_absensi'] ?? 0);
+                    // Menghitung total keseluruhan data untuk kartu ringkasan
                     $ptTotal = (float) ($r['total_poin'] ?? 0);
                 @endphp
                 <div class="perf-card rounded-2xl border border-slate-200/80 bg-slate-50/40 p-3.5 space-y-3" data-search="{{ $searchKey }}" data-unit="{{ $unitKey }}" data-grade="{{ $gradeCode }}">
@@ -142,7 +172,7 @@
                             <div class="min-w-0">
                                 <div class="font-bold text-slate-800 text-xs leading-snug">{{ $r['nama'] }}</div>
                                 <div class="text-[11px] text-slate-500 leading-snug mt-0.5">
-                                    <span class="font-semibold text-slate-600">{{ $r['satker_kode'] }}</span> &bull; {{ $r['jabatan'] }}
+                                    <span class="font-semibold text-slate-600">{{ $r['satker_kode'] }}</span> | {{ $r['jabatan'] }}
                                 </div>
                             </div>
                         </div>
@@ -152,16 +182,17 @@
                         </div>
                     </div>
 
+                    {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                     <div class="grid grid-cols-2 gap-2 text-[11px]">
                         <div class="rounded-xl bg-white border border-slate-200/70 px-2.5 py-2">
                             <div class="text-[10px] text-slate-400 font-semibold uppercase">Poin Tugas</div>
                             <div class="font-bold {{ $ptTugas > 0 ? 'text-emerald-600' : ($ptTugas < 0 ? 'text-rose-600' : 'text-slate-700') }} mt-0.5 tabular-nums">{{ $ptTugas > 0 ? '+' : '' }}{{ $fmtPoin($ptTugas) }} pt</div>
-                            <div class="text-[10px] text-slate-400 mt-0.5">{{ $r['done_ontime'] }} tepat &bull; {{ $r['overdue'] }} telat</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">{{ $r['done_ontime'] }} tepat | {{ $r['overdue'] }} telat</div>
                         </div>
                         <div class="rounded-xl bg-white border border-slate-200/70 px-2.5 py-2">
                             <div class="text-[10px] text-slate-400 font-semibold uppercase">Poin Absensi</div>
                             <div class="font-bold {{ $ptAbsen > 0 ? 'text-blue-600' : ($ptAbsen < 0 ? 'text-rose-600' : 'text-slate-700') }} mt-0.5 tabular-nums">{{ $ptAbsen > 0 ? '+' : '' }}{{ $fmtPoin($ptAbsen) }} pt</div>
-                            <div class="text-[10px] text-slate-400 mt-0.5">{{ $r['hadir_tepat'] }} hadir &bull; {{ $r['alpa'] }} alpa</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">{{ $r['hadir_tepat'] }} hadir | {{ $r['alpa'] }} alpa</div>
                         </div>
                     </div>
 
@@ -176,8 +207,11 @@
             <div id="perfEmptyMobile" class="hidden py-8 text-center text-slate-400 text-xs">Tidak ada staff yang cocok dengan filter.</div>
         </div>
 
+        {{-- Pembungkus tabel responsif agar dapat digulir secara horizontal pada layar kecil --}}
         <div class="hidden md:block overflow-x-auto">
+            {{-- Tabel utama untuk menampilkan data secara terstruktur --}}
             <table class="w-full text-left border-collapse">
+                {{-- Bagian kepala tabel berisi judul masing-masing kolom --}}
                 <thead>
                     <tr class="border-b border-slate-200 bg-slate-50/70 text-[10.5px] uppercase tracking-wider font-bold text-slate-500 whitespace-nowrap">
                         <th class="py-3 px-3 w-11 text-center">#</th>
@@ -188,10 +222,15 @@
                         <th class="py-3 px-3 text-right">Predikat</th>
                     </tr>
                 </thead>
+                {{-- Bagian isi tabel yang memuat baris data secara dinamis --}}
                 <tbody id="perfTableBody" class="divide-y divide-slate-100 text-xs">
+                    {{-- Perulangan data disertai tampilan cadangan apabila daftar masih kosong --}}
                     @forelse($performanceRows as $i => $r)
+                        {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
                         @php
+                            // Menyiapkan variabel $gradeCode untuk kebutuhan tampilan
                             $gradeCode = $r['grade_code'] ?? '-';
+                            // Menentukan kelas warna tampilan sesuai kondisi item
                             $gradeClass = match($gradeCode) {
                                 'A' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                                 'B' => 'bg-blue-50 text-blue-700 border-blue-200',
@@ -199,14 +238,21 @@
                                 'D' => 'bg-rose-50 text-rose-700 border-rose-200',
                                 default => 'bg-slate-100 text-slate-600 border-slate-200',
                             };
+                            // Membentuk inisial nama pengguna sebagai avatar cadangan
                             $inisial = collect(explode(' ', trim($r['nama'] ?? 'K')))
                                 ->filter()->take(2)
                                 ->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
+                            // Menyiapkan variabel $searchKey untuk kebutuhan tampilan
                             $searchKey = mb_strtolower(($r['nama'] ?? '') . ' ' . ($r['satker_kode'] ?? '') . ' ' . ($r['jabatan'] ?? ''));
+                            // Menyiapkan variabel $unitKey untuk kebutuhan tampilan
                             $unitKey = mb_strtolower($r['satker_kode'] ?? '');
+                            // Menyiapkan variabel $ptTugas untuk kebutuhan tampilan
                             $ptTugas = (float) ($r['poin_tugas'] ?? 0);
+                            // Menyiapkan variabel $ptAbsen untuk kebutuhan tampilan
                             $ptAbsen = (float) ($r['poin_absensi'] ?? 0);
+                            // Menghitung total keseluruhan data untuk kartu ringkasan
                             $ptTotal = (float) ($r['total_poin'] ?? 0);
+                            // Menentukan kelas warna tampilan sesuai kondisi item
                             $rankBadge = ($i === 0 && $ptTotal > 0)
                                 ? 'bg-amber-100 text-amber-800 border border-amber-200'
                                 : 'bg-slate-100 text-slate-600';
@@ -234,7 +280,7 @@
                                     {{ $ptTugas > 0 ? '+' : '' }}{{ $fmtPoin($ptTugas) }} pt
                                 </div>
                                 <div class="text-[10.5px] text-slate-400 mt-0.5">
-                                    {{ $r['done_ontime'] }} tepat &bull; {{ $r['overdue'] }} telat ({{ $r['total'] }})
+                                    {{ $r['done_ontime'] }} tepat | {{ $r['overdue'] }} telat ({{ $r['total'] }})
                                 </div>
                             </td>
                             <td class="py-3 px-3 text-center whitespace-nowrap tabular-nums">
@@ -242,7 +288,7 @@
                                     {{ $ptAbsen > 0 ? '+' : '' }}{{ $fmtPoin($ptAbsen) }} pt
                                 </div>
                                 <div class="text-[10.5px] text-slate-400 mt-0.5">
-                                    {{ $r['hadir_tepat'] }} hadir &bull; {{ $r['hadir_telat'] }} telat &bull; {{ $r['alpa'] }} alpa
+                                    {{ $r['hadir_tepat'] }} hadir | {{ $r['hadir_telat'] }} telat | {{ $r['alpa'] }} alpa
                                 </div>
                             </td>
                             <td class="py-3 px-3 text-center whitespace-nowrap">
@@ -268,6 +314,7 @@
             </table>
         </div>
 
+        {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
         @if($totalKaryawan > 0)
             <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center justify-between sm:justify-start gap-2.5 text-xs text-slate-500">
@@ -292,6 +339,7 @@
                 <span>Aturan Poin &amp; Skala Predikat</span>
                 <svg class="w-4 h-4 text-slate-400 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
             </summary>
+            {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3 text-[11px]">
                 <div class="rounded-xl bg-slate-50/80 border border-slate-200/70 p-3 space-y-1.5">
                     <div class="font-bold text-slate-700 text-[11px]">Aturan Poin Tugas</div>
@@ -317,10 +365,13 @@
 </div>
 @endsection
 
+{{-- Menambahkan skrip JavaScript khusus untuk interaktivitas halaman ini --}}
 @push('scripts')
+{{-- Skrip JavaScript untuk mengatur interaksi dan logika sisi klien --}}
 <script>
     let currentPerfPage = 1;
 
+    // Menjalankan fungsi buildPageList untuk mendukung interaksi antarmuka
     function buildPageList(current, total) {
         if (total <= 5) {
             return Array.from({ length: total }, (_, idx) => idx + 1);
@@ -335,11 +386,13 @@
         return pages;
     }
 
+    // Menjalankan fungsi goToPerfPage untuk mendukung interaksi antarmuka
     function goToPerfPage(page) {
         currentPerfPage = page;
         applyPerformanceFilter(false);
     }
 
+    // Memicu dialog cetak browser untuk menyimpan dokumen sebagai PDF
     function updateCetakPdfUrl(unitVal) {
         const btn = document.getElementById('cetakRekapPdfBtn');
         if (!btn) return;
@@ -353,6 +406,7 @@
         btn.href = url.toString();
     }
 
+    // Menyaring baris data secara langsung berdasarkan pencarian atau filter
     function applyPerformanceFilter(resetPage = true) {
         if (resetPage) currentPerfPage = 1;
 
@@ -444,6 +498,7 @@
         }
     }
 
+    // Inisialisasi fungsi dan event listener saat dokumen selesai dimuat
     document.addEventListener('DOMContentLoaded', () => applyPerformanceFilter(true));
 </script>
 @endpush

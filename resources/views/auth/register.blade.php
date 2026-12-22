@@ -1,3 +1,4 @@
+{{-- Halaman Pendaftaran Akun baru SIMONTU UNSADA beserta validasi identitas dan verifikasi OTP --}}
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -10,7 +11,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    {{-- Gaya CSS khusus untuk penyesuaian tampilan dan responsivitas --}}
     <style>
+        html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+        body { overflow-x: clip; }
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
             -webkit-font-smoothing: antialiased;
@@ -113,6 +117,7 @@
                 <p class="text-[13px] sm:text-sm text-slate-500 mt-1 leading-relaxed">Verifikasi email dengan kode OTP 6 digit.</p>
             </div>
 
+            {{-- Menampilkan pesan umpan balik (flash message) dari sesi server --}}
             @if(session('success'))
                 <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 text-[12.5px] leading-5 px-3.5 py-3 sm:px-4 rounded-xl font-semibold flex items-start gap-2.5">
                     <span class="h-5 w-4 flex items-center justify-center shrink-0">
@@ -121,6 +126,7 @@
                     <span class="min-w-0 flex-1">{{ session('success') }}</span>
                 </div>
             @endif
+            {{-- Menampilkan pesan umpan balik (flash message) dari sesi server --}}
             @if(session('info'))
                 <div class="bg-blue-50 border border-blue-200 text-blue-700 text-[12.5px] leading-5 px-3.5 py-3 sm:px-4 rounded-xl font-semibold flex items-start gap-2.5">
                     <span class="h-5 w-4 flex items-center justify-center shrink-0">
@@ -129,6 +135,7 @@
                     <span class="min-w-0 flex-1">{{ session('info') }}</span>
                 </div>
             @endif
+            {{-- Menampilkan pesan umpan balik (flash message) dari sesi server --}}
             @if(session('error'))
                 <div class="bg-rose-50 border border-rose-200 text-rose-700 text-[12.5px] leading-5 px-3.5 py-3 sm:px-4 rounded-xl font-semibold flex items-start gap-2.5">
                     <span class="h-5 w-4 flex items-center justify-center shrink-0">
@@ -137,6 +144,7 @@
                     <span class="min-w-0 flex-1">{{ session('error') }}</span>
                 </div>
             @endif
+            {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
             @if($errors->any())
                 <div class="bg-rose-50 border border-rose-200 text-rose-700 text-[12.5px] leading-5 px-3.5 py-3 sm:px-4 rounded-xl font-semibold flex items-start gap-2.5">
                     <span class="h-5 w-4 flex items-center justify-center shrink-0">
@@ -146,6 +154,7 @@
                 </div>
             @endif
 
+            {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
             <form id="registerForm" action="{{ route('register.post') }}" method="POST" class="space-y-3.5" autocomplete="off">
                 @csrf
 
@@ -167,6 +176,7 @@
                     <input id="regNama" type="text" name="nama" value="{{ old('nama') }}" required autocomplete="name" placeholder="Masukkan Nama Lengkap" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
                 </div>
 
+                {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label for="regUname" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Username</label>
@@ -183,6 +193,7 @@
                     <input id="regInstansi" type="text" name="instansi" value="{{ old('instansi') }}" placeholder="Universitas Darma Persada" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
                 </div>
 
+                {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                 <div id="fieldStaff" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label for="regJabatan" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Jabatan</label>
@@ -192,6 +203,7 @@
                         <label for="regSatker" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Unit Kerja</label>
                         <div class="relative">
                             <select id="regSatker" name="satker_id" class="w-full appearance-none px-4 pr-10 py-3 rounded-xl border border-slate-200 text-sm font-medium text-slate-800 bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition cursor-pointer">
+                                {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                                 @foreach($satkers as $s)
                                     <option value="{{ $s->id }}" @selected(old('satker_id') == $s->id)>{{ $s->kode_satker === $s->nama_satker ? $s->nama_satker : $s->kode_satker . ' — ' . $s->nama_satker }}</option>
                                 @endforeach
@@ -203,6 +215,7 @@
                     </div>
                 </div>
 
+                {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                 <div class="grid grid-cols-1 gap-3.5">
                     <div>
                         <label for="regPassword" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Kata Sandi</label>
@@ -247,7 +260,9 @@
         </div>
     </div>
 
+    {{-- Skrip JavaScript untuk mengatur interaksi dan logika sisi klien --}}
     <script>
+        // Mengatur visibilitas atau validasi input kata sandi
         function togglePassword(inputId) {
             const input = document.getElementById(inputId);
             if (input) {
@@ -255,6 +270,7 @@
             }
         }
 
+        // Mengubah status tampil atau sembunyi pada komponen antarmuka
         function toggleRegFields() {
             const tipe = document.getElementById('regTipe').value;
             const isPelapor = tipe === 'Pelapor';
@@ -275,6 +291,7 @@
         const mismatchMsg = document.getElementById('passwordMismatchMsg');
         const submitBtn = document.getElementById('btnRegisterSubmit');
 
+        // Menghitung dan memperbarui status progres checklist tugas
         function checkPasswordMatch() {
             const hasConfirm = passConfirm.value.length > 0;
             const mismatch = hasConfirm && passInput.value !== passConfirm.value;
@@ -295,6 +312,7 @@
             submitBtn.textContent = 'Mengirim OTP...';
         });
 
+        // Menjalankan fungsi makeLogoOuterTransparent untuk mendukung interaksi antarmuka
         function makeLogoOuterTransparent(img) {
             if (!img || img.dataset.bgCleaned === '1' || !img.naturalWidth) return;
             try {
@@ -340,6 +358,7 @@
             }
         }
 
+        // Inisialisasi fungsi dan event listener saat dokumen selesai dimuat
         document.addEventListener('DOMContentLoaded', () => {
             toggleRegFields();
             const logo = document.getElementById('logoUnsadaImg');

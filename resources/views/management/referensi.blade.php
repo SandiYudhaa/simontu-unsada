@@ -1,14 +1,24 @@
+{{-- Halaman pengelolaan Data Master untuk mengatur referensi kategori tugas, topik keluhan, prioritas, dan status awal --}}
 @extends('layouts.app')
+{{-- Menetapkan judul halaman yang tampil pada tab browser dan header atas --}}
 @section('page_title', 'Data Master')
 
+{{-- Memulai bagian konten utama halaman --}}
 @section('content')
+{{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
 @php
+    // Daftar label grup referensi yang dikelola pada Data Master
     $grupLabels = \App\Models\MasterReferensi::GRUP_LABELS;
+    // Menentukan tab grup referensi yang sedang aktif ditampilkan
     $activeGrup = request('grup', 'kategori_tugas');
+    // Validasi kondisi sebelum memproses nilai tampilan
     if (!array_key_exists($activeGrup, $grupLabels)) {
+        // Menentukan tab grup referensi yang sedang aktif ditampilkan
         $activeGrup = 'kategori_tugas';
     }
+    // Menghitung jumlah data berdasarkan kategori terkait
     $countsByGrup = [];
+    // Melakukan iterasi data untuk membentuk ringkasan tampilan
     foreach ($grupLabels as $key => $label) {
         $countsByGrup[$key] = $items->where('grup', $key)->count();
     }
@@ -38,7 +48,9 @@
             </button>
         </div>
 
+        {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mt-5">
+            {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
             @foreach($grupLabels as $gKey => $gLabel)
                 <button
                     type="button"
@@ -46,7 +58,7 @@
                     onclick="selectGrupTab('{{ $gKey }}')"
                     class="grup-tab-card text-left rounded-2xl border p-3.5 transition flex flex-col justify-between gap-2 {{ $activeGrup === $gKey ? 'bg-indigo-50/70 border-indigo-300 ring-2 ring-indigo-500/15' : 'bg-slate-50/60 border-slate-200/80 hover:border-slate-300 hover:bg-white' }}"
                 >
-                    <span class="text-[11px] font-semibold text-slate-600 leading-snug truncate">{{ $gLabel }}</span>
+                    <span class="text-[11px] font-semibold text-slate-600 leading-snug break-words">{{ $gLabel }}</span>
                     <div class="flex items-baseline justify-between gap-2">
                         <span class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums">{{ $countsByGrup[$gKey] }}</span>
                         <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full {{ $activeGrup === $gKey ? 'bg-indigo-100 text-indigo-700' : 'bg-white border border-slate-200 text-slate-500' }}">Item</span>
@@ -75,6 +87,7 @@
         </div>
 
         <div class="md:hidden space-y-2.5" id="refMobileList">
+            {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
             @foreach($items as $item)
                 <div
                     class="ref-row rounded-2xl border border-slate-200/80 bg-slate-50/40 p-3.5 space-y-2.5"
@@ -84,6 +97,7 @@
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
                             <div class="font-semibold text-slate-900 text-xs leading-snug">{{ $item->nama }}</div>
+                            {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                             @if($item->keterangan)
                                 <div class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">{{ $item->keterangan }}</div>
                             @endif
@@ -124,8 +138,11 @@
             <div id="refMobileEmpty" class="hidden py-8 text-center text-xs text-slate-400">Belum ada data pada kategori ini.</div>
         </div>
 
+        {{-- Pembungkus tabel responsif agar dapat digulir secara horizontal pada layar kecil --}}
         <div class="hidden md:block overflow-x-auto">
+            {{-- Tabel utama untuk menampilkan data secara terstruktur --}}
             <table class="w-full text-left text-xs border-collapse">
+                {{-- Bagian kepala tabel berisi judul masing-masing kolom --}}
                 <thead>
                     <tr class="bg-slate-50 text-slate-500 uppercase text-[10px] tracking-wider border-y border-slate-200 whitespace-nowrap">
                         <th class="py-3 px-3 w-16">Urutan</th>
@@ -135,7 +152,9 @@
                         <th class="py-3 px-3 text-right w-40">Aksi</th>
                     </tr>
                 </thead>
+                {{-- Bagian isi tabel yang memuat baris data secara dinamis --}}
                 <tbody class="divide-y divide-slate-100" id="refDesktopBody">
+                    {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                     @foreach($items as $item)
                         <tr
                             class="ref-row hover:bg-slate-50/70 transition"
@@ -187,6 +206,7 @@
     </div>
 </div>
 
+{{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="addRefModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/55 backdrop-blur-sm p-3 sm:p-4">
     <div class="bg-white w-full max-w-lg rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
         <div class="hero-banner-grad px-5 py-4 text-white flex items-center justify-between gap-3">
@@ -196,11 +216,13 @@
             </div>
             <button type="button" onclick="closeRefModal('addRefModal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center shrink-0 transition">&times;</button>
         </div>
+        {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
         <form action="{{ route('mgmt.referensi.store') }}" method="POST" class="p-5 space-y-4 text-xs">
             @csrf
             <div>
                 <label class="block font-semibold text-slate-700 mb-1.5">Kelompok Master <span class="text-rose-500">*</span></label>
                 <select id="addRefGrup" name="grup" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                    {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                     @foreach($grupLabels as $gKey => $gLabel)
                         <option value="{{ $gKey }}">{{ $gLabel }}</option>
                     @endforeach
@@ -214,6 +236,7 @@
                 <label class="block font-semibold text-slate-700 mb-1.5">Keterangan</label>
                 <input type="text" name="keterangan" maxlength="255" placeholder="Masukkan Keterangan Singkat" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
             </div>
+            {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label class="block font-semibold text-slate-700 mb-1.5">Urutan <span class="text-rose-500">*</span></label>
@@ -235,6 +258,7 @@
     </div>
 </div>
 
+{{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="editRefModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/55 backdrop-blur-sm p-3 sm:p-4">
     <div class="bg-white w-full max-w-lg rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
         <div class="hero-banner-grad px-5 py-4 text-white flex items-center justify-between gap-3">
@@ -244,12 +268,14 @@
             </div>
             <button type="button" onclick="closeRefModal('editRefModal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center shrink-0 transition">&times;</button>
         </div>
+        {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
         <form id="editRefForm" method="POST" class="p-5 space-y-4 text-xs">
             @csrf
             @method('PUT')
             <div>
                 <label class="block font-semibold text-slate-700 mb-1.5">Kelompok Master <span class="text-rose-500">*</span></label>
                 <select id="editRefGrup" name="grup" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                    {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                     @foreach($grupLabels as $gKey => $gLabel)
                         <option value="{{ $gKey }}">{{ $gLabel }}</option>
                     @endforeach
@@ -263,6 +289,7 @@
                 <label class="block font-semibold text-slate-700 mb-1.5">Keterangan</label>
                 <input id="editRefKet" type="text" name="keterangan" maxlength="255" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
             </div>
+            {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label class="block font-semibold text-slate-700 mb-1.5">Urutan <span class="text-rose-500">*</span></label>
@@ -284,12 +311,14 @@
     </div>
 </div>
 
+{{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="deleteRefModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/55 backdrop-blur-sm p-3 sm:p-4">
     <div class="bg-white w-full max-w-md rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
         <div class="px-5 py-4 bg-rose-50 border-b border-rose-100 flex items-center justify-between gap-3">
             <h3 class="font-display font-bold text-sm text-rose-900">Hapus Data Master</h3>
             <button type="button" onclick="closeRefModal('deleteRefModal')" class="w-8 h-8 rounded-full hover:bg-rose-100 text-rose-500 flex items-center justify-center transition">&times;</button>
         </div>
+        {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
         <form id="deleteRefForm" method="POST" class="p-5 space-y-4 text-xs">
             @csrf
             @method('DELETE')
@@ -305,11 +334,14 @@
 </div>
 @endsection
 
+{{-- Menambahkan skrip JavaScript khusus untuk interaktivitas halaman ini --}}
 @push('scripts')
+{{-- Skrip JavaScript untuk mengatur interaksi dan logika sisi klien --}}
 <script>
     const grupLabels = @json($grupLabels);
     let currentGrup = @json($activeGrup);
 
+    // Berpindah tampilan antar tab konten pada halaman
     function selectGrupTab(grup) {
         currentGrup = grup;
         const heading = document.getElementById('activeGrupHeading');
@@ -327,6 +359,7 @@
         filterRefRows();
     }
 
+    // Menyaring baris data secara langsung berdasarkan pencarian atau filter
     function filterRefRows() {
         const q = (document.getElementById('refSearchInput')?.value || '').trim().toLowerCase();
         let mobileVisible = 0;
@@ -347,6 +380,7 @@
         document.getElementById('refDesktopEmpty')?.classList.toggle('hidden', desktopVisible > 0);
     }
 
+    // Membuka jendela modal dan mengisi data yang diperlukan
     function openRefModal(id) {
         const modal = document.getElementById(id);
         if (!modal) return;
@@ -354,6 +388,7 @@
         modal.classList.add('flex');
     }
 
+    // Menutup jendela modal yang sedang aktif
     function closeRefModal(id) {
         const modal = document.getElementById(id);
         if (!modal) return;
@@ -361,12 +396,14 @@
         modal.classList.remove('flex');
     }
 
+    // Membuka jendela modal dan mengisi data yang diperlukan
     function openAddRefModal() {
         const sel = document.getElementById('addRefGrup');
         if (sel) sel.value = currentGrup;
         openRefModal('addRefModal');
     }
 
+    // Membuka jendela modal dan mengisi data yang diperlukan
     function openEditRefModal(btn) {
         document.getElementById('editRefForm').action = btn.dataset.action;
         document.getElementById('editRefGrup').value = btn.dataset.grup;
@@ -377,12 +414,14 @@
         openRefModal('editRefModal');
     }
 
+    // Membuka jendela modal dan mengisi data yang diperlukan
     function openDeleteRefModal(btn) {
         document.getElementById('deleteRefForm').action = btn.dataset.action;
         document.getElementById('deleteRefNama').textContent = btn.dataset.nama || '-';
         openRefModal('deleteRefModal');
     }
 
+    // Inisialisasi fungsi dan event listener saat dokumen selesai dimuat
     document.addEventListener('DOMContentLoaded', () => {
         selectGrupTab(currentGrup);
     });

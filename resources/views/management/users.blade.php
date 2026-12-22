@@ -1,13 +1,21 @@
+{{-- Halaman manajemen Pengguna dan Data Karyawan internal beserta filter, modal tambah, ubah, detail, dan hapus --}}
 @extends('layouts.app')
 
+{{-- Menetapkan judul halaman yang tampil pada tab browser dan header atas --}}
 @section('page_title', 'Pengguna & Karyawan')
 
+{{-- Memulai bagian konten utama halaman --}}
 @section('content')
+{{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
 @php
 
+    // Menghitung total keseluruhan data untuk kartu ringkasan
     $totalUsers    = $users->count();
+    // Menyaring data yang berstatus aktif
     $aktifUsers    = $users->where('status', 'Aktif')->count();
+    // Menyaring data yang berstatus aktif
     $nonaktifUsers = $users->where('status', 'Nonaktif')->count();
+    // Menghitung total keseluruhan data untuk kartu ringkasan
     $totalKaryawan = $karyawan->count();
 @endphp
 
@@ -30,6 +38,7 @@
             </div>
         </div>
 
+        {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
         <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
             <button
                 type="button"
@@ -74,6 +83,7 @@
         </div>
     </div>
 
+    {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
     <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         <button
             type="button"
@@ -82,7 +92,7 @@
             class="user-kpi-card flex flex-col justify-between text-left bg-white rounded-2xl border border-blue-300 ring-2 ring-blue-500/15 hover:border-blue-400 shadow-sm hover:shadow-md p-4 sm:p-5 transition active:scale-[0.99]"
         >
             <div class="flex items-center justify-between gap-2 w-full">
-                <span class="text-xs font-semibold text-slate-600 truncate">Total Pengguna</span>
+                <span class="text-xs font-semibold text-slate-600 leading-snug break-words">Total Pengguna</span>
                 <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
@@ -92,7 +102,7 @@
             </div>
             <div class="mt-2.5">
                 <div class="text-2xl font-extrabold text-slate-800 tabular-nums leading-none">{{ $totalUsers }}</div>
-                <div class="text-[11px] text-slate-400 mt-1.5 truncate">Semua akun terdaftar</div>
+                <div class="text-[11px] text-slate-400 mt-1.5 leading-snug break-words">Semua akun terdaftar</div>
             </div>
         </button>
 
@@ -103,7 +113,7 @@
             class="user-kpi-card flex flex-col justify-between text-left bg-white rounded-2xl border border-slate-200/70 hover:border-emerald-300 shadow-sm hover:shadow-md p-4 sm:p-5 transition active:scale-[0.99]"
         >
             <div class="flex items-center justify-between gap-2 w-full">
-                <span class="text-xs font-semibold text-slate-600 truncate">Akun Aktif</span>
+                <span class="text-xs font-semibold text-slate-600 leading-snug break-words">Akun Aktif</span>
                 <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/>
@@ -112,7 +122,7 @@
             </div>
             <div class="mt-2.5">
                 <div class="text-2xl font-extrabold text-emerald-600 tabular-nums leading-none">{{ $aktifUsers }}</div>
-                <div class="text-[11px] text-slate-400 mt-1.5 truncate">Berstatus aktif</div>
+                <div class="text-[11px] text-slate-400 mt-1.5 leading-snug break-words">Berstatus aktif</div>
             </div>
         </button>
 
@@ -123,8 +133,9 @@
             class="user-kpi-card flex flex-col justify-between text-left {{ $nonaktifUsers > 0 ? 'bg-amber-50/40 border-amber-300' : 'bg-white border-slate-200/70' }} rounded-2xl border hover:border-amber-400 shadow-sm hover:shadow-md p-4 sm:p-5 transition active:scale-[0.99]"
         >
             <div class="flex items-center justify-between gap-2 w-full">
-                <span class="text-xs font-semibold text-slate-600 truncate">Akun Nonaktif</span>
+                <span class="text-xs font-semibold text-slate-600 leading-snug break-words">Akun Nonaktif</span>
                 <span class="relative w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                    {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                     @if($nonaktifUsers > 0)
                         <span class="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
                             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
@@ -139,7 +150,7 @@
             </div>
             <div class="mt-2.5">
                 <div class="text-2xl font-extrabold {{ $nonaktifUsers > 0 ? 'text-amber-600' : 'text-slate-400' }} tabular-nums leading-none">{{ $nonaktifUsers }}</div>
-                <div class="text-[11px] text-slate-400 mt-1.5 truncate">Menunggu aktivasi</div>
+                <div class="text-[11px] text-slate-400 mt-1.5 leading-snug break-words">Menunggu aktivasi</div>
             </div>
         </button>
 
@@ -149,7 +160,7 @@
             class="flex flex-col justify-between text-left bg-white rounded-2xl border border-slate-200/70 hover:border-blue-300 shadow-sm hover:shadow-md p-4 sm:p-5 transition active:scale-[0.99]"
         >
             <div class="flex items-center justify-between gap-2 w-full">
-                <span class="text-xs font-semibold text-slate-600 truncate">Data Karyawan</span>
+                <span class="text-xs font-semibold text-slate-600 leading-snug break-words">Data Karyawan</span>
                 <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <rect x="2" y="7" width="20" height="14" rx="2"/>
@@ -159,7 +170,7 @@
             </div>
             <div class="mt-2.5">
                 <div class="text-2xl font-extrabold text-blue-600 tabular-nums leading-none">{{ $totalKaryawan }}</div>
-                <div class="text-[11px] text-slate-400 mt-1.5 truncate">Karyawan internal</div>
+                <div class="text-[11px] text-slate-400 mt-1.5 leading-snug break-words">Karyawan internal</div>
             </div>
         </button>
     </div>
@@ -237,8 +248,11 @@
             </button>
         </div>
 
+        {{-- Pembungkus tabel responsif agar dapat digulir secara horizontal pada layar kecil --}}
         <div class="overflow-x-auto">
+            {{-- Tabel utama untuk menampilkan data secara terstruktur --}}
             <table class="w-full text-left border-collapse">
+                {{-- Bagian kepala tabel berisi judul masing-masing kolom --}}
                 <thead>
                     <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold text-slate-400">
                         <th class="py-3 px-3">Pengguna</th>
@@ -248,16 +262,22 @@
                         <th class="py-3 px-3 text-right">Aksi</th>
                     </tr>
                 </thead>
+                {{-- Bagian isi tabel yang memuat baris data secara dinamis --}}
                 <tbody id="userTableBody" class="divide-y divide-slate-100 text-xs">
+                    {{-- Perulangan data disertai tampilan cadangan apabila daftar masih kosong --}}
                     @forelse($users as $u)
+                        {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
                         @php
+                            // Membentuk inisial nama pengguna sebagai avatar cadangan
                             $inisial = collect(explode(' ', trim($u->nama ?? 'U')))
                                 ->filter()
                                 ->take(2)
                                 ->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))
                                 ->implode('');
 
+                            // Menyiapkan variabel $uRole untuk kebutuhan tampilan
                             $uRole = $u->roleUser?->role?->nama_role ?? 'Belum diatur';
+                            // Menentukan kelas warna tampilan sesuai kondisi item
                             $roleBadge = match($uRole) {
                                 'Admin'   => 'bg-purple-50 text-purple-700 border-purple-200',
                                 'Kepala'  => 'bg-blue-50 text-blue-700 border-blue-200',
@@ -266,7 +286,9 @@
                                 default   => 'bg-slate-100 text-slate-600 border-slate-200',
                             };
 
+                            // Menyiapkan variabel $searchKey untuk kebutuhan tampilan
                             $searchKey = mb_strtolower($u->uname . ' ' . $u->nama . ' ' . $u->email . ' ' . $uRole);
+                            // Menyiapkan variabel $isSelf untuk kebutuhan tampilan
                             $isSelf = (int) $u->id === (int) Auth::id();
                         @endphp
                         <tr
@@ -285,12 +307,13 @@
                                     </div>
                                     <div class="min-w-0">
                                         <div class="flex items-center gap-1.5">
-                                            <span class="font-semibold text-slate-800 truncate">{{ $u->nama }}</span>
+                                            <span class="font-semibold text-slate-800 leading-snug break-words">{{ $u->nama }}</span>
+                                            {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                             @if($isSelf)
                                                 <span class="px-1.5 py-0.5 rounded bg-indigo-50 border border-indigo-100 text-indigo-600 text-[9px] font-bold uppercase tracking-wide shrink-0">Anda</span>
                                             @endif
                                         </div>
-                                        <div class="text-[11px] text-slate-400 truncate">{{ $u->email }}</div>
+                                        <div class="text-[11px] text-slate-400 leading-snug break-all">{{ $u->email }}</div>
                                     </div>
                                 </div>
                             </td>
@@ -317,6 +340,7 @@
                             </td>
 
                             <td class="py-3 px-3 whitespace-nowrap">
+                                {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                 @if($u->status === 'Aktif')
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
@@ -332,7 +356,9 @@
 
                             <td class="py-3 px-3 text-right whitespace-nowrap">
                                 <div class="inline-flex items-center justify-end gap-1.5">
+                                    {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                     @if(!$isSelf)
+                                        {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
                                         <form action="{{ route('mgmt.users.update', $u) }}" method="POST" class="inline">
                                             @csrf
                                             @method('PUT')
@@ -345,6 +371,7 @@
                                                 type="submit"
                                                 class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition active:scale-[0.97] {{ $u->status === 'Aktif' ? 'bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white border-amber-200 hover:border-amber-500' : 'bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border-emerald-200 hover:border-emerald-600' }}"
                                             >
+                                                {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                                 @if($u->status === 'Aktif')
                                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                         <circle cx="12" cy="12" r="9"/>
@@ -379,6 +406,7 @@
                                         <span>Edit</span>
                                     </button>
 
+                                    {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                     @if(!$isSelf)
                                         <button
                                             type="button"
@@ -464,7 +492,9 @@
                     >
                 </div>
 
+                {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
                 @php
+                    // Menentukan data dengan capaian poin tertinggi pada periode aktif
                     $karyawanUnitOptions = $karyawan
                         ->map(fn ($item) => $item->user?->roleUser?->satker)
                         ->filter()
@@ -474,8 +504,11 @@
                 @endphp
                 <select id="karyawanUnitFilter" onchange="filterKaryawanRows(1)" class="rounded-xl border border-slate-200 px-3 py-2 bg-white text-xs font-medium text-slate-700 outline-none focus:border-blue-500 w-full sm:w-auto">
                     <option value="">Semua Unit</option>
+                    {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                     @foreach($karyawanUnitOptions as $s)
+                        {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
                         @php
+                            // Menyiapkan variabel $sameSatker untuk kebutuhan tampilan
                             $sameSatker = mb_strtolower(trim($s->kode_satker ?? '')) === mb_strtolower(trim($s->nama_satker ?? ''));
                         @endphp
                         <option value="{{ $s->id }}">{{ $sameSatker ? $s->nama_satker : $s->kode_satker . ' — ' . $s->nama_satker }}</option>
@@ -492,8 +525,11 @@
             </div>
         </div>
 
+        {{-- Pembungkus tabel responsif agar dapat digulir secara horizontal pada layar kecil --}}
         <div class="overflow-x-auto">
+            {{-- Tabel utama untuk menampilkan data secara terstruktur --}}
             <table class="w-full text-left border-collapse">
+                {{-- Bagian kepala tabel berisi judul masing-masing kolom --}}
                 <thead>
                     <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold text-slate-400">
                         <th class="py-3 px-3 w-12">No</th>
@@ -504,11 +540,17 @@
                         <th class="py-3 px-3 text-right">Aksi</th>
                     </tr>
                 </thead>
+                {{-- Bagian isi tabel yang memuat baris data secara dinamis --}}
                 <tbody id="karyawanTableBody" class="divide-y divide-slate-100 text-xs">
+                    {{-- Perulangan data disertai tampilan cadangan apabila daftar masih kosong --}}
                     @forelse($karyawan as $idx => $k)
+                        {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
                         @php
+                            // Menyiapkan variabel $unitNama untuk kebutuhan tampilan
                             $unitNama = $k->user?->roleUser?->satker?->nama_satker ?? '';
+                            // Menyiapkan variabel $roleNama untuk kebutuhan tampilan
                             $roleNama = $k->user?->roleUser?->role?->nama_role ?? 'Staff';
+                            // Menyiapkan variabel $karyawanSearch untuk kebutuhan tampilan
                             $karyawanSearch = mb_strtolower(
                                 ($k->nama ?? '') . ' ' .
                                 ($k->nip ?? '') . ' ' .
@@ -528,9 +570,10 @@
                             </td>
                             <td class="py-3 px-3">
                                 <div class="text-slate-700 font-medium">{{ $k->jabatan ?: 'Staf Unit Kerja' }}</div>
-                                <div class="text-[11px] text-slate-400 mt-0.5">{{ $unitNama ? $unitNama . ' • ' . $roleNama : 'Unit belum diatur • ' . $roleNama }}</div>
+                                <div class="text-[11px] text-slate-400 mt-0.5">{{ $unitNama ? $unitNama . ' | ' . $roleNama : 'Unit belum diatur | ' . $roleNama }}</div>
                             </td>
                             <td class="py-3 px-3 whitespace-nowrap">
+                                {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                 @if($k->no_hp)
                                     <div class="text-slate-700 font-mono text-[11px]">{{ $k->no_hp }}</div>
                                 @else
@@ -541,6 +584,7 @@
                                 </span>
                             </td>
                             <td class="py-3 px-3 whitespace-nowrap">
+                                {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                 @if($k->tanggal_masuk)
                                     <span class="text-slate-600 tabular-nums">{{ $k->tanggal_masuk->format('d M Y') }}</span>
                                 @else
@@ -609,6 +653,7 @@
     </div>
 </div>
 
+{{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="addUserModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
     <div class="bg-white w-full max-w-xl max-h-[92dvh] flex flex-col rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
         <div class="hero-banner-grad px-5 sm:px-6 py-4 text-white flex items-center justify-between gap-3 shrink-0">
@@ -621,8 +666,8 @@
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <div class="font-display font-bold text-sm sm:text-[15px] leading-snug truncate">Tambah Pengguna &amp; Karyawan</div>
-                    <div class="text-[11px] text-blue-100/95 mt-0.5 truncate">Akun baru otomatis terhubung dengan data karyawan internal</div>
+                    <div class="font-display font-bold text-sm sm:text-[15px] leading-snug leading-snug break-words">Tambah Pengguna &amp; Karyawan</div>
+                    <div class="text-[11px] text-blue-100/95 mt-0.5 leading-snug break-words">Akun baru otomatis terhubung dengan data karyawan internal</div>
                 </div>
             </div>
             <button type="button" onclick="closeAddUserModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white/90 hover:text-white flex items-center justify-center transition shrink-0" aria-label="Tutup">
@@ -630,6 +675,7 @@
             </button>
         </div>
 
+        {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
         <form id="addUserForm" action="{{ route('mgmt.users.store') }}" method="POST" class="flex-1 flex flex-col min-h-0">
             @csrf
 
@@ -639,6 +685,7 @@
                     <span class="text-[11px] text-slate-400"><span class="text-rose-500 font-bold">*</span> Wajib diisi</span>
                 </div>
 
+                {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
                         <label for="addUname" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Username <span class="text-rose-500">*</span></label>
@@ -661,6 +708,7 @@
                     </div>
                 </div>
 
+                {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
                         <label for="addNama" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Nama Lengkap <span class="text-rose-500">*</span></label>
@@ -672,6 +720,7 @@
                     </div>
                 </div>
 
+                {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
                         <label for="addJabatan" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Jabatan / Profesi</label>
@@ -697,7 +746,7 @@
                             </span>
                             <div class="min-w-0">
                                 <div class="text-xs font-bold text-slate-700 leading-tight">Detail Karyawan</div>
-                                <div class="text-[11px] text-slate-400 truncate mt-0.5">NIP/NIK/NIM, WhatsApp, Status Pegawai, Alamat</div>
+                                <div class="text-[11px] text-slate-400 leading-snug break-words mt-0.5">NIP/NIK/NIM, WhatsApp, Status Pegawai, Alamat</div>
                             </div>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
@@ -709,6 +758,7 @@
                     </summary>
 
                     <div class="px-4 pb-4 pt-3 border-t border-slate-200/70 space-y-3.5">
+                        {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             <div>
                                 <label for="addNip" class="block text-[12px] font-semibold text-slate-600 mb-1.5">NIP / NIK / NIM</label>
@@ -719,6 +769,7 @@
                                 <input id="addNoHp" type="text" name="no_hp" value="{{ old('no_hp') }}" placeholder="Masukkan Nomor" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] font-mono text-slate-800 placeholder:text-slate-400 placeholder:font-sans outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
                             </div>
                         </div>
+                        {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                             <div>
                                 <label for="addJk" class="block text-[12px] font-semibold text-slate-600 mb-1.5">Jenis Kelamin</label>
@@ -770,6 +821,7 @@
     </div>
 </div>
 
+{{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="editUserModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
     <div class="bg-white w-full max-w-md max-h-[92dvh] flex flex-col rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
         <div class="hero-banner-grad px-5 sm:px-6 py-4 text-white flex items-center justify-between gap-3 shrink-0">
@@ -781,8 +833,8 @@
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <div class="font-display font-bold text-sm sm:text-[15px] leading-snug truncate">Edit Data Pengguna</div>
-                    <div class="text-[11px] text-blue-100/95 mt-0.5 truncate">Perbarui identitas, profesi, status, atau kata sandi</div>
+                    <div class="font-display font-bold text-sm sm:text-[15px] leading-snug leading-snug break-words">Edit Data Pengguna</div>
+                    <div class="text-[11px] text-blue-100/95 mt-0.5 leading-snug break-words">Perbarui identitas, profesi, status, atau kata sandi</div>
                 </div>
             </div>
             <button type="button" onclick="closeEditUserModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white/90 hover:text-white flex items-center justify-center transition shrink-0" aria-label="Tutup">
@@ -790,6 +842,7 @@
             </button>
         </div>
 
+        {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
         <form id="editUserForm" method="POST" class="flex-1 flex flex-col min-h-0">
             @csrf
             @method('PUT')
@@ -815,6 +868,7 @@
                     <input id="euJabatan" type="text" name="jabatan" placeholder="Masukkan Jabatan / Profesi" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
                 </div>
 
+                {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
                         <label for="euStatus" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Status Akun <span class="text-rose-500">*</span></label>
@@ -859,6 +913,7 @@
     </div>
 </div>
 
+{{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="deleteUserModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
     <div class="bg-white w-full max-w-md max-h-[92dvh] flex flex-col rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
         <div class="bg-rose-600 px-5 sm:px-6 py-4 text-white flex items-center justify-between gap-3 shrink-0">
@@ -869,8 +924,8 @@
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <div class="font-display font-bold text-sm sm:text-[15px] leading-snug truncate">Konfirmasi Hapus Pengguna</div>
-                    <div class="text-[11px] text-rose-100 mt-0.5 truncate">Akun akan dihapus secara permanen dari sistem</div>
+                    <div class="font-display font-bold text-sm sm:text-[15px] leading-snug leading-snug break-words">Konfirmasi Hapus Pengguna</div>
+                    <div class="text-[11px] text-rose-100 mt-0.5 leading-snug break-words">Akun akan dihapus secara permanen dari sistem</div>
                 </div>
             </div>
             <button type="button" onclick="closeDeleteUserModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white/90 hover:text-white flex items-center justify-center transition shrink-0" aria-label="Tutup">
@@ -878,6 +933,7 @@
             </button>
         </div>
 
+        {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
         <form id="deleteUserForm" method="POST" class="flex-1 flex flex-col min-h-0">
             @csrf
             @method('DELETE')
@@ -911,6 +967,7 @@
     </div>
 </div>
 
+{{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="editKaryawanModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
     <div class="bg-white w-full max-w-lg max-h-[92dvh] flex flex-col rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
         <div class="hero-banner-grad px-5 sm:px-6 py-4 text-white flex items-center justify-between gap-3 shrink-0">
@@ -922,8 +979,8 @@
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <div class="font-display font-bold text-sm sm:text-[15px] leading-snug truncate">Detail &amp; Edit Data Karyawan</div>
-                    <div class="text-[11px] text-blue-100/95 mt-0.5 truncate">Lengkapi NIP/NIK/NIM, WhatsApp, status, dan alamat</div>
+                    <div class="font-display font-bold text-sm sm:text-[15px] leading-snug leading-snug break-words">Detail &amp; Edit Data Karyawan</div>
+                    <div class="text-[11px] text-blue-100/95 mt-0.5 leading-snug break-words">Lengkapi NIP/NIK/NIM, WhatsApp, status, dan alamat</div>
                 </div>
             </div>
             <button type="button" onclick="closeEditKaryawanModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white/90 hover:text-white flex items-center justify-center transition shrink-0" aria-label="Tutup">
@@ -931,11 +988,13 @@
             </button>
         </div>
 
+        {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
         <form id="editKaryawanForm" method="POST" class="flex-1 flex flex-col min-h-0">
             @csrf
             @method('PUT')
 
             <div class="p-5 sm:p-6 space-y-3.5 text-xs overflow-y-auto custom-scroll flex-1">
+                {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
                         <label for="ekNama" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Nama Lengkap <span class="text-rose-500">*</span></label>
@@ -947,6 +1006,7 @@
                     </div>
                 </div>
 
+                {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
                         <label for="ekJabatan" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Jabatan / Profesi <span class="text-rose-500">*</span></label>
@@ -958,6 +1018,7 @@
                     </div>
                 </div>
 
+                {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                     <div>
                         <label for="ekJk" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Jenis Kelamin</label>
@@ -1004,12 +1065,15 @@
 </div>
 @endsection
 
+{{-- Menambahkan skrip JavaScript khusus untuk interaktivitas halaman ini --}}
 @push('scripts')
+{{-- Skrip JavaScript untuk mengatur interaksi dan logika sisi klien --}}
 <script>
     let activeUserStatusFilter = '';
     let userCurrentPage = 1;
     let karyawanCurrentPage = 1;
 
+    // Menjalankan fungsi renderPaginationButtons untuk mendukung interaksi antarmuka
     function renderPaginationButtons(containerEl, currentPage, totalPages, onPageClick) {
         if (!containerEl) return;
         containerEl.innerHTML = '';
@@ -1056,6 +1120,7 @@
         containerEl.appendChild(makeBtn('›', currentPage + 1, currentPage >= totalPages, false));
     }
 
+    // Menjalankan fungsi togglePasswordVisibility untuk mendukung interaksi antarmuka
     function togglePasswordVisibility(inputId, btn) {
         const input = document.getElementById(inputId);
         if (!input) return;
@@ -1065,6 +1130,7 @@
         btn.classList.toggle('text-slate-400', !isPassword);
     }
 
+    // Menjalankan fungsi generateDefaultPassword untuk mendukung interaksi antarmuka
     function generateDefaultPassword() {
         const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
         let result = '';
@@ -1078,6 +1144,7 @@
         }
     }
 
+    // Mengatur ulang isi formulir atau pratinjau ke kondisi awal
     function resetAddUserForm() {
         const form = document.getElementById('addUserForm');
         if (!form) return;
@@ -1090,6 +1157,7 @@
         document.getElementById('addUname')?.focus();
     }
 
+    // Membuka jendela modal dan mengisi data yang diperlukan
     function openAddUserModal() {
         const modal = document.getElementById('addUserModal');
         modal?.classList.remove('hidden');
@@ -1097,12 +1165,14 @@
         setTimeout(() => document.getElementById('addUname')?.focus(), 50);
     }
 
+    // Menutup jendela modal yang sedang aktif
     function closeAddUserModal() {
         const modal = document.getElementById('addUserModal');
         modal?.classList.add('hidden');
         modal?.classList.remove('flex');
     }
 
+    // Menyaring baris data secara langsung berdasarkan pencarian atau filter
     function setUserStatusFilter(status) {
         activeUserStatusFilter = status;
         document.querySelectorAll('.user-kpi-card').forEach((card) => {
@@ -1123,6 +1193,7 @@
         filterUserRows(1);
     }
 
+    // Menyaring baris data secara langsung berdasarkan pencarian atau filter
     function filterUserRows(page = 1) {
         const searchInput = document.getElementById('userSearchInput');
         const clearBtn = document.getElementById('clearUserSearchBtn');
@@ -1188,6 +1259,7 @@
         );
     }
 
+    // Menyaring baris data secara langsung berdasarkan pencarian atau filter
     function clearUserSearch() {
         const input = document.getElementById('userSearchInput');
         if (input) {
@@ -1197,12 +1269,14 @@
         filterUserRows(1);
     }
 
+    // Menyaring baris data secara langsung berdasarkan pencarian atau filter
     function resetUserFilters() {
         const input = document.getElementById('userSearchInput');
         if (input) input.value = '';
         setUserStatusFilter('');
     }
 
+    // Menyaring baris data secara langsung berdasarkan pencarian atau filter
     function filterKaryawanRows(page = 1) {
         const keyword = (document.getElementById('karyawanSearchInput')?.value || '').trim().toLowerCase();
         const unitId = document.getElementById('karyawanUnitFilter')?.value || '';
@@ -1269,6 +1343,7 @@
         );
     }
 
+    // Menyaring baris data secara langsung berdasarkan pencarian atau filter
     function resetKaryawanFilters() {
         const input = document.getElementById('karyawanSearchInput');
         const unit = document.getElementById('karyawanUnitFilter');
@@ -1279,10 +1354,12 @@
         filterKaryawanRows(1);
     }
 
+    // Menjalankan fungsi scrollToKaryawanSection untuk mendukung interaksi antarmuka
     function scrollToKaryawanSection() {
         document.getElementById('karyawanSectionCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
+    // Menyalin teks atau tautan ke papan klip perangkat
     function copyUsername(btn, username) {
         const labelEl = btn.querySelector('.uname-label');
         if (!navigator.clipboard || !labelEl) return;
@@ -1296,6 +1373,7 @@
         }).catch(() => {});
     }
 
+    // Menjalankan fungsi exportUsersCsv untuk mendukung interaksi antarmuka
     function exportUsersCsv() {
         const visibleRows = Array.from(document.querySelectorAll('#userTableBody .user-row'))
             .filter((row) => row.dataset.matched !== '0');
@@ -1323,6 +1401,7 @@
         URL.revokeObjectURL(url);
     }
 
+    // Membuka jendela modal dan mengisi data yang diperlukan
     function openEditUserModal(btn) {
         const modal = document.getElementById('editUserModal');
         document.getElementById('editUserForm').action = btn.dataset.action;
@@ -1342,12 +1421,14 @@
         modal.classList.add('flex');
     }
 
+    // Menutup jendela modal yang sedang aktif
     function closeEditUserModal() {
         const modal = document.getElementById('editUserModal');
         modal.classList.add('hidden');
         modal.classList.remove('flex');
     }
 
+    // Membuka jendela modal dan mengisi data yang diperlukan
     function openDeleteUserModal(btn) {
         const modal = document.getElementById('deleteUserModal');
         document.getElementById('deleteUserForm').action = btn.dataset.action;
@@ -1359,12 +1440,14 @@
         modal.classList.add('flex');
     }
 
+    // Menutup jendela modal yang sedang aktif
     function closeDeleteUserModal() {
         const modal = document.getElementById('deleteUserModal');
         modal.classList.add('hidden');
         modal.classList.remove('flex');
     }
 
+    // Membuka jendela modal dan mengisi data yang diperlukan
     function openEditKaryawanModal(btn) {
         const modal = document.getElementById('editKaryawanModal');
         document.getElementById('editKaryawanForm').action = btn.dataset.action;
@@ -1381,6 +1464,7 @@
         modal.classList.add('flex');
     }
 
+    // Menutup jendela modal yang sedang aktif
     function closeEditKaryawanModal() {
         const modal = document.getElementById('editKaryawanModal');
         modal.classList.add('hidden');
@@ -1397,6 +1481,7 @@
         });
     });
 
+    // Menangani event global pada dokumen untuk interaksi pengguna
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             closeAddUserModal();
@@ -1410,6 +1495,7 @@
         openAddUserModal();
     @endif
 
+    // Inisialisasi fungsi dan event listener saat dokumen selesai dimuat
     document.addEventListener('DOMContentLoaded', () => {
         filterUserRows(1);
         filterKaryawanRows(1);

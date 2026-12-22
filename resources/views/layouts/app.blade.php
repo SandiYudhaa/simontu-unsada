@@ -1,3 +1,4 @@
+{{-- Tata letak utama aplikasi SIMONTU UNSADA mencakup sidebar navigasi, header atas, notifikasi, profil pengguna, dan asisten AI --}}
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -16,7 +17,10 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
+    {{-- Gaya CSS khusus untuk penyesuaian tampilan dan responsivitas --}}
     <style>
+        html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+        body { overflow-x: clip; }
         /* Tipografi dan tampilan dasar */
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -133,6 +137,7 @@
         }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        /* Definisi animasi antarmuka untuk transisi visual */
         @keyframes aiBounce {
             0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
             40% { transform: translateY(-4px); opacity: 1; }
@@ -147,41 +152,57 @@
 <body class="min-h-screen flex bg-[#f4f6fb] text-slate-800 overflow-x-hidden">
     {{-- Inisialisasi data pengguna aktif dan notifikasi --}}
     @php
+        // Menyiapkan informasi akun pengguna yang sedang masuk
         $authUser = Auth::user()->loadMissing('roleUser.role', 'roleUser.satker');
+        // Menyiapkan variabel $roleSelected untuk kebutuhan tampilan
         $roleSelected = (bool) session('role_selected');
+        // Menyiapkan informasi akun pengguna yang sedang masuk
         $userInitials = collect(explode(' ', trim($authUser->nama ?? 'U')))
             ->filter()
             ->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))
             ->take(2)
             ->implode('') ?: 'U';
 
+        // Menghitung jumlah data berdasarkan kategori terkait
         $incomingCount = 0;
+        // Menghitung jumlah notifikasi yang sudah ditandai terbaca
         $unreadNotifCount = 0;
+        // Menyiapkan koleksi data untuk ditampilkan pada tabel dan kartu
         $notifItems = collect();
 
+        // Validasi kondisi sebelum memproses nilai tampilan
         if ($authUser->isAdmin() || $authUser->isKepala()) {
+            // Menyiapkan variabel $baseNotifQuery untuk kebutuhan tampilan
             $baseNotifQuery = \App\Models\Task::where('status', 'Menunggu Penugasan');
+            // Validasi kondisi sebelum memproses nilai tampilan
             if ($authUser->isKepala()) {
                 $baseNotifQuery->where('target_satker_id', $authUser->satker_id);
             }
+            // Menghitung jumlah data berdasarkan kategori terkait
             $incomingCount    = (clone $baseNotifQuery)->count();
+            // Menghitung jumlah notifikasi yang sudah ditandai terbaca
             $unreadNotifCount = (clone $baseNotifQuery)->whereNull('dibaca_at')->count();
+            // Menyiapkan koleksi data untuk ditampilkan pada tabel dan kartu
             $notifItems       = (clone $baseNotifQuery)->with(['targetSatker', 'pelapor'])->latest('id')->take(10)->get();
         }
 
+        // Validasi kondisi sebelum memproses nilai tampilan
         if ($authUser->isPelapor()) {
+            // Menyiapkan variabel $initialAiSuggestions untuk kebutuhan tampilan
             $initialAiSuggestions = [
                 'Status tiket laporan saya',
                 'Jumlah laporan selesai',
                 'Laporan yang sedang diproses',
             ];
         } elseif ($authUser->isStaff()) {
+            // Menyiapkan variabel $initialAiSuggestions untuk kebutuhan tampilan
             $initialAiSuggestions = [
                 'Ringkasan tugas aktif saya',
                 'Tugas terlambat saya',
                 'Skor dan predikat kinerja saya',
             ];
         } else {
+            // Menyiapkan variabel $initialAiSuggestions untuk kebutuhan tampilan
             $initialAiSuggestions = [
                 'Laporan masuk belum ditugaskan',
                 'Tugas terlambat dan PIC-nya',
@@ -209,7 +230,7 @@
                     </div>
                     <div class="side-text min-w-0">
                         <div class="font-display font-extrabold text-[15px] tracking-wide text-white leading-tight">SIMONTU</div>
-                        <div class="text-[11px] text-slate-400 font-medium mt-0.5 truncate">Kinerja &amp; Tugas</div>
+                        <div class="text-[11px] text-slate-400 font-medium mt-0.5 leading-snug">Kinerja &amp; Tugas</div>
                     </div>
                 </a>
 
@@ -225,7 +246,9 @@
             <div class="flex-1 overflow-y-auto custom-scroll py-2">
                 <div class="px-3 pt-2 pb-1">
                     <div class="side-heading px-3 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">MENU UTAMA</div>
+                    {{-- Daftar tautan navigasi menu aplikasi --}}
                     <nav class="space-y-0.5">
+                        {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                         @if(!$roleSelected)
                             <a href="{{ route('role.select') }}" title="Daftar Role" class="sidebar-item">
                                 <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
@@ -244,6 +267,7 @@
                             <a href="{{ route('tasks.index') }}" title="{{ $authUser->isStaff() ? 'Tugas Saya' : 'Task Manager' }}" class="sidebar-item {{ request()->routeIs('tasks.*') ? 'active' : '' }}">
                                 <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
                                 <span class="side-text">{{ $authUser->isStaff() ? 'Tugas Saya' : 'Task Manager' }}</span>
+                                {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                 @if($incomingCount > 0)
                                     <span class="side-badge ml-auto bg-rose-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full leading-none tabular-nums shadow-sm">{{ $incomingCount }}</span>
                                 @endif
@@ -264,9 +288,11 @@
                     </nav>
                 </div>
 
+                {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                 @if($roleSelected && $authUser->isAdmin())
                 <div class="px-3 pt-3 pb-1">
                     <div class="side-heading px-3 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">MASTER DATA</div>
+                    {{-- Daftar tautan navigasi menu aplikasi --}}
                     <nav class="space-y-0.5">
                         <a href="{{ route('mgmt.users') }}" title="Pengguna" class="sidebar-item {{ request()->routeIs('mgmt.users') ? 'active' : '' }}">
                             <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -293,8 +319,8 @@
         <div class="p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-slate-800/80 space-y-2 shrink-0">
             <div class="side-text rounded-xl bg-slate-800/50 border border-slate-700/50 px-3.5 py-2 flex items-center justify-between gap-2">
                 <div class="min-w-0">
-                    <div class="text-xs font-semibold text-slate-100 truncate leading-tight">{{ $authUser->role_name }}</div>
-                    <div class="text-[10px] text-slate-400 truncate leading-tight mt-0.5">{{ $authUser->satker_kode }}</div>
+                    <div class="text-xs font-semibold text-slate-100 leading-tight break-words">{{ $authUser->role_name }}</div>
+                    <div class="text-[10px] text-slate-400 leading-tight mt-0.5 break-words">{{ $authUser->satker_kode }}</div>
                 </div>
                 <span id="mobileClockWib" class="md:hidden text-[10.5px] font-semibold text-blue-300 tabular-nums shrink-0">--:--:-- WIB</span>
             </div>
@@ -308,14 +334,50 @@
 
     <div class="flex-1 flex flex-col min-w-0 min-h-screen">
         {{-- Header halaman dan bilah kontrol --}}
-        <header class="relative h-[64px] lg:h-[68px] bg-white/95 backdrop-blur border-b border-slate-200/80 px-3.5 sm:px-5 lg:px-7 flex flex-nowrap items-center justify-between gap-2.5 sticky top-0 z-30">
+        <header class="relative min-h-[64px] lg:min-h-[70px] py-2 bg-white/95 backdrop-blur border-b border-slate-200/80 px-3.5 sm:px-5 lg:px-7 flex flex-nowrap items-center justify-between gap-2.5 sticky top-0 z-30">
             <div class="flex items-center shrink-0 lg:hidden">
                 <button type="button" onclick="toggleSidebar()" class="w-10 h-10 rounded-xl bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-300/90 text-slate-700 shadow-sm flex items-center justify-center transition shrink-0" aria-label="Buka menu">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
             </div>
 
-            <h1 class="flex-1 min-w-0 text-center px-2 sm:px-3 text-[15px] sm:text-[17px] font-bold text-slate-900 leading-tight truncate">@yield('page_title', 'Dashboard')</h1>
+            {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
+            @php
+                // Mengambil judul halaman aktif yang dikirim dari setiap tampilan anak
+                $rawPageTitle = trim($__env->yieldContent('page_title', 'Dashboard'));
+                // Pemetaan kategori menu dan subjudul ringkas untuk setiap judul halaman
+                $pageMetaMap = [
+                    'Dashboard'            => ['Menu Utama', 'Ringkasan tugas, kehadiran, dan kinerja'],
+                    'Task Manager'         => ['Operasional', 'Penugasan, progres, dan penyelesaian tiket'],
+                    'Absensi Karyawan'     => ['Operasional', 'Kehadiran harian, WFH, izin, dan rekap'],
+                    'Tiket Laporan'        => ['Layanan', 'Pengajuan laporan kendala dan tindak lanjut'],
+                    'Monitoring Kinerja'   => ['Laporan & Evaluasi', 'Peringkat poin tugas dan absensi staff'],
+                    'Pengguna & Karyawan'  => ['Pengaturan Sistem', 'Kelola akun pengguna dan data pegawai'],
+                    'Role & Unit Pengguna' => ['Pengaturan Sistem', 'Hak akses role dan penempatan unit'],
+                    'Unit Kerja'           => ['Pengaturan Sistem', 'Daftar satuan kerja di lingkungan UNSADA'],
+                    'Data Master'          => ['Pengaturan Sistem', 'Referensi kategori, topik, prioritas, dan status'],
+                    'Profil Saya'          => ['Akun', 'Biodata pribadi, foto profil, dan keamanan'],
+                ];
+                // Menentukan metadata header sesuai judul halaman yang sedang dibuka
+                $pageMeta = $pageMetaMap[$rawPageTitle] ?? ['SIMONTU UNSADA', 'Sistem Monitoring Tugas & Kinerja'];
+                // Mengambil subjudul khusus apabila halaman anak mendefinisikannya
+                $customSubtitle = trim($__env->yieldContent('page_subtitle', ''));
+                // Label kategori menu yang ditampilkan di atas judul halaman
+                $pageEyebrow = $pageMeta[0];
+                // Subjudul penjelasan singkat fungsi halaman pada layar lebar
+                $pageSubtitle = $customSubtitle !== '' ? $customSubtitle : $pageMeta[1];
+            @endphp
+            <div class="flex-1 min-w-0 flex items-center gap-2.5 sm:gap-3 px-1.5 sm:px-2 lg:px-1">
+                <span class="hidden sm:block w-1 h-8 rounded-full bg-gradient-to-b from-blue-600 to-indigo-600 shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                    <div class="hidden sm:flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-blue-600/90 leading-none mb-1">
+                        <span>{{ $pageEyebrow }}</span>
+                        <span class="hidden xl:inline text-slate-300 font-normal">|</span>
+                        <span class="hidden xl:inline font-medium normal-case tracking-normal text-[11px] text-slate-500">{{ $pageSubtitle }}</span>
+                    </div>
+                    <h1 class="font-display text-[14.5px] sm:text-[17px] lg:text-[18px] font-bold text-slate-900 leading-tight tracking-tight break-words">@yield('page_title', 'Dashboard')</h1>
+                </div>
+            </div>
 
             <div class="flex items-center gap-2 shrink-0">
                 <div class="hidden md:flex h-10 items-center gap-2 px-3 rounded-xl bg-white border border-slate-300/80 shadow-sm">
@@ -325,7 +387,7 @@
                     </span>
                     <div class="flex items-center gap-1.5 text-xs tabular-nums">
                         <span id="liveDateShort" class="hidden xl:inline font-medium text-slate-500">--</span>
-                        <span class="hidden xl:inline text-slate-300">&bull;</span>
+                        <span class="hidden xl:inline text-slate-300">|</span>
                         <span id="liveClockWib" class="font-semibold text-slate-700">--:--:-- WIB</span>
                     </div>
                 </div>
@@ -345,6 +407,7 @@
 
                         <div id="displayMenuPanel" class="hidden absolute right-0 mt-3 w-52 bg-white rounded-2xl shadow-xl border border-slate-200/90 p-3 space-y-2.5 z-50 text-xs">
                             <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1">Ukuran Tampilan</div>
+                            {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                             <div class="grid grid-cols-3 gap-1.5">
                                 <button type="button" onclick="setDisplayScale('90')" data-scale="90" class="scale-opt-btn py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:border-blue-300 transition">90%</button>
                                 <button type="button" onclick="setDisplayScale('100')" data-scale="100" class="scale-opt-btn py-1.5 rounded-lg border border-blue-500 bg-blue-50 text-blue-700 text-[11px] font-semibold transition">100%</button>
@@ -373,6 +436,7 @@
                     </button>
                 </div>
 
+                {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                 @if($roleSelected && ($authUser->isAdmin() || $authUser->isKepala()))
                     {{-- Dropdown notifikasi --}}
                 <div id="notifDropdownWrapper" class="relative">
@@ -391,7 +455,9 @@
                                 >{{ $unreadNotifCount }}</span>
                             </button>
 
+                            {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
                             @php
+                                // Menghitung jumlah notifikasi yang sudah ditandai terbaca
                                 $readNotifCount = max(0, $notifItems->count() - $unreadNotifCount);
                             @endphp
                             <div id="notifDropdownPanel" class="hidden fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-[74px] sm:top-auto sm:mt-3 w-auto sm:w-[400px] bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden z-50">
@@ -419,6 +485,7 @@
                                 </div>
 
                                 <div class="px-3 py-2.5 border-b border-slate-100 bg-white space-y-2">
+                                    {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                                     <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100/80 text-[11px] font-semibold">
                                         <button type="button" data-filter="all" onclick="filterNotifItems('all', this)" class="notif-tab-btn px-2 py-1.5 rounded-lg bg-white text-blue-700 shadow-sm transition">
                                             Semua (<span id="notifCountAll">{{ $notifItems->count() }}</span>)
@@ -431,6 +498,7 @@
                                         </button>
                                     </div>
 
+                                    {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                     @if($notifItems->count() > 0)
                                         <div class="relative">
                                             <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
@@ -446,15 +514,21 @@
                                 </div>
 
                                 <div id="notifListBody" class="max-h-[52vh] sm:max-h-80 overflow-y-auto custom-scroll divide-y divide-slate-100">
+                                    {{-- Perulangan data disertai tampilan cadangan apabila daftar masih kosong --}}
                                     @forelse($notifItems as $nf)
+                                        {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
                                         @php
+                                            // Status keterbacaan notifikasi saat ini
                                             $isRead = !is_null($nf->dibaca_at);
+                                            // Kata kunci gabungan untuk mendukung pencarian cepat pada daftar notifikasi
                                             $notifSearch = mb_strtolower(($nf->kode_tiket ?? 'TKT-' . $nf->id) . ' ' . ($nf->judul ?? '') . ' ' . ($nf->pelapor->nama ?? '') . ' ' . ($nf->lokasi ?? '') . ' ' . ($nf->targetSatker->kode_satker ?? ''));
+                                            // Menentukan gaya warna badge berdasarkan tingkat prioritas
                                             $prioClass = match($nf->prioritas ?? '') {
                                                 'Tinggi' => 'bg-rose-50 text-rose-700 border-rose-200',
                                                 'Sedang' => 'bg-amber-50 text-amber-700 border-amber-200',
                                                 default  => 'bg-slate-100 text-slate-600 border-slate-200',
                                             };
+                                            // Format waktu relatif sejak laporan masuk atau tanggal pembuatan
                                             $waktuRelatif = $nf->created_at ? $nf->created_at->locale('id')->diffForHumans() : optional($nf->tanggal)->format('d/m/Y');
                                         @endphp
                                         <div
@@ -468,6 +542,7 @@
                                                     <span class="notif-dot w-2 h-2 rounded-full bg-blue-600 shrink-0 {{ $isRead ? 'hidden' : '' }}"></span>
                                                     <span class="font-mono text-[10.5px] font-bold text-blue-600">{{ $nf->kode_tiket ?? 'TKT-' . $nf->id }}</span>
                                                     <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold">{{ $nf->targetSatker->kode_satker ?? 'Unit' }}</span>
+                                                    {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                                     @if(!empty($nf->prioritas))
                                                         <span class="px-1.5 py-0.5 rounded border text-[9.5px] font-semibold {{ $prioClass }}">{{ $nf->prioritas }}</span>
                                                     @endif
@@ -480,7 +555,7 @@
 
                                             <div class="font-semibold text-slate-800 text-xs mt-1.5 leading-snug">{{ $nf->judul }}</div>
                                             <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">
-                                                {{ $nf->sub_kategori ?: $nf->jenis }} &bull; {{ $nf->pelapor->nama ?? 'Pelapor' }} ({{ $nf->lokasi }})
+                                                {{ $nf->sub_kategori ?: $nf->jenis }} | {{ $nf->pelapor->nama ?? 'Pelapor' }} ({{ $nf->lokasi }})
                                             </div>
 
                                             <div class="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-slate-100/80">
@@ -533,13 +608,14 @@
                         aria-label="Menu profil"
                     >
                         <div class="hidden sm:block text-right leading-none">
-                            <div class="text-[12px] font-bold text-slate-800 group-hover:text-blue-700 transition max-w-[130px] truncate">{{ $authUser->nama }}</div>
+                            <div class="text-[12px] font-bold text-slate-800 group-hover:text-blue-700 transition whitespace-nowrap">{{ $authUser->nama }}</div>
                             <div class="inline-flex items-center gap-1 mt-0.5">
                                 <span class="px-1.5 py-[1px] rounded bg-blue-50 text-blue-700 text-[9.5px] font-semibold">{{ $authUser->role_name }}</span>
                                 <span class="text-[10px] font-medium text-slate-400">{{ $authUser->satker_kode }}</span>
                             </div>
                         </div>
                         <div class="relative w-full h-full sm:w-8 sm:h-8 shrink-0">
+                            {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                             @if($authUser->foto_profil_url)
                                 <img src="{{ $authUser->foto_profil_url }}" alt="{{ $authUser->nama }}" class="w-full h-full rounded-none sm:rounded-lg object-cover bg-slate-100 block">
                             @else
@@ -554,6 +630,7 @@
                     <div id="profileMenuPanel" class="hidden absolute right-0 mt-2.5 w-[calc(100vw-1.5rem)] max-w-[17rem] sm:w-64 bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden z-50 text-xs">
                         <div class="hero-banner-grad p-4 text-white">
                             <div class="flex items-center gap-3">
+                                {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                 @if($authUser->foto_profil_url)
                                     <img src="{{ $authUser->foto_profil_url }}" alt="{{ $authUser->nama }}" class="w-10 h-10 rounded-xl object-cover border border-white/40 shrink-0 bg-white/15">
                                 @else
@@ -562,11 +639,11 @@
                                     </div>
                                 @endif
                                 <div class="min-w-0">
-                                    <div class="font-display font-bold text-xs truncate">{{ $authUser->nama }}</div>
-                                    <div class="text-[10.5px] text-blue-100 truncate">{{ $authUser->email ?? $authUser->uname }}</div>
+                                    <div class="font-display font-bold text-xs leading-snug break-words">{{ $authUser->nama }}</div>
+                                    <div class="text-[10.5px] text-blue-100 leading-snug break-all">{{ $authUser->email ?? $authUser->uname }}</div>
                                     <div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-semibold">
                                         <span>{{ $authUser->role_name }}</span>
-                                        <span>&bull;</span>
+                                        <span class="text-blue-200/70">|</span>
                                         <span>{{ $authUser->satker_kode }}</span>
                                     </div>
                                 </div>
@@ -597,6 +674,7 @@
 
         {{-- Konten utama dan pesan status --}}
         <main class="flex-1 px-3.5 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-24 max-w-[1380px] w-full mx-auto space-y-5 sm:space-y-6 text-[13.5px] leading-relaxed">
+            {{-- Menampilkan pesan umpan balik (flash message) dari sesi server --}}
             @if(session('error'))
                 <div class="flash-alert bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl font-medium text-xs flex items-center justify-between gap-3 shadow-sm">
                     <div class="flex items-center gap-2.5 min-w-0">
@@ -606,6 +684,7 @@
                     <button type="button" onclick="dismissFlash(this)" class="text-rose-500 hover:text-rose-700 font-bold text-base leading-none shrink-0" aria-label="Tutup">&times;</button>
                 </div>
             @endif
+            {{-- Menampilkan pesan umpan balik (flash message) dari sesi server --}}
             @if(session('success'))
                 <div class="flash-alert flash-auto bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl font-medium text-xs flex items-center justify-between gap-3 shadow-sm">
                     <div class="flex items-center gap-2.5 min-w-0">
@@ -615,6 +694,7 @@
                     <button type="button" onclick="dismissFlash(this)" class="text-emerald-500 hover:text-emerald-700 font-bold text-base leading-none shrink-0" aria-label="Tutup">&times;</button>
                 </div>
             @endif
+            {{-- Menampilkan pesan umpan balik (flash message) dari sesi server --}}
             @if(session('info'))
                 <div class="flash-alert flash-auto bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded-xl font-medium text-xs flex items-center justify-between gap-3 shadow-sm">
                     <div class="flex items-center gap-2.5 min-w-0">
@@ -624,6 +704,7 @@
                     <button type="button" onclick="dismissFlash(this)" class="text-blue-500 hover:text-blue-700 font-bold text-base leading-none shrink-0" aria-label="Tutup">&times;</button>
                 </div>
             @endif
+            {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
             @if($errors->any())
                 <div class="flash-alert bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl font-medium text-xs flex items-center justify-between gap-3 shadow-sm">
                     <div class="flex items-center gap-2.5 min-w-0">
@@ -656,6 +737,7 @@
                 <button type="button" onclick="closeLogoutModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
                     Batal
                 </button>
+                {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
                 <form id="logoutConfirmForm" action="{{ route('logout') }}" method="POST">
                     @csrf
                     <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition">
@@ -675,10 +757,10 @@
                         <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                     </div>
                     <div class="min-w-0">
-                        <div class="font-display font-bold text-[13px] leading-tight truncate">Asisten SIMONTU</div>
+                        <div class="font-display font-bold text-[13px] leading-tight">Asisten SIMONTU</div>
                         <div class="flex items-center gap-1.5 mt-0.5">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 shrink-0"></span>
-                            <span id="aiModeBadge" class="text-[10.5px] text-blue-100 truncate">Online &bull; Siap membantu</span>
+                            <span id="aiModeBadge" class="text-[10.5px] text-blue-100 leading-snug">Online - Siap membantu</span>
                         </div>
                     </div>
                 </div>
@@ -702,9 +784,11 @@
             </div>
 
             <div class="px-3 py-2 bg-white border-t border-slate-100 shrink-0">
+                {{-- Pembungkus tabel responsif agar dapat digulir secara horizontal pada layar kecil --}}
                 <div id="aiSuggestions" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
             </div>
 
+            {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
             <form id="aiChatForm" onsubmit="submitAiMessage(event)" class="px-3 py-2.5 bg-white border-t border-slate-100 flex items-center gap-2 shrink-0">
                 <input id="aiInput" type="text" required autocomplete="off" placeholder="Tulis pesan atau tanya apa saja..." class="flex-1 min-w-0 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white px-4 py-2 text-xs text-slate-800 placeholder-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
                 <button id="aiSendBtn" type="submit" aria-label="Kirim pesan" class="w-9 h-9 rounded-full btn-primary-grad text-white flex items-center justify-center shadow-sm shrink-0 hover:opacity-95 active:scale-95 transition">
@@ -719,6 +803,7 @@
         </button>
     </div>
 
+    {{-- Skrip JavaScript untuk mengatur interaksi dan logika sisi klien --}}
     <script>
         let currentNotifFilter = 'all';
 
@@ -735,18 +820,21 @@
             }
         }
 
+        // Membuka atau menutup panel dropdown notifikasi laporan masuk
         function toggleNotifDropdown(e) {
             e?.stopPropagation();
             closeAllHeaderMenus('notifDropdownPanel');
             document.getElementById('notifDropdownPanel')?.classList.toggle('hidden');
         }
 
+        // Membuka atau menutup panel pengaturan skala tampilan
         function toggleDisplayMenu(e) {
             e?.stopPropagation();
             closeAllHeaderMenus('displayMenuPanel');
             document.getElementById('displayMenuPanel')?.classList.toggle('hidden');
         }
 
+        // Membuka atau menutup menu dropdown profil pengguna
         function toggleProfileMenu(e) {
             e?.stopPropagation();
             closeAllHeaderMenus('profileMenuPanel');
@@ -763,12 +851,14 @@
             document.body.classList.add('overflow-hidden');
         }
 
+        // Mengatur tampilan modal konfirmasi keluar dari aplikasi
         function closeLogoutModal() {
             const modal = document.getElementById('logoutModal');
             modal?.classList.add('hidden');
             document.body.classList.remove('overflow-hidden');
         }
 
+        // Menutup kotak pesan notifikasi status (flash alert)
         function dismissFlash(btn) {
             const el = btn?.closest ? btn.closest('.flash-alert') : btn;
             if (!el) return;
@@ -793,6 +883,7 @@
             });
         }
 
+        // Mengaktifkan atau menonaktifkan mode layar penuh browser
         function updateFullscreenButtonState() {
             const isFs = Boolean(document.fullscreenElement);
             const btn = document.getElementById('fullscreenToggleBtn');
@@ -805,6 +896,7 @@
             }
         }
 
+        // Mengaktifkan atau menonaktifkan mode layar penuh browser
         function toggleFullscreenMode() {
             if (!document.fullscreenElement) {
                 document.documentElement.requestFullscreen?.();
@@ -847,6 +939,7 @@
             applyNotifFilter();
         }
 
+        // Menyaring daftar notifikasi berdasarkan tab status dan kata kunci pencarian
         function applyNotifFilter() {
             const items = Array.from(document.querySelectorAll('#notifListBody .notif-item'));
             const q = (document.getElementById('notifSearchInput')?.value || '').trim().toLowerCase();
@@ -869,6 +962,7 @@
             }
         }
 
+        // Menyaring daftar notifikasi berdasarkan tab status dan kata kunci pencarian
         function filterNotifItems(mode, btn) {
             currentNotifFilter = mode;
             document.querySelectorAll('.notif-tab-btn').forEach((b) => {
@@ -880,6 +974,7 @@
             applyNotifFilter();
         }
 
+        // Memperbarui status keterbacaan item notifikasi ke server
         function updateNotifItemDom(item, isRead) {
             item.dataset.read = isRead ? '1' : '0';
             item.classList.toggle('bg-white', isRead);
@@ -902,6 +997,7 @@
             }
         }
 
+        // Membuka atau menutup panel dropdown notifikasi laporan masuk
         async function toggleNotifItemRead(btn) {
             const item = btn.closest('.notif-item');
             if (!item) return;
@@ -928,6 +1024,7 @@
             }
         }
 
+        // Menjalankan fungsi markItemReadOnNavigate untuk mendukung interaksi antarmuka
         function markItemReadOnNavigate(linkEl) {
             const item = linkEl.closest('.notif-item');
             if (!item || item.dataset.read === '1') return;
@@ -943,6 +1040,7 @@
             });
         }
 
+        // Menandai seluruh notifikasi laporan masuk sebagai sudah dibaca
         async function markAllNotifRead() {
             const btn = document.getElementById('notifMarkAllBtn');
             if (btn) btn.disabled = true;
@@ -981,12 +1079,14 @@
             }
         }
 
+        // Membuka atau menutup panel navigasi sidebar pada tampilan mobile
         function toggleCollapseSidebar() {
             const sidebar = document.getElementById('appSidebar');
             const isCollapsed = sidebar.classList.toggle('is-collapsed');
             localStorage.setItem('simontu_sidebar_collapsed', isCollapsed ? '1' : '0');
         }
 
+        // Memperbarui tampilan jam dan tanggal WIB secara langsung
         function updateLiveClockWib() {
             const now = new Date();
             const jam = new Intl.DateTimeFormat('id-ID', {
@@ -1088,6 +1188,7 @@
                 .replace(/'/g, '&#039;');
         }
 
+        // Mengelola interaksi panel dan pengiriman pesan Asisten AI SIMONTU
         function getAiTimeLabel() {
             return new Intl.DateTimeFormat('id-ID', {
                 timeZone: 'Asia/Jakarta',
@@ -1097,6 +1198,7 @@
             }).format(new Date()).replaceAll('.', ':');
         }
 
+        // Mengelola interaksi panel dan pengiriman pesan Asisten AI SIMONTU
         function formatAiReply(text) {
             const lines = escapeAiHtml(text).split('\n');
             return lines.map((line) => {
@@ -1111,6 +1213,7 @@
             }).join('');
         }
 
+        // Mengelola interaksi panel dan pengiriman pesan Asisten AI SIMONTU
         function renderAiSuggestions(list) {
             const container = document.getElementById('aiSuggestions');
             if (!container) return;
@@ -1126,6 +1229,7 @@
             });
         }
 
+        // Mengelola interaksi panel dan pengiriman pesan Asisten AI SIMONTU
         function toggleAiPanel(forceOpen = null) {
             const panel = document.getElementById('aiChatPanel');
             const floatBtn = document.getElementById('aiFloatingBtn');
@@ -1142,6 +1246,7 @@
             }
         }
 
+        // Mengelola interaksi panel dan pengiriman pesan Asisten AI SIMONTU
         function appendAiBubble(text, isUser) {
             const box = document.getElementById('aiMessages');
             const timeLabel = getAiTimeLabel();
@@ -1184,6 +1289,7 @@
             return wrapper;
         }
 
+        // Mengelola interaksi panel dan pengiriman pesan Asisten AI SIMONTU
         function appendAiTyping() {
             const box = document.getElementById('aiMessages');
             const wrapper = document.createElement('div');
@@ -1203,6 +1309,7 @@
             return wrapper;
         }
 
+        // Mengelola interaksi panel dan pengiriman pesan Asisten AI SIMONTU
         function resetAiChat() {
             aiConversationHistory = [];
             const box = document.getElementById('aiMessages');
@@ -1219,12 +1326,14 @@
             renderAiSuggestions(initialAiSuggestions);
         }
 
+        // Mengelola interaksi panel dan pengiriman pesan Asisten AI SIMONTU
         function sendQuickAi(promptText) {
             const input = document.getElementById('aiInput');
             input.value = promptText;
             submitAiMessage(new Event('submit'));
         }
 
+        // Mengelola interaksi panel dan pengiriman pesan Asisten AI SIMONTU
         async function submitAiMessage(e) {
             e.preventDefault();
             const input = document.getElementById('aiInput');
@@ -1267,7 +1376,7 @@
                 }
 
                 if (badge) {
-                    badge.textContent = data.mode === 'gemini' ? 'Online • Gemini AI' : 'Online • Mode Cepat';
+                    badge.textContent = data.mode === 'gemini' ? 'Online - Gemini AI' : 'Online - Mode Cepat';
                 }
 
                 if (Array.isArray(data.suggestions) && data.suggestions.length > 0) {
@@ -1283,7 +1392,9 @@
             }
         }
 
+        // Menangani event global pada dokumen untuk interaksi pengguna
         document.addEventListener('fullscreenchange', updateFullscreenButtonState);
+        // Menangani event global pada dokumen untuk interaksi pengguna
         document.addEventListener('click', (e) => {
             const insideHeaderMenu = ['notifDropdownWrapper', 'displayMenuWrapper', 'profileMenuWrapper']
                 .some((id) => document.getElementById(id)?.contains(e.target));
@@ -1294,6 +1405,7 @@
                 closeLogoutModal();
             }
         });
+        // Menangani event global pada dokumen untuk interaksi pengguna
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 closeAllHeaderMenus();
@@ -1301,6 +1413,7 @@
                 toggleSidebar(false);
             }
         });
+        // Menangani event perubahan pada jendela browser
         window.addEventListener('resize', () => {
             if (window.innerWidth >= 1024) {
                 document.getElementById('mobileOverlay')?.classList.add('hidden');
@@ -1308,6 +1421,7 @@
             }
         });
 
+        // Inisialisasi fungsi dan event listener saat dokumen selesai dimuat
         document.addEventListener('DOMContentLoaded', () => {
             if (localStorage.getItem('simontu_sidebar_collapsed') === '1' && window.innerWidth >= 1024) {
                 document.getElementById('appSidebar')?.classList.add('is-collapsed');
@@ -1340,6 +1454,7 @@
             const loginUrl = @json(route('login'));
             let sessionWatcherStopped = false;
 
+            // Menjalankan fungsi verifyActiveSession untuk mendukung interaksi antarmuka
             async function verifyActiveSession() {
                 if (sessionWatcherStopped) return;
                 try {
@@ -1365,6 +1480,7 @@
             }
 
             setInterval(verifyActiveSession, 10000);
+            // Menangani event global pada dokumen untuk interaksi pengguna
             document.addEventListener('visibilitychange', () => {
                 if (!document.hidden) verifyActiveSession();
             });

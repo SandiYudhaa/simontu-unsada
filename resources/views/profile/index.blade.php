@@ -1,9 +1,14 @@
+{{-- Halaman Profil Saya untuk memperbarui biodata pengguna, foto profil, serta keamanan kata sandi akun --}}
 @extends('layouts.app')
 
+{{-- Menetapkan judul halaman yang tampil pada tab browser dan header atas --}}
 @section('page_title', 'Profil Saya')
 
+{{-- Memulai bagian konten utama halaman --}}
 @section('content')
+{{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
 @php
+    // Membentuk inisial nama pengguna sebagai avatar cadangan
     $inisialNama = collect(explode(' ', trim($user->nama ?? 'U')))
         ->filter()
         ->take(2)
@@ -12,6 +17,7 @@
 @endphp
 
 <div class="space-y-5 pb-20 sm:pb-8">
+    {{-- Menampilkan pesan umpan balik (flash message) dari sesi server --}}
     @if(!session('role_selected'))
         <div class="bg-white rounded-2xl border border-blue-200/80 shadow-sm px-4 py-3 flex items-center justify-between gap-3">
             <a
@@ -31,6 +37,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
                     <div class="relative shrink-0">
+                        {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                         @if($user->foto_profil_url)
                             <button
                                 type="button"
@@ -71,6 +78,7 @@
                 </button>
             </div>
 
+            {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
             <form id="profilePhotoForm" action="{{ route('profile.photo.update') }}" method="POST" enctype="multipart/form-data" class="hidden">
                 @csrf
                 <input
@@ -88,9 +96,10 @@
                         <img id="profilePhotoPreviewImg" src="" alt="Pratinjau foto" class="w-full h-full object-cover">
                     </button>
                     <div class="flex-1 min-w-0">
-                        <div id="profilePhotoName" class="font-semibold text-slate-800 text-xs truncate">-</div>
+                        <div id="profilePhotoName" class="font-semibold text-slate-800 text-xs break-all">-</div>
                         <div id="profilePhotoMeta" class="text-[11px] text-slate-500 mt-0.5">-</div>
                     </div>
+                    {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                     <div class="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
                         <button type="button" onclick="cancelProfilePhotoSelection()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-semibold text-xs transition">Batal</button>
                         <button type="button" onclick="document.getElementById('profilePhotoForm').submit()" class="px-4 py-2 rounded-xl btn-primary-grad text-white font-semibold text-xs shadow-sm transition">Simpan Foto</button>
@@ -102,6 +111,7 @@
         </div>
 
         <div class="p-4 sm:p-5 space-y-4">
+            {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3">
                 <div class="col-span-2 md:col-span-1 rounded-xl bg-slate-50/80 border border-slate-100 p-3 min-w-0">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Nama Lengkap</span>
@@ -135,7 +145,9 @@
                     </div>
                 </div>
 
+                {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                 @if($user->foto_profil_url)
+                    {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                     <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto shrink-0">
                         <button
                             type="button"
@@ -145,6 +157,7 @@
                             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                             <span>Ganti Foto</span>
                         </button>
+                        {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
                         <form action="{{ route('profile.photo.delete') }}" method="POST" onsubmit="return confirm('Hapus foto profil saat ini?')" class="w-full sm:w-auto">
                             @csrf
                             @method('DELETE')
@@ -171,12 +184,14 @@
         </div>
     </div>
 
+    {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
         <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-5 flex flex-col gap-4">
             <div class="border-b border-slate-100 pb-3">
                 <h3 class="text-sm font-bold text-slate-800">Data Profil</h3>
             </div>
 
+            {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
             <form action="{{ route('profile.update') }}" method="POST" class="flex-1 flex flex-col justify-between gap-4">
                 @csrf
                 @method('PUT')
@@ -208,6 +223,7 @@
                         >
                     </div>
 
+                    {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                     @if(!$user->isPelapor())
                     <div>
                         <label for="inputJabatan" class="block text-xs font-semibold text-slate-700 mb-1.5">Jabatan</label>
@@ -223,6 +239,7 @@
                     @endif
                 </div>
 
+                {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                 <div class="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 pt-3.5 border-t border-slate-100">
                     <button type="reset" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-xs font-semibold transition">
                         Reset
@@ -239,6 +256,7 @@
                 <h3 class="text-sm font-bold text-slate-800">Ganti Kata Sandi</h3>
             </div>
 
+            {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
             <form action="{{ route('profile.password') }}" method="POST" class="flex-1 flex flex-col justify-between gap-4">
                 @csrf
                 @method('PUT')
@@ -324,17 +342,21 @@
 </div>
 @endsection
 
+{{-- Menambahkan skrip JavaScript khusus untuk interaktivitas halaman ini --}}
 @push('scripts')
+{{-- Skrip JavaScript untuk mengatur interaksi dan logika sisi klien --}}
 <script>
     const PROFILE_ALLOWED_IMG = ['image/jpeg', 'image/png', 'image/webp'];
     const PROFILE_MAX_BYTES = 2 * 1024 * 1024;
 
+    // Mengonversi ukuran berkas dalam byte ke satuan KB atau MB agar mudah dibaca
     function formatProfileBytes(bytes) {
         if (bytes < 1024) return bytes + ' B';
         if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
         return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
     }
 
+    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih pengguna
     function handleProfilePhotoChange(input) {
         const file = input.files?.[0];
         const bar  = document.getElementById('profilePhotoPreviewBar');
@@ -365,12 +387,13 @@
         reader.onload = (e) => {
             if (img) img.src = e.target.result;
             if (name) name.textContent = file.name;
-            if (meta) meta.textContent = formatProfileBytes(file.size) + ' • ' + file.type.replace('image/', '').toUpperCase();
+            if (meta) meta.textContent = formatProfileBytes(file.size) + ' | ' + file.type.replace('image/', '').toUpperCase();
             bar?.classList.remove('hidden');
         };
         reader.readAsDataURL(file);
     }
 
+    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih pengguna
     function cancelProfilePhotoSelection() {
         const input = document.getElementById('profilePhotoInput');
         if (input) input.value = '';
@@ -378,6 +401,7 @@
         document.getElementById('profilePhotoError')?.classList.add('hidden');
     }
 
+    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih pengguna
     function openProfilePhotoLightbox(src) {
         if (!src) return;
         const modal = document.getElementById('profilePhotoLightbox');
@@ -387,16 +411,19 @@
         modal?.classList.add('flex');
     }
 
+    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih pengguna
     function closeProfilePhotoLightbox() {
         const modal = document.getElementById('profilePhotoLightbox');
         modal?.classList.add('hidden');
         modal?.classList.remove('flex');
     }
 
+    // Menangani event global pada dokumen untuk interaksi pengguna
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closeProfilePhotoLightbox();
     });
 
+    // Menyalin teks atau tautan ke papan klip perangkat
     function salinUsername(username, tombol) {
         const ubahLabel = () => {
             const label = tombol.querySelector('span');
@@ -426,12 +453,14 @@
         }
     }
 
+    // Membuka atau menutup menu dropdown profil pengguna
     function toggleProfilePassword(idInput) {
         const elemen = document.getElementById(idInput);
         if (!elemen) return;
         elemen.type = elemen.type === 'password' ? 'text' : 'password';
     }
 
+    // Menjalankan fungsi periksaKekuatanSandi untuk mendukung interaksi antarmuka
     function periksaKekuatanSandi() {
         const nilai = document.getElementById('newPassword')?.value || '';
         const bar   = document.getElementById('strengthBar');
@@ -469,6 +498,7 @@
         periksaKecocokanSandi();
     }
 
+    // Menjalankan fungsi periksaKecocokanSandi untuk mendukung interaksi antarmuka
     function periksaKecocokanSandi() {
         const sandiBaru  = document.getElementById('newPassword')?.value || '';
         const konfirmasi = document.getElementById('confirmPassword')?.value || '';

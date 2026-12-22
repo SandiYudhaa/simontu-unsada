@@ -1,17 +1,24 @@
+{{-- Halaman pengelolaan daftar Satuan Kerja (Unit Kerja) beserta modal tambah, ubah, dan hapus data --}}
 @extends('layouts.app')
 
+{{-- Menetapkan judul halaman yang tampil pada tab browser dan header atas --}}
 @section('page_title', 'Unit Kerja')
 
+{{-- Memulai bagian konten utama halaman --}}
 @section('content')
+{{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
 @php
 
+    // Menghitung total keseluruhan data untuk kartu ringkasan
     $totalUnit = $satkers->count();
 
+    // Menghitung total keseluruhan data untuk kartu ringkasan
     $totalEksternal = $satkers->filter(function ($item) {
         $teks = mb_strtolower($item->kode_satker . ' ' . $item->nama_satker);
         return str_contains($teks, 'eksternal');
     })->count();
 
+    // Menghitung total keseluruhan data untuk kartu ringkasan
     $totalInternal = max(0, $totalUnit - $totalEksternal);
 @endphp
 
@@ -37,6 +44,7 @@
         </div>
 
         <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5">
+            {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="grid grid-cols-3 sm:flex items-center gap-2">
                 <div class="px-3 py-2 rounded-xl bg-blue-50 border border-blue-100 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600">Total</span>
@@ -54,6 +62,7 @@
                 </div>
             </div>
 
+            {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="grid grid-cols-2 sm:flex items-center gap-2">
                 <a
                     href="{{ route('mgmt.users') }}"
@@ -80,6 +89,7 @@
         </div>
     </div>
 
+    {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 space-y-5">
@@ -98,6 +108,7 @@
                 </div>
             </div>
 
+            {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
             <form id="addSatkerForm" action="{{ route('mgmt.satker.store') }}" method="POST" class="space-y-4 text-xs">
 
                 @csrf
@@ -252,9 +263,12 @@
                 </button>
             </div>
 
+            {{-- Pembungkus tabel responsif agar dapat digulir secara horizontal pada layar kecil --}}
             <div class="overflow-x-auto">
+                {{-- Tabel utama untuk menampilkan data secara terstruktur --}}
                 <table class="w-full text-left border-collapse">
 
+                    {{-- Bagian kepala tabel berisi judul masing-masing kolom --}}
                     <thead>
                         <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold text-slate-400">
                             <th class="py-3 px-3 w-12">No</th>
@@ -265,13 +279,19 @@
                         </tr>
                     </thead>
 
+                    {{-- Bagian isi tabel yang memuat baris data secara dinamis --}}
                     <tbody id="satkerTableBody" class="divide-y divide-slate-100 text-xs">
+                        {{-- Perulangan data disertai tampilan cadangan apabila daftar masih kosong --}}
                         @forelse($satkers as $idx => $s)
+                            {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
                             @php
 
+                                // Menyiapkan variabel $searchKey untuk kebutuhan tampilan
                                 $searchKey = mb_strtolower($s->kode_satker . ' ' . $s->nama_satker);
 
+                                // Menyiapkan variabel $isExternal untuk kebutuhan tampilan
                                 $isExternal = str_contains($searchKey, 'eksternal');
+                                // Menyiapkan variabel $categoryKey untuk kebutuhan tampilan
                                 $categoryKey = $isExternal ? 'eksternal' : 'internal';
                             @endphp
 
@@ -303,6 +323,7 @@
                                 <td class="py-3.5 px-3 font-semibold text-slate-800">{{ $s->nama_satker }}</td>
 
                                 <td class="py-3.5 px-3 whitespace-nowrap">
+                                    {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                     @if($isExternal)
                                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-[11px] font-semibold">
                                             <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
@@ -378,6 +399,7 @@
     </div>
 </div>
 
+{{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="editSatkerModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4">
     <div class="bg-white w-full max-w-md max-h-[90vh] flex flex-col rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
 
@@ -397,6 +419,7 @@
             <button type="button" onclick="closeEditSatkerModal()" class="text-white/80 hover:text-white text-xl leading-none px-1" aria-label="Tutup">&times;</button>
         </div>
 
+        {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
         <form id="editSatkerForm" method="POST" class="p-6 space-y-4 text-xs overflow-y-auto">
 
             @csrf
@@ -451,6 +474,7 @@
     </div>
 </div>
 
+{{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="deleteSatkerModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4">
     <div class="bg-white w-full max-w-md max-h-[90vh] flex flex-col rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
 
@@ -469,6 +493,7 @@
             <button type="button" onclick="closeDeleteSatkerModal()" class="text-white/80 hover:text-white text-xl leading-none px-1" aria-label="Tutup">&times;</button>
         </div>
 
+        {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
         <form id="deleteSatkerForm" method="POST" class="p-6 space-y-4 text-xs overflow-y-auto">
 
             @csrf
@@ -507,12 +532,15 @@
 </div>
 @endsection
 
+{{-- Menambahkan skrip JavaScript khusus untuk interaktivitas halaman ini --}}
 @push('scripts')
+{{-- Skrip JavaScript untuk mengatur interaksi dan logika sisi klien --}}
 <script>
 
     let activeSatkerCategory = 'all';
     let isSatkerSortAscending = true;
 
+    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih pengguna
     function updateAddKodePreview(inputEl) {
         const preview = document.getElementById('addKodePreview');
         if (!preview) return;
@@ -520,6 +548,7 @@
         preview.textContent = formatted !== '' ? formatted : 'PRATINJAU';
     }
 
+    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih pengguna
     function updateEditKodePreview(inputEl) {
         const preview = document.getElementById('editKodePreview');
         if (!preview) return;
@@ -527,6 +556,7 @@
         preview.textContent = formatted !== '' ? formatted : 'KODE';
     }
 
+    // Mengatur ulang isi formulir atau pratinjau ke kondisi awal
     function resetAddSatkerForm() {
         const form = document.getElementById('addSatkerForm');
         if (!form) return;
@@ -536,6 +566,7 @@
         document.getElementById('addKodeSatker')?.focus();
     }
 
+    // Menyaring baris data secara langsung berdasarkan pencarian atau filter
     function setSatkerCategoryFilter(category) {
         activeSatkerCategory = category;
         document.querySelectorAll('.satker-filter-btn').forEach((btn) => {
@@ -550,6 +581,7 @@
         applySatkerFilters();
     }
 
+    // Menyaring baris data secara langsung berdasarkan pencarian atau filter
     function applySatkerFilters() {
         const searchInput = document.getElementById('satkerSearchInput');
         const clearBtn = document.getElementById('clearSatkerSearchBtn');
@@ -586,6 +618,7 @@
         }
     }
 
+    // Menyaring baris data secara langsung berdasarkan pencarian atau filter
     function clearSatkerSearch() {
         const input = document.getElementById('satkerSearchInput');
         if (input) {
@@ -595,12 +628,14 @@
         applySatkerFilters();
     }
 
+    // Menyaring baris data secara langsung berdasarkan pencarian atau filter
     function resetSatkerFilters() {
         const input = document.getElementById('satkerSearchInput');
         if (input) input.value = '';
         setSatkerCategoryFilter('all');
     }
 
+    // Menjalankan fungsi toggleSatkerSort untuk mendukung interaksi antarmuka
     function toggleSatkerSort() {
         const tbody = document.getElementById('satkerTableBody');
         const emptyRow = document.getElementById('satkerEmptyFilterRow');
@@ -623,6 +658,7 @@
         applySatkerFilters();
     }
 
+    // Menyalin teks atau tautan ke papan klip perangkat
     function copySatkerCode(btn, kode) {
         const labelEl = btn.querySelector('.kode-label');
         if (!navigator.clipboard || !labelEl) return;
@@ -636,6 +672,7 @@
         }).catch(() => {});
     }
 
+    // Menjalankan fungsi exportSatkerCsv untuk mendukung interaksi antarmuka
     function exportSatkerCsv() {
         const visibleRows = Array.from(document.querySelectorAll('#satkerTableBody .satker-row'))
             .filter((row) => !row.classList.contains('hidden'));
@@ -661,6 +698,7 @@
         URL.revokeObjectURL(url);
     }
 
+    // Membuka jendela modal dan mengisi data yang diperlukan
     function openEditSatkerModal(btn) {
         const modal = document.getElementById('editSatkerModal');
         const kodeInput = document.getElementById('esKode');
@@ -676,12 +714,14 @@
         kodeInput.focus();
     }
 
+    // Menutup jendela modal yang sedang aktif
     function closeEditSatkerModal() {
         const modal = document.getElementById('editSatkerModal');
         modal.classList.add('hidden');
         modal.classList.remove('flex');
     }
 
+    // Membuka jendela modal dan mengisi data yang diperlukan
     function openDeleteSatkerModal(btn) {
         const modal = document.getElementById('deleteSatkerModal');
         document.getElementById('deleteSatkerForm').action = btn.dataset.action;
@@ -692,6 +732,7 @@
         modal.classList.add('flex');
     }
 
+    // Menutup jendela modal yang sedang aktif
     function closeDeleteSatkerModal() {
         const modal = document.getElementById('deleteSatkerModal');
         modal.classList.add('hidden');
@@ -706,6 +747,7 @@
         if (e.target.id === 'deleteSatkerModal') closeDeleteSatkerModal();
     });
 
+    // Menangani event global pada dokumen untuk interaksi pengguna
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             closeEditSatkerModal();
