@@ -21,13 +21,26 @@
     <style>
         html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         body { overflow-x: clip; }
-        /* Tipografi dan tampilan dasar */
+        /* Tipografi, latar pola halus untuk seluruh menu, dan tampilan dasar */
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            background: #f4f6fb;
+            background-color: #f4f6fb;
+            background-image:
+                linear-gradient(rgba(244, 246, 251, 0.52), rgba(244, 246, 251, 0.62)),
+                url("{{ asset('images/bg-menu.png') }}");
+            background-repeat: repeat;
+            background-size: auto, 460px auto;
+            background-position: top left;
+            background-attachment: fixed;
             color: #1e293b;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
+        }
+        @media (max-width: 768px) {
+            body {
+                background-attachment: scroll;
+                background-size: auto, 320px auto;
+            }
         }
         h1, h2, h3, .font-display {
             font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
