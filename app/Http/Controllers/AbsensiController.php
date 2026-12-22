@@ -7,18 +7,22 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{Auth, Schema, Storage};
 
+// Controller untuk mengelola seluruh fitur absensi karyawan, presensi mandiri tanpa login, mode kerja WFO/WFH/WFA, izin, hari libur, serta pengaturan jadwal kerja.
 class AbsensiController extends Controller
 {
+    // Menangani proses logika untuk fungsi ensureInternal
     private function ensureInternal(): void
     {
         abort_if(Auth::user()->isPelapor(), 403, 'Akses ditolak.');
     }
 
+    // Menyiapkan dan mengolah data pendukung melalui metode resolveClientIp
     private function resolveClientIp(Request $request): string
     {
         return trim((string) $request->ip());
     }
 
+    // Menangani proses logika untuk fungsi syncAlpaOtomatis
     private function syncAlpaOtomatis(string $bulan, AbsensiSetting $setting): void
     {
         if (!preg_match('/^\d{4}-\d{2}$/', $bulan)) {
@@ -105,6 +109,7 @@ class AbsensiController extends Controller
         }
     }
 
+    // Menyiapkan dan mengolah data pendukung melalui metode getScopedEmployees
     private function getScopedEmployees($authUser, string $satkerFilter = '', string $search = '')
     {
         $query = User::with(['karyawan', 'roleUser.role', 'roleUser.satker'])
@@ -142,6 +147,7 @@ class AbsensiController extends Controller
         return $query->get();
     }
 
+    // Menyiapkan dan mengolah data pendukung melalui metode buildCheckInPayload
     private function buildCheckInPayload(AbsensiSetting $setting, Carbon $now, string $modeKerja, string $clientIp, string $catatanUser, string $sumberAbsen, ?string $fotoPath): array
     {
         [$hMasuk, $mMasuk] = array_map('intval', explode(':', $setting->jam_masuk));
@@ -191,6 +197,7 @@ class AbsensiController extends Controller
         ];
     }
 
+    // Menampilkan halaman utama beserta data yang sudah disesuaikan dengan hak akses pengguna
     public function index(Request $request)
     {
         $this->ensureInternal();
@@ -467,6 +474,7 @@ class AbsensiController extends Controller
         ));
     }
 
+    // Memeriksa ketentuan hak akses atau kondisi validasi melalui metode checkIn
     public function checkIn(Request $request)
     {
         $this->ensureInternal();
@@ -515,6 +523,7 @@ class AbsensiController extends Controller
             ->with('success', "Absen masuk tercatat pukul {$now->format('H:i')} WIB ({$payload['status']} — {$lokasiLabel}).");
     }
 
+    // Memeriksa ketentuan hak akses atau kondisi validasi melalui metode checkOut
     public function checkOut(Request $request)
     {
         $this->ensureInternal();
@@ -565,6 +574,7 @@ class AbsensiController extends Controller
             ->with('success', "Absen pulang tercatat pukul {$now->format('H:i')} WIB.");
     }
 
+    // Memvalidasi dan menyimpan data baru melalui metode submitIzin
     public function submitIzin(Request $request)
     {
         $this->ensureInternal();
@@ -602,6 +612,7 @@ class AbsensiController extends Controller
             ->with('success', "Pengajuan {$data['status']} berhasil disimpan.");
     }
 
+    // Memvalidasi dan memperbarui data melalui metode updateSettings
     public function updateSettings(Request $request)
     {
         abort_unless(Auth::user()->isAdmin(), 403);
@@ -627,6 +638,7 @@ class AbsensiController extends Controller
         return back()->with('success', "Jadwal kerja & jaringan kampus diperbarui ({$setting->jam_masuk} – {$setting->jam_pulang} WIB).");
     }
 
+    // Memvalidasi dan menyimpan data baru melalui metode storeHoliday
     public function storeHoliday(Request $request)
     {
         abort_unless(Auth::user()->isAdmin(), 403);
@@ -648,6 +660,7 @@ class AbsensiController extends Controller
         return back()->with('success', "Hari libur tanggal {$data['tanggal']} berhasil disimpan.");
     }
 
+    // Menghapus data terpilih melalui metode destroyHoliday
     public function destroyHoliday(HariLiburAbsensi $holiday)
     {
         abort_unless(Auth::user()->isAdmin(), 403);
@@ -658,6 +671,7 @@ class AbsensiController extends Controller
         return back()->with('success', "Hari libur tanggal {$tgl} berhasil dihapus.");
     }
 
+    // Menangani proses logika untuk fungsi showPresensiPublik
     public function showPresensiPublik(Request $request)
     {
         $setting           = AbsensiSetting::current();
@@ -680,6 +694,7 @@ class AbsensiController extends Controller
         ));
     }
 
+    // Memvalidasi dan menyimpan data baru melalui metode submitPresensiPublik
     public function submitPresensiPublik(Request $request)
     {
         $data = $request->validate([
@@ -796,6 +811,7 @@ class AbsensiController extends Controller
             ->with('success', "Presensi pulang {$matchedUser->nama} tercatat pukul {$now->format('H:i')} WIB.");
     }
 
+    // Memvalidasi dan memperbarui data melalui metode adjust
     public function adjust(Request $request, Absensi $absensi)
     {
         abort_unless(Auth::user()->isAdmin(), 403);
@@ -843,6 +859,7 @@ class AbsensiController extends Controller
         return back()->with('success', 'Data absensi berhasil diperbarui.');
     }
 
+    // Mengekspor daftar data sesuai filter aktif ke dalam format berkas CSV
     public function exportCsv(Request $request)
     {
         $this->ensureInternal();

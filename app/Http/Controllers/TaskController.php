@@ -6,8 +6,10 @@ use App\Models\{MasterReferensi, Satker, Task, User};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{Auth, Storage};
 
+// Controller untuk mengelola siklus penugasan pada Task Manager mulai dari laporan masuk, pembagian multi-PIC, pembaruan progres 4 tahap, hingga ekspor CSV.
 class TaskController extends Controller
 {
+    // Menangani proses logika untuk fungsi masterOptions
     private function masterOptions(): array
     {
         $kategoriList = MasterReferensi::daftarAktif(
@@ -48,6 +50,7 @@ class TaskController extends Controller
         ];
     }
 
+    // Menangani proses logika untuk fungsi scopedTaskQuery
     private function scopedTaskQuery(User $user, Request $request)
     {
         $query = Task::with(['pic.roleUser.satker', 'pics.roleUser.satker', 'targetSatker', 'pelapor'])->latest('id');
@@ -96,6 +99,7 @@ class TaskController extends Controller
         return $query;
     }
 
+    // Memeriksa ketentuan hak akses atau kondisi validasi melalui metode canManageUnitTask
     private function canManageUnitTask(User $user, Task $task): bool
     {
         if ($user->isAdmin()) {
@@ -118,6 +122,7 @@ class TaskController extends Controller
         return $task->pics->contains(fn ($p) => (int) $p->satker_id === (int) $user->satker_id);
     }
 
+    // Menangani proses logika untuk fungsi allowedPicList
     private function allowedPicList(User $user)
     {
         return User::with(['karyawan', 'roleUser.role', 'roleUser.satker'])
@@ -141,6 +146,7 @@ class TaskController extends Controller
             ->values();
     }
 
+    // Menampilkan halaman utama beserta data yang sudah disesuaikan dengan hak akses pengguna
     public function index(Request $request)
     {
         Task::syncOverdueTasks();
@@ -161,6 +167,7 @@ class TaskController extends Controller
         ));
     }
 
+    // Memvalidasi dan menyimpan data baru ke dalam database
     public function store(Request $request)
     {
         $user = Auth::user()->load('roleUser.satker');
@@ -236,6 +243,7 @@ class TaskController extends Controller
         return redirect()->route('tasks.index')->with('success', 'Tugas baru berhasil ditambahkan.');
     }
 
+    // Menugaskan tiket laporan masuk kepada satu atau lebih PIC atau meneruskannya ke unit tujuan
     public function assign(Request $request, Task $task)
     {
         $user = Auth::user()->load('roleUser.satker');
@@ -302,6 +310,7 @@ class TaskController extends Controller
         return redirect()->route('tasks.index')->with('success', "Laporan ditugaskan kepada {$namaPics}.");
     }
 
+    // Memperbarui status penanda atau notifikasi melalui metode toggleNotificationRead
     public function toggleNotificationRead(Request $request, Task $task)
     {
         $user = Auth::user()->load('roleUser.satker');
@@ -332,6 +341,7 @@ class TaskController extends Controller
         return back();
     }
 
+    // Memperbarui status penanda atau notifikasi melalui metode markAllNotificationsRead
     public function markAllNotificationsRead(Request $request)
     {
         $user = Auth::user()->load('roleUser.satker');
@@ -350,6 +360,7 @@ class TaskController extends Controller
         return back()->with('success', 'Semua notifikasi ditandai sudah dibaca.');
     }
 
+    // Memvalidasi dan memperbarui data yang sudah ada di database
     public function update(Request $request, Task $task)
     {
         $user = Auth::user()->load('roleUser.satker');
@@ -419,6 +430,7 @@ class TaskController extends Controller
         return redirect()->route('tasks.index')->with('success', 'Data penugasan berhasil diperbarui.');
     }
 
+    // Memperbarui persentase progres 4 tahap, status tugas, catatan, serta bukti foto pengerjaan
     public function updateProgress(Request $request, Task $task)
     {
         $user = Auth::user()->load('roleUser.satker');
@@ -478,6 +490,7 @@ class TaskController extends Controller
         return redirect()->route('tasks.index')->with('success', "Progres diperbarui menjadi {$pct}% ({$status}).");
     }
 
+    // Menghapus data terpilih beserta berkas lampiran terkait jika ada
     public function destroy(Task $task)
     {
         $user = Auth::user()->load('roleUser.satker');
@@ -495,6 +508,7 @@ class TaskController extends Controller
         return redirect()->route('tasks.index')->with('success', 'Tugas berhasil dihapus.');
     }
 
+    // Mengekspor daftar data sesuai filter aktif ke dalam format berkas CSV
     public function exportCsv(Request $request)
     {
         $user  = Auth::user()->load('roleUser.satker');

@@ -8,8 +8,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\{Auth, Hash, Storage};
 
+// Controller untuk menyajikan ringkasan statistik Dashboard, halaman Monitoring Kinerja khusus Staff, serta pratinjau cetak rekap PDF.
 class DashboardController extends Controller
 {
+    // Menghitung ringkasan indikator atau akumulasi poin melalui metode hitungPoinTugas
     private function hitungPoinTugas(Collection $tasks): float
     {
         $poin = 0.0;
@@ -25,6 +27,7 @@ class DashboardController extends Controller
         return round(max(0.0, $poin), 1);
     }
 
+    // Menghitung ringkasan indikator atau akumulasi poin melalui metode ringkasanStatistik
     private function ringkasanStatistik(Collection $tasks): array
     {
         $total = $tasks->count();
@@ -46,6 +49,7 @@ class DashboardController extends Controller
         ];
     }
 
+    // Menyiapkan dan mengolah data pendukung melalui metode resolvePeriode
     private function resolvePeriode(Request $request): array
     {
         $nowJkt = now('Asia/Jakarta');
@@ -74,6 +78,7 @@ class DashboardController extends Controller
         return [$selectedPeriode, $periodeOptions, $periodeLabel];
     }
 
+    // Menampilkan halaman utama beserta data yang sudah disesuaikan dengan hak akses pengguna
     public function index()
     {
         Task::syncOverdueTasks();
@@ -157,7 +162,13 @@ class DashboardController extends Controller
         $recentTasks = $tasks->take(8);
         $performanceRows = $this->buildPerformanceData($user, 'all');
         $statusAwalList = MasterReferensi::daftarAktif(MasterReferensi::GRUP_STATUS_AWAL, ['Ditugaskan']);
-        $defaultStatusAwal = $statusAwalList[0] ?? 'Ditugaskan';
+        $assignedStatusCandidates = array_values(array_filter(
+            $statusAwalList,
+            fn ($item) => mb_strtolower(trim((string) $item)) !== 'menunggu penugasan'
+        ));
+        $defaultStatusAwal = collect($assignedStatusCandidates)
+            ->first(fn ($item) => mb_strtolower(trim((string) $item)) === 'ditugaskan')
+            ?? ($assignedStatusCandidates[0] ?? 'Ditugaskan');
 
         return view('dashboard', compact(
             'user', 'totalTask', 'doneTask', 'progTask', 'onTimePct',
@@ -166,6 +177,7 @@ class DashboardController extends Controller
         ));
     }
 
+    // Menampilkan halaman Monitoring Kinerja Staff lengkap dengan filter periode dan unit
     public function monitoring(Request $request)
     {
         Task::syncOverdueTasks();
@@ -183,6 +195,7 @@ class DashboardController extends Controller
         ));
     }
 
+    // Menangani proses logika untuk fungsi cetakMonitoringPdf
     public function cetakMonitoringPdf(Request $request)
     {
         Task::syncOverdueTasks();
@@ -246,12 +259,14 @@ class DashboardController extends Controller
         ));
     }
 
+    // Menangani proses logika untuk fungsi profile
     public function profile()
     {
         $user = Auth::user()->load(['karyawan', 'roleUser.role', 'roleUser.satker']);
         return view('profile.index', compact('user'));
     }
 
+    // Menyiapkan dan mengolah data pendukung melalui metode buildPerformanceData
     private function buildPerformanceData(User $authUser, string $periode = 'all'): array
     {
         $staffUsers = User::with(['karyawan', 'roleUser.role', 'roleUser.satker', 'absensis'])
@@ -372,6 +387,7 @@ class DashboardController extends Controller
         return $rows;
     }
 
+    // Memvalidasi dan memperbarui data melalui metode updateProfile
     public function updateProfile(Request $request)
     {
         $user = Auth::user();
@@ -396,6 +412,7 @@ class DashboardController extends Controller
         return redirect()->route('profile.index')->with('success', 'Profil berhasil diperbarui.');
     }
 
+    // Memvalidasi dan memperbarui data melalui metode updatePhoto
     public function updatePhoto(Request $request)
     {
         $user = Auth::user();
@@ -418,6 +435,7 @@ class DashboardController extends Controller
         return redirect()->route('profile.index')->with('success', 'Foto profil berhasil diperbarui.');
     }
 
+    // Menghapus data terpilih melalui metode deletePhoto
     public function deletePhoto()
     {
         $user = Auth::user();
@@ -430,6 +448,7 @@ class DashboardController extends Controller
         return redirect()->route('profile.index')->with('success', 'Foto profil berhasil dihapus.');
     }
 
+    // Memvalidasi dan memperbarui data melalui metode updatePassword
     public function updatePassword(Request $request)
     {
         $user = Auth::user();

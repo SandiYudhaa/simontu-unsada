@@ -6,6 +6,7 @@ use App\Models\{Karyawan, Role, RoleUser, Satker, User};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{Auth, DB, Hash, Log, Mail, RateLimiter};
 
+// Controller autentikasi untuk menangani proses masuk (login), pemilihan role aktif, pendaftaran akun dengan verifikasi OTP email, pengaturan ulang kata sandi, pengecekan sesi aktif, dan keluar (logout).
 class AuthController extends Controller
 {
     private const OTP_EXPIRES_MINUTES       = 10;
@@ -21,26 +22,31 @@ class AuthController extends Controller
     private const FORGOT_OTP_EXPIRES_MIN    = 10;
     private const FORGOT_OTP_RESEND_SECONDS = 60;
 
+    // Membentuk kunci pembatasan percobaan (rate limiter) untuk metode loginThrottleKey
     private function loginThrottleKey(Request $request, string $uname): string
     {
         return 'simontu-login:' . sha1(mb_strtolower(trim($uname)) . '|' . (string) $request->ip());
     }
 
+    // Membentuk kunci pembatasan percobaan (rate limiter) untuk metode loginIpThrottleKey
     private function loginIpThrottleKey(Request $request): string
     {
         return 'simontu-login-ip:' . sha1((string) $request->ip());
     }
 
+    // Membentuk kunci pembatasan percobaan (rate limiter) untuk metode forgotThrottleKey
     private function forgotThrottleKey(Request $request, string $identifier): string
     {
         return 'simontu-forgot:' . sha1(mb_strtolower(trim($identifier)) . '|' . (string) $request->ip());
     }
 
+    // Membentuk kunci pembatasan percobaan (rate limiter) untuk metode forgotIpThrottleKey
     private function forgotIpThrottleKey(Request $request): string
     {
         return 'simontu-forgot-ip:' . sha1((string) $request->ip());
     }
 
+    // Menyamarkan sebagian karakter alamat email demi menjaga privasi pengguna
     private function maskEmail(string $email): string
     {
         $parts = explode('@', $email);
@@ -53,6 +59,7 @@ class AuthController extends Controller
         return $visible . str_repeat('*', max(3, mb_strlen($local) - mb_strlen($visible))) . '@' . $domain;
     }
 
+    // Menentukan kalimat sapaan otomatis berdasarkan waktu WIB saat ini
     private function greetingByTime(): string
     {
         $hour = (int) now('Asia/Jakarta')->format('G');
@@ -69,6 +76,7 @@ class AuthController extends Controller
         return 'Selamat malam';
     }
 
+    // Menampilkan halaman masuk beserta sisa waktu kunci percobaan jika ada
     public function showLogin(Request $request)
     {
         $lockoutSeconds = (int) $request->session()->get('lockout_seconds', 0);
@@ -90,6 +98,7 @@ class AuthController extends Controller
         ]);
     }
 
+    // Memvalidasi kredensial pengguna, mencatat sesi aktif, serta menerapkan batas percobaan masuk
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -165,10 +174,11 @@ class AuthController extends Controller
         $remaining = max(1, RateLimiter::remaining($key, self::LOGIN_MAX_ATTEMPTS));
 
         return back()
-            ->withErrors(['uname' => "Username atau kata sandi salah. Sisa percobaan: {$remaining}"])
+            ->withErrors(['uname' => "Username atau kata sandi tidak sesuai. Sisa percobaan masuk: {$remaining} kali."])
             ->onlyInput('uname');
     }
 
+    // Menampilkan halaman pemilihan role aktif sesuai penugasan akun
     public function showSelectRole(Request $request)
     {
         $user = Auth::user()->load(['roleUsers.role', 'roleUsers.satker', 'roleUser.role', 'roleUser.satker']);
@@ -239,6 +249,7 @@ class AuthController extends Controller
         ]);
     }
 
+    // Menyimpan role terpilih ke dalam sesi dan mengarahkan pengguna ke halaman utama
     public function enterRole(Request $request)
     {
         $user = Auth::user()->load(['roleUsers.role', 'roleUser.role']);
@@ -265,15 +276,17 @@ class AuthController extends Controller
 
         return redirect()
             ->route($target)
-            ->with('success', "{$sapaan}, {$user->nama}.");
+            ->with('success', "{$sapaan}, {$user->nama}. Selamat beraktivitas.");
     }
 
+    // Menampilkan formulir pendaftaran akun baru beserta daftar unit kerja
     public function showRegister()
     {
         $satkers = Satker::where('kode_satker', '!=', 'EKSTERNAL')->orderBy('nama_satker')->get();
         return view('auth.register', compact('satkers'));
     }
 
+    // Memvalidasi data pendaftaran, mengirim kode OTP ke email, dan menyimpannya sementara di sesi
     public function register(Request $request)
     {
         $data = $request->validate([
@@ -323,12 +336,13 @@ class AuthController extends Controller
             ->with('success', 'Kode OTP 6 digit telah dikirim ke ' . $data['email'] . '.');
     }
 
+    // Menampilkan halaman verifikasi kode OTP pendaftaran beserta hitung mundur masa berlaku
     public function showVerifyOtp(Request $request)
     {
         $pending = $request->session()->get('pending_registration');
         if (!$pending) {
             return redirect()->route('register')
-                ->withErrors(['email' => 'Sesi pendaftaran tidak ditemukan.']);
+                ->withErrors(['email' => 'Sesi pendaftaran tidak ditemukan. Silakan isi formulir pendaftaran terlebih dahulu.']);
         }
 
         $now         = now()->timestamp;
@@ -343,6 +357,7 @@ class AuthController extends Controller
         ]);
     }
 
+    // Memverifikasi kode OTP pendaftaran lalu membuat akun pengguna, karyawan, dan role secara transaksional
     public function verifyOtp(Request $request)
     {
         $request->validate([
@@ -383,7 +398,7 @@ class AuthController extends Controller
 
             $request->session()->put('pending_registration', $pending);
 
-            return back()->withErrors(['otp' => "Kode OTP tidak sesuai. Sisa percobaan: {$sisa}"]);
+            return back()->withErrors(['otp' => "Kode OTP tidak sesuai. Sisa percobaan: {$sisa} kali."]);
         }
 
         if (User::where('uname', $pending['uname'])->orWhere('email', $pending['email'])->exists()) {
@@ -448,12 +463,13 @@ class AuthController extends Controller
         return redirect()->route('login')->with('success', $msg);
     }
 
+    // Mengirim ulang kode OTP baru untuk sesi pendaftaran setelah jeda waktu terpenuhi
     public function resendOtp(Request $request)
     {
         $pending = $request->session()->get('pending_registration');
         if (!$pending) {
             return redirect()->route('register')
-                ->withErrors(['email' => 'Sesi pendaftaran berakhir.']);
+                ->withErrors(['email' => 'Sesi pendaftaran telah berakhir. Silakan ulangi proses pendaftaran.']);
         }
 
         $now = now()->timestamp;
@@ -486,9 +502,10 @@ class AuthController extends Controller
         $request->session()->put('pending_registration', $pending);
 
         return redirect()->route('otp.form')
-            ->with('success', 'Kode OTP baru dikirim ke ' . $pending['email'] . '.');
+            ->with('success', 'Kode OTP baru telah dikirim ke ' . $pending['email'] . '.');
     }
 
+    // Menyusun dan mengirim email HTML serta teks polos berisi kode OTP 6 digit via SMTP
     private function sendOtpEmail(string $email, string $nama, string $otp, string $purpose = 'register'): void
     {
         if (config('mail.default') === 'log') {
@@ -553,8 +570,10 @@ class AuthController extends Controller
                     <td style='background-color:#0f172a;background-image:linear-gradient(135deg,#0f172a 0%,#1d4ed8 100%);padding:20px 22px;'>
                         <table role='presentation' width='100%' cellspacing='0' cellpadding='0' border='0'>
                             <tr>
-                                <td width='44' valign='middle' style='padding-right:12px;'>
-                                    <img src='{$logoUrl}' alt='Logo UNSADA' width='38' height='38' style='display:block;width:38px;height:38px;object-fit:contain;border:0;outline:none;text-decoration:none;color:#ffffff;font-size:10px;'>
+                                <td width='54' valign='middle' style='padding-right:14px;'>
+                                    <div style='width:44px;height:44px;background-color:#ffffff;border-radius:12px;padding:4px;box-sizing:border-box;text-align:center;'>
+                                        <img src='{$logoUrl}' alt='Logo UNSADA' width='36' height='36' style='display:block;width:36px;height:36px;object-fit:contain;border:0;outline:none;text-decoration:none;margin:0 auto;'>
+                                    </div>
                                 </td>
                                 <td valign='middle'>
                                     <div style='font-size:16px;font-weight:800;color:#ffffff;letter-spacing:-0.2px;line-height:1.25;'>
@@ -598,21 +617,25 @@ class AuthController extends Controller
                             </tr>
                         </table>
 
-                        <table role='presentation' width='100%' cellspacing='0' cellpadding='0' border='0' style='margin:0 0 16px 0;background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;'>
+                        <table role='presentation' width='100%' cellspacing='0' cellpadding='0' border='0' style='margin:0 0 16px 0;background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;'>
                             <tr>
-                                <td style='padding:10px 14px;font-size:12px;color:#64748b;border-bottom:1px solid #e2e8f0;white-space:nowrap;' width='32%'>Keperluan</td>
-                                <td style='padding:10px 14px;font-size:12px;font-weight:600;color:#0f172a;text-align:right;border-bottom:1px solid #e2e8f0;white-space:nowrap;'>{$keperluan}</td>
+                                <td style='padding:10px 14px;font-size:12px;color:#64748b;border-bottom:1px solid #e2e8f0;white-space:nowrap;' width='36%'>Nama Penerima</td>
+                                <td style='padding:10px 14px;font-size:12px;font-weight:600;color:#0f172a;text-align:right;border-bottom:1px solid #e2e8f0;'>{$safeNama}</td>
                             </tr>
                             <tr>
-                                <td style='padding:10px 14px;font-size:12px;color:#64748b;white-space:nowrap;'>Waktu</td>
-                                <td style='padding:10px 14px;font-size:12px;font-weight:600;color:#0f172a;text-align:right;white-space:nowrap;'>{$waktuWib}</td>
+                                <td style='padding:10px 14px;font-size:12px;color:#64748b;border-bottom:1px solid #e2e8f0;white-space:nowrap;'>Keperluan</td>
+                                <td style='padding:10px 14px;font-size:12px;font-weight:600;color:#0f172a;text-align:right;border-bottom:1px solid #e2e8f0;'>{$keperluan}</td>
+                            </tr>
+                            <tr>
+                                <td style='padding:10px 14px;font-size:12px;color:#64748b;white-space:nowrap;'>Waktu Permintaan</td>
+                                <td style='padding:10px 14px;font-size:12px;font-weight:600;color:#0f172a;text-align:right;'>{$waktuWib}</td>
                             </tr>
                         </table>
 
                         <table role='presentation' width='100%' cellspacing='0' cellpadding='0' border='0' style='background-color:#fffbeb;border:1px solid #fde68a;border-left:4px solid #f59e0b;border-radius:8px;'>
                             <tr>
                                 <td style='padding:12px 14px;font-size:12px;line-height:1.6;color:#92400e;text-align:left;'>
-                                    <strong style='color:#78350f;'>Jangan bagikan kode ini kepada siapa pun.</strong> Abaikan email ini jika Anda tidak merasa melakukan permintaan.
+                                    <strong style='color:#78350f;'>Demi keamanan akun, jangan bagikan kode OTP ini kepada siapa pun.</strong> Apabila Anda tidak merasa mengajukan permintaan ini, silakan abaikan email ini.
                                 </td>
                             </tr>
                         </table>
@@ -642,6 +665,7 @@ HTML;
         });
     }
 
+    // Mengembalikan respons JSON untuk memastikan sesi pengguna masih aktif
     public function checkSession(Request $request)
     {
         return response()->json([
@@ -649,6 +673,7 @@ HTML;
         ]);
     }
 
+    // Mengosongkan sesi aktif di database lalu mengakhiri sesi autentikasi pengguna
     public function logout(Request $request)
     {
         $user = Auth::user();
@@ -666,12 +691,13 @@ HTML;
         $request->session()->regenerateToken();
 
         $msg = $nama
-            ? "{$nama}. Anda telah keluar dari sistem."
-            : 'Anda telah keluar dari sistem.';
+            ? "Sampai jumpa, {$nama}. Anda berhasil keluar dari sistem."
+            : 'Anda berhasil keluar dari sistem.';
 
         return redirect()->route('login')->with('success', $msg);
     }
 
+    // Menampilkan halaman atur ulang kata sandi serta status sesi OTP jika sedang berlangsung
     public function showForgot(Request $request)
     {
         $pending        = $request->session()->get('pending_password_reset');
@@ -685,7 +711,7 @@ HTML;
         if ($pending) {
             $otpUname = (string) ($pending['uname'] ?? '');
             if ($otpUname !== '') {
-                $otpKey = $this->forgotThrottleKey($request, 'otp|' . $otpUname);
+                $otpKey = $this->forgotThrottleKey($request, 'reset:' . $otpUname);
                 if (RateLimiter::tooManyAttempts($otpKey, self::FORGOT_MAX_ATTEMPTS)) {
                     $lockoutSeconds = max($lockoutSeconds, max(1, (int) RateLimiter::availableIn($otpKey)));
                     $lockedUname    = $otpUname;
@@ -717,6 +743,7 @@ HTML;
         ]);
     }
 
+    // Memverifikasi kecocokan username dan email lalu mengirim kode OTP reset kata sandi
     public function sendForgotOtp(Request $request)
     {
         $data = $request->validate([
@@ -772,7 +799,7 @@ HTML;
             $remaining = max(1, RateLimiter::remaining($key, self::FORGOT_MAX_ATTEMPTS));
 
             return back()
-                ->withErrors(['uname' => "Username dan email tidak sesuai. Sisa percobaan: {$remaining}"])
+                ->withErrors(['uname' => "Username dan alamat email tidak sesuai. Sisa percobaan: {$remaining} kali."])
                 ->onlyInput('uname', 'email');
         }
 
@@ -810,6 +837,7 @@ HTML;
             ->with('success', 'Kode OTP 6 digit telah dikirim ke ' . $this->maskEmail($user->email) . '.');
     }
 
+    // Mengirim ulang kode OTP reset kata sandi setelah jeda waktu terpenuhi
     public function resendForgotOtp(Request $request)
     {
         $pending = $request->session()->get('pending_password_reset');
@@ -850,6 +878,7 @@ HTML;
             ->with('success', 'Kode OTP baru telah dikirim ke ' . $this->maskEmail($pending['email']) . '.');
     }
 
+    // Membatalkan sesi atur ulang kata sandi yang sedang berjalan
     public function cancelForgotOtp(Request $request)
     {
         $request->session()->forget('pending_password_reset');
@@ -857,6 +886,7 @@ HTML;
         return redirect()->route('password.request');
     }
 
+    // Memverifikasi kode OTP, memperbarui kata sandi baru, dan mengosongkan sesi aktif lama
     public function resetPassword(Request $request)
     {
         $pending = $request->session()->get('pending_password_reset');
@@ -900,7 +930,7 @@ HTML;
 
             $remaining = max(1, RateLimiter::remaining($key, self::FORGOT_MAX_ATTEMPTS));
 
-            return back()->withErrors(['otp' => "Kode OTP tidak sesuai. Sisa percobaan: {$remaining}"]);
+            return back()->withErrors(['otp' => "Kode OTP tidak sesuai. Sisa percobaan: {$remaining} kali."]);
         }
 
         $user = User::find($pending['user_id']);
@@ -911,7 +941,10 @@ HTML;
                 ->withErrors(['uname' => 'Akun tidak ditemukan.']);
         }
 
-        $user->update(['password' => Hash::make($data['password'])]);
+        $user->forceFill([
+            'password'          => Hash::make($data['password']),
+            'active_session_id' => null,
+        ])->save();
         $request->session()->forget('pending_password_reset');
         RateLimiter::clear($key);
 

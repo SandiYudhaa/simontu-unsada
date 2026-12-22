@@ -7,8 +7,10 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{Auth, Http, Log};
 
+// Controller untuk menangani percakapan Asisten AI SIMONTU UNSADA, baik menggunakan integrasi Gemini AI maupun mode respons cepat lokal.
 class AiAssistantController extends Controller
 {
+    // Menangani proses logika untuk fungsi chat
     public function chat(Request $request)
     {
         $data = $request->validate([
@@ -56,6 +58,7 @@ class AiAssistantController extends Controller
         ]);
     }
 
+    // Menyiapkan dan mengolah data pendukung melalui metode resolveEnvValue
     private function resolveEnvValue(string $configKey, string $envKey, string $default = ''): string
     {
         $val = config($configKey);
@@ -86,6 +89,7 @@ class AiAssistantController extends Controller
         return $default;
     }
 
+    // Menangani proses logika untuk fungsi askGemini
     private function askGemini(
         string $apiKey,
         string $model,
@@ -181,6 +185,7 @@ class AiAssistantController extends Controller
         return null;
     }
 
+    // Menyiapkan dan mengolah data pendukung melalui metode buildContextData
     private function buildContextData(User $user): array
     {
         $query = Task::with(['pic', 'targetSatker'])->latest('id');
@@ -335,6 +340,7 @@ class AiAssistantController extends Controller
         ];
     }
 
+    // Menyiapkan dan mengolah data pendukung melalui metode buildSuggestions
     private function buildSuggestions(User $user, array $ctx, string $lastQuestion = ''): array
     {
         $q = mb_strtolower($lastQuestion);
@@ -391,6 +397,7 @@ class AiAssistantController extends Controller
         return array_slice($filtered, 0, 4);
     }
 
+    // Menangani proses logika untuk fungsi localFallbackReply
     private function localFallbackReply(string $question, User $user, array $ctx): string
     {
         $q = mb_strtolower(trim($question));

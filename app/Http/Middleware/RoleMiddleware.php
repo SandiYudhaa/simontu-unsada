@@ -7,8 +7,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
+// Middleware otorisasi untuk memverifikasi status keaktifan akun serta kecocokan hak akses role sebelum memasuki halaman tertentu.
 class RoleMiddleware
 {
+    // Memproses permintaan yang masuk sebelum diteruskan ke controller tujuan
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         $user = Auth::user();
@@ -17,6 +19,9 @@ class RoleMiddleware
         }
 
         if ($user->status !== 'Aktif') {
+            if ($user->active_session_id === $request->session()->getId()) {
+                $user->forceFill(['active_session_id' => null])->save();
+            }
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

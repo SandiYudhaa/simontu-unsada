@@ -322,7 +322,7 @@
                     <div class="text-xs font-semibold text-slate-100 leading-tight break-words">{{ $authUser->role_name }}</div>
                     <div class="text-[10px] text-slate-400 leading-tight mt-0.5 break-words">{{ $authUser->satker_kode }}</div>
                 </div>
-                <span id="mobileClockWib" class="md:hidden text-[10.5px] font-semibold text-blue-300 tabular-nums shrink-0">--:--:-- WIB</span>
+                <span id="mobileClockWib" class="lg:hidden text-[10.5px] font-semibold text-blue-300 tabular-nums shrink-0">--:--:-- WIB</span>
             </div>
 
             <button type="button" onclick="openLogoutModal()" title="Keluar" class="sidebar-item !bg-rose-500/10 !border-rose-500/20 !text-rose-300 hover:!bg-rose-500/20 hover:!text-rose-200">
@@ -341,46 +341,35 @@
                 </button>
             </div>
 
-            {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
+            {{-- Blok logika PHP untuk menyiapkan label kategori dan judul halaman di posisi tengah --}}
             @php
                 // Mengambil judul halaman aktif yang dikirim dari setiap tampilan anak
                 $rawPageTitle = trim($__env->yieldContent('page_title', 'Dashboard'));
-                // Pemetaan kategori menu dan subjudul ringkas untuk setiap judul halaman
-                $pageMetaMap = [
-                    'Dashboard'            => ['Menu Utama', 'Ringkasan tugas, kehadiran, dan kinerja'],
-                    'Task Manager'         => ['Operasional', 'Penugasan, progres, dan penyelesaian tiket'],
-                    'Absensi Karyawan'     => ['Operasional', 'Kehadiran harian, WFH, izin, dan rekap'],
-                    'Tiket Laporan'        => ['Layanan', 'Pengajuan laporan kendala dan tindak lanjut'],
-                    'Monitoring Kinerja'   => ['Laporan & Evaluasi', 'Peringkat poin tugas dan absensi staff'],
-                    'Pengguna & Karyawan'  => ['Pengaturan Sistem', 'Kelola akun pengguna dan data pegawai'],
-                    'Role & Unit Pengguna' => ['Pengaturan Sistem', 'Hak akses role dan penempatan unit'],
-                    'Unit Kerja'           => ['Pengaturan Sistem', 'Daftar satuan kerja di lingkungan UNSADA'],
-                    'Data Master'          => ['Pengaturan Sistem', 'Referensi kategori, topik, prioritas, dan status'],
-                    'Profil Saya'          => ['Akun', 'Biodata pribadi, foto profil, dan keamanan'],
+                // Pemetaan kategori menu ringkas untuk setiap judul halaman
+                $pageCategoryMap = [
+                    'Dashboard'            => 'Menu Utama',
+                    'Task Manager'         => 'Operasional',
+                    'Tugas Saya'           => 'Operasional',
+                    'Absensi Karyawan'     => 'Operasional',
+                    'Tiket Laporan'        => 'Layanan',
+                    'Monitoring Kinerja'   => 'Laporan & Evaluasi',
+                    'Pengguna & Karyawan'  => 'Pengaturan Sistem',
+                    'Role & Unit Pengguna' => 'Pengaturan Sistem',
+                    'Unit Kerja'           => 'Pengaturan Sistem',
+                    'Data Master'          => 'Pengaturan Sistem',
+                    'Profil Saya'          => 'Akun',
                 ];
-                // Menentukan metadata header sesuai judul halaman yang sedang dibuka
-                $pageMeta = $pageMetaMap[$rawPageTitle] ?? ['SIMONTU UNSADA', 'Sistem Monitoring Tugas & Kinerja'];
-                // Mengambil subjudul khusus apabila halaman anak mendefinisikannya
-                $customSubtitle = trim($__env->yieldContent('page_subtitle', ''));
-                // Label kategori menu yang ditampilkan di atas judul halaman
-                $pageEyebrow = $pageMeta[0];
-                // Subjudul penjelasan singkat fungsi halaman pada layar lebar
-                $pageSubtitle = $customSubtitle !== '' ? $customSubtitle : $pageMeta[1];
+                // Menentukan label kategori menu yang tampil rapi di atas judul halaman
+                $pageEyebrow = $pageCategoryMap[$rawPageTitle] ?? 'SIMONTU UNSADA';
             @endphp
-            <div class="flex-1 min-w-0 flex items-center gap-2.5 sm:gap-3 px-1.5 sm:px-2 lg:px-1">
-                <span class="hidden sm:block w-1 h-8 rounded-full bg-gradient-to-b from-blue-600 to-indigo-600 shrink-0"></span>
-                <div class="min-w-0 flex-1">
-                    <div class="hidden sm:flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-blue-600/90 leading-none mb-1">
-                        <span>{{ $pageEyebrow }}</span>
-                        <span class="hidden xl:inline text-slate-300 font-normal">|</span>
-                        <span class="hidden xl:inline font-medium normal-case tracking-normal text-[11px] text-slate-500">{{ $pageSubtitle }}</span>
-                    </div>
-                    <h1 class="font-display text-[14.5px] sm:text-[17px] lg:text-[18px] font-bold text-slate-900 leading-tight tracking-tight break-words">@yield('page_title', 'Dashboard')</h1>
-                </div>
+            {{-- Judul halaman aktif di posisi tengah agar rapi dan tidak bertabrakan dengan tombol kontrol --}}
+            <div class="flex-1 min-w-0 flex flex-col items-center justify-center text-center px-1.5 sm:px-3">
+                <span class="hidden sm:inline-block text-[9.5px] font-bold uppercase tracking-[0.14em] text-blue-600/90 leading-none mb-1">{{ $pageEyebrow }}</span>
+                <h1 class="font-display text-[14.5px] sm:text-[16.5px] lg:text-[18px] font-bold text-slate-900 leading-tight tracking-tight break-words max-w-full">@yield('page_title', 'Dashboard')</h1>
             </div>
 
-            <div class="flex items-center gap-2 shrink-0">
-                <div class="hidden md:flex h-10 items-center gap-2 px-3 rounded-xl bg-white border border-slate-300/80 shadow-sm">
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <div class="hidden lg:flex h-10 items-center gap-2 px-3 rounded-xl bg-white border border-slate-300/80 shadow-sm">
                     <span class="relative flex h-2 w-2 shrink-0">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                         <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
@@ -393,7 +382,7 @@
                 </div>
 
                 {{-- Pengaturan skala tampilan dan mode layar penuh --}}
-                <div class="hidden sm:flex h-10 items-center gap-0.5 px-1 rounded-xl bg-white border border-slate-300/80 shadow-sm">
+                <div class="hidden md:flex h-10 items-center gap-0.5 px-1 rounded-xl bg-white border border-slate-300/80 shadow-sm">
                     <div id="displayMenuWrapper" class="relative">
                         <button
                             type="button"
@@ -604,27 +593,27 @@
                     <button
                         type="button"
                         onclick="toggleProfileMenu(event)"
-                        class="group w-10 h-10 sm:w-auto sm:h-10 p-0 sm:pl-3 sm:pr-2 flex items-center justify-center sm:gap-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300/90 hover:border-blue-400 shadow-sm overflow-hidden sm:overflow-visible transition"
+                        class="group w-10 h-10 xl:w-auto xl:h-10 p-0 xl:pl-3 xl:pr-2 flex items-center justify-center xl:gap-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300/90 hover:border-blue-400 shadow-sm overflow-hidden xl:overflow-visible transition"
                         aria-label="Menu profil"
                     >
-                        <div class="hidden sm:block text-right leading-none">
+                        <div class="hidden xl:block text-right leading-none">
                             <div class="text-[12px] font-bold text-slate-800 group-hover:text-blue-700 transition whitespace-nowrap">{{ $authUser->nama }}</div>
                             <div class="inline-flex items-center gap-1 mt-0.5">
                                 <span class="px-1.5 py-[1px] rounded bg-blue-50 text-blue-700 text-[9.5px] font-semibold">{{ $authUser->role_name }}</span>
                                 <span class="text-[10px] font-medium text-slate-400">{{ $authUser->satker_kode }}</span>
                             </div>
                         </div>
-                        <div class="relative w-full h-full sm:w-8 sm:h-8 shrink-0">
+                        <div class="relative w-full h-full xl:w-8 xl:h-8 shrink-0">
                             {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                             @if($authUser->foto_profil_url)
-                                <img src="{{ $authUser->foto_profil_url }}" alt="{{ $authUser->nama }}" class="w-full h-full rounded-none sm:rounded-lg object-cover bg-slate-100 block">
+                                <img src="{{ $authUser->foto_profil_url }}" alt="{{ $authUser->nama }}" class="w-full h-full rounded-none xl:rounded-lg object-cover bg-slate-100 block">
                             @else
-                                <div class="w-full h-full rounded-none sm:rounded-lg btn-primary-grad text-white font-display font-bold text-xs flex items-center justify-center">
+                                <div class="w-full h-full rounded-none xl:rounded-lg btn-primary-grad text-white font-display font-bold text-xs flex items-center justify-center">
                                     {{ $userInitials }}
                                 </div>
                             @endif
                         </div>
-                        <svg id="profileChevron" class="hidden sm:block w-3.5 h-3.5 text-slate-500 group-hover:text-blue-600 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        <svg id="profileChevron" class="hidden xl:block w-3.5 h-3.5 text-slate-500 group-hover:text-blue-600 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                     </button>
 
                     <div id="profileMenuPanel" class="hidden absolute right-0 mt-2.5 w-[calc(100vw-1.5rem)] max-w-[17rem] sm:w-64 bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden z-50 text-xs">

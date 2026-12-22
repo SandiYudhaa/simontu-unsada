@@ -1,3 +1,4 @@
+{{-- Halaman Presensi Karyawan Mandiri SIMONTU UNSADA berbasis tautan tanpa login, kamera langsung Depan/Belakang, dan watermark WIB --}}
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -9,6 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    {{-- Skrip JavaScript untuk jam WIB, kamera Depan/Belakang, watermark, dan kompresi foto --}}
     <script>
         tailwind.config = {
             theme: {
@@ -21,7 +23,11 @@
             }
         };
     </script>
+    {{-- Gaya CSS khusus halaman presensi karyawan --}}
     <style>
+        /* Pengaturan skala teks lintas browser dan pencegahan gulir horizontal */
+        html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+        body { overflow-x: clip; }
         .bg-unsada-page {
             background: radial-gradient(circle at top right, #dbeafe 0%, #f1f5f9 45%, #e2e8f0 100%);
         }
@@ -48,6 +54,7 @@
                             <span class="w-1.5 h-1.5 rounded-full {{ $hasCampusIpConfig ? ($isCampusNetwork ? 'bg-emerald-300' : 'bg-amber-300') : 'bg-emerald-300' }}"></span>
                             <span>IP: {{ $clientIp ?: '-' }}</span>
                         </span>
+                        {{-- Pengecekan kondisi tampilan sesuai status jadwal atau hari libur --}}
                         @if($hasCampusIpConfig)
                             <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold {{ $isCampusNetwork ? 'bg-emerald-400/15 text-emerald-200' : 'bg-amber-400/15 text-amber-200' }}">
                                 {{ $isCampusNetwork ? 'Jaringan Kampus' : 'Di Luar Kampus' }}
@@ -78,6 +85,7 @@
                     <div class="rounded-xl bg-white/10 border border-white/15 px-4 py-2.5">
                         <div class="text-[10.5px] text-blue-200 font-medium">Jam Masuk</div>
                         <div class="font-bold text-sm sm:text-base tabular-nums mt-0.5">{{ $setting->jam_masuk }} WIB</div>
+                        {{-- Pengecekan kondisi tampilan sesuai status jadwal atau hari libur --}}
                         @if($setting->toleransi_menit > 0)
                             <div class="text-[10.5px] text-emerald-200 mt-0.5">Toleransi {{ $setting->toleransi_menit }} mnt</div>
                         @endif
@@ -85,12 +93,13 @@
                     <div class="rounded-xl bg-white/10 border border-white/15 px-4 py-2.5">
                         <div class="text-[10.5px] text-blue-200 font-medium">Jam Pulang</div>
                         <div class="font-bold text-sm sm:text-base tabular-nums mt-0.5">{{ $setting->jam_pulang }} WIB</div>
-                        <div class="text-[10.5px] text-blue-200 mt-0.5 truncate">{{ $setting->workingDaysLabel() }}</div>
+                        <div class="text-[10.5px] text-blue-200 mt-0.5 leading-snug break-words">{{ $setting->workingDaysLabel() }}</div>
                     </div>
                 </div>
             </header>
 
             <section class="p-5 sm:p-6 space-y-4">
+                {{-- Pengecekan kondisi tampilan sesuai status jadwal atau hari libur --}}
                 @if($todayHoliday)
                     <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3">
                         <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 font-bold text-sm">!</div>
@@ -101,6 +110,7 @@
                     </div>
                 @endif
 
+                {{-- Menampilkan pesan status umpan balik setelah pengiriman presensi --}}
                 @if(session('success'))
                     <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-xs sm:text-sm text-emerald-800 flex items-start gap-3">
                         <div class="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 font-bold">✓</div>
@@ -108,6 +118,7 @@
                     </div>
                 @endif
 
+                {{-- Menampilkan pesan status umpan balik setelah pengiriman presensi --}}
                 @if(session('error'))
                     <div class="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-xs sm:text-sm text-rose-800 flex items-start gap-3">
                         <div class="w-7 h-7 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0 font-bold">!</div>
@@ -115,6 +126,7 @@
                     </div>
                 @endif
 
+                {{-- Pengecekan kondisi tampilan sesuai status jadwal atau hari libur --}}
                 @if($errors->any())
                     <div class="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-xs sm:text-sm text-rose-800">
                         <div class="font-bold mb-1">Periksa kembali data Anda:</div>
@@ -126,6 +138,7 @@
                     </div>
                 @endif
 
+                {{-- Formulir pengiriman presensi karyawan beserta token keamanan CSRF --}}
                 <form id="presensiPublikForm" action="{{ route('presensi.publik.submit') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                     @csrf
 
@@ -200,6 +213,7 @@
                                 </div>
                             </label>
                         </div>
+                        {{-- Pengecekan kondisi tampilan sesuai status jadwal atau hari libur --}}
                         @if($hasCampusIpConfig && !$isCampusNetwork)
                             <div class="mt-2.5 rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-800 leading-relaxed">
                                 Perangkat terdeteksi di luar jaringan kampus. Jika memilih WFO, presensi tetap diterima dan ditandai <strong>Di Luar Jaringan Kampus / WFA</strong>.
@@ -212,6 +226,7 @@
                         <input id="pubFotoInput" type="file" name="foto_bukti" accept="image/jpeg,image/png,image/webp" class="hidden">
                         <input id="pubCamFallback" type="file" accept="image/*" capture="user" onchange="handleFallbackCamera(this)" class="hidden">
 
+                        {{-- Tampilan awal kotak kamera sebelum pengambilan foto dimulai --}}
                         <div id="pubCamIdle" class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 p-4 sm:p-5 text-center space-y-3">
                             <div class="mx-auto w-11 h-11 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -232,16 +247,29 @@
                             </button>
                         </div>
 
+                        {{-- Tampilan pratinjau kamera langsung beserta tombol Depan, Belakang, Batal, dan Ambil Foto --}}
                         <div id="pubCamLiveWrap" class="hidden rounded-2xl border border-slate-200 bg-slate-900 overflow-hidden shadow-md">
                             <div class="relative aspect-[4/3] sm:aspect-video bg-black flex items-center justify-center overflow-hidden">
                                 <video id="pubCamVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
-                                <button
-                                    type="button"
-                                    onclick="switchLiveCamera()"
-                                    class="absolute top-2.5 right-2.5 px-3 py-1.5 rounded-full bg-slate-900/70 hover:bg-slate-900 text-white text-[11px] font-semibold backdrop-blur-sm transition"
-                                >
-                                    Balik Kamera
-                                </button>
+                                {{-- Pilihan arah lensa Depan dan Belakang saat kamera aktif --}}
+                                <div class="absolute top-2.5 right-2.5 inline-flex items-center p-1 rounded-full bg-slate-950/75 border border-white/15 backdrop-blur-md shadow-sm" role="group" aria-label="Pilih arah lensa">
+                                    <button
+                                        id="btnCamDepan"
+                                        type="button"
+                                        onclick="setLiveCameraFacing('user')"
+                                        class="px-3 py-1 rounded-full text-[11px] font-bold transition bg-white text-slate-900 shadow-sm"
+                                    >
+                                        Depan
+                                    </button>
+                                    <button
+                                        id="btnCamBelakang"
+                                        type="button"
+                                        onclick="setLiveCameraFacing('environment')"
+                                        class="px-3 py-1 rounded-full text-[11px] font-semibold transition text-white/85 hover:text-white"
+                                    >
+                                        Belakang
+                                    </button>
+                                </div>
                             </div>
                             <div class="p-3 bg-slate-900 flex items-center justify-between gap-2.5">
                                 <button type="button" onclick="stopLiveCamera(true)" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition">
@@ -253,6 +281,7 @@
                             </div>
                         </div>
 
+                        {{-- Tampilan pratinjau hasil foto presensi beserta tombol Foto Ulang dan Hapus Foto --}}
                         <div id="pubFotoPreviewWrap" class="hidden rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
                             <div class="flex flex-col sm:flex-row sm:items-center gap-3.5">
                                 <div class="w-full sm:w-28 h-44 sm:h-24 rounded-xl border border-slate-200 bg-white overflow-hidden shrink-0">
@@ -263,7 +292,7 @@
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                         <span id="pubFotoStatusText">Foto siap dikirim</span>
                                     </div>
-                                    <div id="pubFotoName" class="font-bold text-slate-800 text-xs sm:text-sm truncate">-</div>
+                                    <div id="pubFotoName" class="font-bold text-slate-800 text-xs sm:text-sm leading-snug break-all">-</div>
                                     <div id="pubFotoMeta" class="text-xs text-slate-500">-</div>
                                 </div>
                                 <div class="flex sm:flex-col gap-2 shrink-0">
@@ -329,7 +358,9 @@
         </div>
     </div>
 
+    {{-- Skrip JavaScript untuk jam WIB, kamera Depan/Belakang, watermark, dan kompresi foto --}}
     <script>
+        // Memperbarui tampilan tanggal dan jam WIB secara langsung setiap detik
         function updatePubClock() {
             const now = new Date();
             const dEl = document.getElementById('pubLiveDate');
@@ -349,6 +380,7 @@
         updatePubClock();
         setInterval(updatePubClock, 1000);
 
+        // Menampilkan atau menyembunyikan pilihan Mode Kerja sesuai jenis presensi
         function toggleModeKerjaBox() {
             const aksi = document.querySelector('input[name="aksi"]:checked')?.value || 'masuk';
             const box = document.getElementById('pubModeKerjaBox');
@@ -361,12 +393,14 @@
         let pubPreviewUrl = null;
         let isProcessingPhoto = false;
 
+        // Mengonversi ukuran berkas foto dari byte ke satuan KB atau MB
         function formatPubSize(bytes) {
             if (bytes < 1024) return bytes + ' B';
             if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
             return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
         }
 
+        // Membentuk teks watermark tanggal dan waktu WIB pada hasil foto
         function getWibStampText() {
             const now = new Date();
             const tgl = new Intl.DateTimeFormat('id-ID', {
@@ -378,6 +412,7 @@
             return `SIMONTU UNSADA | ${tgl} ${jam} WIB`;
         }
 
+        // Menghentikan aliran kamera aktif dan mengembalikan tampilan kotak foto
         function stopLiveCamera(showIdle = false) {
             if (activeStream) {
                 activeStream.getTracks().forEach((t) => t.stop());
@@ -396,6 +431,7 @@
             }
         }
 
+        // Membuka kamera perangkat secara langsung sesuai arah lensa terpilih
         async function startLiveCamera() {
             const errEl = document.getElementById('pubFotoError');
             errEl.classList.add('hidden');
@@ -417,16 +453,48 @@
                 document.getElementById('pubCamIdle')?.classList.add('hidden');
                 document.getElementById('pubFotoPreviewWrap')?.classList.add('hidden');
                 document.getElementById('pubCamLiveWrap')?.classList.remove('hidden');
+                syncCameraFacingUI();
             } catch (e) {
                 document.getElementById('pubCamFallback')?.click();
             }
         }
 
-        async function switchLiveCamera() {
-            currentFacingMode = currentFacingMode === 'user' ? 'environment' : 'user';
+        // Memperbarui tampilan tombol aktif Depan atau Belakang serta orientasi pratinjau video
+        function syncCameraFacingUI() {
+            const btnDepan = document.getElementById('btnCamDepan');
+            const btnBelakang = document.getElementById('btnCamBelakang');
+            const video = document.getElementById('pubCamVideo');
+            const fallback = document.getElementById('pubCamFallback');
+            const isDepan = currentFacingMode === 'user';
+
+            if (btnDepan && btnBelakang) {
+                btnDepan.className = isDepan
+                    ? 'px-3 py-1 rounded-full text-[11px] font-bold transition bg-white text-slate-900 shadow-sm'
+                    : 'px-3 py-1 rounded-full text-[11px] font-semibold transition text-white/85 hover:text-white';
+                btnBelakang.className = !isDepan
+                    ? 'px-3 py-1 rounded-full text-[11px] font-bold transition bg-white text-slate-900 shadow-sm'
+                    : 'px-3 py-1 rounded-full text-[11px] font-semibold transition text-white/85 hover:text-white';
+            }
+            if (video) {
+                video.classList.toggle('-scale-x-100', isDepan);
+            }
+            if (fallback) {
+                fallback.setAttribute('capture', isDepan ? 'user' : 'environment');
+            }
+        }
+
+        // Mengganti arah lensa secara langsung antara Depan dan Belakang
+        async function setLiveCameraFacing(mode) {
+            if (currentFacingMode === mode && activeStream) {
+                syncCameraFacingUI();
+                return;
+            }
+            currentFacingMode = mode === 'environment' ? 'environment' : 'user';
+            syncCameraFacingUI();
             await startLiveCamera();
         }
 
+        // Menyimpan berkas foto hasil tangkapan ke input formulir dan menampilkan pratinjau
         function setCapturedFile(file) {
             const mainInput = document.getElementById('pubFotoInput');
             const dt = new DataTransfer();
@@ -445,6 +513,7 @@
             document.getElementById('pubFotoPreviewWrap')?.classList.remove('hidden');
         }
 
+        // Menggambar hasil foto ke kanvas beserta watermark WIB dan kompresi otomatis
         function renderCanvasWithWatermark(sourceEl, srcW, srcH, targetBytes = 700 * 1024) {
             return new Promise((resolve) => {
                 const stamp = getWibStampText();
@@ -495,6 +564,7 @@
             });
         }
 
+        // Mengambil bingkai foto dari pratinjau kamera langsung
         async function captureLivePhoto() {
             const video = document.getElementById('pubCamVideo');
             if (!video || !video.videoWidth) return;
@@ -511,6 +581,7 @@
             if (submitBtn) submitBtn.disabled = false;
         }
 
+        // Memproses hasil foto cadangan apabila browser menggunakan aplikasi kamera bawaan
         async function handleFallbackCamera(picker) {
             const rawFile = picker.files?.[0];
             if (!rawFile) return;
@@ -546,6 +617,7 @@
             img.src = objUrl;
         }
 
+        // Menghapus foto yang sudah diambil agar pengguna dapat memotret ulang
         function resetPubPhoto() {
             stopLiveCamera(false);
             document.getElementById('pubFotoInput').value = '';

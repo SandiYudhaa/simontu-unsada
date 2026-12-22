@@ -7,13 +7,16 @@ use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{Auth, Hash};
 
+// Controller administrasi untuk mengelola data Pengguna, Karyawan, Role, Satuan Kerja (Unit), serta Data Master Referensi.
 class ManagementUserController extends Controller
 {
+    // Menangani proses logika untuk fungsi ensureAdmin
     private function ensureAdmin(): void
     {
         abort_unless(Auth::user()->isAdmin(), 403);
     }
 
+    // Menangani proses logika untuk fungsi users
     public function users()
     {
         $this->ensureAdmin();
@@ -27,6 +30,7 @@ class ManagementUserController extends Controller
         return view('management.users', compact('users', 'karyawan'));
     }
 
+    // Memvalidasi dan menyimpan data baru melalui metode storeUser
     public function storeUser(Request $request)
     {
         $this->ensureAdmin();
@@ -78,6 +82,7 @@ class ManagementUserController extends Controller
         return redirect()->route('mgmt.users')->with('success', 'User dan data karyawan berhasil ditambahkan.');
     }
 
+    // Memvalidasi dan memperbarui data melalui metode updateUser
     public function updateUser(Request $request, User $user)
     {
         $this->ensureAdmin();
@@ -138,6 +143,7 @@ class ManagementUserController extends Controller
         return redirect()->route('mgmt.users')->with('success', 'Data pengguna berhasil diperbarui.');
     }
 
+    // Memvalidasi dan memperbarui data melalui metode updateKaryawan
     public function updateKaryawan(Request $request, Karyawan $karyawan)
     {
         $this->ensureAdmin();
@@ -169,6 +175,7 @@ class ManagementUserController extends Controller
         return redirect()->route('mgmt.users')->with('success', 'Detail karyawan berhasil diperbarui.');
     }
 
+    // Menghapus data terpilih melalui metode destroyUser
     public function destroyUser(User $user)
     {
         $this->ensureAdmin();
@@ -183,6 +190,7 @@ class ManagementUserController extends Controller
         return redirect()->route('mgmt.users')->with('success', 'Pengguna berhasil dihapus.');
     }
 
+    // Menangani proses logika untuk fungsi roles
     public function roles()
     {
         $this->ensureAdmin();
@@ -194,6 +202,7 @@ class ManagementUserController extends Controller
         return view('management.roles', compact('roles', 'users', 'satkers', 'roleUsers'));
     }
 
+    // Memvalidasi dan menyimpan data baru melalui metode storeRole
     public function storeRole(Request $request)
     {
         $this->ensureAdmin();
@@ -203,6 +212,7 @@ class ManagementUserController extends Controller
         return redirect()->route('mgmt.roles')->with('success', 'Role baru berhasil ditambahkan.');
     }
 
+    // Menghapus data terpilih melalui metode destroyRole
     public function destroyRole(Role $role)
     {
         $this->ensureAdmin();
@@ -214,6 +224,7 @@ class ManagementUserController extends Controller
         return redirect()->route('mgmt.roles')->with('success', 'Role berhasil dihapus.');
     }
 
+    // Menangani proses logika untuk fungsi assignRoleUser
     public function assignRoleUser(Request $request)
     {
         $this->ensureAdmin();
@@ -248,6 +259,7 @@ class ManagementUserController extends Controller
         return redirect()->route('mgmt.roles')->with('success', 'Pemetaan role dan unit berhasil diperbarui.');
     }
 
+    // Menghapus data terpilih melalui metode destroyRoleUser
     public function destroyRoleUser(RoleUser $roleUser)
     {
         $this->ensureAdmin();
@@ -259,6 +271,7 @@ class ManagementUserController extends Controller
         return redirect()->route('mgmt.roles')->with('success', 'Pemetaan role berhasil dihapus.');
     }
 
+    // Menangani proses logika untuk fungsi satkers
     public function satkers()
     {
         $this->ensureAdmin();
@@ -267,6 +280,7 @@ class ManagementUserController extends Controller
         return view('management.satker', compact('satkers'));
     }
 
+    // Memvalidasi dan menyimpan data baru melalui metode storeSatker
     public function storeSatker(Request $request)
     {
         $this->ensureAdmin();
@@ -283,6 +297,7 @@ class ManagementUserController extends Controller
         return redirect()->route('mgmt.satker')->with('success', 'Unit kerja berhasil ditambahkan.');
     }
 
+    // Memvalidasi dan memperbarui data melalui metode updateSatker
     public function updateSatker(Request $request, Satker $satker)
     {
         $this->ensureAdmin();
@@ -299,6 +314,7 @@ class ManagementUserController extends Controller
         return redirect()->route('mgmt.satker')->with('success', 'Data unit kerja berhasil diperbarui.');
     }
 
+    // Menghapus data terpilih melalui metode destroySatker
     public function destroySatker(Satker $satker)
     {
         $this->ensureAdmin();
@@ -313,6 +329,7 @@ class ManagementUserController extends Controller
         return redirect()->route('mgmt.satker')->with('success', 'Unit kerja berhasil dihapus.');
     }
 
+    // Menangani proses logika untuk fungsi referensi
     public function referensi()
     {
         $this->ensureAdmin();
@@ -324,6 +341,7 @@ class ManagementUserController extends Controller
         return view('management.referensi', compact('items'));
     }
 
+    // Memvalidasi dan menyimpan data baru melalui metode storeReferensi
     public function storeReferensi(Request $request)
     {
         $this->ensureAdmin();
@@ -357,6 +375,7 @@ class ManagementUserController extends Controller
             ->with('success', 'Data master berhasil ditambahkan.');
     }
 
+    // Memvalidasi dan memperbarui data melalui metode updateReferensi
     public function updateReferensi(Request $request, MasterReferensi $referensi)
     {
         $this->ensureAdmin();
@@ -392,6 +411,7 @@ class ManagementUserController extends Controller
             ->with('success', 'Data master berhasil diperbarui.');
     }
 
+    // Menghapus data terpilih melalui metode destroyReferensi
     public function destroyReferensi(MasterReferensi $referensi)
     {
         $this->ensureAdmin();

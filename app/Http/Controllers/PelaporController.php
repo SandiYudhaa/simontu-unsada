@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{Auth, Storage};
 use Illuminate\Validation\Rule;
 
+// Controller untuk mengelola pengajuan Tiket Laporan kendala oleh pelapor maupun akun internal serta pemantauan riwayat tiket.
 class PelaporController extends Controller
 {
     public const KATEGORI_LIST = [
@@ -31,6 +32,7 @@ class PelaporController extends Controller
         'Darurat',
     ];
 
+    // Menampilkan halaman utama beserta data yang sudah disesuaikan dengan hak akses pengguna
     public function index()
     {
         Task::syncOverdueTasks();
@@ -48,6 +50,7 @@ class PelaporController extends Controller
         return view('pelapor.index', compact('user', 'satkers', 'reports', 'kategoriList', 'subKategoriList', 'prioritasList'));
     }
 
+    // Memvalidasi dan menyimpan data baru ke dalam database
     public function store(Request $request)
     {
         $user = Auth::user();
@@ -115,6 +118,7 @@ class PelaporController extends Controller
             ->with('success', "Tiket laporan {$kode} berhasil dikirim ke {$unitLabel}.");
     }
 
+    // Memvalidasi dan memperbarui data melalui metode updateFoto
     public function updateFoto(Request $request, Task $task)
     {
         $user = Auth::user();

@@ -7,8 +7,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
+// Middleware keamanan sesi tunggal untuk memastikan satu akun hanya aktif pada satu perangkat atau browser dalam waktu bersamaan.
 class CekSesiAktif
 {
+    // Memproses permintaan yang masuk sebelum diteruskan ke controller tujuan
     public function handle(Request $request, Closure $next): Response
     {
         if (!Auth::check()) {
@@ -29,7 +31,7 @@ class CekSesiAktif
         if ($user->active_session_id !== $currentSessionId) {
             $alert = [
                 'title'   => 'Sesi Berakhir Otomatis',
-                'message' => 'Akun ini baru saja masuk dari perangkat atau browser lain. Jika ini bukan Anda, segera masuk kembali dan ganti kata sandi.',
+                'message' => 'Akun Anda baru saja masuk melalui perangkat atau browser lain, sehingga sesi ini diakhiri secara otomatis. Jika aktivitas tersebut bukan Anda, segera masuk kembali dan perbarui kata sandi.',
                 'time'    => $this->formatLoginTime($user->last_login_at),
                 'ip'      => $user->last_login_ip ?: '-',
             ];
@@ -53,6 +55,7 @@ class CekSesiAktif
         return $next($request);
     }
 
+    // Memformat waktu masuk terakhir ke dalam zona waktu WIB yang mudah dibaca
     private function formatLoginTime($timestamp): string
     {
         $dt = $timestamp
