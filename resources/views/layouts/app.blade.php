@@ -341,31 +341,37 @@
                 </button>
             </div>
 
-            {{-- Blok logika PHP untuk menyiapkan label kategori dan judul halaman di posisi tengah --}}
+            {{-- Blok logika PHP untuk menentukan ikon dan aksen warna sesuai judul menu aktif --}}
             @php
-                // Mengambil judul halaman aktif yang dikirim dari setiap tampilan anak
-                $rawPageTitle = trim($__env->yieldContent('page_title', 'Dashboard'));
-                // Pemetaan kategori menu ringkas untuk setiap judul halaman
-                $pageCategoryMap = [
-                    'Dashboard'            => 'Menu Utama',
-                    'Task Manager'         => 'Operasional',
-                    'Tugas Saya'           => 'Operasional',
-                    'Absensi Karyawan'     => 'Operasional',
-                    'Tiket Laporan'        => 'Layanan',
-                    'Monitoring Kinerja'   => 'Laporan & Evaluasi',
-                    'Pengguna & Karyawan'  => 'Pengaturan Sistem',
-                    'Role & Unit Pengguna' => 'Pengaturan Sistem',
-                    'Unit Kerja'           => 'Pengaturan Sistem',
-                    'Data Master'          => 'Pengaturan Sistem',
-                    'Profil Saya'          => 'Akun',
+                // Mengambil dan mendekode judul halaman aktif agar karakter simbol seperti '&' terbaca akurat
+                $decodedPageTitle = html_entity_decode(trim($__env->yieldContent('page_title', 'Dashboard')), ENT_QUOTES, 'UTF-8');
+                // Pemetaan ikon vektor dan gaya aksen untuk setiap menu agar judul tunggal terlihat rapi dan menarik
+                $pageBadgeMap = [
+                    'Dashboard'            => ['bg' => 'bg-blue-50 text-blue-600 border-blue-200/80',       'path' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
+                    'Task Manager'         => ['bg' => 'bg-indigo-50 text-indigo-600 border-indigo-200/80', 'path' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4'],
+                    'Tugas Saya'           => ['bg' => 'bg-indigo-50 text-indigo-600 border-indigo-200/80', 'path' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4'],
+                    'Absensi Karyawan'     => ['bg' => 'bg-emerald-50 text-emerald-600 border-emerald-200/80', 'path' => 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'],
+                    'Tiket Laporan'        => ['bg' => 'bg-amber-50 text-amber-600 border-amber-200/80',    'path' => 'M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z'],
+                    'Monitoring Kinerja'   => ['bg' => 'bg-violet-50 text-violet-600 border-violet-200/80', 'path' => 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z'],
+                    'Pengguna & Karyawan'  => ['bg' => 'bg-blue-50 text-blue-600 border-blue-200/80',       'path' => 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z'],
+                    'Role & Unit Pengguna' => ['bg' => 'bg-cyan-50 text-cyan-600 border-cyan-200/80',       'path' => 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z'],
+                    'Unit Kerja'           => ['bg' => 'bg-teal-50 text-teal-600 border-teal-200/80',       'path' => 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4'],
+                    'Data Master'          => ['bg' => 'bg-sky-50 text-sky-600 border-sky-200/80',          'path' => 'M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4'],
+                    'Profil Saya'          => ['bg' => 'bg-slate-100 text-slate-700 border-slate-200',      'path' => 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z'],
                 ];
-                // Menentukan label kategori menu yang tampil rapi di atas judul halaman
-                $pageEyebrow = $pageCategoryMap[$rawPageTitle] ?? 'SIMONTU UNSADA';
+                // Menentukan ikon dan warna badge menu yang sedang aktif
+                $activeBadge = $pageBadgeMap[$decodedPageTitle] ?? ['bg' => 'bg-blue-50 text-blue-600 border-blue-200/80', 'path' => 'M4 6h16M4 12h16M4 18h16'];
             @endphp
-            {{-- Judul halaman aktif di posisi tengah agar rapi dan tidak bertabrakan dengan tombol kontrol --}}
-            <div class="flex-1 min-w-0 flex flex-col items-center justify-center text-center px-1.5 sm:px-3">
-                <span class="hidden sm:inline-block text-[9.5px] font-bold uppercase tracking-[0.14em] text-blue-600/90 leading-none mb-1">{{ $pageEyebrow }}</span>
-                <h1 class="font-display text-[14.5px] sm:text-[16.5px] lg:text-[18px] font-bold text-slate-900 leading-tight tracking-tight break-words max-w-full">@yield('page_title', 'Dashboard')</h1>
+            {{-- Judul tunggal halaman aktif di posisi tengah dengan pil ikon dinamis sesuai menu --}}
+            <div class="flex-1 min-w-0 flex items-center justify-center px-1.5 sm:px-3">
+                <div class="inline-flex items-center justify-center gap-2 sm:gap-2.5 max-w-full px-2.5 sm:px-3.5 py-1.5 rounded-2xl bg-slate-50/90 border border-slate-200/80 shadow-sm">
+                    <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-xl border {{ $activeBadge['bg'] }} flex items-center justify-center shrink-0">
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="{{ $activeBadge['path'] }}"/>
+                        </svg>
+                    </span>
+                    <h1 class="font-display text-[13.5px] sm:text-[15.5px] lg:text-[16.5px] font-bold text-slate-900 leading-tight tracking-tight text-center break-words">@yield('page_title', 'Dashboard')</h1>
+                </div>
             </div>
 
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">

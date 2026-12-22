@@ -534,7 +534,9 @@ class AuthController extends Controller
         $waktuWib     = $nowWib->format('d') . ' ' . $bulanIndo[(int) $nowWib->month] . ' ' . $nowWib->format('Y, H:i') . ' WIB';
         $berlakuWib   = $expWib->format('H:i') . ' WIB';
         $tahun        = $nowWib->format('Y');
-        $logoUrl      = rtrim((string) config('app.url', 'https://dev.simantu.unsada.ac.id'), '/') . '/images/logo-unsada.png?v=2';
+        $baseUrl      = rtrim((string) config('app.url', 'https://dev.simantu.unsada.ac.id'), '/');
+        $logoUrl      = $baseUrl . '/images/logo-unsada.png?v=2';
+        $campusBgUrl  = $baseUrl . '/images/unsada.png';
         $preheader    = "Kode OTP SIMONTU UNSADA Anda: {$otp} (berlaku {$validMinutes} menit hingga {$berlakuWib}).";
         $plainIntro   = $isReset
             ? "Halo {$nama}, masukkan kode OTP berikut untuk mengatur ulang kata sandi akun SIMONTU Anda:"
@@ -567,7 +569,7 @@ class AuthController extends Controller
         <td align='center'>
             <table role='presentation' width='100%' cellspacing='0' cellpadding='0' border='0' style='max-width:560px;background-color:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;'>
                 <tr>
-                    <td style='background-color:#0f172a;background-image:linear-gradient(135deg,#0f172a 0%,#1d4ed8 100%);padding:20px 22px;'>
+                    <td background='{$campusBgUrl}' style='background-color:#0b1224;background-image:linear-gradient(135deg,rgba(11,18,36,0.86) 0%,rgba(15,23,42,0.72) 55%,rgba(29,78,216,0.78) 100%),url({$campusBgUrl});background-size:cover;background-position:center center;background-repeat:no-repeat;padding:22px;'>
                         <table role='presentation' width='100%' cellspacing='0' cellpadding='0' border='0'>
                             <tr>
                                 <td width='54' valign='middle' style='padding-right:14px;'>
@@ -597,7 +599,7 @@ class AuthController extends Controller
                         <h1 style='margin:0 0 10px 0;font-size:18px;font-weight:700;color:#0f172a;line-height:1.35;'>
                             {$heading}
                         </h1>
-                        <p style='margin:0 0 18px 0;font-size:13.5px;line-height:1.65;color:#475569;text-align:left;'>
+                        <p style='margin:0 0 18px 0;font-size:13.5px;line-height:1.65;color:#475569;text-align:justify;'>
                             {$intro}
                         </p>
 
@@ -617,24 +619,24 @@ class AuthController extends Controller
                             </tr>
                         </table>
 
-                        <table role='presentation' width='100%' cellspacing='0' cellpadding='0' border='0' style='margin:0 0 16px 0;background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;'>
+                        <table role='presentation' width='100%' cellspacing='0' cellpadding='0' border='0' style='margin:0 0 16px 0;background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;border-collapse:separate;'>
                             <tr>
-                                <td style='padding:10px 14px;font-size:12px;color:#64748b;border-bottom:1px solid #e2e8f0;white-space:nowrap;' width='36%'>Nama Penerima</td>
-                                <td style='padding:10px 14px;font-size:12px;font-weight:600;color:#0f172a;text-align:right;border-bottom:1px solid #e2e8f0;'>{$safeNama}</td>
+                                <td style='padding:10px 12px;font-size:12px;color:#64748b;border-bottom:1px solid #e2e8f0;white-space:nowrap;vertical-align:middle;' width='28%'>Penerima</td>
+                                <td style='padding:10px 12px;font-size:12px;font-weight:600;color:#0f172a;text-align:right;border-bottom:1px solid #e2e8f0;vertical-align:middle;word-break:break-word;' width='72%'>{$safeNama}</td>
                             </tr>
                             <tr>
-                                <td style='padding:10px 14px;font-size:12px;color:#64748b;border-bottom:1px solid #e2e8f0;white-space:nowrap;'>Keperluan</td>
-                                <td style='padding:10px 14px;font-size:12px;font-weight:600;color:#0f172a;text-align:right;border-bottom:1px solid #e2e8f0;'>{$keperluan}</td>
+                                <td style='padding:10px 12px;font-size:12px;color:#64748b;border-bottom:1px solid #e2e8f0;white-space:nowrap;vertical-align:middle;'>Keperluan</td>
+                                <td style='padding:10px 12px;font-size:12px;font-weight:600;color:#0f172a;text-align:right;border-bottom:1px solid #e2e8f0;white-space:nowrap;vertical-align:middle;'>{$keperluan}</td>
                             </tr>
                             <tr>
-                                <td style='padding:10px 14px;font-size:12px;color:#64748b;white-space:nowrap;'>Waktu Permintaan</td>
-                                <td style='padding:10px 14px;font-size:12px;font-weight:600;color:#0f172a;text-align:right;'>{$waktuWib}</td>
+                                <td style='padding:10px 12px;font-size:12px;color:#64748b;white-space:nowrap;vertical-align:middle;'>Waktu</td>
+                                <td style='padding:10px 12px;font-size:12px;font-weight:600;color:#0f172a;text-align:right;white-space:nowrap;vertical-align:middle;'>{$waktuWib}</td>
                             </tr>
                         </table>
 
                         <table role='presentation' width='100%' cellspacing='0' cellpadding='0' border='0' style='background-color:#fffbeb;border:1px solid #fde68a;border-left:4px solid #f59e0b;border-radius:8px;'>
                             <tr>
-                                <td style='padding:12px 14px;font-size:12px;line-height:1.6;color:#92400e;text-align:left;'>
+                                <td style='padding:12px 14px;font-size:12px;line-height:1.65;color:#92400e;text-align:justify;'>
                                     <strong style='color:#78350f;'>Demi keamanan akun, jangan bagikan kode OTP ini kepada siapa pun.</strong> Apabila Anda tidak merasa mengajukan permintaan ini, silakan abaikan email ini.
                                 </td>
                             </tr>
@@ -678,6 +680,7 @@ HTML;
     {
         $user = Auth::user();
         $nama = $user?->nama;
+        $role = $user?->role_name;
         $currentSessionId = $request->session()->getId();
 
         if ($user && $user->active_session_id === $currentSessionId) {
@@ -690,8 +693,9 @@ HTML;
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        $msg = $nama
-            ? "Sampai jumpa, {$nama}. Anda berhasil keluar dari sistem."
+        $identitas = $nama ? ($role ? "{$nama} ({$role})" : $nama) : null;
+        $msg = $identitas
+            ? "{$identitas} berhasil keluar dari sistem."
             : 'Anda berhasil keluar dari sistem.';
 
         return redirect()->route('login')->with('success', $msg);
