@@ -30,12 +30,21 @@ class TaskController extends Controller
             ['Ditugaskan']
         );
 
+        $assignedStatusCandidates = array_values(array_filter(
+            $statusAwalList,
+            fn ($item) => mb_strtolower(trim((string) $item)) !== 'menunggu penugasan'
+        ));
+
+        $defaultStatusAwal = collect($assignedStatusCandidates)
+            ->first(fn ($item) => mb_strtolower(trim((string) $item)) === 'ditugaskan')
+            ?? ($assignedStatusCandidates[0] ?? 'Ditugaskan');
+
         return [
             'kategoriList'      => $kategoriList,
             'subKategoriList'   => $subKategoriList,
             'prioritasList'     => $prioritasList,
             'statusAwalList'    => $statusAwalList,
-            'defaultStatusAwal' => $statusAwalList[0] ?? 'Ditugaskan',
+            'defaultStatusAwal' => $defaultStatusAwal,
         ];
     }
 
