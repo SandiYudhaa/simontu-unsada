@@ -141,7 +141,7 @@
                     </div>
                     <div class="min-w-0">
                         <div class="text-xs font-semibold text-slate-700 leading-tight">Foto Profil</div>
-                        <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">Format JPG, PNG, atau WEBP maks. 2 MB</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">Format JPG, PNG, atau WEBP maks. 20 MB</div>
                     </div>
                 </div>
 
@@ -347,7 +347,8 @@
 {{-- Skrip JavaScript untuk mengatur interaksi dan logika sisi klien --}}
 <script>
     const PROFILE_ALLOWED_IMG = ['image/jpeg', 'image/png', 'image/webp'];
-    const PROFILE_MAX_BYTES = 2 * 1024 * 1024;
+    const PROFILE_MAX_BYTES = 20 * 1024 * 1024;
+    const PROFILE_TARGET_BYTES = 700 * 1024;
 
     // Mengonversi ukuran berkas dalam byte ke satuan KB atau MB agar mudah dibaca
     function formatProfileBytes(bytes) {
@@ -356,9 +357,58 @@
         return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
     }
 
-    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih pengguna
-    function handleProfilePhotoChange(input) {
-        const file = input.files?.[0];
+    // Mengompresi foto profil berukuran besar di sisi browser agar proses unggah cepat dan bebas galat batas ukuran server
+    function compressProfilePhoto(file) {
+        return new Promise((resolve) => {
+            if (file.size <= PROFILE_TARGET_BYTES) {
+                resolve(file);
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const image = new Image();
+                image.onload = () => {
+                    const maxDim = 1200;
+                    let w = image.naturalWidth || image.width;
+                    let h = image.naturalHeight || image.height;
+                    if (w > maxDim || h > maxDim) {
+                        const ratio = Math.min(maxDim / w, maxDim / h);
+                        w = Math.max(1, Math.round(w * ratio));
+                        h = Math.max(1, Math.round(h * ratio));
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(image, 0, 0, w, h);
+
+                    const baseName = file.name.replace(/\.[^.]+$/, '') || 'foto-profil';
+                    const tryExport = (quality) => {
+                        canvas.toBlob((blob) => {
+                            if (!blob) {
+                                resolve(file);
+                                return;
+                            }
+                            if (blob.size > PROFILE_TARGET_BYTES && quality > 0.45) {
+                                tryExport(Number((quality - 0.12).toFixed(2)));
+                                return;
+                            }
+                            resolve(new File([blob], baseName + '.jpg', { type: 'image/jpeg', lastModified: Date.now() }));
+                        }, 'image/jpeg', quality);
+                    };
+                    tryExport(0.86);
+                };
+                image.onerror = () => resolve(file);
+                image.src = ev.target.result;
+            };
+            reader.onerror = () => resolve(file);
+            reader.readAsDataURL(file);
+        });
+    }
+
+    // Memvalidasi, mengompresi bila perlu, dan menampilkan pratinjau berkas foto profil terpilih
+    async function handleProfilePhotoChange(input) {
+        const rawFile = input.files?.[0];
         const bar  = document.getElementById('profilePhotoPreviewBar');
         const img  = document.getElementById('profilePhotoPreviewImg');
         const name = document.getElementById('profilePhotoName');
@@ -366,34 +416,41 @@
         const err  = document.getElementById('profilePhotoError');
         err?.classList.add('hidden');
 
-        if (!file) {
+        if (!rawFile) {
             bar?.classList.add('hidden');
             return;
         }
-        if (!PROFILE_ALLOWED_IMG.includes(file.type)) {
+        if (!PROFILE_ALLOWED_IMG.includes(rawFile.type)) {
             input.value = '';
             bar?.classList.add('hidden');
             if (err) { err.textContent = 'Format foto harus JPG, PNG, atau WEBP.'; err.classList.remove('hidden'); }
             return;
         }
-        if (file.size > PROFILE_MAX_BYTES) {
+        if (rawFile.size > PROFILE_MAX_BYTES) {
             input.value = '';
             bar?.classList.add('hidden');
-            if (err) { err.textContent = 'Ukuran foto maksimal 2 MB.'; err.classList.remove('hidden'); }
+            if (err) { err.textContent = 'Ukuran foto maksimal 20 MB.'; err.classList.remove('hidden'); }
             return;
+        }
+
+        const finalFile = await compressProfilePhoto(rawFile);
+        if (finalFile !== rawFile && typeof DataTransfer !== 'undefined') {
+            const dt = new DataTransfer();
+            dt.items.add(finalFile);
+            input.files = dt.files;
         }
 
         const reader = new FileReader();
         reader.onload = (e) => {
             if (img) img.src = e.target.result;
-            if (name) name.textContent = file.name;
-            if (meta) meta.textContent = formatProfileBytes(file.size) + ' | ' + file.type.replace('image/', '').toUpperCase();
+            if (name) name.textContent = finalFile.name;
+            if (meta) meta.textContent = formatProfileBytes(finalFile.size) + ' | ' + finalFile.type.replace('image/', '').toUpperCase();
             bar?.classList.remove('hidden');
         };
-        reader.readAsDataURL(file);
+        reader.readAsDataURL(finalFile);
     }
 
-    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih pengguna
+    // Membatalkan pilihan foto profil yang belum disimpan
     function cancelProfilePhotoSelection() {
         const input = document.getElementById('profilePhotoInput');
         if (input) input.value = '';
@@ -401,7 +458,7 @@
         document.getElementById('profilePhotoError')?.classList.add('hidden');
     }
 
-    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih pengguna
+    // Membuka pratinjau foto profil ukuran penuh pada modal lightbox
     function openProfilePhotoLightbox(src) {
         if (!src) return;
         const modal = document.getElementById('profilePhotoLightbox');
@@ -411,7 +468,7 @@
         modal?.classList.add('flex');
     }
 
-    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih pengguna
+    // Menutup modal lightbox pratinjau foto profil
     function closeProfilePhotoLightbox() {
         const modal = document.getElementById('profilePhotoLightbox');
         modal?.classList.add('hidden');

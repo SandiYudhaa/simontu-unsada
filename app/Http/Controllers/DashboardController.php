@@ -417,12 +417,12 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
         $request->validate([
-            'foto_profil' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'foto_profil' => 'required|image|mimes:jpg,jpeg,png,webp|max:20480',
         ], [
             'foto_profil.required' => 'Pilih foto profil terlebih dahulu.',
             'foto_profil.image'    => 'File harus berupa gambar yang valid.',
             'foto_profil.mimes'    => 'Format foto harus JPG, PNG, atau WEBP.',
-            'foto_profil.max'      => 'Ukuran foto maksimal 2 MB.',
+            'foto_profil.max'      => 'Ukuran foto maksimal 20 MB.',
         ]);
 
         if (!empty($user->foto_profil) && Storage::disk('public')->exists($user->foto_profil)) {
