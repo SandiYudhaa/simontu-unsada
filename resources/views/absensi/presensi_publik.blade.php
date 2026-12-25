@@ -44,15 +44,13 @@
         .btn-unsada:active:not(:disabled) {
             transform: translateY(0) scale(0.99);
         }
-        .btn-camera-modern {
-            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
-            transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.18s ease;
+        .btn-camera-clean {
+            transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.16s ease, box-shadow 0.2s ease;
         }
-        .btn-camera-modern:hover {
-            filter: brightness(1.07);
+        .btn-camera-clean:hover {
             transform: translateY(-1px);
         }
-        .btn-camera-modern:active {
+        .btn-camera-clean:active {
             transform: translateY(0) scale(0.99);
         }
     </style>
@@ -117,19 +115,17 @@
                     @endphp
                     <div class="grid grid-cols-2 gap-2.5 sm:gap-3 text-xs">
                         <div class="min-w-0 rounded-xl bg-slate-950/40 backdrop-blur-sm border border-white/15 px-3 py-2.5 sm:px-4">
-                            <div class="text-[10.5px] text-slate-300 font-medium">Jam Masuk</div>
-                            <div class="font-bold text-sm sm:text-base tabular-nums mt-0.5 text-white">{{ $setting->jam_masuk }} WIB</div>
-                            <div class="text-[10px] sm:text-[10.5px] text-slate-200 mt-0.5 tabular-nums leading-snug break-words">Presensi {{ $masukWin['mulai'] }} – {{ $masukWin['selesai'] }} WIB</div>
-                            {{-- Pengecekan kondisi tampilan sesuai status jadwal atau hari libur --}}
+                            <div class="text-[10.5px] sm:text-[11px] text-slate-300 font-medium leading-snug">Absen Masuk</div>
+                            <div class="font-bold text-[12.5px] sm:text-base tabular-nums mt-1 text-white whitespace-nowrap">{{ $masukWin['mulai'] }} – {{ $masukWin['selesai'] }} WIB</div>
+                            {{-- Menampilkan informasi toleransi keterlambatan dalam bahasa baku --}}
                             @if($setting->toleransi_menit > 0)
-                                <div class="text-[10px] sm:text-[10.5px] text-emerald-300 mt-0.5 leading-snug">Toleransi {{ $setting->toleransi_menit }} mnt</div>
+                                <div class="text-[10.5px] sm:text-[11px] text-emerald-300 mt-1 leading-snug">Toleransi {{ $setting->toleransi_menit }} menit</div>
                             @endif
                         </div>
                         <div class="min-w-0 rounded-xl bg-slate-950/40 backdrop-blur-sm border border-white/15 px-3 py-2.5 sm:px-4">
-                            <div class="text-[10.5px] text-slate-300 font-medium">Jam Pulang</div>
-                            <div class="font-bold text-sm sm:text-base tabular-nums mt-0.5 text-white">{{ $setting->jam_pulang }} WIB</div>
-                            <div class="text-[10px] sm:text-[10.5px] text-slate-200 mt-0.5 tabular-nums leading-snug break-words">Presensi {{ $pulangWin['mulai'] }} – {{ $pulangWin['selesai'] }} WIB</div>
-                            <div class="text-[10px] sm:text-[10.5px] text-slate-300 mt-0.5 leading-snug break-words">{{ $setting->workingDaysLabel() }}</div>
+                            <div class="text-[10.5px] sm:text-[11px] text-slate-300 font-medium leading-snug">Absen Pulang</div>
+                            <div class="font-bold text-[12.5px] sm:text-base tabular-nums mt-1 text-white whitespace-nowrap">{{ $pulangWin['mulai'] }} – {{ $pulangWin['selesai'] }} WIB</div>
+                            <div class="text-[10.5px] sm:text-[11px] text-slate-300 mt-1 leading-snug break-words">{{ $setting->workingDaysLabel() }}</div>
                         </div>
                     </div>
                 </div>
@@ -316,19 +312,17 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z"/>
                                 </svg>
                             </div>
-                            <div class="space-y-0.5">
-                                <div class="text-xs sm:text-[13px] font-semibold text-slate-700">Ambil foto kehadiran langsung dari kamera perangkat</div>
-                                <div class="text-[11px] text-slate-400">Otomatis dilengkapi stempel waktu WIB dan kompresi pintar</div>
-                            </div>
+                            <div class="text-xs sm:text-[13px] font-medium text-slate-600 leading-relaxed">Ambil foto kehadiran menggunakan kamera perangkat Anda.</div>
                             <button
                                 type="button"
                                 onclick="startLiveCamera()"
-                                class="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl btn-camera-modern text-white font-bold text-xs sm:text-sm shadow-md shadow-blue-900/20 hover:shadow-lg hover:shadow-blue-900/25 ring-1 ring-inset ring-white/15 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                                class="group btn-camera-clean w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-white hover:bg-slate-900 text-slate-800 hover:text-white border border-slate-300 hover:border-slate-900 font-semibold text-xs sm:text-sm shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2"
                             >
-                                <svg class="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:scale-110" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z"/>
+                                <svg class="w-4 h-4 text-slate-600 group-hover:text-white transition-colors shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z"/>
                                 </svg>
-                                <span>Buka Kamera Presensi</span>
+                                <span>Buka Kamera</span>
                             </button>
                         </div>
 

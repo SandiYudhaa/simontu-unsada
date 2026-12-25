@@ -104,33 +104,30 @@
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div class="space-y-2.5 min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/15 text-[11px] font-semibold">
-                            <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse shrink-0"></span>
+                        <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/15 border border-white/15 text-[11px] font-semibold leading-snug">
                             <span>Masuk {{ $setting->jam_masuk }} WIB</span>
                         </span>
                         {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                         @if($setting->toleransi_menit > 0)
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-medium text-blue-100">
-                                Toleransi {{ $setting->toleransi_menit }} mnt
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-medium text-blue-100 leading-snug">
+                                Toleransi {{ $setting->toleransi_menit }} menit
                             </span>
                         @endif
-                        <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/15 border border-white/15 text-[11px] font-medium text-blue-50">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/15 border border-white/15 text-[11px] font-medium text-blue-50 leading-snug">
                             Pulang {{ $setting->jam_pulang }} WIB
                         </span>
-                        <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-medium text-blue-100">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-medium text-blue-100 leading-snug">
                             {{ $setting->workingDaysLabel() }}
                         </span>
                         {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                         @if($hasCampusIpConfig)
                             {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                             @if($isCampusNetwork)
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-[11px] font-semibold text-emerald-100">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-[11px] font-semibold text-emerald-100 leading-snug break-words">
                                     Jaringan Kampus ({{ $clientIp ?: '-' }})
                                 </span>
                             @else
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-[11px] font-semibold text-amber-100">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-[11px] font-semibold text-amber-100 leading-snug break-words">
                                     Di Luar Jaringan Kampus ({{ $clientIp ?: '-' }})
                                 </span>
                             @endif
@@ -1441,7 +1438,7 @@
                 </select>
             </div>
             <div>
-                <label class="block font-semibold text-slate-700 mb-1">Keterangan *</label>
+                <label class="block font-semibold text-slate-700 mb-1">Keterangan <span class="text-rose-500">*</span></label>
                 <textarea name="keterangan" rows="3" required placeholder="Alasan izin atau keterangan sakit..." class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 outline-none focus:border-blue-500"></textarea>
             </div>
             <div class="space-y-2">
@@ -1518,11 +1515,11 @@
             {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Jam Masuk (WIB) *</label>
+                    <label class="block font-semibold text-slate-700 mb-1">Jam Masuk (WIB) <span class="text-rose-500">*</span></label>
                     <input type="time" name="jam_masuk" value="{{ $setting->jam_masuk }}" required class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 outline-none focus:bg-white focus:border-blue-500">
                 </div>
                 <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Jam Pulang (WIB) *</label>
+                    <label class="block font-semibold text-slate-700 mb-1">Jam Pulang (WIB) <span class="text-rose-500">*</span></label>
                     <input type="time" name="jam_pulang" value="{{ $setting->jam_pulang }}" required class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 outline-none focus:bg-white focus:border-blue-500">
                 </div>
             </div>
@@ -1534,7 +1531,7 @@
             @endphp
             <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 space-y-3">
                 <div>
-                    <div class="font-semibold text-slate-800 leading-snug">Batas Jam Presensi Masuk (WIB) *</div>
+                    <div class="font-semibold text-slate-800 leading-snug">Batas Jam Presensi Masuk (WIB) <span class="text-rose-500">*</span></div>
                     <div class="text-[11px] text-slate-500 leading-snug mt-0.5">Otomatis berlaku pada Presensi Publik dan Dashboard Absensi.</div>
                 </div>
                 <div class="grid grid-cols-2 gap-2.5">
@@ -1549,7 +1546,7 @@
                 </div>
 
                 <div class="pt-1 border-t border-slate-200/70">
-                    <div class="font-semibold text-slate-800 leading-snug">Batas Jam Presensi Pulang (WIB) *</div>
+                    <div class="font-semibold text-slate-800 leading-snug">Batas Jam Presensi Pulang (WIB) <span class="text-rose-500">*</span></div>
                 </div>
                 <div class="grid grid-cols-2 gap-2.5">
                     <div class="min-w-0">
@@ -1564,12 +1561,12 @@
             </div>
 
             <div>
-                <label class="block font-semibold text-slate-700 mb-1">Toleransi Keterlambatan (Menit) *</label>
+                <label class="block font-semibold text-slate-700 mb-1">Toleransi Keterlambatan (Menit) <span class="text-rose-500">*</span></label>
                 <input type="number" name="toleransi_menit" min="0" max="180" value="{{ $setting->toleransi_menit }}" required class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 outline-none focus:bg-white focus:border-blue-500">
             </div>
 
             <div>
-                <label class="block font-semibold text-slate-700 mb-1.5">Hari Kerja Aktif *</label>
+                <label class="block font-semibold text-slate-700 mb-1.5">Hari Kerja Aktif <span class="text-rose-500">*</span></label>
                 {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
@@ -1632,7 +1629,7 @@
             @method('PUT')
 
             <div>
-                <label for="adjStatus" class="block font-semibold text-slate-700 mb-1">Status *</label>
+                <label for="adjStatus" class="block font-semibold text-slate-700 mb-1">Status <span class="text-rose-500">*</span></label>
                 <select id="adjStatus" name="status" onchange="toggleAdjustTimeFields()" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 bg-white outline-none focus:border-blue-500">
                     <option value="Hadir">Hadir</option>
                     <option value="Terlambat">Terlambat</option>
@@ -1704,11 +1701,11 @@
             <form action="{{ route('absensi.holidays.store') }}" method="POST" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
                 @csrf
                 <div class="sm:col-span-4">
-                    <label class="block font-semibold text-slate-700 mb-1">Tanggal *</label>
+                    <label class="block font-semibold text-slate-700 mb-1">Tanggal <span class="text-rose-500">*</span></label>
                     <input type="date" name="tanggal" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
                 </div>
                 <div class="sm:col-span-3">
-                    <label class="block font-semibold text-slate-700 mb-1">Jenis Jadwal *</label>
+                    <label class="block font-semibold text-slate-700 mb-1">Jenis Jadwal <span class="text-rose-500">*</span></label>
                     <select name="jenis" required class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 outline-none focus:border-blue-500 font-semibold text-slate-700">
                         <option value="WFA">WFA</option>
                         <option value="WFH">WFH</option>
@@ -1716,7 +1713,7 @@
                     </select>
                 </div>
                 <div class="sm:col-span-5">
-                    <label class="block font-semibold text-slate-700 mb-1">Keterangan *</label>
+                    <label class="block font-semibold text-slate-700 mb-1">Keterangan <span class="text-rose-500">*</span></label>
                     <input type="text" name="keterangan" required maxlength="150" placeholder="Mis. WFA Kebijakan Kampus / Libur Nasional" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
                 </div>
                 <div class="sm:col-span-12">
