@@ -26,17 +26,34 @@
     {{-- Gaya CSS khusus halaman presensi karyawan --}}
     <style>
         /* Pengaturan skala teks lintas browser dan pencegahan gulir horizontal */
-        html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+        html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
         body { overflow-x: clip; }
+        *, *::before, *::after { box-sizing: border-box; }
         .bg-unsada-page {
             background-color: #eef2f7;
             background-image: radial-gradient(circle at top center, #f8fafc 0%, #eef2f7 65%, #e2e8f0 100%);
         }
         .btn-unsada {
-            background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+            background: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #6d28d9 100%);
+            transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.18s ease;
         }
-        .btn-unsada:hover {
-            background: linear-gradient(135deg, #1e40af 0%, #1d4ed8 100%);
+        .btn-unsada:hover:not(:disabled) {
+            filter: brightness(1.05);
+            transform: translateY(-1px);
+        }
+        .btn-unsada:active:not(:disabled) {
+            transform: translateY(0) scale(0.99);
+        }
+        .btn-camera-modern {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
+            transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.18s ease;
+        }
+        .btn-camera-modern:hover {
+            filter: brightness(1.07);
+            transform: translateY(-1px);
+        }
+        .btn-camera-modern:active {
+            transform: translateY(0) scale(0.99);
         }
     </style>
 </head>
@@ -58,8 +75,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/15">
                         <span class="text-[10.5px] sm:text-[11px] uppercase tracking-[0.16em] font-bold text-slate-200">SIMONTU UNSADA</span>
                         <div class="flex flex-wrap items-center gap-1.5">
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[10.5px] font-mono font-semibold backdrop-blur-sm {{ $hasCampusIpConfig ? ($isCampusNetwork ? 'bg-emerald-500/25 border border-emerald-300/40 text-emerald-100' : 'bg-amber-500/25 border border-amber-300/40 text-amber-100') : 'bg-white/15 border border-white/20 text-white' }}">
-                                <span class="w-1.5 h-1.5 rounded-full {{ $hasCampusIpConfig ? ($isCampusNetwork ? 'bg-emerald-300' : 'bg-amber-300') : 'bg-emerald-300' }}"></span>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] sm:text-[10.5px] font-mono font-semibold backdrop-blur-sm {{ $hasCampusIpConfig ? ($isCampusNetwork ? 'bg-emerald-500/25 border border-emerald-300/40 text-emerald-100' : 'bg-amber-500/25 border border-amber-300/40 text-amber-100') : 'bg-white/15 border border-white/20 text-white' }}">
                                 <span>IP: {{ $clientIp ?: '-' }}</span>
                             </span>
                             {{-- Badge status jaringan kampus tampil konsisten di mobile dan desktop --}}
@@ -212,42 +228,69 @@
 
                     <div id="pubModeKerjaBox">
                         <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">3. Mode Kerja <span class="text-rose-500">*</span></label>
-                        <div class="grid grid-cols-3 gap-2 sm:gap-2.5">
-                            <label class="cursor-pointer">
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <label class="cursor-pointer select-none">
                                 <input type="radio" name="mode_kerja" value="WFO" class="peer sr-only" {{ old('mode_kerja', $defaultModeKerja ?? 'WFO') === 'WFO' ? 'checked' : '' }}>
-                                <div class="h-full rounded-2xl border-2 border-slate-200 bg-slate-50/50 px-2.5 py-2.5 sm:px-3.5 sm:py-3 text-center sm:text-left peer-checked:border-blue-500 peer-checked:bg-blue-50/80 peer-checked:text-blue-800 transition">
-                                    <div class="font-bold text-xs sm:text-sm leading-snug">WFO</div>
-                                    <div class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 leading-snug">Hadir di kampus</div>
+                                <div class="rounded-2xl border-2 border-slate-200 bg-slate-50/60 hover:border-slate-300 px-3 py-3 text-center font-bold text-sm tracking-wide text-slate-600 peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-700 peer-checked:shadow-sm transition">
+                                    WFO
                                 </div>
                             </label>
-                            <label class="cursor-pointer">
+                            <label class="cursor-pointer select-none">
                                 <input type="radio" name="mode_kerja" value="WFH" class="peer sr-only" {{ old('mode_kerja', $defaultModeKerja ?? 'WFO') === 'WFH' ? 'checked' : '' }}>
-                                <div class="h-full rounded-2xl border-2 border-slate-200 bg-slate-50/50 px-2.5 py-2.5 sm:px-3.5 sm:py-3 text-center sm:text-left peer-checked:border-teal-500 peer-checked:bg-teal-50/80 peer-checked:text-teal-800 transition">
-                                    <div class="font-bold text-xs sm:text-sm leading-snug">WFH</div>
-                                    <div class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 leading-snug">Kerja dari rumah</div>
+                                <div class="rounded-2xl border-2 border-slate-200 bg-slate-50/60 hover:border-slate-300 px-3 py-3 text-center font-bold text-sm tracking-wide text-slate-600 peer-checked:border-teal-600 peer-checked:bg-teal-50 peer-checked:text-teal-700 peer-checked:shadow-sm transition">
+                                    WFH
                                 </div>
                             </label>
-                            <label class="cursor-pointer">
+                            <label class="cursor-pointer select-none">
                                 <input type="radio" name="mode_kerja" value="WFA" class="peer sr-only" {{ old('mode_kerja', $defaultModeKerja ?? 'WFO') === 'WFA' ? 'checked' : '' }}>
-                                <div class="h-full rounded-2xl border-2 border-slate-200 bg-slate-50/50 px-2.5 py-2.5 sm:px-3.5 sm:py-3 text-center sm:text-left peer-checked:border-indigo-500 peer-checked:bg-indigo-50/80 peer-checked:text-indigo-800 transition">
-                                    <div class="font-bold text-xs sm:text-sm leading-snug">WFA</div>
-                                    <div class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 leading-snug">Dinas luar kampus</div>
+                                <div class="rounded-2xl border-2 border-slate-200 bg-slate-50/60 hover:border-slate-300 px-3 py-3 text-center font-bold text-sm tracking-wide text-slate-600 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 peer-checked:shadow-sm transition">
+                                    WFA
                                 </div>
                             </label>
                         </div>
                         {{-- Pengecekan kondisi tampilan sesuai status jadwal atau hari libur --}}
                         @if($hasCampusIpConfig)
                             @if($isCampusNetwork)
-                                <div class="mt-2.5 rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs text-emerald-800 leading-relaxed">
-                                    IP perangkat Anda (<span class="font-mono font-semibold">{{ $clientIp ?: '-' }}</span>) terdeteksi berada di <strong>Jaringan Lokal Kampus</strong>.
+                                <div class="mt-3 rounded-2xl bg-emerald-50/90 border border-emerald-200 border-l-4 border-l-emerald-500 p-3.5 sm:p-4 flex items-start gap-3">
+                                    <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                        </svg>
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="text-[11.5px] sm:text-xs font-bold text-emerald-900">Terhubung di Jaringan Kampus</div>
+                                        <p class="mt-0.5 text-[11.5px] sm:text-xs text-emerald-800 leading-relaxed text-justify">
+                                            IP perangkat Anda (<span class="font-mono font-semibold">{{ $clientIp ?: '-' }}</span>) terverifikasi berada pada <strong>Jaringan Lokal Kampus</strong>.
+                                        </p>
+                                    </div>
                                 </div>
                             @elseif(!empty($todaySpecialSchedule))
-                                <div class="mt-2.5 rounded-xl bg-indigo-50 border border-indigo-200 px-3.5 py-2.5 text-xs text-indigo-800 leading-relaxed">
-                                    IP perangkat Anda (<span class="font-mono font-semibold">{{ $clientIp ?: '-' }}</span>) berada di luar jaringan kampus dan diizinkan sesuai <strong>Jadwal {{ $todaySpecialSchedule->jenis }} Admin</strong>.
+                                <div class="mt-3 rounded-2xl bg-indigo-50/90 border border-indigo-200 border-l-4 border-l-indigo-500 p-3.5 sm:p-4 flex items-start gap-3">
+                                    <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
+                                        </svg>
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="text-[11.5px] sm:text-xs font-bold text-indigo-900">Jadwal {{ $todaySpecialSchedule->jenis }} Resmi dari Admin</div>
+                                        <p class="mt-0.5 text-[11.5px] sm:text-xs text-indigo-800 leading-relaxed text-justify">
+                                            IP perangkat Anda (<span class="font-mono font-semibold">{{ $clientIp ?: '-' }}</span>) berada di luar jaringan kampus dan diizinkan sesuai <strong>Jadwal {{ $todaySpecialSchedule->jenis }} Admin</strong>.
+                                        </p>
+                                    </div>
                                 </div>
                             @else
-                                <div class="mt-2.5 rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-800 leading-relaxed">
-                                    IP perangkat Anda (<span class="font-mono font-semibold">{{ $clientIp ?: '-' }}</span>) terdeteksi di luar jaringan kampus. Jika memilih WFO, presensi tetap diterima dan ditandai <strong>Di Luar Jaringan Kampus / WFA</strong>.
+                                <div class="mt-3 rounded-2xl bg-amber-50/95 border border-amber-200 border-l-4 border-l-amber-500 p-3.5 sm:p-4 flex items-start gap-3">
+                                    <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+                                        </svg>
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="text-[11.5px] sm:text-xs font-bold text-amber-900">Terdeteksi di Luar Jaringan Kampus</div>
+                                        <p class="mt-0.5 text-[11.5px] sm:text-xs text-amber-800 leading-relaxed text-justify">
+                                            IP perangkat Anda (<span class="font-mono font-semibold">{{ $clientIp ?: '-' }}</span>) berada di luar jaringan lokal kampus. Jika memilih WFO, presensi tetap diterima dan ditandai sebagai <strong>Di Luar Jaringan Kampus / WFA</strong>.
+                                        </p>
+                                    </div>
                                 </div>
                             @endif
                         @endif
@@ -259,23 +302,26 @@
                         <input id="pubCamFallback" type="file" accept="image/*" capture="user" onchange="handleFallbackCamera(this)" class="hidden">
 
                         {{-- Tampilan awal kotak kamera sebelum pengambilan foto dimulai --}}
-                        <div id="pubCamIdle" class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 p-4 sm:p-5 text-center space-y-3">
-                            <div class="mx-auto w-11 h-11 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        <div id="pubCamIdle" class="rounded-2xl border-2 border-dashed border-slate-300/90 hover:border-blue-300 bg-gradient-to-b from-slate-50/80 to-white p-4 sm:p-5 text-center space-y-3 transition">
+                            <div class="mx-auto w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center shadow-sm">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z"/>
                                 </svg>
                             </div>
-                            <div class="text-xs text-slate-600">Ambil foto kehadiran menggunakan kamera perangkat Anda.</div>
+                            <div class="space-y-0.5">
+                                <div class="text-xs sm:text-[13px] font-semibold text-slate-700">Ambil foto kehadiran langsung dari kamera perangkat</div>
+                                <div class="text-[11px] text-slate-400">Otomatis dilengkapi stempel waktu WIB dan kompresi pintar</div>
+                            </div>
                             <button
                                 type="button"
                                 onclick="startLiveCamera()"
-                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm transition active:scale-[0.99]"
+                                class="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl btn-camera-modern text-white font-bold text-xs sm:text-sm shadow-md shadow-blue-900/20 hover:shadow-lg hover:shadow-blue-900/25 ring-1 ring-inset ring-white/15 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                             >
-                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                                <svg class="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:scale-110" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z"/>
                                 </svg>
-                                <span>Ambil dari Kamera</span>
+                                <span>Buka Kamera Presensi</span>
                             </button>
                         </div>
 
@@ -352,9 +398,16 @@
                     <button
                         id="pubSubmitBtn"
                         type="submit"
-                        class="w-full py-3.5 rounded-2xl btn-unsada text-white font-bold text-sm sm:text-base shadow-md transition active:scale-[0.99] disabled:opacity-60"
+                        class="group w-full inline-flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-2xl btn-unsada text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-600/25 hover:shadow-xl hover:shadow-indigo-600/35 ring-1 ring-inset ring-white/20 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-65 disabled:cursor-not-allowed"
                     >
-                        Kirim Presensi Sekarang
+                        <svg id="pubSubmitIcon" class="w-5 h-5 shrink-0 transition-transform duration-200 group-hover:scale-105" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+                        </svg>
+                        <svg id="pubSubmitSpinner" class="hidden w-5 h-5 animate-spin shrink-0" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                            <path class="opacity-85" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+                        </svg>
+                        <span id="pubSubmitLabel">Kirim Presensi Sekarang</span>
                     </button>
                 </form>
 
@@ -367,20 +420,26 @@
                     @auth
                         <a
                             href="{{ route(Auth::user()->isPelapor() ? 'pelapor.index' : 'dashboard') }}"
-                            class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 hover:border-blue-600 text-xs font-bold transition shrink-0"
+                            class="group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-900 text-slate-800 hover:text-white border border-slate-200 hover:border-slate-900 text-xs font-bold shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 shrink-0"
                         >
+                            <svg class="w-4 h-4 text-blue-600 group-hover:text-blue-300 transition-colors shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/>
+                            </svg>
                             <span>Buka Dashboard SIMONTU</span>
-                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                             </svg>
                         </a>
                     @else
                         <a
                             href="{{ route('login') }}"
-                            class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 hover:border-blue-600 text-xs font-bold transition shrink-0"
+                            class="group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-900 text-slate-800 hover:text-white border border-slate-200 hover:border-slate-900 text-xs font-bold shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 shrink-0"
                         >
+                            <svg class="w-4 h-4 text-blue-600 group-hover:text-blue-300 transition-colors shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
+                            </svg>
                             <span>Masuk ke Dashboard SIMONTU</span>
-                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                             </svg>
                         </a>
@@ -673,7 +732,16 @@
                 errEl.textContent = 'Silakan ambil foto kehadiran menggunakan kamera terlebih dahulu.';
                 errEl.classList.remove('hidden');
                 document.getElementById('pubCamIdle')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
             }
+            const btn = document.getElementById('pubSubmitBtn');
+            const icon = document.getElementById('pubSubmitIcon');
+            const spinner = document.getElementById('pubSubmitSpinner');
+            const label = document.getElementById('pubSubmitLabel');
+            if (btn) btn.disabled = true;
+            if (icon) icon.classList.add('hidden');
+            if (spinner) spinner.classList.remove('hidden');
+            if (label) label.textContent = 'Mengirim Presensi...';
         });
     </script>
 </body>
