@@ -103,31 +103,30 @@
         <div class="hero-banner-grad rounded-2xl p-4 sm:p-5 md:p-6 text-white shadow-lg">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div class="space-y-2.5 min-w-0">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/15 border border-white/15 text-[11px] font-semibold leading-snug">
+                    <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2">
+                        <span class="inline-flex items-center justify-center sm:justify-start px-3 py-1.5 sm:py-1 rounded-xl sm:rounded-full bg-white/15 border border-white/15 text-[11px] font-semibold leading-snug text-center sm:text-left">
                             <span>Masuk {{ $setting->jam_masuk }} WIB</span>
+                        </span>
+                        <span class="inline-flex items-center justify-center sm:justify-start px-3 py-1.5 sm:py-1 rounded-xl sm:rounded-full bg-white/15 border border-white/15 text-[11px] font-semibold text-blue-50 leading-snug text-center sm:text-left">
+                            <span>Pulang {{ $setting->jam_pulang }} WIB</span>
                         </span>
                         {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                         @if($setting->toleransi_menit > 0)
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-medium text-blue-100 leading-snug">
+                            <span class="inline-flex items-center justify-center sm:justify-start px-3 py-1.5 sm:py-1 rounded-xl sm:rounded-full bg-white/10 border border-white/15 text-[11px] font-medium text-blue-100 leading-snug text-center sm:text-left">
                                 Toleransi {{ $setting->toleransi_menit }} menit
                             </span>
                         @endif
-                        <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/15 border border-white/15 text-[11px] font-medium text-blue-50 leading-snug">
-                            Pulang {{ $setting->jam_pulang }} WIB
-                        </span>
-                        <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-medium text-blue-100 leading-snug">
+                        <span class="{{ $setting->toleransi_menit > 0 ? '' : 'col-span-2 sm:col-span-1' }} inline-flex items-center justify-center sm:justify-start px-3 py-1.5 sm:py-1 rounded-xl sm:rounded-full bg-white/10 border border-white/15 text-[11px] font-medium text-blue-100 leading-snug text-center sm:text-left">
                             {{ $setting->workingDaysLabel() }}
                         </span>
-                        {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
+                        {{-- Status jaringan kampus tampil penuh 1 baris di mobile agar simetris --}}
                         @if($hasCampusIpConfig)
-                            {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                             @if($isCampusNetwork)
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-[11px] font-semibold text-emerald-100 leading-snug break-words">
+                                <span class="col-span-2 sm:col-span-1 inline-flex items-center justify-center sm:justify-start px-3 py-1.5 sm:py-1 rounded-xl sm:rounded-full bg-emerald-400/20 border border-emerald-300/40 text-[11px] font-semibold text-emerald-100 leading-snug break-words text-center sm:text-left">
                                     Jaringan Kampus ({{ $clientIp ?: '-' }})
                                 </span>
                             @else
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-[11px] font-semibold text-amber-100 leading-snug break-words">
+                                <span class="col-span-2 sm:col-span-1 inline-flex items-center justify-center sm:justify-start px-3 py-1.5 sm:py-1 rounded-xl sm:rounded-full bg-amber-400/20 border border-amber-300/40 text-[11px] font-semibold text-amber-100 leading-snug break-words text-center sm:text-left">
                                     Di Luar Jaringan Kampus ({{ $clientIp ?: '-' }})
                                 </span>
                             @endif
@@ -1499,113 +1498,123 @@
 
 {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
 @if($user->isAdmin())
-{{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
-<div id="settingJadwalModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
-        <div class="hero-banner-grad px-5 py-3.5 text-white flex items-center justify-between shrink-0">
-            <div class="font-display font-bold text-sm">Pengaturan Jadwal Kerja</div>
-            <button type="button" onclick="closeSettingJadwalModal()" class="text-white/80 hover:text-white text-xl leading-none px-1">&times;</button>
+{{-- Jendela modal interaktif untuk pengaturan jadwal kerja, batas jam presensi, hari kerja, dan IP kampus --}}
+<div id="settingJadwalModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/55 backdrop-blur-[2px] p-3 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[88dvh] flex flex-col">
+        <div class="hero-banner-grad px-4 sm:px-5 py-3.5 text-white flex items-center justify-between gap-3 shrink-0">
+            <div class="min-w-0">
+                <div class="font-display font-bold text-sm leading-snug">Pengaturan Jadwal Kerja</div>
+                <div class="text-[11px] text-blue-100 leading-snug mt-0.5">Terhubung otomatis ke Presensi Publik dan Dashboard</div>
+            </div>
+            <button type="button" onclick="closeSettingJadwalModal()" aria-label="Tutup" class="w-8 h-8 rounded-lg hover:bg-white/15 text-white/90 hover:text-white flex items-center justify-center text-xl leading-none transition shrink-0">&times;</button>
         </div>
 
-        {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
-        <form action="{{ route('absensi.settings.update') }}" method="POST" class="p-4 sm:p-5 space-y-4 text-xs overflow-y-auto">
+        {{-- Formulir pengiriman data ke server dengan body scrollable dan footer tombol tetap menempel --}}
+        <form action="{{ route('absensi.settings.update') }}" method="POST" class="flex flex-col flex-1 min-h-0 overflow-hidden text-xs">
             @csrf
             @method('PUT')
-
-            {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Jam Masuk (WIB) <span class="text-rose-500">*</span></label>
-                    <input type="time" name="jam_masuk" value="{{ $setting->jam_masuk }}" required class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 outline-none focus:bg-white focus:border-blue-500">
-                </div>
-                <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Jam Pulang (WIB) <span class="text-rose-500">*</span></label>
-                    <input type="time" name="jam_pulang" value="{{ $setting->jam_pulang }}" required class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 outline-none focus:bg-white focus:border-blue-500">
-                </div>
-            </div>
 
             @php
                 // Menyiapkan nilai rentang jam buka/tutup presensi untuk pengaturan mandiri oleh Admin.
                 $setMasukWin  = $setting->windowConfig('masuk');
                 $setPulangWin = $setting->windowConfig('pulang');
             @endphp
-            <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 space-y-3">
-                <div>
-                    <div class="font-semibold text-slate-800 leading-snug">Batas Jam Presensi Masuk (WIB) <span class="text-rose-500">*</span></div>
-                    <div class="text-[11px] text-slate-500 leading-snug mt-0.5">Otomatis berlaku pada Presensi Publik dan Dashboard Absensi.</div>
-                </div>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <div class="min-w-0">
-                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Mulai Dibuka</label>
-                        <input type="time" name="jam_masuk_mulai" value="{{ $setMasukWin['mulai'] }}" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
-                    </div>
-                    <div class="min-w-0">
-                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Batas Akhir</label>
-                        <input type="time" name="jam_masuk_selesai" value="{{ $setMasukWin['selesai'] }}" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
+
+            <div class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-4">
+                {{-- Blok 1: Jam Kerja Utama & Toleransi --}}
+                <div class="rounded-xl border border-slate-200/90 bg-slate-50/70 p-3.5 space-y-3">
+                    <div class="font-bold text-slate-800 leading-snug">Jam Kerja &amp; Toleransi</div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <div class="min-w-0">
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1 leading-snug">Jam Masuk (WIB) <span class="text-rose-500">*</span></label>
+                            <input type="time" name="jam_masuk" value="{{ $setting->jam_masuk }}" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
+                        </div>
+                        <div class="min-w-0">
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1 leading-snug">Jam Pulang (WIB) <span class="text-rose-500">*</span></label>
+                            <input type="time" name="jam_pulang" value="{{ $setting->jam_pulang }}" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
+                        </div>
+                        <div class="col-span-2 sm:col-span-1 min-w-0">
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1 leading-snug">Toleransi (Menit) <span class="text-rose-500">*</span></label>
+                            <input type="number" name="toleransi_menit" min="0" max="180" value="{{ $setting->toleransi_menit }}" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
+                        </div>
                     </div>
                 </div>
 
-                <div class="pt-1 border-t border-slate-200/70">
-                    <div class="font-semibold text-slate-800 leading-snug">Batas Jam Presensi Pulang (WIB) <span class="text-rose-500">*</span></div>
+                {{-- Blok 2: Rentang Jam Buka dan Batas Akhir Presensi --}}
+                <div class="rounded-xl border border-slate-200/90 bg-slate-50/70 p-3.5 space-y-3">
+                    <div class="font-bold text-slate-800 leading-snug">Batas Jam Presensi (WIB) <span class="text-rose-500">*</span></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="rounded-xl bg-white border border-slate-200/80 p-3 space-y-2">
+                            <div class="text-[11px] font-bold text-emerald-700 leading-snug">Presensi Masuk</div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="min-w-0">
+                                    <label class="block text-[10.5px] font-semibold text-slate-500 mb-1">Mulai</label>
+                                    <input type="time" name="jam_masuk_mulai" value="{{ $setMasukWin['mulai'] }}" required class="w-full rounded-lg border border-slate-200 bg-slate-50/60 px-2.5 py-2 outline-none focus:bg-white focus:border-blue-500">
+                                </div>
+                                <div class="min-w-0">
+                                    <label class="block text-[10.5px] font-semibold text-slate-500 mb-1">Selesai</label>
+                                    <input type="time" name="jam_masuk_selesai" value="{{ $setMasukWin['selesai'] }}" required class="w-full rounded-lg border border-slate-200 bg-slate-50/60 px-2.5 py-2 outline-none focus:bg-white focus:border-blue-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="rounded-xl bg-white border border-slate-200/80 p-3 space-y-2">
+                            <div class="text-[11px] font-bold text-amber-700 leading-snug">Presensi Pulang</div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="min-w-0">
+                                    <label class="block text-[10.5px] font-semibold text-slate-500 mb-1">Mulai</label>
+                                    <input type="time" name="jam_pulang_mulai" value="{{ $setPulangWin['mulai'] }}" required class="w-full rounded-lg border border-slate-200 bg-slate-50/60 px-2.5 py-2 outline-none focus:bg-white focus:border-blue-500">
+                                </div>
+                                <div class="min-w-0">
+                                    <label class="block text-[10.5px] font-semibold text-slate-500 mb-1">Selesai</label>
+                                    <input type="time" name="jam_pulang_selesai" value="{{ $setPulangWin['selesai'] }}" required class="w-full rounded-lg border border-slate-200 bg-slate-50/60 px-2.5 py-2 outline-none focus:bg-white focus:border-blue-500">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <div class="min-w-0">
-                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Mulai Dibuka</label>
-                        <input type="time" name="jam_pulang_mulai" value="{{ $setPulangWin['mulai'] }}" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
+
+                {{-- Blok 3: Hari Kerja Aktif --}}
+                <div class="rounded-xl border border-slate-200/90 bg-slate-50/70 p-3.5 space-y-2.5">
+                    <label class="block font-bold text-slate-800 leading-snug">Hari Kerja Aktif <span class="text-rose-500">*</span></label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        @foreach([1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu', 7 => 'Minggu'] as $dNum => $dName)
+                            <label class="{{ $dNum === 7 ? 'col-span-2 sm:col-span-2' : '' }} flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-blue-50/50 hover:border-blue-200 text-slate-700 font-medium cursor-pointer transition select-none has-[:checked]:bg-blue-50 has-[:checked]:border-blue-400 has-[:checked]:text-blue-700">
+                                <input type="checkbox" name="hari_kerja[]" value="{{ $dNum }}" {{ in_array($dNum, $workingDays, true) ? 'checked' : '' }} class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0">
+                                <span class="leading-snug break-words">{{ $dName }}</span>
+                            </label>
+                        @endforeach
                     </div>
-                    <div class="min-w-0">
-                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Batas Akhir</label>
-                        <input type="time" name="jam_pulang_selesai" value="{{ $setPulangWin['selesai'] }}" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
+                </div>
+
+                {{-- Blok 4: IP Jaringan Kampus --}}
+                <div class="rounded-xl border border-slate-200/90 bg-slate-50/70 p-3.5 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label for="settingIpKampus" class="font-bold text-slate-800 leading-snug">IP Jaringan Kampus</label>
+                        @if($clientIp)
+                            <button
+                                type="button"
+                                onclick="appendMyIpToSetting('{{ $clientIp }}')"
+                                title="Klik untuk menambahkan IP Anda"
+                                class="inline-flex items-center px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-mono text-[10.5px] font-semibold transition"
+                            >
+                                <span>IP Anda: {{ $clientIp }}</span>
+                            </button>
+                        @endif
                     </div>
+                    <textarea
+                        id="settingIpKampus"
+                        name="ip_kampus"
+                        rows="2"
+                        placeholder="192.168.0.0/24, 36.93.99.14"
+                        class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 font-mono text-[11px] outline-none focus:border-blue-500"
+                    >{{ $setting->ip_kampus }}</textarea>
                 </div>
             </div>
 
-            <div>
-                <label class="block font-semibold text-slate-700 mb-1">Toleransi Keterlambatan (Menit) <span class="text-rose-500">*</span></label>
-                <input type="number" name="toleransi_menit" min="0" max="180" value="{{ $setting->toleransi_menit }}" required class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 outline-none focus:bg-white focus:border-blue-500">
-            </div>
-
-            <div>
-                <label class="block font-semibold text-slate-700 mb-1.5">Hari Kerja Aktif <span class="text-rose-500">*</span></label>
-                {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
-                    @foreach([1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu', 7 => 'Minggu'] as $dNum => $dName)
-                        <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50/50 hover:border-blue-200 text-slate-700 font-medium cursor-pointer transition select-none has-[:checked]:bg-blue-50 has-[:checked]:border-blue-400 has-[:checked]:text-blue-700">
-                            <input type="checkbox" name="hari_kerja[]" value="{{ $dNum }}" {{ in_array($dNum, $workingDays, true) ? 'checked' : '' }} class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0">
-                            <span class="leading-snug break-words">{{ $dName }}</span>
-                        </label>
-                    @endforeach
-                </div>
-            </div>
-
-            <div>
-                <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
-                    <label for="settingIpKampus" class="font-semibold text-slate-700">IP Jaringan Kampus</label>
-                    {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
-                    @if($clientIp)
-                        <button
-                            type="button"
-                            onclick="appendMyIpToSetting('{{ $clientIp }}')"
-                            title="Klik untuk menambahkan IP Anda"
-                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-mono text-[10.5px] font-semibold transition"
-                        >
-                            <span>IP Anda: {{ $clientIp }}</span>
-                        </button>
-                    @endif
-                </div>
-                <textarea
-                    id="settingIpKampus"
-                    name="ip_kampus"
-                    rows="2"
-                    placeholder="192.168.0.0/24, 36.93.99.14"
-                    class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 font-mono text-[11px] outline-none focus:bg-white focus:border-blue-500"
-                >{{ $setting->ip_kampus }}</textarea>
-            </div>
-
-            {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
-            <div class="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 pt-3 border-t border-slate-100">
-                <button type="button" onclick="closeSettingJadwalModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold transition">Batal</button>
+            {{-- Footer tombol tetap menempel di bawah modal agar tidak terpotong di layar mobile --}}
+            <div class="shrink-0 bg-slate-50 border-t border-slate-200/80 px-4 sm:px-5 py-3 grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2">
+                <button type="button" onclick="closeSettingJadwalModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 font-semibold transition">Batal</button>
                 <button type="submit" class="px-5 py-2.5 rounded-xl btn-primary-grad text-white font-semibold shadow-sm transition">Simpan</button>
             </div>
         </form>
