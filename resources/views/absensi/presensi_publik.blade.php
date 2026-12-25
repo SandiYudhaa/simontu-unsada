@@ -29,10 +29,8 @@
         html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         body { overflow-x: clip; }
         .bg-unsada-page {
-            background: radial-gradient(circle at top right, #dbeafe 0%, #f1f5f9 45%, #e2e8f0 100%);
-        }
-        .hero-unsada {
-            background: linear-gradient(145deg, #0b1a3a 0%, #17337a 52%, #1d4ed8 100%);
+            background-color: #eef2f7;
+            background-image: radial-gradient(circle at top center, #f8fafc 0%, #eef2f7 65%, #e2e8f0 100%);
         }
         .btn-unsada {
             background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
@@ -42,58 +40,74 @@
         }
     </style>
 </head>
-<body class="min-h-screen bg-unsada-page text-slate-800 antialiased flex flex-col justify-center py-5 px-3 sm:py-8 sm:px-6">
+<body class="min-h-[100dvh] bg-unsada-page text-slate-800 antialiased flex flex-col justify-start sm:justify-center py-4 px-3 sm:py-8 sm:px-6">
     <div class="w-full max-w-2xl mx-auto">
         <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
 
-            <header class="hero-unsada text-white p-5 sm:p-6 space-y-4">
-                <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/10">
-                    <span class="text-[10.5px] sm:text-[11px] uppercase tracking-[0.16em] font-bold text-blue-200/95">SIMONTU UNSADA</span>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-mono font-semibold {{ $hasCampusIpConfig ? ($isCampusNetwork ? 'bg-emerald-400/20 border border-emerald-300/40 text-emerald-100' : 'bg-amber-400/20 border border-amber-300/40 text-amber-100') : 'bg-white/10 border border-white/20 text-blue-50' }}">
-                            <span class="w-1.5 h-1.5 rounded-full {{ $hasCampusIpConfig ? ($isCampusNetwork ? 'bg-emerald-300' : 'bg-amber-300') : 'bg-emerald-300' }}"></span>
-                            <span>IP: {{ $clientIp ?: '-' }}</span>
-                        </span>
-                        {{-- Pengecekan kondisi tampilan sesuai status jadwal atau hari libur --}}
-                        @if($hasCampusIpConfig)
-                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold {{ $isCampusNetwork ? 'bg-emerald-400/15 text-emerald-200' : 'bg-amber-400/15 text-amber-200' }}">
-                                {{ $isCampusNetwork ? 'Jaringan Kampus' : 'Di Luar Kampus' }}
+            {{-- Header kartu presensi menggunakan latar foto gedung kampus Universitas Darma Persada --}}
+            <header class="relative overflow-hidden bg-[#090d16] text-white p-4 sm:p-6">
+                <img
+                    src="{{ asset('images/unsada.png') }}"
+                    onerror="this.onerror=null;this.src='{{ asset('image/unsada.png') }}'"
+                    alt="Gedung Universitas Darma Persada"
+                    class="absolute inset-0 w-full h-full object-cover object-center opacity-50 select-none pointer-events-none"
+                >
+                <div class="absolute inset-0 bg-gradient-to-br from-[#0b1224]/85 via-[#0f172a]/70 to-[#090d16]/85 pointer-events-none"></div>
+
+                <div class="relative z-10 space-y-3.5 sm:space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/15">
+                        <span class="text-[10.5px] sm:text-[11px] uppercase tracking-[0.16em] font-bold text-slate-200">SIMONTU UNSADA</span>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[10.5px] font-mono font-semibold backdrop-blur-sm {{ $hasCampusIpConfig ? ($isCampusNetwork ? 'bg-emerald-500/25 border border-emerald-300/40 text-emerald-100' : 'bg-amber-500/25 border border-amber-300/40 text-amber-100') : 'bg-white/15 border border-white/20 text-white' }}">
+                                <span class="w-1.5 h-1.5 rounded-full {{ $hasCampusIpConfig ? ($isCampusNetwork ? 'bg-emerald-300' : 'bg-amber-300') : 'bg-emerald-300' }}"></span>
+                                <span>IP: {{ $clientIp ?: '-' }}</span>
                             </span>
-                        @endif
+                            {{-- Badge status jaringan kampus tampil konsisten di mobile dan desktop --}}
+                            @if($hasCampusIpConfig)
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold backdrop-blur-sm {{ $isCampusNetwork ? 'bg-emerald-500/20 border border-emerald-300/30 text-emerald-100' : 'bg-amber-500/20 border border-amber-300/30 text-amber-100' }}">
+                                    {{ $isCampusNetwork ? 'Jaringan Kampus' : 'Di Luar Kampus' }}
+                                </span>
+                            @endif
+                        </div>
                     </div>
-                </div>
 
-                <div class="flex items-center gap-4">
-                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white p-2 shadow-lg ring-4 ring-white/15 shrink-0 flex items-center justify-center">
-                        <img src="{{ asset('images/logo-unsada.png') }}" alt="Logo UNSADA" class="w-full h-full object-contain">
+                    <div class="flex items-center gap-3.5 sm:gap-4">
+                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white p-2 shadow-lg ring-4 ring-white/15 shrink-0 flex items-center justify-center">
+                            <img
+                                src="{{ asset('images/logo-unsada.png') }}"
+                                onerror="this.onerror=null;this.src='{{ asset('image/logo-unsada.png') }}'"
+                                alt="Logo UNSADA"
+                                class="w-full h-full object-contain"
+                            >
+                        </div>
+                        <div class="min-w-0">
+                            <h1 class="font-display font-extrabold text-lg sm:text-2xl tracking-tight leading-snug text-white drop-shadow-sm">Presensi Karyawan</h1>
+                            <p class="text-xs sm:text-sm font-medium text-slate-200 mt-0.5">Universitas Darma Persada</p>
+                        </div>
                     </div>
-                    <div class="min-w-0">
-                        <h1 class="font-display font-extrabold text-xl sm:text-2xl tracking-tight leading-snug text-white">Presensi Karyawan</h1>
-                        <p class="text-xs sm:text-sm font-medium text-blue-100/90 mt-0.5">Universitas Darma Persada</p>
-                    </div>
-                </div>
 
-                <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                    <div>
-                        <div class="text-[10px] sm:text-[10.5px] uppercase tracking-wider text-blue-200 font-semibold">Waktu Saat Ini</div>
-                        <div id="pubLiveDate" class="text-xs sm:text-sm text-blue-50 font-medium mt-0.5">Memuat tanggal...</div>
+                    <div class="rounded-2xl bg-slate-950/40 backdrop-blur-sm border border-white/15 px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="text-[9.5px] sm:text-[10.5px] uppercase tracking-wider text-slate-300 font-semibold">Waktu Saat Ini</div>
+                            <div id="pubLiveDate" class="text-[11.5px] sm:text-sm text-white font-medium mt-0.5 leading-snug">Memuat tanggal...</div>
+                        </div>
+                        <div id="pubLiveClock" class="text-base sm:text-2xl font-display font-extrabold tabular-nums tracking-tight whitespace-nowrap shrink-0">--:--:-- WIB</div>
                     </div>
-                    <div id="pubLiveClock" class="text-xl sm:text-2xl font-display font-extrabold tabular-nums tracking-tight whitespace-nowrap shrink-0">--:--:-- WIB</div>
-                </div>
 
-                <div class="grid grid-cols-2 gap-3 text-xs">
-                    <div class="rounded-xl bg-white/10 border border-white/15 px-4 py-2.5">
-                        <div class="text-[10.5px] text-blue-200 font-medium">Jam Masuk</div>
-                        <div class="font-bold text-sm sm:text-base tabular-nums mt-0.5">{{ $setting->jam_masuk }} WIB</div>
-                        {{-- Pengecekan kondisi tampilan sesuai status jadwal atau hari libur --}}
-                        @if($setting->toleransi_menit > 0)
-                            <div class="text-[10.5px] text-emerald-200 mt-0.5">Toleransi {{ $setting->toleransi_menit }} mnt</div>
-                        @endif
-                    </div>
-                    <div class="rounded-xl bg-white/10 border border-white/15 px-4 py-2.5">
-                        <div class="text-[10.5px] text-blue-200 font-medium">Jam Pulang</div>
-                        <div class="font-bold text-sm sm:text-base tabular-nums mt-0.5">{{ $setting->jam_pulang }} WIB</div>
-                        <div class="text-[10.5px] text-blue-200 mt-0.5 leading-snug break-words">{{ $setting->workingDaysLabel() }}</div>
+                    <div class="grid grid-cols-2 gap-2.5 sm:gap-3 text-xs">
+                        <div class="rounded-xl bg-slate-950/40 backdrop-blur-sm border border-white/15 px-3.5 py-2.5 sm:px-4">
+                            <div class="text-[10.5px] text-slate-300 font-medium">Jam Masuk</div>
+                            <div class="font-bold text-sm sm:text-base tabular-nums mt-0.5 text-white">{{ $setting->jam_masuk }} WIB</div>
+                            {{-- Pengecekan kondisi tampilan sesuai status jadwal atau hari libur --}}
+                            @if($setting->toleransi_menit > 0)
+                                <div class="text-[10.5px] text-emerald-300 mt-0.5">Toleransi {{ $setting->toleransi_menit }} mnt</div>
+                            @endif
+                        </div>
+                        <div class="rounded-xl bg-slate-950/40 backdrop-blur-sm border border-white/15 px-3.5 py-2.5 sm:px-4">
+                            <div class="text-[10.5px] text-slate-300 font-medium">Jam Pulang</div>
+                            <div class="font-bold text-sm sm:text-base tabular-nums mt-0.5 text-white">{{ $setting->jam_pulang }} WIB</div>
+                            <div class="text-[10.5px] text-slate-200 mt-0.5 leading-snug break-words">{{ $setting->workingDaysLabel() }}</div>
+                        </div>
                     </div>
                 </div>
             </header>
@@ -198,26 +212,26 @@
 
                     <div id="pubModeKerjaBox">
                         <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">3. Mode Kerja <span class="text-rose-500">*</span></label>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div class="grid grid-cols-3 gap-2 sm:gap-2.5">
                             <label class="cursor-pointer">
                                 <input type="radio" name="mode_kerja" value="WFO" class="peer sr-only" {{ old('mode_kerja', $defaultModeKerja ?? 'WFO') === 'WFO' ? 'checked' : '' }}>
-                                <div class="h-full rounded-2xl border-2 border-slate-200 bg-slate-50/50 px-3.5 py-3 peer-checked:border-blue-500 peer-checked:bg-blue-50/80 peer-checked:text-blue-800 transition">
-                                    <div class="font-bold text-sm">WFO (Kampus)</div>
-                                    <div class="text-[11px] text-slate-500 mt-0.5">Hadir di UNSADA</div>
+                                <div class="h-full rounded-2xl border-2 border-slate-200 bg-slate-50/50 px-2.5 py-2.5 sm:px-3.5 sm:py-3 text-center sm:text-left peer-checked:border-blue-500 peer-checked:bg-blue-50/80 peer-checked:text-blue-800 transition">
+                                    <div class="font-bold text-xs sm:text-sm leading-snug">WFO</div>
+                                    <div class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 leading-snug">Hadir di kampus</div>
                                 </div>
                             </label>
                             <label class="cursor-pointer">
                                 <input type="radio" name="mode_kerja" value="WFH" class="peer sr-only" {{ old('mode_kerja', $defaultModeKerja ?? 'WFO') === 'WFH' ? 'checked' : '' }}>
-                                <div class="h-full rounded-2xl border-2 border-slate-200 bg-slate-50/50 px-3.5 py-3 peer-checked:border-teal-500 peer-checked:bg-teal-50/80 peer-checked:text-teal-800 transition">
-                                    <div class="font-bold text-sm">WFH (Rumah)</div>
-                                    <div class="text-[11px] text-slate-500 mt-0.5">Bekerja dari rumah</div>
+                                <div class="h-full rounded-2xl border-2 border-slate-200 bg-slate-50/50 px-2.5 py-2.5 sm:px-3.5 sm:py-3 text-center sm:text-left peer-checked:border-teal-500 peer-checked:bg-teal-50/80 peer-checked:text-teal-800 transition">
+                                    <div class="font-bold text-xs sm:text-sm leading-snug">WFH</div>
+                                    <div class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 leading-snug">Kerja dari rumah</div>
                                 </div>
                             </label>
                             <label class="cursor-pointer">
                                 <input type="radio" name="mode_kerja" value="WFA" class="peer sr-only" {{ old('mode_kerja', $defaultModeKerja ?? 'WFO') === 'WFA' ? 'checked' : '' }}>
-                                <div class="h-full rounded-2xl border-2 border-slate-200 bg-slate-50/50 px-3.5 py-3 peer-checked:border-indigo-500 peer-checked:bg-indigo-50/80 peer-checked:text-indigo-800 transition">
-                                    <div class="font-bold text-sm">WFA / Luar</div>
-                                    <div class="text-[11px] text-slate-500 mt-0.5">Dinas luar kampus</div>
+                                <div class="h-full rounded-2xl border-2 border-slate-200 bg-slate-50/50 px-2.5 py-2.5 sm:px-3.5 sm:py-3 text-center sm:text-left peer-checked:border-indigo-500 peer-checked:bg-indigo-50/80 peer-checked:text-indigo-800 transition">
+                                    <div class="font-bold text-xs sm:text-sm leading-snug">WFA</div>
+                                    <div class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 leading-snug">Dinas luar kampus</div>
                                 </div>
                             </label>
                         </div>
@@ -345,9 +359,9 @@
                 </form>
 
                 <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div class="text-xs text-slate-500 leading-relaxed">
+                    <div class="text-xs text-slate-500 leading-relaxed text-center sm:text-left">
                         <span class="font-semibold text-slate-700">Khusus karyawan internal aktif</span>
-                        <span class="block sm:inline text-[11px] text-slate-400 sm:ml-1">(Admin, Kepala, Staff)</span>
+                        <span class="text-[11px] text-slate-400 ml-1">(Admin, Kepala, Staff)</span>
                     </div>
 
                     @auth
