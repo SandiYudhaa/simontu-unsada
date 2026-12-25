@@ -371,6 +371,15 @@
                     class="rounded-xl border border-slate-200 pl-8 pr-3 py-2 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 w-full transition"
                 >
             </div>
+            {{-- Filter daftar tugas berdasarkan PIC penanggung jawab --}}
+            @if(!$user->isStaff())
+                <select id="taskPicFilter" onchange="filterTaskRows()" class="rounded-xl border border-slate-200 px-3 py-2 bg-white text-xs font-medium text-slate-700 outline-none focus:border-blue-500 w-full sm:w-auto sm:max-w-[190px]">
+                    <option value="">Semua PIC</option>
+                    @foreach($picList as $picOpt)
+                        <option value="{{ $picOpt->id }}">{{ $picOpt->nama }}@if((int) $picOpt->id === (int) $user->id) (Saya)@endif</option>
+                    @endforeach
+                </select>
+            @endif
             <select id="taskStatusFilter" onchange="filterTaskRows()" class="rounded-xl border border-slate-200 px-3 py-2 bg-white text-xs font-medium text-slate-700 outline-none focus:border-blue-500 w-full sm:w-auto">
                 <option value="">Semua Status</option>
                 {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
@@ -426,7 +435,7 @@
                     // Menyiapkan variabel $ringkasanTugas untuk kebutuhan tampilan
                     $ringkasanTugas = $t->deskripsi ?: $t->catatan;
                 @endphp
-                <div class="task-card rounded-2xl border border-slate-200/80 bg-white p-3.5 space-y-3 shadow-sm" data-search="{{ $searchBlob }}" data-status="{{ $t->status }}">
+                <div class="task-card rounded-2xl border border-slate-200/80 bg-white p-3.5 space-y-3 shadow-sm" data-search="{{ $searchBlob }}" data-status="{{ $t->status }}" data-pic-ids="{{ implode(',', $t->picIds()) }}">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                             <span class="font-mono text-[11px] font-bold text-blue-600">{{ $t->kode_tiket ?? 'TKT-' . $t->id }}</span>
@@ -630,7 +639,7 @@
                                 // Menyiapkan variabel $ringkasanTugas untuk kebutuhan tampilan
                                 $ringkasanTugas = $t->deskripsi ?: $t->catatan;
                             @endphp
-                            <tr class="task-row hover:bg-slate-50/80 transition align-top" data-search="{{ $searchBlob }}" data-status="{{ $t->status }}">
+                            <tr class="task-row hover:bg-slate-50/80 transition align-top" data-search="{{ $searchBlob }}" data-status="{{ $t->status }}" data-pic-ids="{{ implode(',', $t->picIds()) }}">
                                 <td class="py-3.5 pr-3">
                                     <div class="flex flex-wrap items-center gap-1.5 mb-1">
                                         <span class="font-mono text-[10px] font-bold text-blue-600">{{ $t->kode_tiket ?? 'TKT-' . $t->id }}</span>
@@ -1221,18 +1230,25 @@
         badge.textContent = `${count} dipilih`;
     }
 
-    // Menyaring daftar data secara langsung berdasarkan pencarian atau filter
+    // Menyaring daftar tugas secara langsung berdasarkan kata kunci, PIC, dan status
     function filterTaskRows() {
         const keyword = (document.getElementById('taskSearchInput')?.value || '').toLowerCase().trim();
         const status  = document.getElementById('taskStatusFilter')?.value || '';
+        const picId   = document.getElementById('taskPicFilter')?.value || '';
         const rows    = document.querySelectorAll('#taskTableBody .task-row');
         const cards   = document.querySelectorAll('#taskMobileList .task-card');
         let visible   = 0;
 
+        const matchesPic = (el) => {
+            if (!picId) return true;
+            const ids = (el.dataset.picIds || '').split(',').map((s) => s.trim()).filter(Boolean);
+            return ids.includes(picId);
+        };
+
         rows.forEach((row) => {
             const matchText   = !keyword || (row.dataset.search || '').includes(keyword);
             const matchStatus = !status || (row.dataset.status || '') === status;
-            const show        = matchText && matchStatus;
+            const show        = matchText && matchStatus && matchesPic(row);
             row.style.display = show ? '' : 'none';
             if (show) visible++;
         });
@@ -1240,13 +1256,13 @@
         cards.forEach((card) => {
             const matchText   = !keyword || (card.dataset.search || '').includes(keyword);
             const matchStatus = !status || (card.dataset.status || '') === status;
-            card.style.display = (matchText && matchStatus) ? '' : 'none';
+            card.style.display = (matchText && matchStatus && matchesPic(card)) ? '' : 'none';
         });
 
         const totalCount = rows.length || cards.length;
         const badge = document.getElementById('taskCountBadge');
         if (badge) {
-            badge.textContent = (keyword || status)
+            badge.textContent = (keyword || status || picId)
                 ? `${visible} dari ${totalCount} Tugas`
                 : `${totalCount} Tugas`;
         }
@@ -1263,6 +1279,7 @@
             const params = new URLSearchParams();
             if (keyword) params.set('q', keyword);
             if (status) params.set('status', status);
+            if (picId) params.set('pic_user_id', picId);
             const qs = params.toString();
             exportBtn.href = qs ? `${baseUrl}?${qs}` : baseUrl;
         }

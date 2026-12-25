@@ -108,6 +108,14 @@
                             <p class="mt-0.5 text-xs text-amber-800">Hari ini tercatat sebagai tanggal merah / hari libur kerja. Karyawan yang tidak absen tidak akan dihitung Alpa.</p>
                         </div>
                     </div>
+                @elseif(!empty($todaySpecialSchedule))
+                    <div class="rounded-2xl bg-indigo-50 border border-indigo-200 p-4 flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 font-bold text-xs">{{ $todaySpecialSchedule->jenis }}</div>
+                        <div class="text-xs sm:text-sm text-indigo-900">
+                            <div class="font-bold">Jadwal {{ $todaySpecialSchedule->jenis }} dari Admin: {{ $todaySpecialSchedule->keterangan }}</div>
+                            <p class="mt-0.5 text-xs text-indigo-800">Presensi hari ini mengikuti jadwal {{ $todaySpecialSchedule->jenis }} yang ditetapkan Admin. Alamat IP perangkat tetap dicatat untuk perbandingan jaringan kampus.</p>
+                        </div>
+                    </div>
                 @endif
 
                 {{-- Menampilkan pesan status umpan balik setelah pengiriman presensi --}}
@@ -214,10 +222,20 @@
                             </label>
                         </div>
                         {{-- Pengecekan kondisi tampilan sesuai status jadwal atau hari libur --}}
-                        @if($hasCampusIpConfig && !$isCampusNetwork)
-                            <div class="mt-2.5 rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-800 leading-relaxed">
-                                Perangkat terdeteksi di luar jaringan kampus. Jika memilih WFO, presensi tetap diterima dan ditandai <strong>Di Luar Jaringan Kampus / WFA</strong>.
-                            </div>
+                        @if($hasCampusIpConfig)
+                            @if($isCampusNetwork)
+                                <div class="mt-2.5 rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs text-emerald-800 leading-relaxed">
+                                    IP perangkat Anda (<span class="font-mono font-semibold">{{ $clientIp ?: '-' }}</span>) terdeteksi berada di <strong>Jaringan Lokal Kampus</strong>.
+                                </div>
+                            @elseif(!empty($todaySpecialSchedule))
+                                <div class="mt-2.5 rounded-xl bg-indigo-50 border border-indigo-200 px-3.5 py-2.5 text-xs text-indigo-800 leading-relaxed">
+                                    IP perangkat Anda (<span class="font-mono font-semibold">{{ $clientIp ?: '-' }}</span>) berada di luar jaringan kampus dan diizinkan sesuai <strong>Jadwal {{ $todaySpecialSchedule->jenis }} Admin</strong>.
+                                </div>
+                            @else
+                                <div class="mt-2.5 rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-800 leading-relaxed">
+                                    IP perangkat Anda (<span class="font-mono font-semibold">{{ $clientIp ?: '-' }}</span>) terdeteksi di luar jaringan kampus. Jika memilih WFO, presensi tetap diterima dan ditandai <strong>Di Luar Jaringan Kampus / WFA</strong>.
+                                </div>
+                            @endif
                         @endif
                     </div>
 

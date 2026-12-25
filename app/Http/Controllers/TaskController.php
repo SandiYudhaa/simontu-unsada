@@ -14,7 +14,7 @@ class TaskController extends Controller
     {
         $kategoriList = MasterReferensi::daftarAktif(
             MasterReferensi::GRUP_KATEGORI_TUGAS,
-            ['Complain', 'Instruksi Pimpinan', 'Pemeliharaan Rutin', 'Pengembangan Sistem']
+            ['Permintaan', 'Pemeliharaan', 'Pengaduan', 'Pengembangan', 'Proyek']
         );
 
         $subKategoriList = MasterReferensi::daftarAktif(
@@ -153,8 +153,9 @@ class TaskController extends Controller
         $user = Auth::user()->load('roleUser.satker');
 
         $tasks = $this->scopedTaskQuery($user, $request)->get();
+        // Hanya tampilkan tiket yang benar-benar belum memiliki PIC pada panel Laporan Masuk Menunggu Penugasan.
         $incomingTasks = !$user->isStaff()
-            ? $tasks->where('status', 'Menunggu Penugasan')->values()
+            ? $tasks->filter(fn ($t) => $t->status === 'Menunggu Penugasan' && empty($t->picIds()))->values()
             : collect();
 
         $satkers = Satker::where('kode_satker', '!=', 'EKSTERNAL')->orderBy('id')->get();
@@ -234,6 +235,7 @@ class TaskController extends Controller
             'progres'          => 0,
             'status'           => $master['defaultStatusAwal'],
             'completed_date'   => null,
+            'dibaca_at'        => now(),
             'catatan'          => $data['catatan'] ?? null,
             'foto_keluhan'     => $data['foto_keluhan'] ?? null,
         ]);
@@ -397,6 +399,11 @@ class TaskController extends Controller
         }
 
         $firstPic = $pics->firstWhere('id', $picIds[0]) ?? $pics->first();
+        $master = $this->masterOptions();
+        $resolvedStatus = trim($data['status']);
+        if (!empty($picIds) && mb_strtolower($resolvedStatus) === 'menunggu penugasan') {
+            $resolvedStatus = $master['defaultStatusAwal'];
+        }
 
         $payload = [
             'tanggal'          => $data['tanggal'],
@@ -410,7 +417,7 @@ class TaskController extends Controller
             'deadline'         => $data['deadline'],
             'prioritas'        => trim($data['prioritas']),
             'poin'             => (int) $data['poin'],
-            'status'           => trim($data['status']),
+            'status'           => $resolvedStatus,
             'catatan'          => $data['catatan'] ?? null,
         ];
 

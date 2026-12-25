@@ -11,17 +11,21 @@ use Illuminate\Validation\Rule;
 class PelaporController extends Controller
 {
     public const KATEGORI_LIST = [
-        'Complain',
-        'Pemeliharaan Rutin',
-        'Pengembangan Sistem',
+        'Permintaan',
+        'Pemeliharaan',
+        'Pengaduan',
+        'Pengembangan',
+        'Proyek',
     ];
 
     public const SUB_KATEGORI_LIST = [
-        'Gangguan Jaringan / Wi-Fi',
-        'Perangkat Keras (PC / Printer / Proyektor)',
-        'Sistem Informasi / Aplikasi Kampus',
-        'Sarana & Prasarana Ruangan',
-        'Permintaan Instalasi / Layanan Teknis',
+        'Internet',
+        'Hardware',
+        'Sistem Informasi',
+        'Sarana Prasarana',
+        'Layanan Teknis',
+        'Tata Kelola Digital',
+        'Administrasi',
         'Lainnya',
     ];
 

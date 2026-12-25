@@ -81,7 +81,7 @@
                         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                         </svg>
-                        <span>Hari Libur ({{ $holidays->count() }})</span>
+                        <span>Libur &amp; WFA ({{ $holidays->count() }})</span>
                     </button>
                     <button
                         type="button"
@@ -126,12 +126,12 @@
                             @if($isCampusNetwork)
                                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-[11px] font-semibold text-emerald-100">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
-                                    Jaringan Kampus
+                                    Jaringan Kampus ({{ $clientIp ?: '-' }})
                                 </span>
                             @else
                                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-[11px] font-semibold text-amber-100">
                                     <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
-                                    Di Luar Jaringan Kampus
+                                    Di Luar Jaringan Kampus ({{ $clientIp ?: '-' }})
                                 </span>
                             @endif
                         @endif
@@ -165,6 +165,11 @@
                 <div class="mt-3 rounded-xl bg-amber-400/20 border border-amber-300/40 px-3.5 py-2.5 text-xs text-amber-50 flex items-center gap-2">
                     <span class="font-bold">Hari Libur:</span>
                     <span>{{ $todayHoliday->keterangan }} (tidak wajib absen &amp; tidak dihitung Alpa).</span>
+                </div>
+            @elseif(!empty($todaySpecialSchedule))
+                <div class="mt-3 rounded-xl bg-indigo-400/25 border border-indigo-200/40 px-3.5 py-2.5 text-xs text-indigo-50 flex flex-wrap items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-md bg-white/20 font-bold text-white">Jadwal {{ $todaySpecialSchedule->jenis }} Admin</span>
+                    <span>{{ $todaySpecialSchedule->keterangan }} (presensi di luar jaringan kampus diizinkan sesuai jadwal hari ini).</span>
                 </div>
             @endif
 
@@ -1558,7 +1563,7 @@
                     id="settingIpKampus"
                     name="ip_kampus"
                     rows="2"
-                    placeholder="36.93.99.14, 103.10.20.*"
+                    placeholder="192.168.0.0/24, 36.93.99.14"
                     class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 font-mono text-[11px] outline-none focus:bg-white focus:border-blue-500"
                 >{{ $setting->ip_kampus }}</textarea>
             </div>
@@ -1650,46 +1655,66 @@
     <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
         <div class="hero-banner-grad px-5 py-3.5 text-white flex items-center justify-between shrink-0">
             <div>
-                <div class="font-display font-bold text-sm">Kelola Hari Libur / Tanggal Merah</div>
-                <div class="text-[11px] text-blue-100 mt-0.5">Tanggal libur tidak akan dihitung Alpa oleh sistem</div>
+                <div class="font-display font-bold text-sm">Kelola Hari Libur &amp; Jadwal WFA/WFH</div>
+                <div class="text-[11px] text-blue-100 mt-0.5">Atur tanggal merah (tidak dihitung Alpa) atau jadwal WFA/WFH per tanggal dari Admin</div>
             </div>
             <button type="button" onclick="closeHariLiburModal()" class="text-white/80 hover:text-white text-xl leading-none px-1">&times;</button>
         </div>
 
         <div class="p-4 sm:p-5 space-y-4 text-xs overflow-y-auto">
-            {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
+            {{-- Formulir pengiriman data hari libur atau jadwal WFA/WFH per tanggal ke server --}}
             <form action="{{ route('absensi.holidays.store') }}" method="POST" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
                 @csrf
                 <div class="sm:col-span-4">
                     <label class="block font-semibold text-slate-700 mb-1">Tanggal *</label>
                     <input type="date" name="tanggal" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
                 </div>
-                <div class="sm:col-span-5">
-                    <label class="block font-semibold text-slate-700 mb-1">Keterangan Libur *</label>
-                    <input type="text" name="keterangan" required maxlength="150" placeholder="Mis. Libur Nasional / Cuti Bersama" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
-                </div>
                 <div class="sm:col-span-3">
-                    <button type="submit" class="w-full px-3 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm transition">Tambah</button>
+                    <label class="block font-semibold text-slate-700 mb-1">Jenis Jadwal *</label>
+                    <select name="jenis" required class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 outline-none focus:border-blue-500 font-semibold text-slate-700">
+                        <option value="WFA">WFA</option>
+                        <option value="WFH">WFH</option>
+                        <option value="Libur">Libur</option>
+                    </select>
+                </div>
+                <div class="sm:col-span-5">
+                    <label class="block font-semibold text-slate-700 mb-1">Keterangan *</label>
+                    <input type="text" name="keterangan" required maxlength="150" placeholder="Mis. WFA Kebijakan Kampus / Libur Nasional" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
+                </div>
+                <div class="sm:col-span-12">
+                    <button type="submit" class="w-full px-3 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm transition">Simpan Jadwal Tanggal</button>
                 </div>
             </form>
 
             <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
-                {{-- Perulangan data disertai tampilan cadangan apabila daftar masih kosong --}}
+                {{-- Perulangan daftar tanggal libur dan jadwal khusus WFA/WFH --}}
                 @forelse($holidays as $h)
+                    @php
+                        // Menentukan label dan warna badge berdasarkan jenis jadwal tanggal.
+                        $jenisJadwal = $h->jenis ?? 'Libur';
+                        $jenisBadgeClass = match($jenisJadwal) {
+                            'WFA'   => 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                            'WFH'   => 'bg-teal-50 text-teal-700 border-teal-200',
+                            default => 'bg-amber-50 text-amber-700 border-amber-200',
+                        };
+                    @endphp
                     <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 px-3.5 py-2.5 bg-white">
                         <div class="min-w-0">
-                            <div class="font-bold text-slate-800 tabular-nums">{{ $h->tanggal?->translatedFormat('d F Y') }}</div>
-                            <div class="text-[11px] text-slate-500 leading-snug break-words">{{ $h->keterangan }}</div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="font-bold text-slate-800 tabular-nums">{{ $h->tanggal?->translatedFormat('d F Y') }}</span>
+                                <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold {{ $jenisBadgeClass }}">{{ $jenisJadwal }}</span>
+                            </div>
+                            <div class="text-[11px] text-slate-500 leading-snug break-words mt-0.5">{{ $h->keterangan }}</div>
                         </div>
                         {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
-                        <form action="{{ route('absensi.holidays.destroy', $h) }}" method="POST" onsubmit="return confirm('Hapus hari libur ini?')">
+                        <form action="{{ route('absensi.holidays.destroy', $h) }}" method="POST" onsubmit="return confirm('Hapus jadwal tanggal ini?')">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 font-semibold text-[11px] transition shrink-0">Hapus</button>
                         </form>
                     </div>
                 @empty
-                    <div class="py-6 text-center text-slate-400">Belum ada tanggal libur yang ditambahkan.</div>
+                    <div class="py-6 text-center text-slate-400">Belum ada tanggal libur atau jadwal WFA/WFH yang ditambahkan.</div>
                 @endforelse
             </div>
         </div>

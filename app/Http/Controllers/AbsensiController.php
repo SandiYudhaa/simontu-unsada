@@ -177,11 +177,19 @@ class AbsensiController extends Controller
         $mode              = in_array($upperMode, ['WFO', 'WFH', 'WFA'], true) ? $upperMode : 'WFO';
         $hasCampusIpConfig = $setting->hasCampusIpConfig();
         $isCampusIp        = $hasCampusIpConfig ? $setting->isCampusIp($clientIp) : true;
-        $dalamJaringan     = $mode === 'WFO' ? $isCampusIp : false;
+        $specialSchedule   = HariLiburAbsensi::cekModeKhususTanggal($now->toDateString());
+        $dalamJaringan     = $isCampusIp;
+        $outsideWarning    = false;
 
-        if ($mode === 'WFO' && $hasCampusIpConfig && !$isCampusIp) {
-            $outsideNote = 'Di Luar Jaringan Kampus / WFA';
-            $keterangan  = $keterangan !== '' ? "{$keterangan} [{$outsideNote}]" : $outsideNote;
+        // Jika Admin menetapkan jadwal WFA/WFH pada tanggal hari ini, terapkan mode tersebut dan catat hasil cek IP kampus.
+        if ($specialSchedule) {
+            $mode         = strtoupper((string) $specialSchedule->jenis);
+            $scheduleNote = "Jadwal {$mode} Admin: {$specialSchedule->keterangan}";
+            $keterangan   = $keterangan !== '' ? "{$keterangan} [{$scheduleNote}]" : $scheduleNote;
+        } elseif ($mode === 'WFO' && $hasCampusIpConfig && !$isCampusIp) {
+            $outsideWarning = true;
+            $outsideNote    = 'Di Luar Jaringan Kampus / WFA';
+            $keterangan     = $keterangan !== '' ? "{$keterangan} [{$outsideNote}]" : $outsideNote;
         }
 
         return [
@@ -193,7 +201,7 @@ class AbsensiController extends Controller
             'sumber_absen'          => $sumberAbsen,
             'keterangan'            => $keterangan !== '' ? $keterangan : null,
             'foto_bukti'            => $fotoPath,
-            '_outside_warning'      => ($mode === 'WFO' && $hasCampusIpConfig && !$isCampusIp),
+            '_outside_warning'      => $outsideWarning,
         ];
     }
 
@@ -265,17 +273,21 @@ class AbsensiController extends Controller
             ->whereDate('tanggal', $today)
             ->first();
 
-        $isEarlyCheckout   = $now->format('H:i') < $setting->jam_pulang;
-        $todayHoliday      = HariLiburAbsensi::cekTanggal($today);
-        $selectedHoliday   = HariLiburAbsensi::cekTanggal($tanggal);
-        $holidays          = ($user->isAdmin() && Schema::hasTable('hari_libur_absensi'))
+        $isEarlyCheckout         = $now->format('H:i') < $setting->jam_pulang;
+        $todayHoliday            = HariLiburAbsensi::cekLiburTanggal($today);
+        $selectedHoliday         = HariLiburAbsensi::cekLiburTanggal($tanggal);
+        $todaySpecialSchedule    = HariLiburAbsensi::cekModeKhususTanggal($today);
+        $selectedSpecialSchedule = HariLiburAbsensi::cekModeKhususTanggal($tanggal);
+        $holidays                = ($user->isAdmin() && Schema::hasTable('hari_libur_absensi'))
             ? HariLiburAbsensi::orderByDesc('tanggal')->get()
             : collect();
-        $clientIp          = $this->resolveClientIp($request);
-        $hasCampusIpConfig = $setting->hasCampusIpConfig();
-        $isCampusNetwork   = $hasCampusIpConfig ? $setting->isCampusIp($clientIp) : true;
-        $presensiPublikUrl = route('presensi.publik');
-        $defaultModeKerja  = $now->dayOfWeekIso === 5 ? 'WFH' : 'WFO';
+        $clientIp                = $this->resolveClientIp($request);
+        $hasCampusIpConfig       = $setting->hasCampusIpConfig();
+        $isCampusNetwork         = $hasCampusIpConfig ? $setting->isCampusIp($clientIp) : true;
+        $presensiPublikUrl       = route('presensi.publik');
+        $defaultModeKerja        = $todaySpecialSchedule
+            ? strtoupper((string) $todaySpecialSchedule->jenis)
+            : ($now->dayOfWeekIso === 5 ? 'WFH' : 'WFO');
 
         [$myYear, $myMonth] = explode('-', $bulan);
         $myBaseQuery = Absensi::where('user_id', $user->id)
@@ -456,6 +468,8 @@ class AbsensiController extends Controller
             'isEarlyCheckout',
             'todayHoliday',
             'selectedHoliday',
+            'todaySpecialSchedule',
+            'selectedSpecialSchedule',
             'holidays',
             'clientIp',
             'hasCampusIpConfig',
@@ -638,37 +652,49 @@ class AbsensiController extends Controller
         return back()->with('success', "Jadwal kerja & jaringan kampus diperbarui ({$setting->jam_masuk} – {$setting->jam_pulang} WIB).");
     }
 
-    // Memvalidasi dan menyimpan data baru melalui metode storeHoliday
+    // Memvalidasi dan menyimpan tanggal merah (Libur) maupun jadwal WFA/WFH per tanggal dari Admin
     public function storeHoliday(Request $request)
     {
         abort_unless(Auth::user()->isAdmin(), 403);
 
         $data = $request->validate([
             'tanggal'    => 'required|date',
+            'jenis'      => 'nullable|in:Libur,WFA,WFH',
             'keterangan' => 'required|string|max:150',
         ]);
 
+        $jenis = $data['jenis'] ?? HariLiburAbsensi::JENIS_LIBUR;
+        $payload = ['keterangan' => trim($data['keterangan'])];
+        if (Schema::hasColumn('hari_libur_absensi', 'jenis')) {
+            $payload['jenis'] = $jenis;
+        }
+
         HariLiburAbsensi::updateOrCreate(
             ['tanggal' => $data['tanggal']],
-            ['keterangan' => trim($data['keterangan'])]
+            $payload
         );
 
-        Absensi::whereDate('tanggal', $data['tanggal'])
-            ->where('status', 'Alpa')
-            ->delete();
+        if ($jenis === HariLiburAbsensi::JENIS_LIBUR) {
+            Absensi::whereDate('tanggal', $data['tanggal'])
+                ->where('status', 'Alpa')
+                ->delete();
+        }
 
-        return back()->with('success', "Hari libur tanggal {$data['tanggal']} berhasil disimpan.");
+        $label = $jenis === HariLiburAbsensi::JENIS_LIBUR ? 'Hari libur' : "Jadwal {$jenis}";
+        return back()->with('success', "{$label} tanggal {$data['tanggal']} berhasil disimpan.");
     }
 
-    // Menghapus data terpilih melalui metode destroyHoliday
+    // Menghapus data tanggal libur atau jadwal khusus WFA/WFH terpilih
     public function destroyHoliday(HariLiburAbsensi $holiday)
     {
         abort_unless(Auth::user()->isAdmin(), 403);
 
-        $tgl = $holiday->tanggal?->format('Y-m-d') ?? '';
+        $tgl   = $holiday->tanggal?->format('Y-m-d') ?? '';
+        $jenis = $holiday->jenis ?? HariLiburAbsensi::JENIS_LIBUR;
+        $label = $jenis === HariLiburAbsensi::JENIS_LIBUR ? 'Hari libur' : "Jadwal {$jenis}";
         $holiday->delete();
 
-        return back()->with('success', "Hari libur tanggal {$tgl} berhasil dihapus.");
+        return back()->with('success', "{$label} tanggal {$tgl} berhasil dihapus.");
     }
 
     // Menangani proses logika untuk fungsi showPresensiPublik
@@ -677,16 +703,20 @@ class AbsensiController extends Controller
         $setting           = AbsensiSetting::current();
         $now               = now('Asia/Jakarta');
         $today             = $now->toDateString();
-        $todayHoliday      = HariLiburAbsensi::cekTanggal($today);
-        $clientIp          = $this->resolveClientIp($request);
-        $hasCampusIpConfig = $setting->hasCampusIpConfig();
-        $isCampusNetwork   = $hasCampusIpConfig ? $setting->isCampusIp($clientIp) : true;
-        $defaultModeKerja  = $now->dayOfWeekIso === 5 ? 'WFH' : 'WFO';
+        $todayHoliday         = HariLiburAbsensi::cekLiburTanggal($today);
+        $todaySpecialSchedule = HariLiburAbsensi::cekModeKhususTanggal($today);
+        $clientIp             = $this->resolveClientIp($request);
+        $hasCampusIpConfig    = $setting->hasCampusIpConfig();
+        $isCampusNetwork      = $hasCampusIpConfig ? $setting->isCampusIp($clientIp) : true;
+        $defaultModeKerja     = $todaySpecialSchedule
+            ? strtoupper((string) $todaySpecialSchedule->jenis)
+            : ($now->dayOfWeekIso === 5 ? 'WFH' : 'WFO');
 
         return view('absensi.presensi_publik', compact(
             'setting',
             'today',
             'todayHoliday',
+            'todaySpecialSchedule',
             'clientIp',
             'hasCampusIpConfig',
             'isCampusNetwork',
