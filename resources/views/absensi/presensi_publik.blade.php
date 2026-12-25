@@ -110,19 +110,26 @@
                         <div id="pubLiveClock" class="text-base sm:text-2xl font-display font-extrabold tabular-nums tracking-tight whitespace-nowrap shrink-0">--:--:-- WIB</div>
                     </div>
 
+                    @php
+                        // Menyiapkan rentang jam buka dan batas akhir presensi dari pengaturan Admin.
+                        $masukWin  = $setting->windowConfig('masuk');
+                        $pulangWin = $setting->windowConfig('pulang');
+                    @endphp
                     <div class="grid grid-cols-2 gap-2.5 sm:gap-3 text-xs">
-                        <div class="rounded-xl bg-slate-950/40 backdrop-blur-sm border border-white/15 px-3.5 py-2.5 sm:px-4">
+                        <div class="min-w-0 rounded-xl bg-slate-950/40 backdrop-blur-sm border border-white/15 px-3 py-2.5 sm:px-4">
                             <div class="text-[10.5px] text-slate-300 font-medium">Jam Masuk</div>
                             <div class="font-bold text-sm sm:text-base tabular-nums mt-0.5 text-white">{{ $setting->jam_masuk }} WIB</div>
+                            <div class="text-[10px] sm:text-[10.5px] text-slate-200 mt-0.5 tabular-nums leading-snug break-words">Presensi {{ $masukWin['mulai'] }} – {{ $masukWin['selesai'] }} WIB</div>
                             {{-- Pengecekan kondisi tampilan sesuai status jadwal atau hari libur --}}
                             @if($setting->toleransi_menit > 0)
-                                <div class="text-[10.5px] text-emerald-300 mt-0.5">Toleransi {{ $setting->toleransi_menit }} mnt</div>
+                                <div class="text-[10px] sm:text-[10.5px] text-emerald-300 mt-0.5 leading-snug">Toleransi {{ $setting->toleransi_menit }} mnt</div>
                             @endif
                         </div>
-                        <div class="rounded-xl bg-slate-950/40 backdrop-blur-sm border border-white/15 px-3.5 py-2.5 sm:px-4">
+                        <div class="min-w-0 rounded-xl bg-slate-950/40 backdrop-blur-sm border border-white/15 px-3 py-2.5 sm:px-4">
                             <div class="text-[10.5px] text-slate-300 font-medium">Jam Pulang</div>
                             <div class="font-bold text-sm sm:text-base tabular-nums mt-0.5 text-white">{{ $setting->jam_pulang }} WIB</div>
-                            <div class="text-[10.5px] text-slate-200 mt-0.5 leading-snug break-words">{{ $setting->workingDaysLabel() }}</div>
+                            <div class="text-[10px] sm:text-[10.5px] text-slate-200 mt-0.5 tabular-nums leading-snug break-words">Presensi {{ $pulangWin['mulai'] }} – {{ $pulangWin['selesai'] }} WIB</div>
+                            <div class="text-[10px] sm:text-[10.5px] text-slate-300 mt-0.5 leading-snug break-words">{{ $setting->workingDaysLabel() }}</div>
                         </div>
                     </div>
                 </div>
@@ -395,20 +402,26 @@
                         >
                     </div>
 
-                    <button
-                        id="pubSubmitBtn"
-                        type="submit"
-                        class="group w-full inline-flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-2xl btn-unsada text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-600/25 hover:shadow-xl hover:shadow-indigo-600/35 ring-1 ring-inset ring-white/20 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-65 disabled:cursor-not-allowed"
-                    >
-                        <svg id="pubSubmitIcon" class="w-5 h-5 shrink-0 transition-transform duration-200 group-hover:scale-105" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
-                        </svg>
-                        <svg id="pubSubmitSpinner" class="hidden w-5 h-5 animate-spin shrink-0" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
-                            <path class="opacity-85" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
-                        </svg>
-                        <span id="pubSubmitLabel">Kirim Presensi Sekarang</span>
-                    </button>
+                    <div class="space-y-2">
+                        <button
+                            id="pubSubmitBtn"
+                            type="submit"
+                            class="group w-full inline-flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-2xl btn-unsada text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-600/25 hover:shadow-xl hover:shadow-indigo-600/35 ring-1 ring-inset ring-white/20 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-90 disabled:cursor-not-allowed"
+                        >
+                            <svg id="pubSubmitIcon" class="w-5 h-5 shrink-0 transition-transform duration-200 group-hover:scale-105" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+                            </svg>
+                            <svg id="pubSubmitLockIcon" class="hidden w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <svg id="pubSubmitSpinner" class="hidden w-5 h-5 animate-spin shrink-0" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                                <path class="opacity-85" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+                            </svg>
+                            <span id="pubSubmitLabel">Kirim Presensi</span>
+                        </button>
+                        <div id="pubWindowHint" class="text-center text-[11px] sm:text-xs font-medium text-slate-500 leading-snug px-2"></div>
+                    </div>
                 </form>
 
                 <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -451,6 +464,80 @@
 
     {{-- Skrip JavaScript untuk jam WIB, kamera Depan/Belakang, watermark, dan kompresi foto --}}
     <script>
+        const ATTENDANCE_WINDOWS = {
+            masuk:  { mulai: '{{ $masukWin["mulai"] }}',  selesai: '{{ $masukWin["selesai"] }}' },
+            pulang: { mulai: '{{ $pulangWin["mulai"] }}', selesai: '{{ $pulangWin["selesai"] }}' }
+        };
+        let isSubmittingForm = false;
+        let currentWindowAllowed = true;
+        let isProcessingPhoto = false;
+
+        // Mengambil waktu WIB saat ini dalam format HH:MM untuk memvalidasi jendela presensi
+        function getCurrentWibHm() {
+            const parts = new Intl.DateTimeFormat('en-GB', {
+                hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Jakarta'
+            }).formatToParts(new Date());
+            const hh = parts.find((p) => p.type === 'hour')?.value || '00';
+            const mm = parts.find((p) => p.type === 'minute')?.value || '00';
+            return `${hh}:${mm}`;
+        }
+
+        // Memperbarui status dan label tombol presensi (Belum Tersedia, Kirim Presensi, atau Absensi Terlewat)
+        function updateAttendanceWindowState() {
+            if (isSubmittingForm) return;
+            const aksi = document.querySelector('input[name="aksi"]:checked')?.value || 'masuk';
+            const cfg = ATTENDANCE_WINDOWS[aksi] || ATTENDANCE_WINDOWS.masuk;
+            const nowHm = getCurrentWibHm();
+            const btn = document.getElementById('pubSubmitBtn');
+            const icon = document.getElementById('pubSubmitIcon');
+            const lockIcon = document.getElementById('pubSubmitLockIcon');
+            const label = document.getElementById('pubSubmitLabel');
+            const hint = document.getElementById('pubWindowHint');
+            if (!btn || !label) return;
+
+            const jenisTeks = aksi === 'pulang' ? 'Absen Pulang' : 'Absen Masuk';
+            btn.classList.remove(
+                'btn-unsada', 'bg-slate-400', 'bg-rose-600',
+                'shadow-indigo-600/25', 'hover:shadow-indigo-600/35',
+                'shadow-slate-400/20', 'shadow-rose-600/20'
+            );
+
+            if (nowHm < cfg.mulai) {
+                currentWindowAllowed = false;
+                btn.disabled = true;
+                btn.classList.add('bg-slate-400', 'shadow-slate-400/20');
+                if (icon) icon.classList.add('hidden');
+                if (lockIcon) lockIcon.classList.remove('hidden');
+                label.textContent = 'Belum Tersedia';
+                if (hint) {
+                    hint.textContent = `${jenisTeks} dibuka pukul ${cfg.mulai} – ${cfg.selesai} WIB`;
+                    hint.className = 'text-center text-[11px] sm:text-xs font-medium text-slate-500 leading-snug px-2';
+                }
+            } else if (nowHm > cfg.selesai) {
+                currentWindowAllowed = false;
+                btn.disabled = true;
+                btn.classList.add('bg-rose-600', 'shadow-rose-600/20');
+                if (icon) icon.classList.add('hidden');
+                if (lockIcon) lockIcon.classList.remove('hidden');
+                label.textContent = 'Absensi Terlewat';
+                if (hint) {
+                    hint.textContent = `Batas waktu ${jenisTeks} telah berakhir pukul ${cfg.selesai} WIB`;
+                    hint.className = 'text-center text-[11px] sm:text-xs font-semibold text-rose-600 leading-snug px-2';
+                }
+            } else {
+                currentWindowAllowed = true;
+                btn.disabled = isProcessingPhoto;
+                btn.classList.add('btn-unsada', 'shadow-indigo-600/25', 'hover:shadow-indigo-600/35');
+                if (icon) icon.classList.remove('hidden');
+                if (lockIcon) lockIcon.classList.add('hidden');
+                label.textContent = 'Kirim Presensi';
+                if (hint) {
+                    hint.textContent = `${jenisTeks} aktif hingga pukul ${cfg.selesai} WIB`;
+                    hint.className = 'text-center text-[11px] sm:text-xs font-medium text-emerald-700 leading-snug px-2';
+                }
+            }
+        }
+
         // Memperbarui tampilan tanggal dan jam WIB secara langsung setiap detik
         function updatePubClock() {
             const now = new Date();
@@ -467,6 +554,7 @@
                 }).format(now).replace(/\./g, ':');
                 cEl.textContent = `${t} WIB`;
             }
+            updateAttendanceWindowState();
         }
         updatePubClock();
         setInterval(updatePubClock, 1000);
@@ -476,13 +564,13 @@
             const aksi = document.querySelector('input[name="aksi"]:checked')?.value || 'masuk';
             const box = document.getElementById('pubModeKerjaBox');
             if (box) box.classList.toggle('hidden', aksi !== 'masuk');
+            updateAttendanceWindowState();
         }
         toggleModeKerjaBox();
 
         let activeStream = null;
         let currentFacingMode = 'user';
         let pubPreviewUrl = null;
-        let isProcessingPhoto = false;
 
         // Mengonversi ukuran berkas foto dari byte ke satuan KB atau MB
         function formatPubSize(bytes) {
@@ -669,7 +757,7 @@
                 setCapturedFile(file);
             }
             isProcessingPhoto = false;
-            if (submitBtn) submitBtn.disabled = false;
+            updateAttendanceWindowState();
         }
 
         // Memproses hasil foto cadangan apabila browser menggunakan aplikasi kamera bawaan
@@ -697,13 +785,13 @@
                 const file = await renderCanvasWithWatermark(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
                 setCapturedFile(file || rawFile);
                 isProcessingPhoto = false;
-                if (submitBtn) submitBtn.disabled = false;
+                updateAttendanceWindowState();
             };
             img.onerror = () => {
                 URL.revokeObjectURL(objUrl);
                 setCapturedFile(rawFile);
                 isProcessingPhoto = false;
-                if (submitBtn) submitBtn.disabled = false;
+                updateAttendanceWindowState();
             };
             img.src = objUrl;
         }
@@ -723,7 +811,7 @@
         document.getElementById('presensiPublikForm')?.addEventListener('submit', (e) => {
             const input = document.getElementById('pubFotoInput');
             const errEl = document.getElementById('pubFotoError');
-            if (isProcessingPhoto) {
+            if (isProcessingPhoto || !currentWindowAllowed) {
                 e.preventDefault();
                 return;
             }
@@ -738,6 +826,7 @@
             const icon = document.getElementById('pubSubmitIcon');
             const spinner = document.getElementById('pubSubmitSpinner');
             const label = document.getElementById('pubSubmitLabel');
+            isSubmittingForm = true;
             if (btn) btn.disabled = true;
             if (icon) icon.classList.add('hidden');
             if (spinner) spinner.classList.remove('hidden');

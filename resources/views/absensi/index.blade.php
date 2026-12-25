@@ -222,11 +222,12 @@
                         {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                         <div class="md:col-span-4 grid grid-cols-2 sm:flex items-center gap-2">
                             <button
+                                id="dashCheckinBtn"
                                 type="submit"
-                                class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs shadow-md transition active:scale-[0.98]"
+                                class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs shadow-md transition active:scale-[0.98] disabled:opacity-90 disabled:cursor-not-allowed whitespace-nowrap"
                             >
                                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                <span>Absen Masuk</span>
+                                <span id="dashCheckinLabel">Kirim Presensi</span>
                             </button>
                             <button
                                 type="button"
@@ -287,11 +288,12 @@
                                 class="rounded-xl bg-white/95 text-slate-800 placeholder-slate-400 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-white/60 sm:w-56"
                             >
                             <button
+                                id="dashCheckoutBtn"
                                 type="submit"
-                                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-bold text-xs shadow-md transition active:scale-[0.98]"
+                                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-bold text-xs shadow-md transition active:scale-[0.98] disabled:opacity-90 disabled:cursor-not-allowed whitespace-nowrap"
                             >
                                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                                <span>Absen Pulang</span>
+                                <span id="dashCheckoutLabel">Kirim Presensi</span>
                             </button>
                         </div>
                     </form>
@@ -1525,6 +1527,42 @@
                 </div>
             </div>
 
+            @php
+                // Menyiapkan nilai rentang jam buka/tutup presensi untuk pengaturan mandiri oleh Admin.
+                $setMasukWin  = $setting->windowConfig('masuk');
+                $setPulangWin = $setting->windowConfig('pulang');
+            @endphp
+            <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 space-y-3">
+                <div>
+                    <div class="font-semibold text-slate-800 leading-snug">Batas Jam Presensi Masuk (WIB) *</div>
+                    <div class="text-[11px] text-slate-500 leading-snug mt-0.5">Otomatis berlaku pada Presensi Publik dan Dashboard Absensi.</div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="min-w-0">
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Mulai Dibuka</label>
+                        <input type="time" name="jam_masuk_mulai" value="{{ $setMasukWin['mulai'] }}" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
+                    </div>
+                    <div class="min-w-0">
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Batas Akhir</label>
+                        <input type="time" name="jam_masuk_selesai" value="{{ $setMasukWin['selesai'] }}" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
+                    </div>
+                </div>
+
+                <div class="pt-1 border-t border-slate-200/70">
+                    <div class="font-semibold text-slate-800 leading-snug">Batas Jam Presensi Pulang (WIB) *</div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="min-w-0">
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Mulai Dibuka</label>
+                        <input type="time" name="jam_pulang_mulai" value="{{ $setPulangWin['mulai'] }}" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
+                    </div>
+                    <div class="min-w-0">
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Batas Akhir</label>
+                        <input type="time" name="jam_pulang_selesai" value="{{ $setPulangWin['selesai'] }}" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
+                    </div>
+                </div>
+            </div>
+
             <div>
                 <label class="block font-semibold text-slate-700 mb-1">Toleransi Keterlambatan (Menit) *</label>
                 <input type="number" name="toleransi_menit" min="0" max="180" value="{{ $setting->toleransi_menit }}" required class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 outline-none focus:bg-white focus:border-blue-500">
@@ -1750,6 +1788,42 @@
             }).format(now).replace(/\./g, ':');
             clockEl.textContent = `${t} WIB`;
         }
+        updateDashboardAttendanceButtons();
+    }
+
+    // Menyelaraskan status tombol presensi dashboard dengan rentang jam WIB yang diatur Admin
+    const DASH_ATTENDANCE_WINDOWS = {
+        masuk:  { mulai: '{{ $setting->windowConfig("masuk")["mulai"] }}',  selesai: '{{ $setting->windowConfig("masuk")["selesai"] }}' },
+        pulang: { mulai: '{{ $setting->windowConfig("pulang")["mulai"] }}', selesai: '{{ $setting->windowConfig("pulang")["selesai"] }}' }
+    };
+    function updateDashboardAttendanceButtons() {
+        const parts = new Intl.DateTimeFormat('en-GB', {
+            hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Jakarta'
+        }).formatToParts(new Date());
+        const nowHm = `${parts.find((p) => p.type === 'hour')?.value || '00'}:${parts.find((p) => p.type === 'minute')?.value || '00'}`;
+
+        const syncBtn = (btnId, labelId, cfg, activeLabel, activeClasses) => {
+            const btn = document.getElementById(btnId);
+            const lbl = document.getElementById(labelId);
+            if (!btn || !lbl) return;
+            btn.classList.remove('bg-emerald-500', 'hover:bg-emerald-400', 'bg-amber-500', 'hover:bg-amber-400', 'bg-slate-400', 'bg-rose-600');
+            if (nowHm < cfg.mulai) {
+                btn.disabled = true;
+                btn.classList.add('bg-slate-400');
+                lbl.textContent = 'Belum Tersedia';
+            } else if (nowHm > cfg.selesai) {
+                btn.disabled = true;
+                btn.classList.add('bg-rose-600');
+                lbl.textContent = 'Absensi Terlewat';
+            } else {
+                btn.disabled = false;
+                activeClasses.forEach((c) => btn.classList.add(c));
+                lbl.textContent = activeLabel;
+            }
+        };
+
+        syncBtn('dashCheckinBtn', 'dashCheckinLabel', DASH_ATTENDANCE_WINDOWS.masuk, 'Kirim Presensi', ['bg-emerald-500', 'hover:bg-emerald-400']);
+        syncBtn('dashCheckoutBtn', 'dashCheckoutLabel', DASH_ATTENDANCE_WINDOWS.pulang, 'Kirim Presensi', ['bg-amber-500', 'hover:bg-amber-400']);
     }
     updateAbsensiClock();
     setInterval(updateAbsensiClock, 1000);

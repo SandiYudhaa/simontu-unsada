@@ -503,6 +503,11 @@ class AbsensiController extends Controller
         $now     = now('Asia/Jakarta');
         $today   = $now->toDateString();
 
+        $window = $setting->checkAttendanceWindow('masuk', $now);
+        if (!$window['allowed']) {
+            return back()->with('error', $window['message']);
+        }
+
         if (Absensi::where('user_id', Auth::id())->whereDate('tanggal', $today)->exists()) {
             return back()->with('error', 'Absensi hari ini sudah tercatat.');
         }
@@ -549,6 +554,11 @@ class AbsensiController extends Controller
         $setting = AbsensiSetting::current();
         $now     = now('Asia/Jakarta');
         $today   = $now->toDateString();
+
+        $window = $setting->checkAttendanceWindow('pulang', $now);
+        if (!$window['allowed']) {
+            return back()->with('error', $window['message']);
+        }
 
         $absensi = Absensi::where('user_id', Auth::id())
             ->whereDate('tanggal', $today)
@@ -632,24 +642,40 @@ class AbsensiController extends Controller
         abort_unless(Auth::user()->isAdmin(), 403);
 
         $data = $request->validate([
-            'jam_masuk'       => 'required|date_format:H:i',
-            'toleransi_menit' => 'required|integer|min:0|max:180',
-            'jam_pulang'      => 'required|date_format:H:i',
-            'hari_kerja'      => 'required|array|min:1',
-            'hari_kerja.*'    => 'in:1,2,3,4,5,6,7',
-            'ip_kampus'       => 'nullable|string|max:2000',
+            'jam_masuk'          => 'required|date_format:H:i',
+            'jam_masuk_mulai'    => 'required|date_format:H:i',
+            'jam_masuk_selesai'  => 'required|date_format:H:i|after_or_equal:jam_masuk_mulai',
+            'toleransi_menit'    => 'required|integer|min:0|max:180',
+            'jam_pulang'         => 'required|date_format:H:i',
+            'jam_pulang_mulai'   => 'required|date_format:H:i',
+            'jam_pulang_selesai' => 'required|date_format:H:i|after_or_equal:jam_pulang_mulai',
+            'hari_kerja'         => 'required|array|min:1',
+            'hari_kerja.*'       => 'in:1,2,3,4,5,6,7',
+            'ip_kampus'          => 'nullable|string|max:2000',
+        ], [
+            'jam_masuk_selesai.after_or_equal'  => 'Batas akhir presensi masuk tidak boleh lebih awal dari jam mulai dibuka.',
+            'jam_pulang_selesai.after_or_equal' => 'Batas akhir presensi pulang tidak boleh lebih awal dari jam mulai dibuka.',
         ]);
 
         $setting = AbsensiSetting::current();
-        $setting->update([
+        $payload = [
             'jam_masuk'       => $data['jam_masuk'],
             'toleransi_menit' => (int) $data['toleransi_menit'],
             'jam_pulang'      => $data['jam_pulang'],
             'hari_kerja'      => collect($data['hari_kerja'])->map(fn ($d) => (int) $d)->unique()->sort()->implode(','),
             'ip_kampus'       => trim((string) ($data['ip_kampus'] ?? '')) ?: null,
-        ]);
+        ];
 
-        return back()->with('success', "Jadwal kerja & jaringan kampus diperbarui ({$setting->jam_masuk} – {$setting->jam_pulang} WIB).");
+        if (Schema::hasColumn('absensi_settings', 'jam_masuk_mulai')) {
+            $payload['jam_masuk_mulai']    = $data['jam_masuk_mulai'];
+            $payload['jam_masuk_selesai']  = $data['jam_masuk_selesai'];
+            $payload['jam_pulang_mulai']   = $data['jam_pulang_mulai'];
+            $payload['jam_pulang_selesai'] = $data['jam_pulang_selesai'];
+        }
+
+        $setting->update($payload);
+
+        return back()->with('success', "Jadwal kerja & jam presensi diperbarui (Masuk {$data['jam_masuk_mulai']} – {$data['jam_masuk_selesai']} WIB, Pulang {$data['jam_pulang_mulai']} – {$data['jam_pulang_selesai']} WIB).");
     }
 
     // Memvalidasi dan menyimpan tanggal merah (Libur) maupun jadwal WFA/WFH per tanggal dari Admin
@@ -767,6 +793,11 @@ class AbsensiController extends Controller
         $now      = now('Asia/Jakarta');
         $today    = $now->toDateString();
         $clientIp = $this->resolveClientIp($request);
+
+        $window = $setting->checkAttendanceWindow($data['aksi'], $now);
+        if (!$window['allowed']) {
+            return back()->withInput()->with('error', $window['message']);
+        }
 
         $existing = Absensi::where('user_id', $matchedUser->id)
             ->whereDate('tanggal', $today)
