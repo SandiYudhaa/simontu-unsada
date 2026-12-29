@@ -79,7 +79,7 @@ class ManagementUserController extends Controller
             ]);
         }
 
-        ActivityLog::record('Tambah', 'Manajemen Pengguna', "Menambahkan pengguna baru {$request->nama} ({$request->username}).", $request->username);
+        ActivityLog::record('Tambah', 'Manajemen Pengguna', "Menambahkan pengguna baru {$request->nama} ({$request->uname}).", $request->uname);
 
         return redirect()->route('mgmt.users')->with('success', 'User dan data karyawan berhasil ditambahkan.');
     }
@@ -142,7 +142,7 @@ class ManagementUserController extends Controller
             );
         }
 
-        ActivityLog::record('Edit', 'Manajemen Pengguna', "Memperbarui data pengguna {$user->nama} ({$user->username}).", $user->username);
+        ActivityLog::record('Edit', 'Manajemen Pengguna', "Memperbarui data pengguna {$user->nama} ({$user->uname}).", $user->uname);
 
         return redirect()->route('mgmt.users')->with('success', 'Data pengguna berhasil diperbarui.');
     }
@@ -191,7 +191,7 @@ class ManagementUserController extends Controller
         }
 
         $user->delete();
-        ActivityLog::record('Hapus', 'Manajemen Pengguna', "Menghapus akun pengguna {$user->nama} ({$user->username}).", $user->username);
+        ActivityLog::record('Hapus', 'Manajemen Pengguna', "Menghapus akun pengguna {$user->nama} ({$user->uname}).", $user->uname);
 
         return redirect()->route('mgmt.users')->with('success', 'Pengguna berhasil dihapus.');
     }

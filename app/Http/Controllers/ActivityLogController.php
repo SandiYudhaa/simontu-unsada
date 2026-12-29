@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -18,10 +19,10 @@ class ActivityLogController extends Controller
         $aktivitas = trim((string) $request->input('aktivitas', ''));
         $dari      = trim((string) $request->input('dari', ''));
         $sampai    = trim((string) $request->input('sampai', ''));
-        $perPage   = (int) $request->input('per_page', 25);
+        $perPage   = (int) $request->input('per_page', 15);
 
         if (!in_array($perPage, [15, 25, 50, 100], true)) {
-            $perPage = 25;
+            $perPage = 15;
         }
         if ($dari !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $dari)) {
             $dari = '';
@@ -62,18 +63,21 @@ class ActivityLogController extends Controller
 
         $logs = $query->paginate($perPage)->withQueryString();
 
-        $now = now('Asia/Jakarta');
-        $todayStr = $now->toDateString();
+        $now       = now('Asia/Jakarta');
+        $todayStr  = $now->toDateString();
         $weekStart = $now->copy()->startOfWeek()->toDateString();
+
+        // Pengguna aktif real-time berdasarkan sesi login yang sedang aktif
+        $activeSessionCount = User::query()
+            ->whereNotNull('active_session_id')
+            ->where('active_session_id', '!=', '')
+            ->count();
 
         $summary = [
             'total'       => ActivityLog::count(),
             'hari_ini'    => ActivityLog::whereDate('created_at', $todayStr)->count(),
             'minggu_ini'  => ActivityLog::whereDate('created_at', '>=', $weekStart)->count(),
-            'aktor_aktif' => ActivityLog::whereDate('created_at', $todayStr)
-                ->whereNotNull('user_id')
-                ->distinct('user_id')
-                ->count('user_id'),
+            'aktor_aktif' => $activeSessionCount,
         ];
 
         $modulOptions = ActivityLog::query()

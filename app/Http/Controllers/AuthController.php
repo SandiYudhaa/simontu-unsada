@@ -114,6 +114,14 @@ class AuthController extends Controller
             $seconds = max(1, (int) RateLimiter::availableIn($key));
             $request->session()->put('login_lockout_uname', $uname);
 
+            ActivityLog::record(
+                'Gagal Login',
+                'Autentikasi',
+                "Percobaan masuk gagal 3 kali berturut-turut untuk username '{$uname}' (akun dikunci sementara 1 menit).",
+                $uname,
+                $user
+            );
+
             return back()
                 ->with('lockout_seconds', $seconds)
                 ->with('lockout_uname', $uname)
@@ -134,6 +142,8 @@ class AuthController extends Controller
         $user = User::where('uname', $uname)->first();
 
         if ($user && $user->status !== 'Aktif' && Hash::check($credentials['password'], $user->password)) {
+            ActivityLog::record('Gagal Login', 'Autentikasi', "Percobaan masuk ditolak karena akun {$user->nama} ({$uname}) belum aktif.", $uname, $user);
+
             return back()
                 ->withErrors(['uname' => 'Akun belum aktif. Menunggu persetujuan Admin.'])
                 ->onlyInput('uname');
@@ -154,7 +164,7 @@ class AuthController extends Controller
                 ])->save();
             }
 
-            ActivityLog::record('Login', 'Autentikasi', "Pengguna {$loggedInUser->nama} berhasil masuk ke portal SIMONTU.", $loggedInUser->username, $loggedInUser);
+            ActivityLog::record('Login', 'Autentikasi', "Pengguna {$loggedInUser->nama} berhasil masuk ke portal SIMONTU.", $loggedInUser->uname, $loggedInUser);
 
             return redirect()->route('role.select');
         }
@@ -174,6 +184,16 @@ class AuthController extends Controller
         }
 
         $remaining = max(1, RateLimiter::remaining($key, self::LOGIN_MAX_ATTEMPTS));
+
+        ActivityLog::record(
+            'Gagal Login',
+            'Autentikasi',
+            $user
+                ? "Percobaan masuk gagal (kata sandi salah) untuk akun {$user->nama} ({$uname}). Sisa percobaan: {$remaining}."
+                : "Percobaan masuk gagal menggunakan username tidak terdaftar: '{$uname}'.",
+            $uname,
+            $user
+        );
 
         return back()
             ->withErrors(['uname' => "Username atau kata sandi tidak sesuai. Sisa percobaan masuk: {$remaining} kali."])
@@ -336,6 +356,13 @@ class AuthController extends Controller
             'attempts'   => 0,
         ]);
 
+        ActivityLog::record(
+            'Daftar Akun',
+            'Autentikasi',
+            "Pengajuan pendaftaran akun baru ({$data['tipe_akun']}) atas nama " . trim($data['nama']) . " (" . trim($data['uname']) . "). Menunggu verifikasi OTP.",
+            trim($data['uname'])
+        );
+
         return redirect()->route('otp.form')
             ->with('success', 'Kode OTP 6 digit telah dikirim ke ' . $data['email'] . '.');
     }
@@ -461,6 +488,15 @@ class AuthController extends Controller
         $msg = $isPelapor
             ? 'Verifikasi berhasil. Akun Pelapor sudah aktif.'
             : 'Verifikasi berhasil. Akun Staff menunggu aktivasi Admin.';
+
+        $newUser = User::where('uname', $pending['uname'])->first();
+        ActivityLog::record(
+            'Daftar Akun',
+            'Autentikasi',
+            "Pendaftaran akun baru {$pending['nama']} ({$pending['uname']}) selesai diverifikasi OTP. {$msg}",
+            $pending['uname'],
+            $newUser
+        );
 
         return redirect()->route('login')->with('success', $msg);
     }
@@ -843,6 +879,14 @@ HTML;
             'resend_at'  => $now + self::FORGOT_OTP_RESEND_SECONDS,
         ]);
 
+        ActivityLog::record(
+            'Reset Sandi',
+            'Autentikasi',
+            "Meminta kode OTP untuk mengatur ulang kata sandi akun {$user->nama} ({$user->uname}).",
+            $user->uname,
+            $user
+        );
+
         return redirect()->route('password.request')
             ->with('success', 'Kode OTP 6 digit telah dikirim ke ' . $this->maskEmail($user->email) . '.');
     }
@@ -957,6 +1001,14 @@ HTML;
         ])->save();
         $request->session()->forget('pending_password_reset');
         RateLimiter::clear($key);
+
+        ActivityLog::record(
+            'Reset Sandi',
+            'Autentikasi',
+            "Kata sandi akun {$user->nama} ({$user->uname}) berhasil diatur ulang.",
+            $user->uname,
+            $user
+        );
 
         return redirect()->route('login')
             ->with('success', 'Kata sandi berhasil diperbarui. Silakan masuk dengan kata sandi baru.');
