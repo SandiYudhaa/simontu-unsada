@@ -167,6 +167,8 @@
     @php
         // Menyiapkan informasi akun pengguna beserta seluruh role dan unit yang dimiliki
         $authUser = Auth::user()->loadMissing('roleUsers.role', 'roleUsers.satker', 'roleUser.role', 'roleUser.satker');
+        // Menghitung jumlah penugasan role milik akun untuk menampilkan tombol Ganti Role
+        $hasMultipleRoles = $authUser->resolvedRoleUsers()->count() > 1;
         // Menyiapkan variabel $roleSelected untuk kebutuhan tampilan
         $roleSelected = (bool) session('role_selected');
         // Menyiapkan informasi akun pengguna yang sedang masuk
@@ -205,7 +207,7 @@
         }
 
         // Validasi kondisi sebelum memproses nilai tampilan
-        if ($authUser->isOnlyPelapor()) {
+        if ($authUser->isPelapor()) {
             // Menyiapkan variabel $initialAiSuggestions untuk kebutuhan tampilan
             $initialAiSuggestions = [
                 'Status tiket laporan saya',
@@ -236,7 +238,7 @@
     <aside id="appSidebar" class="fixed lg:sticky lg:top-0 inset-y-0 left-0 z-50 h-[100dvh] max-h-[100dvh] lg:h-screen w-[272px] lg:w-64 sidebar-dark text-white flex flex-col justify-between shrink-0 overflow-hidden select-none transform -translate-x-full lg:translate-x-0 transition-all duration-200">
         <div class="flex-1 flex flex-col min-h-0">
             <div class="h-[64px] lg:h-[68px] px-4 flex items-center justify-between border-b border-slate-800/80 gap-2 shrink-0">
-                <a href="{{ !$roleSelected ? route('role.select') : ($authUser->isOnlyPelapor() ? route('pelapor.index') : route('dashboard')) }}" class="flex items-center gap-3 min-w-0">
+                <a href="{{ !$roleSelected ? route('role.select') : ($authUser->isPelapor() ? route('pelapor.index') : route('dashboard')) }}" class="flex items-center gap-3 min-w-0">
                     <div class="w-9 h-9 lg:w-10 lg:h-10 flex items-center justify-center shrink-0">
                         <img
                             id="sidebarLogoUnsada"
@@ -272,7 +274,7 @@
                                 <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
                                 <span class="side-text">Daftar Role</span>
                             </a>
-                        @elseif($authUser->isOnlyPelapor())
+                        @elseif($authUser->isPelapor())
                             <a href="{{ route('pelapor.index') }}" title="Tiket Laporan" class="sidebar-item {{ request()->routeIs('pelapor.*') ? 'active' : '' }}">
                                 <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                 <span class="side-text">Tiket Laporan</span>
@@ -344,7 +346,7 @@
         <div class="p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-slate-800/80 space-y-2 shrink-0">
             <div class="side-text rounded-xl bg-slate-800/50 border border-slate-700/50 px-3.5 py-2 flex items-center justify-between gap-2">
                 <div class="min-w-0">
-                    <div class="text-xs font-semibold text-slate-100 leading-tight break-words">{{ $authUser->role_names_label }}</div>
+                    <div class="text-xs font-semibold text-slate-100 leading-tight break-words">{{ $authUser->role_name }}</div>
                     <div class="text-[10px] text-slate-400 leading-tight mt-0.5 break-words">{{ $authUser->satker_kode }}</div>
                 </div>
                 <span id="mobileClockWib" class="lg:hidden text-[10.5px] font-semibold text-blue-300 tabular-nums shrink-0">--:--:-- WIB</span>
@@ -630,7 +632,7 @@
                         <div class="hidden xl:block text-right leading-none">
                             <div class="text-[12px] font-bold text-slate-800 group-hover:text-blue-700 transition whitespace-nowrap">{{ $authUser->nama }}</div>
                             <div class="inline-flex items-center gap-1 mt-0.5">
-                                <span class="px-1.5 py-[1px] rounded bg-blue-50 text-blue-700 text-[9.5px] font-semibold">{{ $authUser->role_names_label }}</span>
+                                <span class="px-1.5 py-[1px] rounded bg-blue-50 text-blue-700 text-[9.5px] font-semibold">{{ $authUser->role_name }}</span>
                                 <span class="text-[10px] font-medium text-slate-400">{{ $authUser->satker_kode }}</span>
                             </div>
                         </div>
@@ -662,7 +664,7 @@
                                     <div class="font-display font-bold text-xs leading-snug break-words">{{ $authUser->nama }}</div>
                                     <div class="text-[10.5px] text-blue-100 leading-snug break-all">{{ $authUser->email ?? $authUser->uname }}</div>
                                     <div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-semibold">
-                                        <span>{{ $authUser->role_names_label }}</span>
+                                        <span>{{ $authUser->role_name }}</span>
                                         <span class="text-blue-200/70">|</span>
                                         <span>{{ $authUser->satker_kode }}</span>
                                     </div>
@@ -675,9 +677,15 @@
                                 <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                                 <span>Profil &amp; Password</span>
                             </a>
-                            <a href="{{ $authUser->isOnlyPelapor() ? route('pelapor.index') : route('dashboard') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 hover:bg-blue-50 hover:text-blue-700 font-medium transition">
+                            @if($hasMultipleRoles)
+                                <a href="{{ route('role.select', ['ganti' => 1]) }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-blue-700 bg-blue-50/70 hover:bg-blue-100/80 font-semibold transition">
+                                    <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                                    <span>Ganti Role</span>
+                                </a>
+                            @endif
+                            <a href="{{ $authUser->isPelapor() ? route('pelapor.index') : route('dashboard') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 hover:bg-blue-50 hover:text-blue-700 font-medium transition">
                                 <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                                <span>{{ $authUser->isOnlyPelapor() ? 'Tiket Laporan' : 'Dashboard' }}</span>
+                                <span>{{ $authUser->isPelapor() ? 'Tiket Laporan' : 'Dashboard' }}</span>
                             </a>
                         </div>
 
@@ -749,7 +757,7 @@
                     </div>
                     <div class="min-w-0">
                         <h3 class="font-display font-bold text-slate-800 text-sm">Keluar dari SIMONTU?</h3>
-                        <p class="text-xs text-slate-500 mt-1">Sesi aktif <span class="font-semibold text-slate-700">{{ $authUser->nama }}</span> ({{ $authUser->role_names_label }}) akan diakhiri.</p>
+                        <p class="text-xs text-slate-500 mt-1">Sesi aktif <span class="font-semibold text-slate-700">{{ $authUser->nama }}</span> ({{ $authUser->role_name }}) akan diakhiri.</p>
                     </div>
                 </div>
             </div>

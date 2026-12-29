@@ -15,7 +15,7 @@ Route::get('/', function () {
             return redirect()->route('role.select');
         }
 
-        return redirect()->route(Auth::user()->isOnlyPelapor() ? 'pelapor.index' : 'dashboard');
+        return redirect()->route(Auth::user()->isPelapor() ? 'pelapor.index' : 'dashboard');
     }
 
     return redirect()->route('login');

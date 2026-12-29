@@ -31,7 +31,7 @@ class RoleMiddleware
             ]);
         }
 
-        if (!$user->hasAnyRole($roles)) {
+        if (!$user->hasActiveRole($roles)) {
             abort(403, 'Akses ditolak untuk peran Anda.');
         }
 

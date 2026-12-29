@@ -68,7 +68,7 @@ class User extends Authenticatable
         return $assignments;
     }
 
-    // Menentukan penugasan role utama berdasarkan prioritas hak akses (Admin > Kepala > Staff > Pelapor)
+    // Mengambil penugasan role aktif sesuai pilihan sesi pengguna di halaman Pilih Role
     public function activeRoleUser(): ?RoleUser
     {
         $assignments = $this->resolvedRoleUsers();
@@ -147,13 +147,13 @@ class User extends Authenticatable
         return !empty($names) ? $names : ['Staff'];
     }
 
-    // Mengembalikan label gabungan seluruh role pengguna untuk ditampilkan pada antarmuka
+    // Mengembalikan label gabungan seluruh role pengguna
     public function getRoleNamesLabelAttribute(): string
     {
         return implode(', ', $this->all_role_names);
     }
 
-    // Mengembalikan daftar unik seluruh ID satuan kerja yang terhubung dengan role pengguna
+    // Mengembalikan daftar unik seluruh ID satuan kerja yang dimiliki pengguna
     public function getAllSatkerIdsAttribute(): array
     {
         return $this->resolvedRoleUsers()
@@ -165,9 +165,10 @@ class User extends Authenticatable
             ->all();
     }
 
+    // Mengembalikan nama role yang sedang aktif pada sesi berjalan
     public function getRoleNameAttribute(): string
     {
-        return $this->all_role_names[0] ?? 'Staff';
+        return $this->activeRoleUser()?->role?->nama_role ?? 'Staff';
     }
 
     public function getSatkerIdAttribute(): ?int
@@ -185,7 +186,7 @@ class User extends Authenticatable
         return $this->activeRoleUser()?->satker?->kode_satker ?? 'Unit belum diatur';
     }
 
-    // Memeriksa apakah pengguna memiliki role tertentu di antara seluruh role yang dimilikinya
+    // Memeriksa apakah pengguna memiliki role tertentu di antara seluruh role terdaftarnya
     public function hasRole(string $role): bool
     {
         return in_array($role, $this->all_role_names, true);
@@ -204,35 +205,56 @@ class User extends Authenticatable
         return false;
     }
 
+    // Memeriksa apakah role aktif saat ini cocok dengan salah satu role yang diizinkan
+    public function hasActiveRole(array $roles): bool
+    {
+        $active = $this->role_name;
+        if (in_array($active, $roles, true)) {
+            return true;
+        }
+
+        // Role kustom non-Pelapor (mis. Security/KTIK) diberikan akses setara Staff agar tidak terkena 403
+        $isCustomInternal = !in_array($active, ['Admin', 'Kepala', 'Staff', 'Pelapor'], true);
+        if ($isCustomInternal && in_array('Staff', $roles, true)) {
+            return true;
+        }
+
+        return false;
+    }
+
     public function isAdmin(): bool
     {
-        return $this->hasRole('Admin');
+        return $this->role_name === 'Admin';
     }
 
     public function isKepala(): bool
     {
-        return $this->hasRole('Kepala');
+        return $this->role_name === 'Kepala';
     }
 
     public function isPelapor(): bool
     {
-        return $this->hasRole('Pelapor');
+        return $this->role_name === 'Pelapor';
     }
 
     public function isStaff(): bool
     {
-        return $this->hasRole('Staff');
+        return $this->role_name === 'Staff'
+            || !in_array($this->role_name, ['Admin', 'Kepala', 'Pelapor'], true);
     }
 
-    // Memeriksa apakah pengguna memiliki minimal satu role internal kampus
+    // Memeriksa apakah role aktif saat ini termasuk role internal
     public function isInternal(): bool
     {
-        return $this->hasAnyRole(['Admin', 'Kepala', 'Staff']);
+        return $this->role_name !== 'Pelapor';
     }
 
-    // Memeriksa apakah pengguna hanya berperan sebagai Pelapor tanpa role internal
+    // Memeriksa apakah pengguna tidak memiliki role internal sama sekali (khusus Pelapor)
     public function isOnlyPelapor(): bool
     {
-        return $this->hasRole('Pelapor') && !$this->isInternal();
+        $owned = $this->all_role_names;
+        $hasNonPelapor = collect($owned)->contains(fn ($r) => $r !== 'Pelapor');
+
+        return !$hasNonPelapor && in_array('Pelapor', $owned, true);
     }
 }

@@ -147,25 +147,11 @@ class AuthController extends Controller
 
             $loggedInUser = Auth::user();
             if ($loggedInUser) {
-                $loggedInUser->load(['roleUsers.role', 'roleUsers.satker', 'roleUser.role', 'roleUser.satker']);
                 $loggedInUser->forceFill([
                     'active_session_id' => $request->session()->getId(),
                     'last_login_at'     => now('Asia/Jakarta'),
                     'last_login_ip'     => $request->ip(),
                 ])->save();
-
-                $primaryRoleUser = $loggedInUser->activeRoleUser();
-                if ($primaryRoleUser) {
-                    $request->session()->put('active_role_user_id', $primaryRoleUser->id);
-                }
-                $request->session()->put('role_selected', true);
-
-                $target = $loggedInUser->isOnlyPelapor() ? 'pelapor.index' : 'dashboard';
-                $sapaan = $this->greetingByTime();
-
-                return redirect()
-                    ->route($target)
-                    ->with('success', "{$sapaan}, {$loggedInUser->nama}. Selamat beraktivitas.");
             }
 
             return redirect()->route('role.select');
@@ -200,7 +186,7 @@ class AuthController extends Controller
         if ($request->boolean('ganti')) {
             $request->session()->forget('role_selected');
         } elseif ($request->session()->get('role_selected')) {
-            return redirect()->route($user->isOnlyPelapor() ? 'pelapor.index' : 'dashboard');
+            return redirect()->route($user->isPelapor() ? 'pelapor.index' : 'dashboard');
         }
         $assignments = $user->roleUsers;
 
@@ -284,7 +270,8 @@ class AuthController extends Controller
 
         $request->session()->put('role_selected', true);
 
-        $target   = $user->isOnlyPelapor() ? 'pelapor.index' : 'dashboard';
+        $roleName = $selected?->role?->nama_role ?? $user->role_name;
+        $target   = $roleName === 'Pelapor' ? 'pelapor.index' : 'dashboard';
         $sapaan   = $this->greetingByTime();
 
         return redirect()
@@ -691,7 +678,7 @@ HTML;
     {
         $user = Auth::user();
         $nama = $user?->nama;
-        $role = $user?->role_names_label;
+        $role = $user?->role_name;
         $currentSessionId = $request->session()->getId();
 
         if ($user && $user->active_session_id === $currentSessionId) {
@@ -940,7 +927,7 @@ HTML;
 
                 return back()
                     ->with('lockout_seconds', $seconds)
-                    ->withErrors(['otp' => 'Kode OTP salah 3 kali. Silakan tunggu 1 menit untuk mencoba lagi atau kirim ulang OTP baru.']);
+                    ->withErrors(['otp' => 'Kode OTP salah 3 kali. Silakan tunggu dalam 1 menit untuk mencoba lagi atau kirim ulang OTP baru.']);
             }
 
             $remaining = max(1, RateLimiter::remaining($key, self::FORGOT_MAX_ATTEMPTS));
