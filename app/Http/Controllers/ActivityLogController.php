@@ -71,9 +71,9 @@ class ActivityLogController extends Controller
             $logs = $query->paginate($perPage)->withQueryString();
         }
 
-        $now       = now('Asia/Jakarta');
-        $todayStr  = $now->toDateString();
-        $weekStart = $now->copy()->startOfWeek()->toDateString();
+        $now          = now('Asia/Jakarta');
+        $last24Hours  = $now->copy()->subHours(24);
+        $weekStart    = $now->copy()->startOfWeek()->toDateString();
 
         // Pengguna aktif real-time berdasarkan sesi login yang sedang aktif
         $activeSessionCount = User::query()
@@ -83,7 +83,7 @@ class ActivityLogController extends Controller
 
         $summary = [
             'total'       => ActivityLog::count(),
-            'hari_ini'    => ActivityLog::whereDate('created_at', $todayStr)->count(),
+            'hari_ini'    => ActivityLog::where('created_at', '>=', $last24Hours)->count(),
             'minggu_ini'  => ActivityLog::whereDate('created_at', '>=', $weekStart)->count(),
             'aktor_aktif' => $activeSessionCount,
         ];

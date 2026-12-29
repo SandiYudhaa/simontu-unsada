@@ -44,12 +44,12 @@
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
             <div class="text-[11px] font-bold uppercase tracking-wide text-blue-600">Aktivitas Hari Ini</div>
             <div class="mt-1.5 text-2xl font-display font-bold text-blue-700 tabular-nums">{{ number_format($summary['hari_ini']) }}</div>
-            <div class="mt-1 text-[11px] text-slate-400">Tercatat sejak 00:00 WIB</div>
+            <div class="mt-1 text-[11px] text-slate-400">Tercatat 24 Jam</div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
             <div class="text-[11px] font-bold uppercase tracking-wide text-indigo-600">Minggu Ini</div>
             <div class="mt-1.5 text-2xl font-display font-bold text-indigo-700 tabular-nums">{{ number_format($summary['minggu_ini']) }}</div>
-            <div class="mt-1 text-[11px] text-slate-400">Sejak Senin pekan berjalan</div>
+            <div class="mt-1 text-[11px] text-slate-400">Tercatat setiap hari</div>
         </div>
         <div class="bg-white rounded-2xl border border-emerald-200/80 shadow-sm p-4">
             <div class="text-[11px] font-bold uppercase tracking-wide text-emerald-700">Pengguna Aktif</div>
