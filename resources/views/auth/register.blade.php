@@ -25,24 +25,74 @@
         }
         .tabular-nums { font-variant-numeric: tabular-nums; }
         .btn-primary-grad {
-            background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 52%, #4f46e5 100%);
-            box-shadow: 0 10px 24px -8px rgba(37, 99, 235, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-            transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.18s ease;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #1e3a66 0%, #274a80 55%, #2f5794 100%);
+            box-shadow: 0 10px 22px -10px rgba(23, 46, 84, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, filter 0.18s ease;
+        }
+        .btn-primary-grad::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.18) 50%, transparent 75%);
+            transform: translateX(-130%);
+            transition: transform 0.6s ease;
+            pointer-events: none;
         }
         .btn-primary-grad:hover:not(:disabled) {
-            filter: brightness(1.04);
-            transform: translateY(-1px);
-            box-shadow: 0 14px 28px -8px rgba(37, 99, 235, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            filter: brightness(1.06);
+            transform: translateY(-1.5px);
+            box-shadow: 0 14px 26px -10px rgba(23, 46, 84, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+        }
+        .btn-primary-grad:hover:not(:disabled)::after {
+            transform: translateX(130%);
         }
         .btn-primary-grad:active:not(:disabled) {
             transform: translateY(0) scale(0.99);
-            box-shadow: 0 6px 14px -6px rgba(37, 99, 235, 0.5);
+            box-shadow: 0 6px 14px -6px rgba(23, 46, 84, 0.5);
         }
         .btn-primary-grad:disabled {
             opacity: 0.68;
             cursor: not-allowed;
             transform: none;
             box-shadow: none;
+        }
+        .btn-secondary-clean {
+            position: relative;
+            overflow: hidden;
+            background: #ffffff;
+            border: 1px solid rgba(203, 213, 225, 0.9);
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+        }
+        .btn-secondary-clean::after {
+            content: '';
+            position: absolute;
+            left: 20%;
+            right: 20%;
+            bottom: 0;
+            height: 2px;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, transparent, #2b4c7e, transparent);
+            opacity: 0;
+            transform: scaleX(0.4);
+            transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+        }
+        .btn-secondary-clean:hover {
+            background: #f6f9fd;
+            border-color: #9bb3d6;
+            color: #1e3a66;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px -12px rgba(30, 58, 102, 0.26);
+        }
+        .btn-secondary-clean:hover::after {
+            opacity: 1;
+            transform: scaleX(1);
+        }
+        .btn-secondary-clean:active {
+            transform: translateY(0) scale(0.99);
         }
     </style>
 </head>
@@ -251,9 +301,8 @@
                 </div>
                 <p id="passwordMismatchMsg" class="hidden text-xs font-semibold text-rose-600">Konfirmasi kata sandi belum sesuai.</p>
 
-                <button id="btnRegisterSubmit" type="submit" class="w-full py-3.5 px-4 rounded-xl btn-primary-grad text-white font-semibold text-sm flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:ring-offset-2">
-                    <svg class="w-4 h-4 shrink-0 opacity-95" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
-                    <span id="btnRegisterSubmitLabel">Daftar Akun</span>
+                <button id="btnRegisterSubmit" type="submit" class="w-full min-h-[46px] py-3 px-4 rounded-xl btn-primary-grad text-slate-50 font-semibold text-sm tracking-[0.01em] flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-[#2b4c7e]/40 focus:ring-offset-2">
+                    <span id="btnRegisterSubmitLabel" class="relative z-10">Daftar Akun</span>
                 </button>
             </form>
 
@@ -263,11 +312,8 @@
                     <span class="shrink-0 mx-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Sudah Memiliki Akun?</span>
                     <div class="flex-grow border-t border-slate-200/90"></div>
                 </div>
-                <a href="{{ route('login') }}" class="group w-full min-h-[48px] py-2.5 px-4 rounded-xl bg-white border border-slate-200/90 hover:border-blue-300 hover:bg-blue-50/40 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_18px_-8px_rgba(37,99,235,0.22)] hover:-translate-y-[1px] active:translate-y-0 flex items-center justify-center gap-2.5 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
-                    <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-50 border border-blue-100 text-blue-600 group-hover:bg-blue-600 group-hover:border-blue-600 group-hover:text-white flex items-center justify-center shrink-0 transition-colors duration-150">
-                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>
-                    </span>
-                    <span class="font-semibold text-[13px] text-slate-800 group-hover:text-blue-700 whitespace-nowrap transition-colors">Masuk ke Akun</span>
+                <a href="{{ route('login') }}" class="btn-secondary-clean w-full min-h-[46px] py-2.5 px-4 rounded-xl flex items-center justify-center font-semibold text-[13px] text-slate-700 whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[#2b4c7e]/30">
+                    <span class="relative z-10">Masuk ke Akun</span>
                 </a>
             </div>
         </div>
