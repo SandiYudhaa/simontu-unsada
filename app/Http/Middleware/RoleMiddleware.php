@@ -31,8 +31,7 @@ class RoleMiddleware
             ]);
         }
 
-        $userRole = $user->role_name;
-        if (!in_array($userRole, $roles, true)) {
+        if (!$user->hasAnyRole($roles)) {
             abort(403, 'Akses ditolak untuk peran Anda.');
         }
 

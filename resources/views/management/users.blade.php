@@ -275,19 +275,20 @@
                                 ->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))
                                 ->implode('');
 
-                            // Menyiapkan variabel $uRole untuk kebutuhan tampilan
-                            $uRole = $u->roleUser?->role?->nama_role ?? 'Belum diatur';
-                            // Menentukan kelas warna tampilan sesuai kondisi item
-                            $roleBadge = match($uRole) {
-                                'Admin'   => 'bg-purple-50 text-purple-700 border-purple-200',
-                                'Kepala'  => 'bg-blue-50 text-blue-700 border-blue-200',
-                                'Staff'   => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                                'Pelapor' => 'bg-amber-50 text-amber-700 border-amber-200',
-                                default   => 'bg-slate-100 text-slate-600 border-slate-200',
-                            };
+                            // Menyiapkan seluruh nama role milik pengguna untuk ditampilkan
+                            $uRoles = $u->roleUsers
+                                ->map(fn ($ru) => $ru->role?->nama_role)
+                                ->filter()
+                                ->unique()
+                                ->values()
+                                ->all();
+                            if (empty($uRoles)) {
+                                $fallbackRole = $u->roleUser?->role?->nama_role;
+                                $uRoles = $fallbackRole ? [$fallbackRole] : ['Belum diatur'];
+                            }
 
                             // Menyiapkan variabel $searchKey untuk kebutuhan tampilan
-                            $searchKey = mb_strtolower($u->uname . ' ' . $u->nama . ' ' . $u->email . ' ' . $uRole);
+                            $searchKey = mb_strtolower($u->uname . ' ' . $u->nama . ' ' . $u->email . ' ' . implode(' ', $uRoles));
                             // Menyiapkan variabel $isSelf untuk kebutuhan tampilan
                             $isSelf = (int) $u->id === (int) Auth::id();
                         @endphp
@@ -333,10 +334,23 @@
                                 </button>
                             </td>
 
-                            <td class="py-3 px-3 whitespace-nowrap">
-                                <span class="inline-block px-2.5 py-0.5 rounded-full border text-[10px] font-semibold {{ $roleBadge }}">
-                                    {{ $uRole }}
-                                </span>
+                            <td class="py-3 px-3">
+                                <div class="flex flex-wrap items-center gap-1">
+                                    @foreach($uRoles as $roleItem)
+                                        @php
+                                            $roleBadge = match($roleItem) {
+                                                'Admin'   => 'bg-purple-50 text-purple-700 border-purple-200',
+                                                'Kepala'  => 'bg-blue-50 text-blue-700 border-blue-200',
+                                                'Staff'   => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                                'Pelapor' => 'bg-amber-50 text-amber-700 border-amber-200',
+                                                default   => 'bg-slate-100 text-slate-600 border-slate-200',
+                                            };
+                                        @endphp
+                                        <span class="inline-block px-2.5 py-0.5 rounded-full border text-[10px] font-semibold whitespace-nowrap {{ $roleBadge }}">
+                                            {{ $roleItem }}
+                                        </span>
+                                    @endforeach
+                                </div>
                             </td>
 
                             <td class="py-3 px-3 whitespace-nowrap">
@@ -494,9 +508,9 @@
 
                 {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
                 @php
-                    // Menentukan data dengan capaian poin tertinggi pada periode aktif
+                    // Mengumpulkan daftar unik unit kerja dari seluruh role karyawan internal
                     $karyawanUnitOptions = $karyawan
-                        ->map(fn ($item) => $item->user?->roleUser?->satker)
+                        ->flatMap(fn ($item) => $item->user?->resolvedRoleUsers()?->map(fn ($ru) => $ru->satker) ?? collect())
                         ->filter()
                         ->unique('id')
                         ->sortBy('nama_satker')
@@ -546,10 +560,11 @@
                     @forelse($karyawan as $idx => $k)
                         {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
                         @php
-                            // Menyiapkan variabel $unitNama untuk kebutuhan tampilan
-                            $unitNama = $k->user?->roleUser?->satker?->nama_satker ?? '';
-                            // Menyiapkan variabel $roleNama untuk kebutuhan tampilan
-                            $roleNama = $k->user?->roleUser?->role?->nama_role ?? 'Staff';
+                            // Menyiapkan daftar unit kerja dan gabungan role karyawan
+                            $unitNama = $k->user
+                                ? $k->user->resolvedRoleUsers()->map(fn ($ru) => $ru->satker?->nama_satker)->filter()->unique()->implode(', ')
+                                : '';
+                            $roleNama = $k->user?->role_names_label ?? 'Staff';
                             // Menyiapkan variabel $karyawanSearch untuk kebutuhan tampilan
                             $karyawanSearch = mb_strtolower(
                                 ($k->nama ?? '') . ' ' .

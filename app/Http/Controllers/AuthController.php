@@ -147,11 +147,25 @@ class AuthController extends Controller
 
             $loggedInUser = Auth::user();
             if ($loggedInUser) {
+                $loggedInUser->load(['roleUsers.role', 'roleUsers.satker', 'roleUser.role', 'roleUser.satker']);
                 $loggedInUser->forceFill([
                     'active_session_id' => $request->session()->getId(),
                     'last_login_at'     => now('Asia/Jakarta'),
                     'last_login_ip'     => $request->ip(),
                 ])->save();
+
+                $primaryRoleUser = $loggedInUser->activeRoleUser();
+                if ($primaryRoleUser) {
+                    $request->session()->put('active_role_user_id', $primaryRoleUser->id);
+                }
+                $request->session()->put('role_selected', true);
+
+                $target = $loggedInUser->isOnlyPelapor() ? 'pelapor.index' : 'dashboard';
+                $sapaan = $this->greetingByTime();
+
+                return redirect()
+                    ->route($target)
+                    ->with('success', "{$sapaan}, {$loggedInUser->nama}. Selamat beraktivitas.");
             }
 
             return redirect()->route('role.select');
@@ -186,7 +200,7 @@ class AuthController extends Controller
         if ($request->boolean('ganti')) {
             $request->session()->forget('role_selected');
         } elseif ($request->session()->get('role_selected')) {
-            return redirect()->route($user->isPelapor() ? 'pelapor.index' : 'dashboard');
+            return redirect()->route($user->isOnlyPelapor() ? 'pelapor.index' : 'dashboard');
         }
         $assignments = $user->roleUsers;
 
@@ -270,8 +284,7 @@ class AuthController extends Controller
 
         $request->session()->put('role_selected', true);
 
-        $roleName = $selected?->role?->nama_role ?? $user->role_name;
-        $target   = $roleName === 'Pelapor' ? 'pelapor.index' : 'dashboard';
+        $target   = $user->isOnlyPelapor() ? 'pelapor.index' : 'dashboard';
         $sapaan   = $this->greetingByTime();
 
         return redirect()
@@ -445,13 +458,11 @@ class AuthController extends Controller
                     )->id;
             }
 
-            RoleUser::updateOrCreate(
-                ['user_id' => $user->id],
-                [
-                    'role_id'   => $role->id,
-                    'satker_id' => $satkerId,
-                ]
-            );
+            RoleUser::firstOrCreate([
+                'user_id'   => $user->id,
+                'role_id'   => $role->id,
+                'satker_id' => $satkerId,
+            ]);
         });
 
         $request->session()->forget('pending_registration');
@@ -680,7 +691,7 @@ HTML;
     {
         $user = Auth::user();
         $nama = $user?->nama;
-        $role = $user?->role_name;
+        $role = $user?->role_names_label;
         $currentSessionId = $request->session()->getId();
 
         if ($user && $user->active_session_id === $currentSessionId) {

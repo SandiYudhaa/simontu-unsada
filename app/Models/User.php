@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 
 class User extends Authenticatable
@@ -47,20 +48,54 @@ class User extends Authenticatable
         return $this->hasMany(RoleUser::class);
     }
 
+    // Mengambil seluruh penugasan role milik pengguna tanpa mengulang kueri jika relasi sudah dimuat
+    public function resolvedRoleUsers(): Collection
+    {
+        $assignments = $this->relationLoaded('roleUsers')
+            ? $this->getRelation('roleUsers')
+            : $this->roleUsers()->with(['role', 'satker'])->get();
+
+        if ($assignments->isEmpty()) {
+            $single = $this->relationLoaded('roleUser')
+                ? $this->getRelation('roleUser')
+                : $this->roleUser()->with(['role', 'satker'])->first();
+
+            if ($single) {
+                return collect([$single]);
+            }
+        }
+
+        return $assignments;
+    }
+
+    // Menentukan penugasan role utama berdasarkan prioritas hak akses (Admin > Kepala > Staff > Pelapor)
     public function activeRoleUser(): ?RoleUser
     {
-        $default = $this->roleUser;
+        $assignments = $this->resolvedRoleUsers();
+        if ($assignments->isEmpty()) {
+            return null;
+        }
+
         if (Auth::check() && (int) Auth::id() === (int) $this->id) {
-            $activeId = session('active_role_user_id');
-            if ($activeId && (int) ($default?->id ?? 0) !== (int) $activeId) {
-                $selected = $this->roleUsers()->with(['role', 'satker'])->find($activeId);
+            $activeId = (int) session('active_role_user_id', 0);
+            if ($activeId > 0) {
+                $selected = $assignments->firstWhere('id', $activeId);
                 if ($selected) {
                     return $selected;
                 }
             }
         }
 
-        return $default;
+        $priority = [
+            'Admin'   => 1,
+            'Kepala'  => 2,
+            'Staff'   => 3,
+            'Pelapor' => 4,
+        ];
+
+        return $assignments
+            ->sortBy(fn ($ru) => $priority[$ru->role?->nama_role ?? ''] ?? 50)
+            ->first();
     }
 
     public function tasks()
@@ -91,9 +126,48 @@ class User extends Authenticatable
         return asset('storage/' . ltrim($this->foto_profil, '/'));
     }
 
+    // Mengembalikan daftar unik seluruh nama role yang dimiliki pengguna
+    public function getAllRoleNamesAttribute(): array
+    {
+        $priority = [
+            'Admin'   => 1,
+            'Kepala'  => 2,
+            'Staff'   => 3,
+            'Pelapor' => 4,
+        ];
+
+        $names = $this->resolvedRoleUsers()
+            ->map(fn ($ru) => $ru->role?->nama_role)
+            ->filter()
+            ->unique()
+            ->sortBy(fn ($name) => $priority[$name] ?? 50)
+            ->values()
+            ->all();
+
+        return !empty($names) ? $names : ['Staff'];
+    }
+
+    // Mengembalikan label gabungan seluruh role pengguna untuk ditampilkan pada antarmuka
+    public function getRoleNamesLabelAttribute(): string
+    {
+        return implode(', ', $this->all_role_names);
+    }
+
+    // Mengembalikan daftar unik seluruh ID satuan kerja yang terhubung dengan role pengguna
+    public function getAllSatkerIdsAttribute(): array
+    {
+        return $this->resolvedRoleUsers()
+            ->pluck('satker_id')
+            ->filter()
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
+    }
+
     public function getRoleNameAttribute(): string
     {
-        return $this->activeRoleUser()?->role?->nama_role ?? 'Staff';
+        return $this->all_role_names[0] ?? 'Staff';
     }
 
     public function getSatkerIdAttribute(): ?int
@@ -111,23 +185,54 @@ class User extends Authenticatable
         return $this->activeRoleUser()?->satker?->kode_satker ?? 'Unit belum diatur';
     }
 
+    // Memeriksa apakah pengguna memiliki role tertentu di antara seluruh role yang dimilikinya
+    public function hasRole(string $role): bool
+    {
+        return in_array($role, $this->all_role_names, true);
+    }
+
+    // Memeriksa apakah pengguna memiliki minimal satu role dari daftar role yang diizinkan
+    public function hasAnyRole(array $roles): bool
+    {
+        $owned = $this->all_role_names;
+        foreach ($roles as $role) {
+            if (in_array($role, $owned, true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function isAdmin(): bool
     {
-        return $this->role_name === 'Admin';
+        return $this->hasRole('Admin');
     }
 
     public function isKepala(): bool
     {
-        return $this->role_name === 'Kepala';
+        return $this->hasRole('Kepala');
     }
 
     public function isPelapor(): bool
     {
-        return $this->role_name === 'Pelapor';
+        return $this->hasRole('Pelapor');
     }
 
     public function isStaff(): bool
     {
-        return $this->role_name === 'Staff';
+        return $this->hasRole('Staff');
+    }
+
+    // Memeriksa apakah pengguna memiliki minimal satu role internal kampus
+    public function isInternal(): bool
+    {
+        return $this->hasAnyRole(['Admin', 'Kepala', 'Staff']);
+    }
+
+    // Memeriksa apakah pengguna hanya berperan sebagai Pelapor tanpa role internal
+    public function isOnlyPelapor(): bool
+    {
+        return $this->hasRole('Pelapor') && !$this->isInternal();
     }
 }

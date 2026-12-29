@@ -14,8 +14,10 @@
     $totalAssigned   = $roleUsers->count();
     // Menghitung total keseluruhan data untuk kartu ringkasan
     $totalSatker     = $satkers->count();
-    // Menyiapkan informasi akun pengguna yang sedang masuk
-    $mappedUserIds   = $roleUsers->pluck('user_id')->all();
+    // Menyiapkan daftar unik ID pengguna yang sudah memiliki minimal satu role
+    $mappedUserIds      = $roleUsers->pluck('user_id')->unique()->values()->all();
+    // Menghitung jumlah akun unik yang sudah memiliki role
+    $totalAssignedUsers = count($mappedUserIds);
     // Menyiapkan informasi akun pengguna yang sedang masuk
     $unmappedUsers   = $users->reject(fn ($u) => in_array($u->id, $mappedUserIds, true))->values();
     // Menyiapkan koleksi data untuk ditampilkan pada tabel dan kartu
@@ -35,8 +37,8 @@
         </div>
         <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3.5 sm:p-5 flex flex-col justify-between gap-1">
             <div class="text-xs font-medium text-slate-500">Akun Memiliki Role</div>
-            <div class="text-2xl font-extrabold text-blue-600 tabular-nums">{{ $totalAssigned }}</div>
-            <div class="text-[11px] text-slate-400">Sudah memiliki role &amp; unit kerja</div>
+            <div class="text-2xl font-extrabold text-blue-600 tabular-nums">{{ $totalAssignedUsers }}</div>
+            <div class="text-[11px] text-slate-400">{{ $totalAssigned }} total penetapan role &amp; unit</div>
         </div>
         <button
             type="button"
@@ -150,12 +152,22 @@
                     <h3 class="text-sm font-bold text-slate-800">Penetapan Role &amp; Unit Pengguna</h3>
 
                 </div>
-                <span id="editingUserBadge" class="hidden px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-semibold"></span>
+                <div id="editingRoleBar" class="hidden inline-flex items-center gap-1.5">
+                    <span id="editingUserBadge" class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-semibold"></span>
+                    <button
+                        type="button"
+                        onclick="cancelEditRoleMapping()"
+                        class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 text-[11px] font-semibold transition"
+                    >
+                        Batal Ubah
+                    </button>
+                </div>
             </div>
 
             {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
             <form id="assignRoleForm" action="{{ route('mgmt.role-users.assign') }}" method="POST" class="space-y-3 text-xs bg-slate-50/80 border border-slate-200/70 rounded-xl p-4 transition">
                 @csrf
+                <input type="hidden" id="assignRoleUserId" name="role_user_id" value="">
                 {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                     <div class="sm:col-span-5 space-y-1.5">
@@ -218,7 +230,7 @@
                     </div>
 
                     <div class="sm:col-span-2">
-                        <button type="submit" class="w-full py-2.5 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">
+                        <button id="assignRoleSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">
                             Simpan
                         </button>
                     </div>
@@ -343,8 +355,10 @@
                                         <button
                                             type="button"
                                             onclick="editRoleMapping(this)"
+                                            data-role_user_id="{{ $ru->id }}"
                                             data-user_id="{{ $ru->user_id }}"
                                             data-user_nama="{{ $namaUser }}"
+                                            data-role_nama="{{ $namaRole }}"
                                             data-role_id="{{ $ru->role_id }}"
                                             data-satker_id="{{ $ru->satker_id }}"
                                             class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 font-semibold text-[11px] transition"
@@ -352,7 +366,7 @@
                                             Ubah
                                         </button>
                                         {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
-                                        <form action="{{ route('mgmt.role-users.destroy', $ru) }}" method="POST" onsubmit="return confirm('Hapus pengaturan role untuk {{ $namaUser }}?')" class="inline">
+                                        <form action="{{ route('mgmt.role-users.destroy', $ru) }}" method="POST" onsubmit="return confirm('Hapus role {{ $namaRole }} untuk {{ $namaUser }}?')" class="inline">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 font-semibold text-[11px] transition">
@@ -435,26 +449,36 @@
         }
     }
 
-    // Menjalankan fungsi editRoleMapping untuk mendukung interaksi antarmuka
+    // Menjalankan mode ubah untuk satu baris pemetaan role tertentu
     function editRoleMapping(btn) {
+        const hiddenId   = document.getElementById('assignRoleUserId');
         const selectUser = document.getElementById('assignUser');
         const selectRole = document.getElementById('assignRole');
         const selectUnit = document.getElementById('assignSatker');
         const form       = document.getElementById('assignRoleForm');
+        const editBar    = document.getElementById('editingRoleBar');
         const badge      = document.getElementById('editingUserBadge');
+        const submitBtn  = document.getElementById('assignRoleSubmitBtn');
         const quickInput = document.getElementById('assignUserQuickSearch');
 
         if (quickInput) {
             quickInput.value = '';
             filterAssignUserSelect();
         }
+        if (hiddenId)   hiddenId.value   = btn.dataset.role_user_id || '';
         if (selectUser) selectUser.value = btn.dataset.user_id || '';
         if (selectRole) selectRole.value = btn.dataset.role_id || '';
         if (selectUnit) selectUnit.value = btn.dataset.satker_id || '';
 
         if (badge) {
-            badge.textContent = `Mengubah: ${btn.dataset.user_nama || ''}`;
-            badge.classList.remove('hidden');
+            const roleLabel = btn.dataset.role_nama ? ` (${btn.dataset.role_nama})` : '';
+            badge.textContent = `Mengubah: ${btn.dataset.user_nama || ''}${roleLabel}`;
+        }
+        if (editBar) {
+            editBar.classList.remove('hidden');
+        }
+        if (submitBtn) {
+            submitBtn.textContent = 'Perbarui';
         }
 
         if (form) {
@@ -462,6 +486,17 @@
             form.classList.add('ring-2', 'ring-blue-400');
             setTimeout(() => form.classList.remove('ring-2', 'ring-blue-400'), 1400);
         }
+    }
+
+    // Membatalkan mode ubah dan mengembalikan formulir ke mode tambah role baru
+    function cancelEditRoleMapping() {
+        const hiddenId  = document.getElementById('assignRoleUserId');
+        const editBar   = document.getElementById('editingRoleBar');
+        const submitBtn = document.getElementById('assignRoleSubmitBtn');
+
+        if (hiddenId)  hiddenId.value = '';
+        if (editBar)   editBar.classList.add('hidden');
+        if (submitBtn) submitBtn.textContent = 'Simpan';
     }
 
     // Menjalankan fungsi renderRolePaginationButtons untuk mendukung interaksi antarmuka
@@ -547,7 +582,7 @@
             barEl.classList.toggle('hidden', total === 0);
         }
         if (rangeEl && total > 0) {
-            rangeEl.textContent = `Menampilkan ${startIdx + 1}–${Math.min(endIdx, total)} dari ${total} pengguna`;
+            rangeEl.textContent = `Menampilkan ${startIdx + 1}–${Math.min(endIdx, total)} dari ${total} penetapan role`;
         }
 
         renderRolePaginationButtons(

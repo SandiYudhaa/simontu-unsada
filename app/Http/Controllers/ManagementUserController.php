@@ -20,11 +20,11 @@ class ManagementUserController extends Controller
     public function users()
     {
         $this->ensureAdmin();
-        $users = User::with(['karyawan', 'roleUser.role'])->orderBy('id')->get();
-        $karyawan = Karyawan::with(['user.roleUser.role', 'user.roleUser.satker'])
+        $users = User::with(['karyawan', 'roleUsers.role', 'roleUsers.satker', 'roleUser.role'])->orderBy('id')->get();
+        $karyawan = Karyawan::with(['user.roleUsers.role', 'user.roleUsers.satker', 'user.roleUser.role', 'user.roleUser.satker'])
             ->orderBy('id')
             ->get()
-            ->filter(fn ($k) => !$k->user?->isPelapor())
+            ->filter(fn ($k) => !$k->user?->isOnlyPelapor())
             ->values();
 
         return view('management.users', compact('users', 'karyawan'));
@@ -118,7 +118,7 @@ class ManagementUserController extends Controller
         }
         $user->update($upd);
 
-        if (!$user->isPelapor()) {
+        if (!$user->isOnlyPelapor()) {
             $karyawanPayload = [
                 'nama'    => trim($data['nama']),
                 'jabatan' => trim((string) ($data['jabatan'] ?? '')) ?: ($user->karyawan?->jabatan ?: 'Staf Unit Kerja'),
@@ -148,7 +148,7 @@ class ManagementUserController extends Controller
     {
         $this->ensureAdmin();
 
-        if ($karyawan->user?->isPelapor()) {
+        if ($karyawan->user?->isOnlyPelapor()) {
             return back()->with('error', 'Akun Pelapor tidak memiliki data karyawan internal.');
         }
 
@@ -197,7 +197,10 @@ class ManagementUserController extends Controller
         $roles     = Role::orderBy('id')->get();
         $users     = User::orderBy('id')->get();
         $satkers   = Satker::orderBy('id')->get();
-        $roleUsers = RoleUser::with(['user', 'role', 'satker'])->get();
+        $roleUsers = RoleUser::with(['user', 'role', 'satker'])
+            ->orderBy('user_id')
+            ->orderBy('id')
+            ->get();
 
         return view('management.roles', compact('roles', 'users', 'satkers', 'roleUsers'));
     }
@@ -224,8 +227,55 @@ class ManagementUserController extends Controller
         return redirect()->route('mgmt.roles')->with('success', 'Role berhasil dihapus.');
     }
 
-    // Menangani proses logika untuk fungsi assignRoleUser
+    // Menambahkan role baru untuk pengguna atau memperbarui penetapan role tertentu
     public function assignRoleUser(Request $request)
+    {
+        $this->ensureAdmin();
+        $data = $request->validate([
+            'role_user_id' => 'nullable|integer|exists:role_users,id',
+            'user_id'      => 'required|exists:users,id',
+            'role_id'      => 'required|exists:roles,id',
+            'satker_id'    => 'required|exists:satkers,id',
+        ]);
+
+        if (!empty($data['role_user_id'])) {
+            $existingRoleUser = RoleUser::findOrFail((int) $data['role_user_id']);
+            return $this->updateRoleUser($request, $existingRoleUser);
+        }
+
+        $alreadyExists = RoleUser::where('user_id', $data['user_id'])
+            ->where('role_id', $data['role_id'])
+            ->where('satker_id', $data['satker_id'])
+            ->exists();
+
+        if ($alreadyExists) {
+            return back()->with('error', 'Pengguna tersebut sudah memiliki kombinasi role dan unit kerja yang sama.');
+        }
+
+        RoleUser::create([
+            'user_id'   => (int) $data['user_id'],
+            'role_id'   => (int) $data['role_id'],
+            'satker_id' => (int) $data['satker_id'],
+        ]);
+
+        $role       = Role::find($data['role_id']);
+        $targetUser = User::find($data['user_id']);
+        if ($targetUser && $role && $role->nama_role !== 'Pelapor') {
+            Karyawan::firstOrCreate(
+                ['user_id' => $targetUser->id],
+                [
+                    'nama'               => $targetUser->nama,
+                    'jabatan'            => 'Staf Unit Kerja',
+                    'status_kepegawaian' => 'Tetap',
+                ]
+            );
+        }
+
+        return redirect()->route('mgmt.roles')->with('success', 'Role baru berhasil ditambahkan untuk pengguna.');
+    }
+
+    // Memperbarui satu baris pemetaan role dan unit kerja milik pengguna tanpa menimpa role lainnya
+    public function updateRoleUser(Request $request, RoleUser $roleUser)
     {
         $this->ensureAdmin();
         $data = $request->validate([
@@ -234,18 +284,43 @@ class ManagementUserController extends Controller
             'satker_id' => 'required|exists:satkers,id',
         ]);
 
-        $role = Role::find($data['role_id']);
-        if ((int) $data['user_id'] === (int) Auth::id() && $role && $role->nama_role !== 'Admin') {
-            return back()->with('error', 'Role akun Admin yang sedang login tidak dapat diubah.');
+        $newRole = Role::find($data['role_id']);
+        $oldRole = $roleUser->role;
+
+        if ((int) $roleUser->user_id === (int) Auth::id() && $oldRole?->nama_role === 'Admin') {
+            $removingAdminFromSelf = (int) $data['user_id'] !== (int) Auth::id()
+                || ($newRole && $newRole->nama_role !== 'Admin');
+
+            if ($removingAdminFromSelf) {
+                $otherAdminCount = RoleUser::where('user_id', Auth::id())
+                    ->where('id', '!=', $roleUser->id)
+                    ->whereHas('role', fn ($q) => $q->where('nama_role', 'Admin'))
+                    ->count();
+
+                if ($otherAdminCount === 0) {
+                    return back()->with('error', 'Role Admin utama pada akun yang sedang login tidak dapat dicabut.');
+                }
+            }
         }
 
-        RoleUser::updateOrCreate(
-            ['user_id' => $data['user_id']],
-            ['role_id' => $data['role_id'], 'satker_id' => $data['satker_id']]
-        );
+        $duplicate = RoleUser::where('user_id', $data['user_id'])
+            ->where('role_id', $data['role_id'])
+            ->where('satker_id', $data['satker_id'])
+            ->where('id', '!=', $roleUser->id)
+            ->exists();
+
+        if ($duplicate) {
+            return back()->with('error', 'Kombinasi pengguna, role, dan unit kerja tersebut sudah terdaftar.');
+        }
+
+        $roleUser->update([
+            'user_id'   => (int) $data['user_id'],
+            'role_id'   => (int) $data['role_id'],
+            'satker_id' => (int) $data['satker_id'],
+        ]);
 
         $targetUser = User::find($data['user_id']);
-        if ($targetUser && $role && $role->nama_role !== 'Pelapor') {
+        if ($targetUser && $newRole && $newRole->nama_role !== 'Pelapor') {
             Karyawan::firstOrCreate(
                 ['user_id' => $targetUser->id],
                 [
@@ -259,12 +334,20 @@ class ManagementUserController extends Controller
         return redirect()->route('mgmt.roles')->with('success', 'Pemetaan role dan unit berhasil diperbarui.');
     }
 
-    // Menghapus data terpilih melalui metode destroyRoleUser
+    // Menghapus satu baris pemetaan role milik pengguna
     public function destroyRoleUser(RoleUser $roleUser)
     {
         $this->ensureAdmin();
-        if ((int) $roleUser->user_id === (int) Auth::id()) {
-            return back()->with('error', 'Pemetaan role akun yang sedang login tidak dapat dihapus.');
+
+        if ((int) $roleUser->user_id === (int) Auth::id() && $roleUser->role?->nama_role === 'Admin') {
+            $otherAdminCount = RoleUser::where('user_id', Auth::id())
+                ->where('id', '!=', $roleUser->id)
+                ->whereHas('role', fn ($q) => $q->where('nama_role', 'Admin'))
+                ->count();
+
+            if ($otherAdminCount === 0) {
+                return back()->with('error', 'Role Admin utama pada akun yang sedang login tidak dapat dihapus.');
+            }
         }
 
         $roleUser->delete();

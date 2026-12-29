@@ -15,7 +15,7 @@ Route::get('/', function () {
             return redirect()->route('role.select');
         }
 
-        return redirect()->route(Auth::user()->isPelapor() ? 'pelapor.index' : 'dashboard');
+        return redirect()->route(Auth::user()->isOnlyPelapor() ? 'pelapor.index' : 'dashboard');
     }
 
     return redirect()->route('login');
@@ -103,6 +103,7 @@ Route::middleware(['auth', 'single.session'])->group(function () {
         Route::post('/roles',                   [ManagementUserController::class, 'storeRole'])->name('roles.store');
         Route::delete('/roles/{role}',          [ManagementUserController::class, 'destroyRole'])->name('roles.destroy');
         Route::post('/role-users',              [ManagementUserController::class, 'assignRoleUser'])->name('role-users.assign');
+        Route::put('/role-users/{roleUser}',    [ManagementUserController::class, 'updateRoleUser'])->name('role-users.update');
         Route::delete('/role-users/{roleUser}', [ManagementUserController::class, 'destroyRoleUser'])->name('role-users.destroy');
 
         Route::get('/satker',                   [ManagementUserController::class, 'satkers'])->name('satker');
