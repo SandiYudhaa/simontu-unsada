@@ -761,7 +761,7 @@
         }
 
         nameEl.textContent = file.name;
-        metaEl.textContent = `${ext.toUpperCase()} | ${formatFileSize(file.size)}`;
+        metaEl.textContent = `${ext.toUpperCase()} | ${formatBytes(file.size)}`;
         dropzone.classList.add('hidden');
         previewCard.classList.remove('hidden');
     }
