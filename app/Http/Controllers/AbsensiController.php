@@ -1215,4 +1215,321 @@ class AbsensiController extends Controller
             fclose($out);
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
+
+    public function exportPdf(Request $request)
+    {
+        $this->ensureInternal();
+
+        $user         = Auth::user()->load(['roleUser.satker', 'karyawan']);
+        $canViewRecap = $user->isAdmin() || $user->isKepala();
+        $setting      = AbsensiSetting::current();
+        $now          = now('Asia/Jakarta');
+        $today        = $now->toDateString();
+
+        $tab = (string) $request->input('tab', 'saya');
+        if (!$canViewRecap || !in_array($tab, ['saya', 'rekap'], true)) {
+            $tab = 'saya';
+        }
+
+        $rawMode = (string) $request->input('mode', 'harian');
+        $mode    = match ($rawMode) {
+            'tanggal', 'harian'   => 'harian',
+            'karyawan', 'bulanan' => 'bulanan',
+            'tahunan'             => 'tahunan',
+            default               => 'harian',
+        };
+        $bulan        = (string) $request->input('bulan', $now->format('Y-m'));
+        $tanggal      = (string) $request->input('tanggal', $today);
+        $tahun        = (int) $request->input('tahun', $now->year);
+        $statusFilter = (string) $request->input('status', '');
+        $satkerFilter = $user->isAdmin() ? (string) $request->input('satker_id', '') : '';
+        $search       = trim((string) $request->input('q', ''));
+        $detailUserId = (int) $request->input('detail_user_id', 0);
+
+        if (!preg_match('/^\d{4}-\d{2}$/', $bulan)) {
+            $bulan = $now->format('Y-m');
+        }
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)) {
+            $tanggal = $today;
+        }
+        if ($tahun < 2020 || $tahun > 2100) {
+            $tahun = $now->year;
+        }
+
+        $namaBulan = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+        ];
+        $namaHari = [
+            'Sunday' => 'Minggu', 'Monday' => 'Senin', 'Tuesday' => 'Selasa',
+            'Wednesday' => 'Rabu', 'Thursday' => 'Kamis', 'Friday' => 'Jumat', 'Saturday' => 'Sabtu',
+        ];
+
+        $formatTanggalIndo = function (?Carbon $dt) use ($namaBulan): string {
+            if (!$dt) return '-';
+            return $dt->day . ' ' . ($namaBulan[$dt->month] ?? $dt->format('F')) . ' ' . $dt->year;
+        };
+
+        $formatBulanIndo = function (string $ym) use ($namaBulan): string {
+            [$y, $m] = explode('-', $ym);
+            return ($namaBulan[(int) $m] ?? $m) . ' ' . $y;
+        };
+
+        $satkerLabel = 'Semua Unit Kerja';
+        if ($user->isAdmin()) {
+            if ($satkerFilter !== '') {
+                $satkerObj = Satker::find($satkerFilter);
+                $satkerLabel = $satkerObj?->nama_satker ?: 'Unit Kerja Terpilih';
+            }
+        } else {
+            $satkerLabel = $this->resolveEmployeeUnitName($user);
+        }
+
+        $reportType    = 'detail_log'; // 'detail_log' | 'daily_recap' | 'employee_summary'
+        $judulLaporan  = 'Laporan Rekapitulasi Absensi';
+        $periodeLabel  = '';
+        $documentTitle = 'Rekap-Absensi-SIMONTU';
+        $targetUser    = null;
+        $detailRows    = collect();
+        $dailyRows     = collect();
+        $summaryRows   = collect();
+        $holidayInfo   = null;
+        $stats         = [
+            'total'     => 0,
+            'hadir'     => 0,
+            'terlambat' => 0,
+            'izin'      => 0,
+            'sakit'     => 0,
+            'alpa'      => 0,
+            'belum'     => 0,
+        ];
+
+        if ($tab === 'saya') {
+            $this->syncAlpaOtomatis($bulan, $setting);
+            [$y, $m] = explode('-', $bulan);
+
+            $q = Absensi::with(['user.karyawan', 'user.roleUser.satker'])
+                ->where('user_id', $user->id)
+                ->whereYear('tanggal', (int) $y)
+                ->whereMonth('tanggal', (int) $m);
+
+            if ($statusFilter !== '' && in_array($statusFilter, ['Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa'], true)) {
+                $q->where('status', $statusFilter);
+            }
+
+            $detailRows    = $q->orderBy('tanggal')->get();
+            $targetUser    = $user;
+            $reportType    = 'detail_log';
+            $judulLaporan  = 'Laporan Riwayat Absensi Pegawai';
+            $periodeLabel  = $formatBulanIndo($bulan);
+            $documentTitle = 'Absensi-' . preg_replace('/[^A-Za-z0-9\-]+/', '-', (string) $user->nama) . '-' . $bulan;
+
+            $stats = [
+                'total'     => $detailRows->count(),
+                'hadir'     => $detailRows->where('status', 'Hadir')->count(),
+                'terlambat' => $detailRows->where('status', 'Terlambat')->count(),
+                'izin'      => $detailRows->where('status', 'Izin')->count(),
+                'sakit'     => $detailRows->where('status', 'Sakit')->count(),
+                'alpa'      => $detailRows->where('status', 'Alpa')->count(),
+                'belum'     => 0,
+            ];
+        } else {
+            $scopedEmployees = $this->getScopedEmployees($user, $satkerFilter, $search);
+            $scopedIds       = $scopedEmployees->pluck('id');
+
+            if ($detailUserId > 0 && $scopedIds->contains($detailUserId)) {
+                $targetUser = $scopedEmployees->firstWhere('id', $detailUserId);
+                $reportType = 'detail_log';
+
+                if ($mode === 'tahunan') {
+                    $maxMonth = ($tahun === $now->year) ? $now->month : 12;
+                    for ($mm = 1; $mm <= $maxMonth; $mm++) {
+                        $this->syncAlpaOtomatis(sprintf('%04d-%02d', $tahun, $mm), $setting);
+                    }
+                    $q = Absensi::with(['user.karyawan', 'user.roleUser.satker'])
+                        ->where('user_id', $detailUserId)
+                        ->whereYear('tanggal', $tahun);
+                    $periodeLabel  = 'Tahun ' . $tahun;
+                    $documentTitle = 'Rekap-Absensi-' . preg_replace('/[^A-Za-z0-9\-]+/', '-', (string) ($targetUser->nama ?? 'Pegawai')) . '-' . $tahun;
+                } else {
+                    $targetM = $mode === 'harian' ? substr($tanggal, 0, 7) : $bulan;
+                    $this->syncAlpaOtomatis($targetM, $setting);
+                    [$y, $m] = explode('-', $targetM);
+                    $q = Absensi::with(['user.karyawan', 'user.roleUser.satker'])
+                        ->where('user_id', $detailUserId)
+                        ->whereYear('tanggal', (int) $y)
+                        ->whereMonth('tanggal', (int) $m);
+                    $periodeLabel  = $formatBulanIndo($targetM);
+                    $documentTitle = 'Rekap-Absensi-' . preg_replace('/[^A-Za-z0-9\-]+/', '-', (string) ($targetUser->nama ?? 'Pegawai')) . '-' . $targetM;
+                }
+
+                if ($statusFilter !== '' && in_array($statusFilter, ['Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa'], true)) {
+                    $q->where('status', $statusFilter);
+                }
+
+                $detailRows   = $q->orderBy('tanggal')->get();
+                $judulLaporan = 'Laporan Detail Absensi Pegawai';
+
+                $stats = [
+                    'total'     => $detailRows->count(),
+                    'hadir'     => $detailRows->where('status', 'Hadir')->count(),
+                    'terlambat' => $detailRows->where('status', 'Terlambat')->count(),
+                    'izin'      => $detailRows->where('status', 'Izin')->count(),
+                    'sakit'     => $detailRows->where('status', 'Sakit')->count(),
+                    'alpa'      => $detailRows->where('status', 'Alpa')->count(),
+                    'belum'     => 0,
+                ];
+            } elseif ($mode === 'harian') {
+                $this->syncAlpaOtomatis(substr($tanggal, 0, 7), $setting);
+                $reportType = 'daily_recap';
+                $dt         = Carbon::parse($tanggal, 'Asia/Jakarta');
+
+                $holidayInfo       = HariLiburAbsensi::whereDate('tanggal', $tanggal)->first();
+                $isLibur           = $holidayInfo && $holidayInfo->jenis === 'Libur';
+                $isSelectedWorkday = $setting->isWorkingDay($dt) && !$isLibur;
+
+                $dateRecords = Absensi::with(['user.karyawan', 'user.roleUser.satker'])
+                    ->whereIn('user_id', $scopedIds)
+                    ->whereDate('tanggal', $tanggal)
+                    ->get()
+                    ->keyBy('user_id');
+
+                $allDailyRows = $scopedEmployees->map(function ($emp) use ($dateRecords, $tanggal, $today, $isSelectedWorkday, $isLibur) {
+                    $rec = $dateRecords->get($emp->id);
+                    if ($rec) {
+                        $status = $rec->status;
+                    } elseif ($isLibur) {
+                        $status = 'Hari Libur';
+                    } elseif (!$isSelectedWorkday) {
+                        $status = 'Libur Akhir Pekan';
+                    } elseif ($tanggal < $today) {
+                        $status = 'Alpa';
+                    } else {
+                        $status = 'Belum Absen';
+                    }
+
+                    return [
+                        'user'       => $emp,
+                        'unit_kerja' => $this->resolveEmployeeUnitName($emp),
+                        'record'     => $rec,
+                        'status'     => $status,
+                    ];
+                });
+
+                $dailyRows = $statusFilter !== ''
+                    ? $allDailyRows->filter(fn ($r) => $r['status'] === $statusFilter)->values()
+                    : $allDailyRows->values();
+
+                $judulLaporan  = 'Laporan Rekapitulasi Absensi Harian';
+                $hariIndo      = $namaHari[$dt->format('l')] ?? '';
+                $periodeLabel  = ($hariIndo ? $hariIndo . ', ' : '') . $formatTanggalIndo($dt);
+                $documentTitle = 'Rekap-Absensi-Harian-' . $tanggal;
+
+                $stats = [
+                    'total'     => $dailyRows->count(),
+                    'hadir'     => $dailyRows->where('status', 'Hadir')->count(),
+                    'terlambat' => $dailyRows->where('status', 'Terlambat')->count(),
+                    'izin'      => $dailyRows->where('status', 'Izin')->count(),
+                    'sakit'     => $dailyRows->where('status', 'Sakit')->count(),
+                    'alpa'      => $dailyRows->where('status', 'Alpa')->count(),
+                    'belum'     => $dailyRows->where('status', 'Belum Absen')->count(),
+                ];
+            } else {
+                // Opsi A: Ringkasan per Karyawan (Mode Bulanan & Tahunan)
+                $reportType = 'employee_summary';
+
+                if ($mode === 'tahunan') {
+                    $maxMonth = ($tahun === $now->year) ? $now->month : 12;
+                    for ($mm = 1; $mm <= $maxMonth; $mm++) {
+                        $this->syncAlpaOtomatis(sprintf('%04d-%02d', $tahun, $mm), $setting);
+                    }
+                    $records = Absensi::whereIn('user_id', $scopedIds)
+                        ->whereYear('tanggal', $tahun)
+                        ->get()
+                        ->groupBy('user_id');
+
+                    $judulLaporan  = 'Laporan Rekapitulasi Absensi Tahunan';
+                    $periodeLabel  = 'Tahun ' . $tahun;
+                    $documentTitle = 'Rekap-Absensi-Tahunan-' . $tahun;
+                } else {
+                    $this->syncAlpaOtomatis($bulan, $setting);
+                    [$y, $m] = explode('-', $bulan);
+                    $records = Absensi::whereIn('user_id', $scopedIds)
+                        ->whereYear('tanggal', (int) $y)
+                        ->whereMonth('tanggal', (int) $m)
+                        ->get()
+                        ->groupBy('user_id');
+
+                    $judulLaporan  = 'Laporan Rekapitulasi Absensi Bulanan';
+                    $periodeLabel  = $formatBulanIndo($bulan);
+                    $documentTitle = 'Rekap-Absensi-Bulanan-' . $bulan;
+                }
+
+                $summaryRows = $scopedEmployees->map(function ($emp) use ($records) {
+                    $empRecs   = $records->get($emp->id, collect());
+                    $hadir     = $empRecs->where('status', 'Hadir')->count();
+                    $terlambat = $empRecs->where('status', 'Terlambat')->count();
+                    $izin      = $empRecs->where('status', 'Izin')->count();
+                    $sakit     = $empRecs->where('status', 'Sakit')->count();
+                    $alpa      = $empRecs->where('status', 'Alpa')->count();
+                    $total     = $hadir + $terlambat + $izin + $sakit + $alpa;
+                    $pct       = $total > 0 ? round((($hadir + $terlambat) / $total) * 100, 1) : 0.0;
+
+                    return [
+                        'user'       => $emp,
+                        'unit_kerja' => $this->resolveEmployeeUnitName($emp),
+                        'hadir'      => $hadir,
+                        'terlambat'  => $terlambat,
+                        'izin'       => $izin,
+                        'sakit'      => $sakit,
+                        'alpa'       => $alpa,
+                        'total'      => $total,
+                        'persen'     => $pct,
+                    ];
+                })->values();
+
+                $stats = [
+                    'total'     => $summaryRows->count(),
+                    'hadir'     => $summaryRows->sum('hadir'),
+                    'terlambat' => $summaryRows->sum('terlambat'),
+                    'izin'      => $summaryRows->sum('izin'),
+                    'sakit'     => $summaryRows->sum('sakit'),
+                    'alpa'      => $summaryRows->sum('alpa'),
+                    'belum'     => 0,
+                ];
+            }
+        }
+
+        $printedDateIndo = $formatTanggalIndo($now);
+        $printedTimeIndo = $now->format('H:i') . ' WIB';
+        $printedBy       = $user->nama ?: 'Administrator';
+        $printedRole     = $user->isAdmin() ? 'Administrator SIMONTU' : ($user->isKepala() ? 'Kepala ' . $this->resolveEmployeeUnitName($user) : 'Pegawai');
+        $targetUnitName  = $targetUser ? $this->resolveEmployeeUnitName($targetUser) : $satkerLabel;
+
+        return view('absensi.export_pdf', compact(
+            'reportType',
+            'judulLaporan',
+            'periodeLabel',
+            'documentTitle',
+            'satkerLabel',
+            'statusFilter',
+            'search',
+            'targetUser',
+            'targetUnitName',
+            'detailRows',
+            'dailyRows',
+            'summaryRows',
+            'holidayInfo',
+            'stats',
+            'namaHari',
+            'namaBulan',
+            'printedDateIndo',
+            'printedTimeIndo',
+            'printedBy',
+            'printedRole',
+            'setting'
+        ));
+    }
+
 }

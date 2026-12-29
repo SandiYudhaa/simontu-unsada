@@ -78,6 +78,7 @@ Route::middleware(['auth', 'single.session'])->group(function () {
         Route::post('/absensi/check-out',     [AbsensiController::class, 'checkOut'])->name('absensi.checkout');
         Route::post('/absensi/izin',          [AbsensiController::class, 'submitIzin'])->name('absensi.izin');
         Route::get('/absensi/export-csv',     [AbsensiController::class, 'exportCsv'])->name('absensi.export');
+    Route::get('/absensi/export-pdf',     [AbsensiController::class, 'exportPdf'])->name('absensi.export.pdf');
 
         Route::middleware('role:Admin')->group(function () {
             Route::put('/absensi/settings',            [AbsensiController::class, 'updateSettings'])->name('absensi.settings.update');
