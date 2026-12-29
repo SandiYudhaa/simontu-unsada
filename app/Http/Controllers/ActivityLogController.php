@@ -173,13 +173,51 @@ class ActivityLogController extends Controller
             'total'       => ActivityLog::count(),
         ];
 
-        $recentLogs = ActivityLog::query()
-            ->latest('created_at')
-            ->latest('id')
-            ->limit(30)
-            ->get();
+        $search  = trim((string) $request->input('q', ''));
+        $modul   = trim((string) $request->input('modul', ''));
+        $perPage = (int) $request->input('per_page', 15);
+        if (!in_array($perPage, [15, 25, 50, 100], true)) {
+            $perPage = 15;
+        }
 
-        return view('activity_logs.publik', compact('onlineRows', 'summary', 'recentLogs'));
+        $logQuery = ActivityLog::query()->orderBy('created_at', 'asc')->orderBy('id', 'asc');
+
+        if ($search !== '') {
+            $logQuery->where(function ($q) use ($search) {
+                $q->where('actor_name', 'like', "%{$search}%")
+                    ->orWhere('modul', 'like', "%{$search}%")
+                    ->orWhere('aktivitas', 'like', "%{$search}%")
+                    ->orWhere('rincian', 'like', "%{$search}%");
+            });
+        }
+
+        if ($modul !== '') {
+            $logQuery->where('modul', $modul);
+        }
+
+        if (!$request->has('page')) {
+            $totalMatching = (clone $logQuery)->count();
+            $lastPage      = max(1, (int) ceil($totalMatching / $perPage));
+            $logs          = $logQuery->paginate($perPage, ['*'], 'page', $lastPage)->withQueryString();
+        } else {
+            $logs = $logQuery->paginate($perPage)->withQueryString();
+        }
+
+        $modulOptions = ActivityLog::query()
+            ->select('modul')
+            ->distinct()
+            ->orderBy('modul')
+            ->pluck('modul');
+
+        return view('activity_logs.publik', compact(
+            'onlineRows',
+            'summary',
+            'logs',
+            'modulOptions',
+            'search',
+            'modul',
+            'perPage'
+        ));
     }
 
     public function publicForceLogout(Request $request, User $user)
