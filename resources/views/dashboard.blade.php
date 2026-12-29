@@ -380,6 +380,122 @@
                 @endif
             </div>
         </div>
+
+        {{-- Panel Ringkasan Topik / Jenis Keluhan Terbanyak (Admin & Kepala Unit) --}}
+        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <h3 class="text-sm font-bold text-slate-800">Topik / Jenis Keluhan Terbanyak</h3>
+                    <p class="text-[11px] text-slate-400">
+                        {{ $user->isKepala() && !$user->isAdmin()
+                            ? 'Rekap topik keluhan yang paling sering masuk pada unit ' . ($user->satker_name ?: $user->satker_kode)
+                            : 'Rekap topik keluhan yang paling sering dilaporkan di seluruh unit kerja' }}
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    data-dash-collapse="dashBlockTopTopics"
+                    data-storage-key="simontu_dash_top_topics"
+                    onclick="toggleDashBlock(this)"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition shrink-0"
+                >
+                    <span class="toggle-label">Sembunyikan</span>
+                    <svg class="toggle-chevron w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+            </div>
+
+            <div id="dashBlockTopTopics" class="mt-4">
+                @if(empty($topComplaintTopics))
+                    <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-6 text-center text-xs text-slate-400">
+                        Belum ada data topik keluhan yang tercatat.
+                    </div>
+                @else
+                    @php
+                        $leaderTopic = $topComplaintTopics[0];
+                        $maxTopicCount = max(1, (int) $leaderTopic['total']);
+                        $barColors = [
+                            'from-blue-600 to-indigo-600',
+                            'from-indigo-500 to-violet-500',
+                            'from-sky-500 to-blue-500',
+                            'from-emerald-500 to-teal-500',
+                            'from-amber-500 to-orange-500',
+                            'from-slate-500 to-slate-600',
+                        ];
+                    @endphp
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                        <div class="lg:col-span-4 rounded-xl border border-blue-200/80 bg-gradient-to-br from-blue-50/90 via-indigo-50/50 to-white p-4 flex flex-col justify-between gap-3">
+                            <div class="space-y-2">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold tracking-wide uppercase">
+                                    Paling Sering Dilaporkan
+                                </span>
+                                <div class="font-display text-lg sm:text-xl font-extrabold text-slate-900 leading-snug break-words">
+                                    {{ $leaderTopic['topik'] }}
+                                </div>
+                                <p class="text-[11px] text-slate-500 leading-relaxed">
+                                    Menjadi jenis keluhan tertinggi dari total <span class="font-semibold text-slate-700 tabular-nums">{{ $topComplaintTotal }}</span> tugas dan laporan tercatat.
+                                </p>
+                            </div>
+
+                            <div class="pt-3 border-t border-blue-100 space-y-2.5">
+                                <div class="flex items-baseline justify-between gap-2">
+                                    <div class="text-2xl font-extrabold text-blue-700 tabular-nums">
+                                        {{ $leaderTopic['total'] }} <span class="text-xs font-semibold text-slate-500">Laporan</span>
+                                    </div>
+                                    <span class="px-2 py-0.5 rounded-lg bg-white border border-blue-200 text-blue-700 text-xs font-bold tabular-nums">
+                                        {{ $leaderTopic['pct'] }}%
+                                    </span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+                                    <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/70 tabular-nums">
+                                        Selesai: {{ $leaderTopic['done'] }}
+                                    </span>
+                                    <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200/70 tabular-nums">
+                                        Berjalan: {{ $leaderTopic['active'] }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-8 rounded-xl border border-slate-200/80 bg-slate-50/40 p-4 flex flex-col justify-between gap-3">
+                            <div class="space-y-3">
+                                @foreach($topComplaintTopics as $idx => $tp)
+                                    @php
+                                        $barWidth = max(6, (int) round(($tp['total'] / $maxTopicCount) * 100));
+                                        $barClass = $barColors[$idx] ?? 'from-slate-500 to-slate-600';
+                                    @endphp
+                                    <div class="space-y-1.5">
+                                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                                            <div class="flex items-center gap-2 min-w-0">
+                                                <span class="w-5 h-5 rounded-md {{ $idx === 0 ? 'bg-blue-600 text-white' : 'bg-white border border-slate-200 text-slate-600' }} text-[10px] font-bold inline-flex items-center justify-center shrink-0 tabular-nums">
+                                                    {{ $idx + 1 }}
+                                                </span>
+                                                <span class="font-semibold text-slate-800 break-words">{{ $tp['topik'] }}</span>
+                                            </div>
+                                            <div class="flex items-center gap-2 text-[11px] shrink-0 tabular-nums">
+                                                <span class="font-bold text-slate-800">{{ $tp['total'] }} laporan</span>
+                                                <span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600 font-semibold">{{ $tp['pct'] }}%</span>
+                                            </div>
+                                        </div>
+                                        <div class="w-full h-2 rounded-full bg-slate-200/80 overflow-hidden">
+                                            <div class="h-full rounded-full bg-gradient-to-r {{ $barClass }}" style="width: {{ $barWidth }}%"></div>
+                                        </div>
+                                        <div class="flex flex-wrap items-center justify-between gap-1 text-[10.5px] text-slate-400 tabular-nums">
+                                            <span>Selesai: <strong class="text-emerald-600 font-semibold">{{ $tp['done'] }}</strong></span>
+                                            <span>Belum Selesai: <strong class="text-amber-600 font-semibold">{{ $tp['active'] }}</strong></span>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            <div class="pt-2.5 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                                <span>Menampilkan {{ count($topComplaintTopics) }} dari {{ $totalDistinctTopics }} topik keluhan yang tercatat.</span>
+                                <a href="{{ route('tasks.index') }}" class="text-blue-600 hover:text-blue-700 font-semibold hover:underline">Lihat Daftar Tugas</a>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+            </div>
+        </div>
     @endif
 
     <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden">

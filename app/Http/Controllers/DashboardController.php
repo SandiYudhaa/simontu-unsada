@@ -170,9 +170,44 @@ class DashboardController extends Controller
             ->first(fn ($item) => mb_strtolower(trim((string) $item)) === 'ditugaskan')
             ?? ($assignedStatusCandidates[0] ?? 'Ditugaskan');
 
+        $topComplaintTopics = [];
+        $topComplaintTotal = 0;
+        $totalDistinctTopics = 0;
+
+        if ($user->isAdmin() || $user->isKepala()) {
+            $topComplaintTotal = $tasks->count();
+            $groupedTopics = $tasks->groupBy(function ($t) {
+                $label = trim((string) ($t->sub_kategori ?? ''));
+                return $label !== '' ? $label : 'Lainnya';
+            });
+
+            $totalDistinctTopics = $groupedTopics->count();
+            $mappedTopics = $groupedTopics->map(function ($items, $topic) use ($topComplaintTotal) {
+                $count = $items->count();
+                $done  = $items->where('status', 'Selesai')->count();
+                return [
+                    'topik'  => $topic,
+                    'total'  => $count,
+                    'done'   => $done,
+                    'active' => $count - $done,
+                    'pct'    => $topComplaintTotal > 0 ? round(($count / $topComplaintTotal) * 100, 1) : 0,
+                ];
+            })->values()->all();
+
+            usort($mappedTopics, function ($a, $b) {
+                if ($b['total'] !== $a['total']) {
+                    return $b['total'] <=> $a['total'];
+                }
+                return strcmp($a['topik'], $b['topik']);
+            });
+
+            $topComplaintTopics = array_slice($mappedTopics, 0, 6);
+        }
+
         return view('dashboard', compact(
             'user', 'totalTask', 'doneTask', 'progTask', 'onTimePct',
             'myStats', 'unitMemberStats', 'defaultStatusAwal',
+            'topComplaintTopics', 'topComplaintTotal', 'totalDistinctTopics',
             'incomingTasks', 'recentTasks', 'performanceRows'
         ));
     }
