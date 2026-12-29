@@ -43,7 +43,7 @@
             {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
             @foreach($incomingTasks as $inc)
                 {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
-                <form action="{{ route('tasks.assign', $inc) }}" method="POST" class="bg-white rounded-xl border border-amber-200/80 p-4 sm:p-5 space-y-4 shadow-sm">
+                <form action="{{ route('tasks.assign', $inc) }}" method="POST" enctype="multipart/form-data" class="bg-white rounded-xl border border-amber-200/80 p-4 sm:p-5 space-y-4 shadow-sm">
                     @csrf
                     @method('PATCH')
 
@@ -154,6 +154,23 @@
                             <div class="lg:col-span-2 min-w-0">
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Poin Tugas</label>
                                 <input type="number" name="poin" min="1" max="1000" value="{{ (int) ($inc->poin ?? 10) }}" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold tabular-nums outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                            </div>
+
+                            <div class="sm:col-span-1 lg:col-span-12 min-w-0">
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">
+                                    Upload Berkas / Surat <span class="font-normal text-slate-400">(Opsional | PDF, DOC, DOCX, JPG, PNG, WEBP maks. 5 MB)</span>
+                                </label>
+                                <input
+                                    type="file"
+                                    name="berkas_pendukung"
+                                    accept=".pdf,.doc,.docx,image/jpeg,image/png,image/webp"
+                                    class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                                >
+                                @if($inc->berkas_pendukung_url)
+                                    <p class="text-[10.5px] text-slate-500 mt-1 break-all">
+                                        Berkas saat ini: <a href="{{ $inc->berkas_pendukung_url }}" target="_blank" rel="noopener" class="text-blue-600 font-semibold hover:underline">{{ $inc->berkas_pendukung_nama ?: 'Berkas Pendukung' }}</a> (unggah file baru jika ingin mengganti).
+                                    </p>
+                                @endif
                             </div>
                         </div>
 

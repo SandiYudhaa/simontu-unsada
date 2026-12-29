@@ -292,7 +292,24 @@ class TaskController extends Controller
             'deadline'         => 'nullable|date',
             'prioritas'        => 'required|string|max:50',
             'poin'             => 'nullable|integer|min:1|max:1000',
+            'berkas_pendukung' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,webp|max:5120',
+        ], [
+            'berkas_pendukung.file'  => 'Berkas atau surat pendukung tidak valid.',
+            'berkas_pendukung.mimes' => 'Berkas pendukung harus berformat PDF, DOC, DOCX, JPG, PNG, atau WEBP.',
+            'berkas_pendukung.max'   => 'Ukuran berkas pendukung maksimal 5 MB.',
         ]);
+
+        $berkasUpdate = [];
+        if ($request->hasFile('berkas_pendukung')) {
+            if ($task->berkas_pendukung) {
+                Storage::disk('public')->delete($task->berkas_pendukung);
+            }
+            $berkasFile = $request->file('berkas_pendukung');
+            $berkasUpdate = [
+                'berkas_pendukung'      => $berkasFile->store('tasks/berkas', 'public'),
+                'berkas_pendukung_nama' => $berkasFile->getClientOriginalName(),
+            ];
+        }
 
         $rawIds = $data['pic_user_ids'] ?? [];
         if (empty($rawIds) && !empty($data['pic_user_id'])) {
@@ -302,7 +319,7 @@ class TaskController extends Controller
 
         if (empty($picIds)) {
             $targetSatker = Satker::find($data['target_satker_id']);
-            $task->update([
+            $task->update(array_merge([
                 'target_satker_id' => $data['target_satker_id'],
                 'pic_user_id'      => null,
                 'prioritas'        => trim($data['prioritas']),
@@ -310,7 +327,7 @@ class TaskController extends Controller
                 'deadline'         => $data['deadline'] ?? $task->deadline,
                 'status'           => 'Menunggu Penugasan',
                 'dibaca_at'        => null,
-            ]);
+            ], $berkasUpdate));
             $task->pics()->sync([]);
             $unitName = $targetSatker ? ($targetSatker->nama_satker ?: $targetSatker->kode_satker) : 'Unit Tujuan';
 
@@ -329,7 +346,7 @@ class TaskController extends Controller
 
         $firstPic = $pics->firstWhere('id', $picIds[0]) ?? $pics->first();
 
-        $task->update([
+        $task->update(array_merge([
             'target_satker_id' => $data['target_satker_id'] ?? $firstPic?->satker_id ?? $task->target_satker_id,
             'pic_user_id'      => $picIds[0],
             'deadline'         => $data['deadline'] ?: now('Asia/Jakarta')->addDays(2)->toDateString(),
@@ -338,7 +355,7 @@ class TaskController extends Controller
             'status'           => $master['defaultStatusAwal'],
             'progres'          => 0,
             'dibaca_at'        => $task->dibaca_at ?? now(),
-        ]);
+        ], $berkasUpdate));
         $task->pics()->sync($picIds);
 
         $namaPics = $pics->pluck('nama')->implode(', ');
