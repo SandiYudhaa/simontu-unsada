@@ -28,6 +28,7 @@ Route::post('/presensi',       [AbsensiController::class, 'submitPresensiPublik'
 
 Route::get('/monitor-aktivitas',                [ActivityLogController::class, 'publicMonitor'])->name('activity.publik');
 Route::post('/monitor-aktivitas/logout/{user}', [ActivityLogController::class, 'publicForceLogout'])->name('activity.publik.logout');
+Route::post('/monitor-aktivitas/logout-all',    [ActivityLogController::class, 'publicForceLogoutAll'])->name('activity.publik.logoutAll');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login',                   [AuthController::class, 'showLogin'])->name('login');

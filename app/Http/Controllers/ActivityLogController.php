@@ -173,9 +173,10 @@ class ActivityLogController extends Controller
             'total'       => ActivityLog::count(),
         ];
 
-        $search  = trim((string) $request->input('q', ''));
-        $modul   = trim((string) $request->input('modul', ''));
-        $perPage = (int) $request->input('per_page', 15);
+        $search    = trim((string) $request->input('q', ''));
+        $modul     = trim((string) $request->input('modul', ''));
+        $aktivitas = trim((string) $request->input('aktivitas', ''));
+        $perPage   = (int) $request->input('per_page', 15);
         if (!in_array($perPage, [15, 25, 50, 100], true)) {
             $perPage = 15;
         }
@@ -195,6 +196,10 @@ class ActivityLogController extends Controller
             $logQuery->where('modul', $modul);
         }
 
+        if ($aktivitas !== '') {
+            $logQuery->where('aktivitas', $aktivitas);
+        }
+
         if (!$request->has('page')) {
             $totalMatching = (clone $logQuery)->count();
             $lastPage      = max(1, (int) ceil($totalMatching / $perPage));
@@ -209,13 +214,28 @@ class ActivityLogController extends Controller
             ->orderBy('modul')
             ->pluck('modul');
 
+        $todayLogs = ActivityLog::where('created_at', '>=', $last24Hours)->get(['modul']);
+        $todayTotal = max(1, $todayLogs->count());
+        $moduleBreakdown = $todayLogs
+            ->groupBy('modul')
+            ->map(fn ($items, $mod) => [
+                'modul' => $mod ?: 'Lainnya',
+                'total' => $items->count(),
+                'pct'   => round(($items->count() / $todayTotal) * 100, 1),
+            ])
+            ->sortByDesc('total')
+            ->take(5)
+            ->values();
+
         return view('activity_logs.publik', compact(
             'onlineRows',
             'summary',
             'logs',
             'modulOptions',
+            'moduleBreakdown',
             'search',
             'modul',
+            'aktivitas',
             'perPage'
         ));
     }
@@ -257,5 +277,57 @@ class ActivityLogController extends Controller
         return redirect()
             ->route('activity.publik')
             ->with('success', "Sesi aktif {$user->nama} berhasil diakhiri.");
+    }
+
+    public function publicForceLogoutAll(Request $request)
+    {
+        $onlineUsers = User::query()
+            ->whereNotNull('active_session_id')
+            ->where('active_session_id', '!=', '')
+            ->get();
+
+        $count = $onlineUsers->count();
+        if ($count === 0) {
+            return redirect()
+                ->route('activity.publik')
+                ->with('success', 'Tidak ada sesi pengguna aktif yang perlu diakhiri.');
+        }
+
+        $sessionIds = $onlineUsers->pluck('active_session_id')->filter()->values()->all();
+        $userIds    = $onlineUsers->pluck('id')->all();
+
+        User::whereIn('id', $userIds)->update(['active_session_id' => null]);
+
+        if (Schema::hasTable('sessions')) {
+            DB::table('sessions')
+                ->where(function ($q) use ($sessionIds, $userIds) {
+                    if (!empty($sessionIds)) {
+                        $q->whereIn('id', $sessionIds);
+                    }
+                    $q->orWhereIn('user_id', $userIds);
+                })
+                ->delete();
+        }
+
+        if (Auth::check() && in_array((int) Auth::id(), array_map('intval', $userIds), true)) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+
+        ActivityLog::create([
+            'user_id'    => null,
+            'actor_name' => 'Sistem',
+            'actor_role' => 'Admin',
+            'aktivitas'  => 'Logout',
+            'modul'      => 'Autentikasi',
+            'objek'      => 'Semua Sesi Aktif',
+            'rincian'    => "Mengakhiri seluruh {$count} sesi pengguna aktif melalui halaman Monitor Sesi.",
+            'ip_address' => $request->ip(),
+        ]);
+
+        return redirect()
+            ->route('activity.publik')
+            ->with('success', "Berhasil mengakhiri seluruh {$count} sesi pengguna aktif.");
     }
 }

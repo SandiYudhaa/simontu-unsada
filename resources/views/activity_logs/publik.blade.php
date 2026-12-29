@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Monitor Pengguna Online &amp; Aktivitas — SIMONTU UNSADA</title>
+    <title>Monitor Sesi &amp; Aktivitas — SIMONTU UNSADA</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-unsada.png') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo-unsada.png') }}?v=2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -23,14 +25,14 @@
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.08), transparent 36%),
-                        radial-gradient(circle at bottom left, rgba(99, 102, 241, 0.07), transparent 40%),
-                        #f8fafc;
+            background-color: #f8fafc;
+            background-image:
+                linear-gradient(to bottom, rgba(248, 250, 252, 0.92), rgba(241, 245, 249, 0.95)),
+                url("{{ asset('images/bg-menu.png') }}");
+            background-attachment: fixed;
+            background-size: auto;
         }
         .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
-        .hero-grad {
-            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #3730a3 100%);
-        }
         .btn-primary-grad {
             background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
         }
@@ -40,54 +42,82 @@
     </style>
 </head>
 <body class="min-h-screen text-slate-800 antialiased">
-    <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-8 space-y-5">
+    <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-7 space-y-4 sm:space-y-5">
 
-        {{-- Hero Header --}}
-        <div class="hero-grad relative overflow-hidden rounded-3xl shadow-lg shadow-blue-950/10 p-5 sm:p-7 text-white">
-            <div class="pointer-events-none absolute -top-20 -right-16 w-64 h-64 rounded-full bg-blue-400/15 blur-3xl"></div>
-            <div class="pointer-events-none absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-indigo-400/15 blur-3xl"></div>
+        {{-- Hero Header dengan Background Kampus UNSADA --}}
+        <header class="relative overflow-hidden rounded-3xl bg-[#090d16] text-white shadow-xl shadow-slate-900/15 border border-slate-800/40">
+            <img
+                src="{{ asset('images/unsada.png') }}"
+                onerror="this.onerror=null;this.src='{{ asset('image/unsada.png') }}'"
+                alt="Kampus Universitas Darma Persada"
+                class="absolute inset-0 w-full h-full object-cover object-center opacity-55 scale-105 pointer-events-none select-none"
+            >
+            <div class="absolute inset-0 bg-gradient-to-br from-[#0b1224]/88 via-[#0f172a]/75 to-[#1e1b4b]/85 pointer-events-none"></div>
 
-            <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div class="space-y-2 min-w-0">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold tracking-wide text-blue-100">
-                        <span>SIMONTU UNSADA</span>
-                        <span class="text-white/30">|</span>
-                        <span>Monitor Sesi &amp; Aktivitas</span>
+            <div class="relative p-4 sm:p-6 lg:p-7 space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white p-1.5 shadow-lg ring-4 ring-white/15 shrink-0 flex items-center justify-center">
+                            <img
+                                src="{{ asset('images/logo-unsada.png') }}"
+                                onerror="this.onerror=null;this.src='{{ asset('image/logo-unsada.png') }}'"
+                                alt="Logo UNSADA"
+                                class="w-full h-full object-contain"
+                            >
+                        </div>
+                        <div class="min-w-0 space-y-0.5">
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/12 border border-white/15 text-[10px] sm:text-[11px] font-semibold tracking-wide text-blue-100">
+                                <span>SIMONTU UNSADA</span>
+                                <span class="text-white/35">|</span>
+                                <span>Live Monitor</span>
+                            </div>
+                            <h1 class="font-display text-lg sm:text-2xl font-extrabold tracking-tight leading-tight">
+                                Monitor Sesi &amp; Aktivitas
+                            </h1>
+                            <p class="text-[11px] sm:text-xs text-slate-200/85 leading-snug">
+                                Sistem Monitoring Kinerja dan Tugas (SIMONTU) Universitas Darma Persada
+                            </p>
+                        </div>
                     </div>
-                    <h1 class="font-display text-xl sm:text-2xl lg:text-[26px] font-extrabold tracking-tight leading-snug">
-                        Monitor Pengguna Online &amp; Aktivitas
-                    </h1>
-                    <p class="text-xs sm:text-[13px] text-blue-100/80 leading-relaxed max-w-2xl">
-                        Pantau sesi login aktif dan catatan aktivitas pada Sistem Monitoring Kinerja dan Tugas (SIMONTU) Universitas Darma Persada secara langsung.
-                    </p>
-                </div>
 
-                <div class="flex flex-wrap items-center gap-2 shrink-0">
-                    <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 text-xs font-semibold text-white tabular-nums">
-                        <svg class="w-4 h-4 text-blue-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
-                        </svg>
-                        <span id="liveWibClock">--:--:-- WIB</span>
+                    <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
+                        <div class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-950/45 backdrop-blur-sm border border-white/15 text-[11px] sm:text-xs font-semibold text-white tabular-nums">
+                            <svg class="w-3.5 h-3.5 text-sky-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
+                            </svg>
+                            <span id="liveWibClock">--:--:-- WIB</span>
+                        </div>
+
+                        <button
+                            id="autoRefreshToggleBtn"
+                            type="button"
+                            onclick="toggleAutoRefresh()"
+                            class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/12 hover:bg-white/20 backdrop-blur-sm border border-white/20 text-[11px] sm:text-xs font-semibold text-white transition"
+                        >
+                            <svg class="w-3.5 h-3.5 text-emerald-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                            <span id="autoRefreshLabel" class="tabular-nums">Auto 30d</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            onclick="window.location.reload()"
+                            class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/12 hover:bg-white/20 backdrop-blur-sm border border-white/20 text-[11px] sm:text-xs font-semibold text-white transition"
+                        >
+                            <span>Muat Ulang</span>
+                        </button>
+
+                        <a
+                            href="{{ route('login') }}"
+                            class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-white text-slate-900 hover:bg-blue-50 text-[11px] sm:text-xs font-bold shadow-sm transition"
+                        >
+                            Masuk SIMONTU
+                        </a>
                     </div>
-                    <button
-                        type="button"
-                        onclick="window.location.reload()"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-semibold transition"
-                    >
-                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                        </svg>
-                        <span>Muat Ulang (<span id="refreshCountdown" class="tabular-nums">30</span>d)</span>
-                    </button>
-                    <a
-                        href="{{ route('login') }}"
-                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-blue-900 hover:bg-blue-50 text-xs font-bold shadow-sm transition"
-                    >
-                        <span>Masuk SIMONTU</span>
-                    </a>
                 </div>
             </div>
-        </div>
+        </header>
 
         @if(session('success'))
             <div class="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs font-semibold text-emerald-800 flex items-center gap-2.5 shadow-xs">
@@ -103,11 +133,11 @@
             </div>
         @endif
 
-        {{-- 3 Kartu Statistik --}}
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-            <div class="bg-white rounded-2xl border border-emerald-200/80 shadow-sm p-4 sm:p-5 flex items-center justify-between gap-3">
+        {{-- 3 Kartu Statistik (Bento Ringkas di Mobile) --}}
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+            <div class="col-span-2 sm:col-span-1 bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-200/80 shadow-sm p-4 sm:p-5 flex items-center justify-between gap-3">
                 <div class="min-w-0">
-                    <div class="text-[11px] font-bold uppercase tracking-wide text-emerald-700">Pengguna Online</div>
+                    <div class="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wide text-emerald-700">Pengguna Online</div>
                     <div class="mt-1 text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">{{ $summary['aktor_aktif'] }}</div>
                     <div class="mt-0.5 text-[11px] text-slate-500">Sesi login aktif saat ini</div>
                 </div>
@@ -118,27 +148,27 @@
                 </div>
             </div>
 
-            <div class="bg-white rounded-2xl border border-blue-200/70 shadow-sm p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-blue-200/70 shadow-sm p-3.5 sm:p-5 flex items-center justify-between gap-2.5">
                 <div class="min-w-0">
-                    <div class="text-[11px] font-bold uppercase tracking-wide text-blue-700">Aktivitas Hari Ini</div>
+                    <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wide text-blue-700">Hari Ini</div>
                     <div class="mt-1 text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">{{ $summary['hari_ini'] }}</div>
-                    <div class="mt-0.5 text-[11px] text-slate-500">Tercatat 24 Jam</div>
+                    <div class="mt-0.5 text-[10.5px] sm:text-[11px] text-slate-500">Tercatat 24 Jam</div>
                 </div>
-                <div class="w-11 h-11 rounded-2xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                     </svg>
                 </div>
             </div>
 
-            <div class="bg-white rounded-2xl border border-violet-200/70 shadow-sm p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-violet-200/70 shadow-sm p-3.5 sm:p-5 flex items-center justify-between gap-2.5">
                 <div class="min-w-0">
-                    <div class="text-[11px] font-bold uppercase tracking-wide text-violet-700">Aktivitas Minggu Ini</div>
+                    <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wide text-violet-700">Minggu Ini</div>
                     <div class="mt-1 text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">{{ $summary['minggu_ini'] }}</div>
-                    <div class="mt-0.5 text-[11px] text-slate-500">Tercatat setiap hari</div>
+                    <div class="mt-0.5 text-[10.5px] sm:text-[11px] text-slate-500">Tercatat setiap hari</div>
                 </div>
-                <div class="w-11 h-11 rounded-2xl bg-violet-50 border border-violet-100 text-violet-600 flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-violet-50 border border-violet-100 text-violet-600 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                     </svg>
                 </div>
@@ -146,20 +176,37 @@
         </div>
 
         {{-- Panel Daftar Pengguna Sedang Online --}}
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-            <div class="px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                <div>
+        <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
+                <div class="min-w-0">
                     <h2 class="text-sm sm:text-base font-bold text-slate-800">Daftar Pengguna Sedang Online</h2>
-                    <p class="text-[11px] text-slate-400 mt-0.5">Menampilkan akun dengan sesi aktif beserta tombol untuk mengakhiri sesi.</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Kelola sesi login aktif secara langsung tanpa perlu masuk ke dashboard.</p>
                 </div>
-                <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold tabular-nums">
-                    {{ $onlineRows->count() }} Online
-                </span>
+                <div class="flex items-center gap-2 shrink-0">
+                    <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold tabular-nums">
+                        {{ $onlineRows->count() }} Online
+                    </span>
+                    @if($onlineRows->isNotEmpty())
+                        <button
+                            type="button"
+                            onclick="openLogoutAllModal()"
+                            class="px-3 py-1 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 hover:border-rose-600 text-[11px] font-semibold transition"
+                        >
+                            Logout Semua
+                        </button>
+                    @endif
+                </div>
             </div>
 
             @if($onlineRows->isEmpty())
-                <div class="px-6 py-10 text-center text-xs text-slate-400">
-                    Saat ini tidak ada pengguna yang sedang login aktif.
+                <div class="px-6 py-8 text-center space-y-1.5">
+                    <div class="w-10 h-10 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/>
+                        </svg>
+                    </div>
+                    <div class="text-xs font-semibold text-slate-600">Belum ada pengguna yang sedang online</div>
+                    <div class="text-[11px] text-slate-400">Daftar akan muncul otomatis ketika ada pegawai yang masuk ke SIMONTU.</div>
                 </div>
             @else
                 {{-- Mobile Cards --}}
@@ -168,7 +215,7 @@
                         @php
                             $initial = mb_strtoupper(mb_substr(trim((string) $row['nama']), 0, 1)) ?: 'U';
                         @endphp
-                        <div class="p-4 space-y-3">
+                        <div class="p-4 space-y-2.5">
                             <div class="flex items-start justify-between gap-2.5">
                                 <div class="flex items-center gap-3 min-w-0">
                                     <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-xs">
@@ -189,7 +236,7 @@
                                 <span class="px-2.5 py-0.5 rounded-lg bg-blue-50 text-blue-700 font-semibold">{{ $row['role'] }}</span>
                             </div>
 
-                            <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100">
+                            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
                                 <span class="text-[11px] text-slate-400 tabular-nums">{{ $row['last_active'] }}</span>
                                 <button
                                     type="button"
@@ -262,27 +309,76 @@
             @endif
         </div>
 
-        {{-- Panel Riwayat Aktivitas dengan Filter & Pagination --}}
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        {{-- Distribusi Aktivitas 24 Jam Terakhir Per Modul --}}
+        @if($moduleBreakdown->isNotEmpty())
+            <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-800">Aktivitas Terbanyak (24 Jam Terakhir)</h2>
+                        <p class="text-[11px] text-slate-400">Ketuk modul untuk langsung menyaring riwayat di bawah.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                    @foreach($moduleBreakdown as $mb)
+                        @php $isActiveMod = $modul === $mb['modul']; @endphp
+                        <a
+                            href="{{ route('activity.publik', array_filter(['modul' => $isActiveMod ? '' : $mb['modul'], 'q' => $search, 'aktivitas' => $aktivitas, 'per_page' => $perPage])) }}"
+                            class="rounded-xl border p-3 transition space-y-2 {{ $isActiveMod ? 'border-blue-500 bg-blue-50/70' : 'border-slate-200/80 bg-slate-50/50 hover:bg-white hover:border-blue-300' }}"
+                        >
+                            <div class="flex items-center justify-between gap-1.5 text-xs">
+                                <span class="font-bold text-slate-800 break-words leading-snug">{{ $mb['modul'] }}</span>
+                                <span class="text-[11px] font-bold text-blue-700 tabular-nums shrink-0">{{ $mb['total'] }}</span>
+                            </div>
+                            <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                                <div class="h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-600" style="width: {{ max(8, (int) round($mb['pct'])) }}%"></div>
+                            </div>
+                            <div class="text-[10px] text-slate-500 tabular-nums">{{ $mb['pct'] }}% dari total 24 jam</div>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
+        {{-- Panel Riwayat Aktivitas dengan Quick Filter & Pagination --}}
+        <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
             <div class="px-4 sm:px-6 py-4 border-b border-slate-100 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h2 class="text-sm sm:text-base font-bold text-slate-800">Riwayat Aktivitas Sistem</h2>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Menampilkan catatan aktivitas terbaru secara kronologis dengan navigasi halaman.</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Catatan aktivitas kronologis dengan penyaringan cepat dan navigasi halaman.</p>
                     </div>
                     <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold tabular-nums">
                         Total {{ number_format($logs->total(), 0, ',', '.') }} Catatan
                     </span>
                 </div>
 
+                {{-- Quick Filter Chips --}}
+                @php
+                    $quickChips = ['', 'Login', 'Logout', 'Gagal Login', 'Tambah', 'Edit', 'Hapus'];
+                @endphp
+                <div class="flex flex-wrap items-center gap-1.5">
+                    @foreach($quickChips as $chip)
+                        @php $chipActive = $aktivitas === $chip; @endphp
+                        <a
+                            href="{{ route('activity.publik', array_filter(['aktivitas' => $chip, 'modul' => $modul, 'q' => $search, 'per_page' => $perPage])) }}"
+                            class="px-3 py-1 rounded-full text-[11px] font-semibold border transition {{ $chipActive ? 'btn-primary-grad text-white border-transparent shadow-xs' : 'bg-slate-50 hover:bg-white text-slate-600 border-slate-200' }}"
+                        >
+                            {{ $chip === '' ? 'Semua' : $chip }}
+                        </a>
+                    @endforeach
+                </div>
+
                 {{-- Filter Bar --}}
                 <form method="GET" action="{{ route('activity.publik') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-xs">
+                    @if($aktivitas !== '')
+                        <input type="hidden" name="aktivitas" value="{{ $aktivitas }}">
+                    @endif
                     <div class="sm:col-span-5">
                         <input
                             type="text"
                             name="q"
                             value="{{ $search }}"
-                            placeholder="Cari nama pengguna, modul, atau rincian aktivitas..."
+                            placeholder="Cari nama pengguna, modul, atau rincian..."
                             class="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white px-3.5 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                         >
                     </div>
@@ -313,7 +409,7 @@
                         <button type="submit" class="flex-1 px-3 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-xs transition">
                             Terapkan
                         </button>
-                        @if($search !== '' || $modul !== '')
+                        @if($search !== '' || $modul !== '' || $aktivitas !== '')
                             <a href="{{ route('activity.publik') }}" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-semibold transition">
                                 Reset
                             </a>
@@ -339,7 +435,7 @@
                             };
                             $actorInit = mb_strtoupper(mb_substr(trim((string) $log->actor_name), 0, 1)) ?: 'S';
                         @endphp
-                        <div class="px-4 sm:px-6 py-3.5 hover:bg-slate-50/70 transition flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+                        <div class="px-4 sm:px-6 py-3.5 hover:bg-slate-50/70 transition flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                             <div class="flex items-start gap-3 min-w-0">
                                 <div class="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200/80 text-slate-600 font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
                                     {{ $actorInit }}
@@ -402,7 +498,7 @@
         </div>
     </div>
 
-    {{-- Modal Konfirmasi Logout --}}
+    {{-- Modal Konfirmasi Logout Satuan --}}
     <div id="logoutConfirmModal" onclick="if(event.target === this) closeLogoutConfirmModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4">
         <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-100">
@@ -418,6 +514,27 @@
                 </button>
                 <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition">
                     Ya, Logout Sekarang
+                </button>
+            </form>
+        </div>
+    </div>
+
+    {{-- Modal Konfirmasi Logout Semua --}}
+    <div id="logoutAllModal" onclick="if(event.target === this) closeLogoutAllModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4">
+        <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100">
+                <h3 class="text-sm font-bold text-slate-900">Akhiri Semua Sesi Aktif</h3>
+                <p class="text-xs text-slate-500 mt-1">
+                    Seluruh <span class="font-bold text-slate-800">{{ $onlineRows->count() }} pengguna</span> yang sedang login aktif akan dikeluarkan secara bersamaan. Lanjutkan?
+                </p>
+            </div>
+            <form action="{{ route('activity.publik.logoutAll') }}" method="POST" class="px-5 py-4 bg-slate-50 flex items-center justify-end gap-2">
+                @csrf
+                <button type="button" onclick="closeLogoutAllModal()" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-semibold transition">
+                    Batal
+                </button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition">
+                    Ya, Logout Semua
                 </button>
             </form>
         </div>
@@ -440,14 +557,31 @@
         updateClock();
         setInterval(updateClock, 1000);
 
+        let autoRefreshOn = localStorage.getItem('simontu_monitor_autorefresh') !== '0';
         let secondsLeft = 30;
+
+        function renderAutoRefreshLabel() {
+            const label = document.getElementById('autoRefreshLabel');
+            if (!label) return;
+            label.textContent = autoRefreshOn ? `Auto ${Math.max(0, secondsLeft)}d` : 'Auto Dijeda';
+        }
+        renderAutoRefreshLabel();
+
+        function toggleAutoRefresh() {
+            autoRefreshOn = !autoRefreshOn;
+            localStorage.setItem('simontu_monitor_autorefresh', autoRefreshOn ? '1' : '0');
+            if (autoRefreshOn && secondsLeft <= 0) secondsLeft = 30;
+            renderAutoRefreshLabel();
+        }
+
         setInterval(() => {
-            const modal = document.getElementById('logoutConfirmModal');
+            if (!autoRefreshOn) return;
+            const m1 = document.getElementById('logoutConfirmModal');
+            const m2 = document.getElementById('logoutAllModal');
             const activeTag = document.activeElement ? document.activeElement.tagName : '';
-            if ((modal && !modal.classList.contains('hidden')) || activeTag === 'INPUT' || activeTag === 'SELECT') return;
+            if ((m1 && !m1.classList.contains('hidden')) || (m2 && !m2.classList.contains('hidden')) || activeTag === 'INPUT' || activeTag === 'SELECT') return;
             secondsLeft--;
-            const el = document.getElementById('refreshCountdown');
-            if (el) el.textContent = String(Math.max(0, secondsLeft));
+            renderAutoRefreshLabel();
             if (secondsLeft <= 0) {
                 window.location.reload();
             }
@@ -471,8 +605,25 @@
             modal.classList.remove('flex');
         }
 
+        function openLogoutAllModal() {
+            const modal = document.getElementById('logoutAllModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLogoutAllModal() {
+            const modal = document.getElementById('logoutAllModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeLogoutConfirmModal();
+            if (e.key === 'Escape') {
+                closeLogoutConfirmModal();
+                closeLogoutAllModal();
+            }
         });
     </script>
 </body>
