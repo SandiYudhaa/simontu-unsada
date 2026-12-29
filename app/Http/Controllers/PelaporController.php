@@ -40,7 +40,7 @@ class PelaporController extends Controller
     public function index()
     {
         Task::syncOverdueTasks();
-        $user = Auth::user();
+        $user = Auth::user()->loadMissing('roleUsers.role', 'roleUsers.satker', 'roleUser.role', 'roleUser.satker');
         $satkers = Satker::where('kode_satker', '!=', 'EKSTERNAL')->orderBy('id')->get();
         $reports = Task::with(['pic', 'targetSatker'])
             ->where('pelapor_user_id', $user->id)
@@ -91,7 +91,9 @@ class PelaporController extends Controller
         $kode    = 'TKT-' . now('Asia/Jakarta')->format('Y') . '-' . str_pad((string) $nextNum, 3, '0', STR_PAD_LEFT);
         $satker  = Satker::find($data['target_satker_id']);
 
-        $defaultInstansi = !$user->isPelapor()
+        $user->loadMissing('roleUsers.role', 'roleUsers.satker', 'roleUser.role', 'roleUser.satker');
+
+        $defaultInstansi = !$user->isOnlyPelapor()
             ? ($user->satker_name ?: 'Unit Internal')
             : 'Pihak Eksternal';
 
@@ -115,7 +117,7 @@ class PelaporController extends Controller
             'foto_keluhan'     => $fotoPath,
         ]);
 
-        $unitLabel = $satker ? $satker->kode_satker : 'Unit Tujuan';
+        $unitLabel = $satker ? ($satker->nama_satker ?: $satker->kode_satker) : 'Unit Tujuan';
 
         return redirect()
             ->route('pelapor.index')

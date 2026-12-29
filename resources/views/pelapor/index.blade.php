@@ -9,18 +9,18 @@
 
     {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
     <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3 sm:p-5 flex flex-col justify-between">
-            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-snug">Total Tiket Laporan</span>
+        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3 sm:p-5 flex flex-col justify-between min-w-0">
+            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-snug break-words">Total Tiket Laporan</span>
             <div class="font-display text-2xl sm:text-[28px] font-extrabold text-slate-800 mt-1.5 tabular-nums">{{ $reports->count() }}</div>
             <div class="hidden sm:block text-[11px] text-slate-400 mt-1">Seluruh tiket laporan yang dikirim</div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3 sm:p-5 flex flex-col justify-between">
-            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-snug">Diproses</span>
+        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3 sm:p-5 flex flex-col justify-between min-w-0">
+            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-snug break-words">Diproses</span>
             <div class="font-display text-2xl sm:text-[28px] font-extrabold text-blue-600 mt-1.5 tabular-nums">{{ $reports->where('status', '!=', 'Selesai')->count() }}</div>
             <div class="hidden sm:block text-[11px] text-slate-400 mt-1">Menunggu penugasan / dalam pengerjaan</div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3 sm:p-5 flex flex-col justify-between">
-            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-snug">Selesai</span>
+        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3 sm:p-5 flex flex-col justify-between min-w-0">
+            <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-snug break-words">Selesai</span>
             <div class="font-display text-2xl sm:text-[28px] font-extrabold text-emerald-600 mt-1.5 tabular-nums">{{ $reports->where('status', 'Selesai')->count() }}</div>
             <div class="hidden sm:block text-[11px] text-slate-400 mt-1">Tuntas beserta foto bukti penanganan</div>
         </div>
@@ -90,7 +90,7 @@
 
             <div class="md:col-span-2">
                 <label class="block font-semibold text-slate-700 mb-1.5">Asal Instansi / Fakultas / Unit Kerja</label>
-                <input type="text" name="instansi_pelapor" value="{{ old('instansi_pelapor', !$user->isPelapor() ? $user->satker_name : '') }}" placeholder="Contoh: Fakultas Teknik / Prodi Teknologi Informasi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                <input type="text" name="instansi_pelapor" value="{{ old('instansi_pelapor', !$user->isOnlyPelapor() ? $user->satker_name : '') }}" placeholder="Contoh: Fakultas Teknik / Prodi Teknologi Informasi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
             </div>
 
             <div class="md:col-span-2">
@@ -219,17 +219,17 @@
                         <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-semibold whitespace-nowrap shrink-0 {{ $badgeClass }}">{{ $r->status }}</span>
                     </div>
 
-                    <div>
-                        <div class="font-semibold text-slate-800 text-xs leading-snug">{{ $r->judul }}</div>
-                        <div class="text-[11px] text-slate-500 mt-0.5">{{ $r->sub_kategori ?: $r->jenis }} | {{ $r->lokasi }}</div>
+                    <div class="min-w-0">
+                        <div class="font-semibold text-slate-800 text-xs leading-snug break-words">{{ $r->judul }}</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5 leading-snug break-words">{{ $r->sub_kategori ?: $r->jenis }} | {{ $r->lokasi }}</div>
                     </div>
 
-                    <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1 border-t border-slate-200/70">
-                        <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-1 border-t border-slate-200/70">
+                        <div class="min-w-0 break-words">
                             <span class="text-slate-400">PIC:</span>
                             <span class="font-medium text-slate-700">{{ $r->pic->nama ?? 'Menunggu' }}</span>
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2 shrink-0">
                             <span class="tabular-nums text-slate-400">{{ optional($r->tanggal)->format('d/m/Y') }}</span>
                             <span class="font-bold text-blue-600 tabular-nums">{{ $r->progres }}%</span>
                         </div>
@@ -300,13 +300,13 @@
                             <td class="py-3.5 px-3 whitespace-nowrap">
                                 <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold text-[11px]">{{ $r->targetSatker->kode_satker ?? '-' }}</span>
                             </td>
-                            <td class="py-3.5 px-3 max-w-xs">
-                                <div class="font-semibold text-slate-800">{{ $r->judul }}</div>
-                                <div class="text-[11px] text-slate-400 mt-0.5">
+                            <td class="py-3.5 px-3 max-w-xs whitespace-normal break-words">
+                                <div class="font-semibold text-slate-800 leading-snug break-words">{{ $r->judul }}</div>
+                                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug break-words">
                                     {{ $r->sub_kategori ?: $r->jenis }} — {{ $r->lokasi }}
                                 </div>
                             </td>
-                            <td class="py-3.5 px-3 text-slate-700 whitespace-nowrap">{{ $r->pic->nama ?? 'Menunggu penugasan' }}</td>
+                            <td class="py-3.5 px-3 text-slate-700 whitespace-normal break-words">{{ $r->pic->nama ?? 'Menunggu penugasan' }}</td>
                             <td class="py-3.5 px-3 font-bold text-blue-600 tabular-nums whitespace-nowrap">{{ $r->progres }}%</td>
                             <td class="py-3.5 px-3 whitespace-nowrap">
                                 <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-semibold {{ $badgeClass }}">{{ $r->status }}</span>
@@ -346,7 +346,7 @@
 
 {{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="pelaporDetailModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/55 backdrop-blur-[2px] p-3 sm:p-4">
-    <div class="bg-white w-full max-w-2xl max-h-[90vh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+    <div class="bg-white w-full max-w-2xl max-h-[90dvh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
         <div class="hero-banner-grad px-4 sm:px-5 py-4 text-white flex items-center justify-between gap-3 shrink-0">
             <div class="min-w-0">
                 <div id="pdTiket" class="text-[11px] font-mono text-blue-100">-</div>
@@ -356,36 +356,36 @@
         </div>
 
         <div class="p-4 sm:p-5 space-y-4 overflow-y-auto text-xs flex-1">
-            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 sm:p-4 space-y-1">
-                <div id="pdJudul" class="font-bold text-slate-800 text-sm">-</div>
-                <div id="pdKategori" class="text-[11px] text-slate-500">-</div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 sm:p-4 space-y-1 min-w-0">
+                <div id="pdJudul" class="font-bold text-slate-800 text-sm leading-snug break-words">-</div>
+                <div id="pdKategori" class="text-[11px] text-slate-500 leading-snug break-words">-</div>
             </div>
 
             {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div class="rounded-xl border border-slate-100 p-3">
+                <div class="rounded-xl border border-slate-100 p-3 min-w-0">
                     <div class="text-[10px] font-bold uppercase text-slate-400">Unit &amp; Lokasi</div>
-                    <div id="pdLokasi" class="font-semibold text-slate-700 mt-1">-</div>
+                    <div id="pdLokasi" class="font-semibold text-slate-700 mt-1 leading-snug break-words">-</div>
                 </div>
-                <div class="rounded-xl border border-slate-100 p-3">
+                <div class="rounded-xl border border-slate-100 p-3 min-w-0">
                     <div class="text-[10px] font-bold uppercase text-slate-400">Petugas (PIC)</div>
-                    <div id="pdPic" class="font-semibold text-slate-700 mt-1">-</div>
+                    <div id="pdPic" class="font-semibold text-slate-700 mt-1 leading-snug break-words">-</div>
                 </div>
-                <div class="rounded-xl border border-slate-100 p-3">
+                <div class="rounded-xl border border-slate-100 p-3 min-w-0">
                     <div class="text-[10px] font-bold uppercase text-slate-400">Status &amp; Progres</div>
-                    <div id="pdStatus" class="font-semibold text-blue-700 mt-1">-</div>
+                    <div id="pdStatus" class="font-semibold text-blue-700 mt-1 leading-snug break-words">-</div>
                 </div>
             </div>
 
             {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="rounded-xl border border-slate-100 p-3">
+                <div class="rounded-xl border border-slate-100 p-3 min-w-0">
                     <div class="text-[10px] font-bold uppercase text-slate-400">Uraian Keluhan Awal</div>
-                    <div id="pdDeskripsi" class="text-slate-600 mt-1 leading-relaxed whitespace-pre-line">-</div>
+                    <div id="pdDeskripsi" class="text-slate-600 mt-1 leading-relaxed whitespace-pre-line break-words">-</div>
                 </div>
-                <div class="rounded-xl border border-slate-100 p-3">
+                <div class="rounded-xl border border-slate-100 p-3 min-w-0">
                     <div class="text-[10px] font-bold uppercase text-slate-400">Catatan Hasil Penanganan</div>
-                    <div id="pdCatatan" class="text-slate-600 mt-1 leading-relaxed whitespace-pre-line">-</div>
+                    <div id="pdCatatan" class="text-slate-600 mt-1 leading-relaxed whitespace-pre-line break-words">-</div>
                 </div>
             </div>
 
