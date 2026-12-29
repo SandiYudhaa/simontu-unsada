@@ -154,7 +154,7 @@
         <div class="flex items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2 min-w-0">
                 <h3 class="text-sm font-bold text-slate-800">Tambah Tugas Baru</h3>
-                <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/70 text-[10px] font-semibold">
+                <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/70 text-[10px] font-semibold whitespace-nowrap shrink-0">
                     Status awal: {{ $defaultStatusAwal ?? 'Ditugaskan' }}
                 </span>
             </div>
@@ -349,17 +349,17 @@
 
 <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6">
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <div class="flex items-center justify-between lg:justify-start gap-2.5">
-            <div class="flex items-center gap-2.5">
-                <h3 class="text-sm font-bold text-slate-800">Daftar Penugasan</h3>
-                <span id="taskCountBadge" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold tabular-nums">{{ $tasks->count() }} Tugas</span>
+        <div class="flex items-center justify-between lg:justify-start gap-2">
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
+                <h3 class="text-sm font-bold text-slate-800 leading-snug whitespace-nowrap">Daftar Penugasan</h3>
+                <span id="taskCountBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold tabular-nums whitespace-nowrap shrink-0">{{ $tasks->count() }} Tugas</span>
             </div>
             <button
                 type="button"
                 data-collapse-toggle="panelDaftarTugasBody"
                 data-storage-key="simontu_task_panel_daftar"
                 onclick="toggleTaskPanel(this)"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition shrink-0"
+                class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition whitespace-nowrap shrink-0"
             >
                 <span class="toggle-label">Sembunyikan</span>
                 <svg class="toggle-chevron w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
