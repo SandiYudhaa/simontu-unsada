@@ -22,6 +22,18 @@
         h1, h2, .font-display {
             font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
         }
+        .portal-header-calm {
+            background:
+                radial-gradient(ellipse 85% 95% at 10% 0%, rgba(125, 175, 226, 0.16) 0%, transparent 58%),
+                radial-gradient(ellipse 75% 85% at 92% 100%, rgba(148, 163, 214, 0.14) 0%, transparent 60%),
+                linear-gradient(140deg, #142038 0%, #1b2c4a 52%, #22375a 100%);
+        }
+        .portal-header-mesh {
+            background-image: radial-gradient(rgba(226, 232, 240, 0.11) 1px, transparent 1px);
+            background-size: 20px 20px;
+            mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.08) 100%);
+            -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.08) 100%);
+        }
         .portal-shell {
             background: rgba(244, 247, 251, 0.96);
             backdrop-filter: blur(18px);
@@ -155,15 +167,9 @@
 
     <div class="relative z-10 w-full max-w-[560px]">
         <div class="portal-shell rounded-[26px] overflow-hidden">
-            {{-- Header Portal dengan Latar Belakang UNSADA --}}
-            <div class="relative overflow-hidden px-5 py-5 sm:px-6 sm:py-5 text-slate-100 border-b border-white/10 bg-[#101c33]">
-                <img
-                    src="{{ asset('images/unsada.png') }}"
-                    onerror="this.onerror=null;this.src='{{ asset('image/unsada.png') }}'"
-                    alt="Kampus Universitas Darma Persada"
-                    class="absolute inset-0 w-full h-full object-cover object-center opacity-35 select-none pointer-events-none"
-                >
-                <div class="absolute inset-0 bg-gradient-to-br from-[#0c162b]/88 via-[#152544]/78 to-[#0d182e]/90 pointer-events-none"></div>
+            {{-- Header Portal dengan Gradasi Biru Slate Lembut --}}
+            <div class="portal-header-calm relative overflow-hidden px-5 py-5 sm:px-6 sm:py-5 text-slate-100 border-b border-white/10">
+                <div class="portal-header-mesh absolute inset-0 pointer-events-none"></div>
 
                 <div class="relative z-10">
                     {{-- Identitas Kampus & Aplikasi --}}
