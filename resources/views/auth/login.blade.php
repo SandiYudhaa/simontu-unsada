@@ -25,12 +25,25 @@
         }
         .tabular-nums { font-variant-numeric: tabular-nums; }
         .btn-primary-grad {
-            background: linear-gradient(90deg, #2563eb 0%, #6d28d9 100%);
-            transition: opacity 0.18s ease, transform 0.12s ease;
+            background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 52%, #4f46e5 100%);
+            box-shadow: 0 10px 24px -8px rgba(37, 99, 235, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.18s ease;
         }
-        .btn-primary-grad:hover { opacity: 0.94; }
-        .btn-primary-grad:active { transform: scale(0.99); }
-        .btn-primary-grad:disabled { opacity: 0.7; cursor: not-allowed; }
+        .btn-primary-grad:hover:not(:disabled) {
+            filter: brightness(1.04);
+            transform: translateY(-1px);
+            box-shadow: 0 14px 28px -8px rgba(37, 99, 235, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+        .btn-primary-grad:active:not(:disabled) {
+            transform: translateY(0) scale(0.99);
+            box-shadow: 0 6px 14px -6px rgba(37, 99, 235, 0.5);
+        }
+        .btn-primary-grad:disabled {
+            opacity: 0.68;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
     </style>
 </head>
 <body class="min-h-[100dvh] flex flex-col md:items-center md:justify-center md:p-6 lg:p-0 lg:items-stretch lg:justify-start bg-[#eef2f7] lg:bg-[#f8fafc] overflow-x-hidden">
@@ -267,21 +280,38 @@
                     </div>
                 </div>
 
-                <button id="btnLoginSubmit" type="submit" class="w-full py-3.5 rounded-xl btn-primary-grad text-white font-semibold text-sm shadow-lg shadow-blue-600/20">
-                    Masuk
+                <button id="btnLoginSubmit" type="submit" class="w-full py-3.5 px-4 rounded-xl btn-primary-grad text-white font-semibold text-sm flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:ring-offset-2">
+                    <svg class="w-4 h-4 shrink-0 opacity-95" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>
+                    <span id="btnLoginSubmitLabel">Masuk</span>
                 </button>
             </form>
 
-            <div class="pt-1 space-y-3">
+            <div class="pt-1.5 space-y-3">
                 <div class="relative flex items-center">
-                    <div class="flex-grow border-t border-slate-200"></div>
-                    <span class="shrink-0 mx-3 text-xs font-medium text-slate-400">Akses Presensi Harian</span>
-                    <div class="flex-grow border-t border-slate-200"></div>
+                    <div class="flex-grow border-t border-slate-200/90"></div>
+                    <span class="shrink-0 mx-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Layanan Lainnya</span>
+                    <div class="flex-grow border-t border-slate-200/90"></div>
                 </div>
-                <a href="{{ route('presensi.publik') }}" class="w-full py-3 px-4 rounded-xl border border-slate-200/90 bg-slate-50/80 hover:bg-blue-50/70 hover:border-blue-300 text-slate-700 hover:text-blue-700 font-semibold text-sm flex items-center justify-center gap-2 transition shadow-sm">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span>Presensi</span>
-                </a>
+                <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
+                    <a href="{{ route('presensi.publik') }}" class="group flex items-center gap-2.5 p-2.5 sm:px-3.5 sm:py-3 rounded-xl bg-white border border-slate-200/90 hover:border-blue-300 hover:bg-blue-50/40 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_18px_-8px_rgba(37,99,235,0.28)] hover:-translate-y-[1px] active:translate-y-0 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                        <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-blue-50 border border-blue-100 text-blue-600 group-hover:bg-blue-600 group-hover:border-blue-600 group-hover:text-white flex items-center justify-center shrink-0 transition-colors duration-150">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </span>
+                        <span class="min-w-0 text-left leading-tight">
+                            <span class="block font-semibold text-[12.5px] sm:text-[13px] text-slate-800 group-hover:text-blue-700 transition-colors">Presensi</span>
+                            <span class="block text-[10.5px] text-slate-400 mt-0.5">Absen harian</span>
+                        </span>
+                    </a>
+                    <a href="{{ route('register') }}" class="group flex items-center gap-2.5 p-2.5 sm:px-3.5 sm:py-3 rounded-xl bg-white border border-slate-200/90 hover:border-slate-300 hover:bg-slate-50/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_18px_-8px_rgba(15,23,42,0.16)] hover:-translate-y-[1px] active:translate-y-0 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-slate-400/30">
+                        <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-100 border border-slate-200/80 text-slate-600 group-hover:bg-slate-800 group-hover:border-slate-800 group-hover:text-white flex items-center justify-center shrink-0 transition-colors duration-150">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+                        </span>
+                        <span class="min-w-0 text-left leading-tight">
+                            <span class="block font-semibold text-[12.5px] sm:text-[13px] text-slate-800 group-hover:text-slate-950 transition-colors">Daftar Akun</span>
+                            <span class="block text-[10.5px] text-slate-400 mt-0.5">Belum punya akun?</span>
+                        </span>
+                    </a>
+                </div>
             </div>
         </div>
 
@@ -301,6 +331,7 @@
 
         const loginForm = document.getElementById('loginForm');
         const loginBtn = document.getElementById('btnLoginSubmit');
+        const loginBtnLabel = document.getElementById('btnLoginSubmitLabel');
         const loginUname = document.getElementById('loginUname');
         const lockedUname = @json($lockedUname).trim().toLowerCase();
         let loginLockoutSec = {{ $lockoutRemaining }};
@@ -332,14 +363,14 @@
                 if (loginBtn) {
                     loginBtn.disabled = true;
                     loginBtn.classList.add('opacity-60', 'cursor-not-allowed');
-                    loginBtn.textContent = `Tunggu ${formatted}`;
+                    if (loginBtnLabel) { loginBtnLabel.textContent = `Tunggu ${formatted}`; } else { loginBtn.textContent = `Tunggu ${formatted}`; }
                 }
             } else {
                 if (box) box.classList.add('hidden');
                 if (loginBtn) {
                     loginBtn.disabled = false;
                     loginBtn.classList.remove('opacity-60', 'cursor-not-allowed');
-                    loginBtn.textContent = 'Masuk';
+                    if (loginBtnLabel) { loginBtnLabel.textContent = 'Masuk'; } else { loginBtn.textContent = 'Masuk'; }
                 }
             }
         }
@@ -370,7 +401,7 @@
                     return;
                 }
                 loginBtn.disabled = true;
-                loginBtn.textContent = 'Memproses...';
+                if (loginBtnLabel) { loginBtnLabel.textContent = 'Memproses...'; } else { loginBtn.textContent = 'Memproses...'; }
             });
         }
 
