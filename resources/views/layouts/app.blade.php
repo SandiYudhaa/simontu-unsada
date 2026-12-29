@@ -339,6 +339,16 @@
                         </a>
                     </nav>
                 </div>
+
+                <div class="px-3 pt-3 pb-1">
+                    <div class="side-heading px-3 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">SISTEM</div>
+                    <nav class="space-y-0.5">
+                        <a href="{{ route('activity.index') }}" title="Riwayat Aktivitas" class="sidebar-item {{ request()->routeIs('activity.*') ? 'active' : '' }}">
+                            <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span class="side-text">Riwayat Aktivitas</span>
+                        </a>
+                    </nav>
+                </div>
                 @endif
             </div>
         </div>

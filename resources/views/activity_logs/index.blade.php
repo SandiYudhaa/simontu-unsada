@@ -1,0 +1,248 @@
+@extends('layouts.app')
+
+@section('title', 'Riwayat Aktivitas')
+@section('page_title', 'Riwayat Aktivitas')
+@section('page_subtitle', 'Jejak audit aktivitas pengguna pada Sistem Monitoring Kinerja dan Tugas (SIMONTU)')
+
+@section('content')
+@php
+    $namaBulan = [
+        1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr',
+        5 => 'Mei', 6 => 'Jun', 7 => 'Jul', 8 => 'Agu',
+        9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des',
+    ];
+
+    $badgeClass = function (string $act): string {
+        return match ($act) {
+            'Login'      => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            'Logout'     => 'bg-slate-100 text-slate-700 border-slate-200',
+            'Ganti Role' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
+            'Presensi'   => 'bg-cyan-50 text-cyan-700 border-cyan-200',
+            'Tambah'     => 'bg-blue-50 text-blue-700 border-blue-200',
+            'Edit'       => 'bg-amber-50 text-amber-800 border-amber-200',
+            'Hapus'      => 'bg-rose-50 text-rose-700 border-rose-200',
+            'Pengaturan' => 'bg-purple-50 text-purple-700 border-purple-200',
+            'Export'     => 'bg-teal-50 text-teal-700 border-teal-200',
+            default      => 'bg-slate-100 text-slate-700 border-slate-200',
+        };
+    };
+
+    $hasActiveFilter = $search !== '' || $modul !== '' || $aktivitas !== '' || $dari !== '' || $sampai !== '';
+@endphp
+
+<div class="space-y-5">
+    {{-- Ringkasan Statistik Audit --}}
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
+            <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Total Aktivitas</div>
+            <div class="mt-1.5 text-2xl font-display font-bold text-slate-900 tabular-nums">{{ number_format($summary['total']) }}</div>
+            <div class="mt-1 text-[11px] text-slate-400">Seluruh catatan tersimpan</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
+            <div class="text-[11px] font-semibold uppercase tracking-wide text-blue-600">Aktivitas Hari Ini</div>
+            <div class="mt-1.5 text-2xl font-display font-bold text-blue-700 tabular-nums">{{ number_format($summary['hari_ini']) }}</div>
+            <div class="mt-1 text-[11px] text-slate-400">Tercatat sejak 00:00 WIB</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
+            <div class="text-[11px] font-semibold uppercase tracking-wide text-indigo-600">Minggu Ini</div>
+            <div class="mt-1.5 text-2xl font-display font-bold text-indigo-700 tabular-nums">{{ number_format($summary['minggu_ini']) }}</div>
+            <div class="mt-1 text-[11px] text-slate-400">Sejak Senin pekan berjalan</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
+            <div class="text-[11px] font-semibold uppercase tracking-wide text-emerald-600">Pengguna Aktif</div>
+            <div class="mt-1.5 text-2xl font-display font-bold text-emerald-700 tabular-nums">{{ number_format($summary['aktor_aktif']) }}</div>
+            <div class="mt-1 text-[11px] text-slate-400">Akun beraktivitas hari ini</div>
+        </div>
+    </div>
+
+    {{-- Panel Utama Riwayat Aktivitas (Read-Only) --}}
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <h2 class="text-sm sm:text-base font-display font-bold text-slate-900">Log Aktivitas Sistem</h2>
+                    <span class="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[10.5px] font-semibold">Read-Only</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">Rekaman jejak aktivitas pengguna yang tidak dapat diubah maupun dihapus demi integritas audit.</p>
+            </div>
+            <div class="text-xs font-medium text-slate-500 tabular-nums">
+                Menampilkan {{ $logs->firstItem() ?? 0 }} - {{ $logs->lastItem() ?? 0 }} dari {{ number_format($logs->total()) }} catatan
+            </div>
+        </div>
+
+        {{-- Filter & Pencarian --}}
+        <form method="GET" action="{{ route('activity.index') }}" class="p-4 sm:p-5 bg-slate-50/75 border-b border-slate-100 space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 text-xs">
+                <div class="md:col-span-4">
+                    <label for="logSearch" class="block text-[11px] font-semibold text-slate-600 mb-1">Pencarian</label>
+                    <input
+                        id="logSearch"
+                        type="text"
+                        name="q"
+                        value="{{ $search }}"
+                        placeholder="Cari nama, rincian, objek, atau IP..."
+                        class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition"
+                    >
+                </div>
+
+                <div class="md:col-span-2">
+                    <label for="logModul" class="block text-[11px] font-semibold text-slate-600 mb-1">Modul</label>
+                    <select id="logModul" name="modul" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-700 outline-none focus:border-blue-500">
+                        <option value="">Semua Modul</option>
+                        @foreach($modulOptions as $mOpt)
+                            <option value="{{ $mOpt }}" {{ $modul === $mOpt ? 'selected' : '' }}>{{ $mOpt }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="md:col-span-2">
+                    <label for="logAktivitas" class="block text-[11px] font-semibold text-slate-600 mb-1">Aktivitas</label>
+                    <select id="logAktivitas" name="aktivitas" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-700 outline-none focus:border-blue-500">
+                        <option value="">Semua Aktivitas</option>
+                        @foreach($aktivitasOptions as $aOpt)
+                            <option value="{{ $aOpt }}" {{ $aktivitas === $aOpt ? 'selected' : '' }}>{{ $aOpt }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="md:col-span-2">
+                    <label for="logDari" class="block text-[11px] font-semibold text-slate-600 mb-1">Dari Tanggal</label>
+                    <input id="logDari" type="date" name="dari" value="{{ $dari }}" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-700 outline-none focus:border-blue-500">
+                </div>
+
+                <div class="md:col-span-2">
+                    <label for="logSampai" class="block text-[11px] font-semibold text-slate-600 mb-1">Sampai Tanggal</label>
+                    <input id="logSampai" type="date" name="sampai" value="{{ $sampai }}" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-700 outline-none focus:border-blue-500">
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+                <div class="flex items-center gap-2 text-xs text-slate-600">
+                    <label for="logPerPage" class="font-medium">Tampilkan:</label>
+                    <select id="logPerPage" name="per_page" onchange="this.form.submit()" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-blue-500">
+                        @foreach([15, 25, 50, 100] as $pp)
+                            <option value="{{ $pp }}" {{ $perPage === $pp ? 'selected' : '' }}>{{ $pp }} / halaman</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="flex items-center gap-2">
+                    @if($hasActiveFilter)
+                        <a href="{{ route('activity.index') }}" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-xs font-semibold transition">
+                            Reset Filter
+                        </a>
+                    @endif
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
+                        Terapkan Filter
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        {{-- Tampilan Tabel Desktop --}}
+        <div class="hidden md:block overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        <th class="px-4 py-3 w-40">Waktu</th>
+                        <th class="px-4 py-3 w-32">Aktivitas</th>
+                        <th class="px-4 py-3 w-52">Modul / Objek</th>
+                        <th class="px-4 py-3">Rincian</th>
+                        <th class="px-4 py-3 w-48">Oleh</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs">
+                    @forelse($logs as $log)
+                        @php
+                            $ts = $log->created_at ? $log->created_at->copy()->timezone('Asia/Jakarta') : null;
+                            $tglFmt = $ts ? ($ts->day . ' ' . ($namaBulan[$ts->month] ?? $ts->format('M')) . ' ' . $ts->year) : '-';
+                            $jamFmt = $ts ? $ts->format('H:i:s') . ' WIB' : '';
+                        @endphp
+                        <tr class="hover:bg-slate-50/80 transition">
+                            <td class="px-4 py-3.5 align-top whitespace-nowrap">
+                                <div class="font-semibold text-slate-800 tabular-nums">{{ $tglFmt }}</div>
+                                <div class="text-[11px] text-slate-400 tabular-nums mt-0.5">{{ $jamFmt }}</div>
+                            </td>
+                            <td class="px-4 py-3.5 align-top">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full border text-[11px] font-semibold {{ $badgeClass($log->aktivitas) }}">
+                                    {{ $log->aktivitas }}
+                                </span>
+                            </td>
+                            <td class="px-4 py-3.5 align-top">
+                                <div class="font-semibold text-slate-800">{{ $log->modul }}</div>
+                                @if($log->objek)
+                                    <div class="text-[11px] text-slate-500 mt-0.5 break-words">{{ $log->objek }}</div>
+                                @endif
+                            </td>
+                            <td class="px-4 py-3.5 align-top text-slate-700 leading-relaxed break-words">
+                                {{ $log->rincian }}
+                            </td>
+                            <td class="px-4 py-3.5 align-top">
+                                <div class="font-semibold text-slate-800 break-words">{{ $log->actor_name }}</div>
+                                <div class="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
+                                    @if($log->actor_role)
+                                        <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">{{ $log->actor_role }}</span>
+                                    @endif
+                                    @if($log->ip_address)
+                                        <span class="font-mono text-[10.5px]">{{ $log->ip_address }}</span>
+                                    @endif
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="px-4 py-12 text-center text-slate-400">
+                                <div class="text-sm font-semibold text-slate-600">Belum ada riwayat aktivitas</div>
+                                <p class="text-xs mt-1">Aktivitas pengguna akan tercatat secara otomatis di halaman ini.</p>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        {{-- Tampilan Kartu Mobile --}}
+        <div class="md:hidden divide-y divide-slate-100">
+            @forelse($logs as $log)
+                @php
+                    $ts = $log->created_at ? $log->created_at->copy()->timezone('Asia/Jakarta') : null;
+                    $tglFmt = $ts ? ($ts->day . ' ' . ($namaBulan[$ts->month] ?? $ts->format('M')) . ' ' . $ts->year . ', ' . $ts->format('H:i') . ' WIB') : '-';
+                @endphp
+                <div class="p-4 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold {{ $badgeClass($log->aktivitas) }}">
+                            {{ $log->aktivitas }}
+                        </span>
+                        <span class="text-[11px] font-medium text-slate-400 tabular-nums">{{ $tglFmt }}</span>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-slate-800">{{ $log->modul }}@if($log->objek) - <span class="font-semibold text-slate-600">{{ $log->objek }}</span>@endif</div>
+                        <p class="text-xs text-slate-600 leading-relaxed mt-1 break-words">{{ $log->rincian }}</p>
+                    </div>
+                    <div class="pt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="font-semibold text-slate-700">{{ $log->actor_name }}</span>
+                            @if($log->actor_role)
+                                <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">{{ $log->actor_role }}</span>
+                            @endif
+                        </div>
+                        @if($log->ip_address)
+                            <span class="font-mono text-[10.5px] text-slate-400">{{ $log->ip_address }}</span>
+                        @endif
+                    </div>
+                </div>
+            @empty
+                <div class="p-10 text-center text-slate-400">
+                    <div class="text-sm font-semibold text-slate-600">Belum ada riwayat aktivitas</div>
+                    <p class="text-xs mt-1">Aktivitas pengguna akan tercatat secara otomatis di halaman ini.</p>
+                </div>
+            @endforelse
+        </div>
+
+        @if($logs->hasPages())
+            <div class="px-4 py-3.5 border-t border-slate-100 bg-slate-50/50">
+                {{ $logs->links() }}
+            </div>
+        @endif
+    </div>
+</div>
+@endsection

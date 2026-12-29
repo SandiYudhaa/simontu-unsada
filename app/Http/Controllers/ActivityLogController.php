@@ -1,0 +1,104 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ActivityLog;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class ActivityLogController extends Controller
+{
+    public function index(Request $request)
+    {
+        $user = Auth::user();
+        abort_unless($user && $user->isAdmin(), 403, 'Hanya Admin yang dapat melihat Riwayat Aktivitas.');
+
+        $search    = trim((string) $request->input('q', ''));
+        $modul     = trim((string) $request->input('modul', ''));
+        $aktivitas = trim((string) $request->input('aktivitas', ''));
+        $dari      = trim((string) $request->input('dari', ''));
+        $sampai    = trim((string) $request->input('sampai', ''));
+        $perPage   = (int) $request->input('per_page', 25);
+
+        if (!in_array($perPage, [15, 25, 50, 100], true)) {
+            $perPage = 25;
+        }
+        if ($dari !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $dari)) {
+            $dari = '';
+        }
+        if ($sampai !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $sampai)) {
+            $sampai = '';
+        }
+
+        $query = ActivityLog::query()->orderByDesc('created_at')->orderByDesc('id');
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('actor_name', 'like', "%{$search}%")
+                    ->orWhere('actor_role', 'like', "%{$search}%")
+                    ->orWhere('aktivitas', 'like', "%{$search}%")
+                    ->orWhere('modul', 'like', "%{$search}%")
+                    ->orWhere('objek', 'like', "%{$search}%")
+                    ->orWhere('rincian', 'like', "%{$search}%")
+                    ->orWhere('ip_address', 'like', "%{$search}%");
+            });
+        }
+
+        if ($modul !== '') {
+            $query->where('modul', $modul);
+        }
+
+        if ($aktivitas !== '') {
+            $query->where('aktivitas', $aktivitas);
+        }
+
+        if ($dari !== '') {
+            $query->whereDate('created_at', '>=', $dari);
+        }
+
+        if ($sampai !== '') {
+            $query->whereDate('created_at', '<=', $sampai);
+        }
+
+        $logs = $query->paginate($perPage)->withQueryString();
+
+        $now = now('Asia/Jakarta');
+        $todayStr = $now->toDateString();
+        $weekStart = $now->copy()->startOfWeek()->toDateString();
+
+        $summary = [
+            'total'       => ActivityLog::count(),
+            'hari_ini'    => ActivityLog::whereDate('created_at', $todayStr)->count(),
+            'minggu_ini'  => ActivityLog::whereDate('created_at', '>=', $weekStart)->count(),
+            'aktor_aktif' => ActivityLog::whereDate('created_at', $todayStr)
+                ->whereNotNull('user_id')
+                ->distinct('user_id')
+                ->count('user_id'),
+        ];
+
+        $modulOptions = ActivityLog::query()
+            ->select('modul')
+            ->distinct()
+            ->orderBy('modul')
+            ->pluck('modul');
+
+        $aktivitasOptions = ActivityLog::query()
+            ->select('aktivitas')
+            ->distinct()
+            ->orderBy('aktivitas')
+            ->pluck('aktivitas');
+
+        return view('activity_logs.index', compact(
+            'logs',
+            'summary',
+            'modulOptions',
+            'aktivitasOptions',
+            'search',
+            'modul',
+            'aktivitas',
+            'dari',
+            'sampai',
+            'perPage'
+        ));
+    }
+}

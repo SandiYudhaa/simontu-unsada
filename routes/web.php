@@ -8,6 +8,7 @@ use App\Http\Controllers\TaskController;
 use App\Http\Controllers\ManagementUserController;
 use App\Http\Controllers\AiAssistantController;
 use App\Http\Controllers\AbsensiController;
+use App\Http\Controllers\ActivityLogController;
 
 Route::get('/', function () {
     if (Auth::check()) {
@@ -81,6 +82,7 @@ Route::middleware(['auth', 'single.session'])->group(function () {
     Route::get('/absensi/export-pdf',     [AbsensiController::class, 'exportPdf'])->name('absensi.export.pdf');
 
         Route::middleware('role:Admin')->group(function () {
+        Route::get('/riwayat-aktivitas', [ActivityLogController::class, 'index'])->name('activity.index');
             Route::put('/absensi/settings',            [AbsensiController::class, 'updateSettings'])->name('absensi.settings.update');
             Route::post('/absensi/holidays',           [AbsensiController::class, 'storeHoliday'])->name('absensi.holidays.store');
             Route::put('/absensi/holidays/{holiday}',    [AbsensiController::class, 'updateHoliday'])->name('absensi.holidays.update');

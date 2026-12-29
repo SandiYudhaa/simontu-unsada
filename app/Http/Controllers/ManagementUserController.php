@@ -79,6 +79,8 @@ class ManagementUserController extends Controller
             ]);
         }
 
+        ActivityLog::record('Tambah', 'Manajemen Pengguna', "Menambahkan pengguna baru {$request->nama} ({$request->username}).", $request->username);
+
         return redirect()->route('mgmt.users')->with('success', 'User dan data karyawan berhasil ditambahkan.');
     }
 
@@ -140,6 +142,8 @@ class ManagementUserController extends Controller
             );
         }
 
+        ActivityLog::record('Edit', 'Manajemen Pengguna', "Memperbarui data pengguna {$user->nama} ({$user->username}).", $user->username);
+
         return redirect()->route('mgmt.users')->with('success', 'Data pengguna berhasil diperbarui.');
     }
 
@@ -187,6 +191,8 @@ class ManagementUserController extends Controller
         }
 
         $user->delete();
+        ActivityLog::record('Hapus', 'Manajemen Pengguna', "Menghapus akun pengguna {$user->nama} ({$user->username}).", $user->username);
+
         return redirect()->route('mgmt.users')->with('success', 'Pengguna berhasil dihapus.');
     }
 
@@ -212,6 +218,8 @@ class ManagementUserController extends Controller
         $data = $request->validate(['nama_role' => 'required|string|max:50|unique:roles,nama_role']);
         Role::create(['nama_role' => trim($data['nama_role'])]);
 
+        ActivityLog::record('Tambah', 'Role', "Menambahkan role baru: {$request->nama_role}.", $request->nama_role);
+
         return redirect()->route('mgmt.roles')->with('success', 'Role baru berhasil ditambahkan.');
     }
 
@@ -224,6 +232,8 @@ class ManagementUserController extends Controller
         }
 
         $role->delete();
+        ActivityLog::record('Hapus', 'Role', "Menghapus role: {$role->nama_role}.", $role->nama_role);
+
         return redirect()->route('mgmt.roles')->with('success', 'Role berhasil dihapus.');
     }
 
@@ -270,6 +280,8 @@ class ManagementUserController extends Controller
                 ]
             );
         }
+
+        ActivityLog::record('Tambah', 'Role', "Menambahkan pemetaan role baru untuk user ID #{$request->user_id}.", 'User #' . $request->user_id);
 
         return redirect()->route('mgmt.roles')->with('success', 'Role baru berhasil ditambahkan untuk pengguna.');
     }
@@ -331,6 +343,8 @@ class ManagementUserController extends Controller
             );
         }
 
+        ActivityLog::record('Edit', 'Role', "Memperbarui pemetaan role dan unit kerja (ID #{$roleUser->id}).", 'RoleUser #' . $roleUser->id);
+
         return redirect()->route('mgmt.roles')->with('success', 'Pemetaan role dan unit berhasil diperbarui.');
     }
 
@@ -351,6 +365,8 @@ class ManagementUserController extends Controller
         }
 
         $roleUser->delete();
+        ActivityLog::record('Hapus', 'Role', "Menghapus pemetaan role (ID #{$roleUser->id}).", 'RoleUser #' . $roleUser->id);
+
         return redirect()->route('mgmt.roles')->with('success', 'Pemetaan role berhasil dihapus.');
     }
 
@@ -377,6 +393,8 @@ class ManagementUserController extends Controller
             'nama_satker' => trim($data['nama_satker']),
         ]);
 
+        ActivityLog::record('Tambah', 'Unit Kerja', "Menambahkan unit kerja {$request->nama_satker} ({$request->kode_satker}).", $request->nama_satker);
+
         return redirect()->route('mgmt.satker')->with('success', 'Unit kerja berhasil ditambahkan.');
     }
 
@@ -394,6 +412,8 @@ class ManagementUserController extends Controller
             'nama_satker' => trim($data['nama_satker']),
         ]);
 
+        ActivityLog::record('Edit', 'Unit Kerja', "Memperbarui unit kerja {$satker->nama_satker} ({$satker->kode_satker}).", $satker->nama_satker);
+
         return redirect()->route('mgmt.satker')->with('success', 'Data unit kerja berhasil diperbarui.');
     }
 
@@ -409,6 +429,8 @@ class ManagementUserController extends Controller
         }
 
         $satker->delete();
+        ActivityLog::record('Hapus', 'Unit Kerja', "Menghapus unit kerja {$satker->nama_satker} ({$satker->kode_satker}).", $satker->nama_satker);
+
         return redirect()->route('mgmt.satker')->with('success', 'Unit kerja berhasil dihapus.');
     }
 

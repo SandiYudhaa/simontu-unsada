@@ -261,6 +261,8 @@ class TaskController extends Controller
             ? 'Tugas mandiri berhasil ditambahkan dan telah masuk ke daftar penugasan unit.'
             : 'Tugas baru berhasil ditambahkan.';
 
+        ActivityLog::record('Tambah', 'Tugas', "Membuat tugas baru: {$request->judul}.", $request->judul);
+
         return redirect()->route('tasks.index')->with('success', $successMsg);
     }
 
@@ -302,6 +304,8 @@ class TaskController extends Controller
             $task->pics()->sync([]);
             $unitName = $targetSatker ? $targetSatker->kode_satker : 'Unit Tujuan';
 
+            ActivityLog::record('Edit', 'Tugas', "Meneruskan tiket laporan {$task->kode_tiket} ke {$unitName}.", $task->kode_tiket);
+
             return redirect()->route('tasks.index')->with('success', "Laporan {$task->kode_tiket} diteruskan ke {$unitName}.");
         }
 
@@ -328,6 +332,8 @@ class TaskController extends Controller
         $task->pics()->sync($picIds);
 
         $namaPics = $pics->pluck('nama')->implode(', ');
+        ActivityLog::record('Edit', 'Tugas', "Menugaskan laporan {$task->kode_tiket} kepada {$namaPics}.", $task->kode_tiket ?: $task->judul);
+
         return redirect()->route('tasks.index')->with('success', "Laporan ditugaskan kepada {$namaPics}.");
     }
 
@@ -453,6 +459,8 @@ class TaskController extends Controller
         $task->update($payload);
         $task->pics()->sync($picIds);
 
+        ActivityLog::record('Edit', 'Tugas', "Memperbarui data penugasan: {$task->judul}.", $task->kode_tiket ?: $task->judul);
+
         return redirect()->route('tasks.index')->with('success', 'Data penugasan berhasil diperbarui.');
     }
 
@@ -513,6 +521,8 @@ class TaskController extends Controller
             'completed_date' => $status === 'Selesai' ? now('Asia/Jakarta')->toDateString() : null,
         ]);
 
+        ActivityLog::record('Edit', 'Tugas', "Memperbarui progres tugas '{$task->judul}' menjadi {$pct}% ({$status}).", $task->kode_tiket ?: $task->judul);
+
         return redirect()->route('tasks.index')->with('success', "Progres diperbarui menjadi {$pct}% ({$status}).");
     }
 
@@ -530,6 +540,8 @@ class TaskController extends Controller
         }
 
         $task->delete();
+
+        ActivityLog::record('Hapus', 'Tugas', "Menghapus tugas: {$task->judul}.", $task->kode_tiket ?: $task->judul);
 
         return redirect()->route('tasks.index')->with('success', 'Tugas berhasil dihapus.');
     }

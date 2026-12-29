@@ -569,6 +569,8 @@ class AbsensiController extends Controller
 
         $lokasiLabel = $payload['mode_kerja'] === 'WFA' ? 'Mode WFA' : 'Mode WFO (Kampus)';
 
+        ActivityLog::record('Presensi', 'Absensi', "Absen masuk dashboard pukul {$now->format('H:i')} WIB ({$payload['status']}, {$lokasiLabel}).", $today);
+
         return redirect()->route('absensi.index', ['tab' => 'saya'])
             ->with('success', "Absen masuk tercatat pukul {$now->format('H:i')} WIB ({$payload['status']} — {$lokasiLabel}).");
     }
@@ -655,6 +657,8 @@ class AbsensiController extends Controller
 
         $absensi->update($updatePayload);
 
+        ActivityLog::record('Presensi', 'Absensi', "Absen pulang dashboard pukul {$now->format('H:i')} WIB.", $today);
+
         return redirect()->route('absensi.index', ['tab' => 'saya'])
             ->with('success', "Absen pulang tercatat pukul {$now->format('H:i')} WIB.");
     }
@@ -692,6 +696,8 @@ class AbsensiController extends Controller
             'keterangan'   => $data['keterangan'],
             'foto_bukti'   => $fotoPath,
         ]);
+
+        ActivityLog::record('Presensi', 'Absensi', "Mengajukan {$data['status']} untuk tanggal {$data['tanggal']}.", $data['status']);
 
         return redirect()->route('absensi.index', ['tab' => 'saya'])
             ->with('success', "Pengajuan {$data['status']} berhasil disimpan.");
@@ -736,6 +742,8 @@ class AbsensiController extends Controller
 
         $setting->update($payload);
 
+        ActivityLog::record('Pengaturan', 'Absensi', "Memperbarui jadwal presensi (Masuk {$data['jam_masuk_mulai']} - {$data['jam_masuk_selesai']} WIB, Pulang {$data['jam_pulang_mulai']} - {$data['jam_pulang_selesai']} WIB).", 'Jadwal Presensi');
+
         return back()->with('success', "Jadwal kerja & jam presensi diperbarui (Masuk {$data['jam_masuk_mulai']} – {$data['jam_masuk_selesai']} WIB, Pulang {$data['jam_pulang_mulai']} – {$data['jam_pulang_selesai']} WIB).");
     }
 
@@ -768,6 +776,8 @@ class AbsensiController extends Controller
         }
 
         $label = $jenis === HariLiburAbsensi::JENIS_LIBUR ? 'Hari libur' : "Jadwal {$jenis}";
+        ActivityLog::record('Tambah', 'Absensi', "Menambahkan {$label} tanggal {$data['tanggal']} ({$data['keterangan']}).", $data['tanggal']);
+
         return back()->with('success', "{$label} tanggal {$data['tanggal']} berhasil disimpan.");
     }
 
@@ -802,6 +812,8 @@ class AbsensiController extends Controller
         }
 
         $label = $jenis === HariLiburAbsensi::JENIS_LIBUR ? 'Hari libur' : "Jadwal {$jenis}";
+        ActivityLog::record('Edit', 'Absensi', "Memperbarui {$label} tanggal {$data['tanggal']} ({$data['keterangan']}).", $data['tanggal']);
+
         return back()->with('success', "{$label} tanggal {$data['tanggal']} berhasil diperbarui.");
     }
 
@@ -814,6 +826,8 @@ class AbsensiController extends Controller
         $jenis = $holiday->jenis ?? HariLiburAbsensi::JENIS_LIBUR;
         $label = $jenis === HariLiburAbsensi::JENIS_LIBUR ? 'Hari libur' : "Jadwal {$jenis}";
         $holiday->delete();
+
+        ActivityLog::record('Hapus', 'Absensi', "Menghapus {$label} tanggal {$tgl}.", $tgl);
 
         return back()->with('success', "{$label} tanggal {$tgl} berhasil dihapus.");
     }
@@ -981,6 +995,8 @@ class AbsensiController extends Controller
 
             $lokasiLabel = $payload['mode_kerja'] === 'WFA' ? 'Mode WFA' : 'Mode WFO (Kampus)';
 
+            ActivityLog::record('Presensi', 'Absensi', "Presensi masuk publik pukul {$now->format('H:i')} WIB ({$payload['status']}, {$lokasiLabel}).", $today, $matchedUser);
+
             return redirect()->route('presensi.publik')
                 ->with('success', "Presensi masuk {$matchedUser->nama} tercatat pukul {$now->format('H:i')} WIB ({$payload['status']} — {$lokasiLabel}).");
         }
@@ -1052,6 +1068,8 @@ class AbsensiController extends Controller
         $existing->update($updateData);
 
         $modeLabel = $isWfaCheckIn ? 'WFA' : 'WFO';
+        ActivityLog::record('Presensi', 'Absensi', "Presensi pulang publik ({$modeLabel}) pukul {$now->format('H:i')} WIB.", $today, $matchedUser);
+
         return redirect()->route('presensi.publik')
             ->with('success', "Presensi pulang {$matchedUser->nama} ({$modeLabel}) tercatat pukul {$now->format('H:i')} WIB.");
     }
@@ -1100,6 +1118,8 @@ class AbsensiController extends Controller
             'keterangan' => $keterangan !== '' ? $keterangan : null,
             'foto_bukti' => $fotoPath,
         ]);
+
+        ActivityLog::record('Edit', 'Absensi', "Admin menyesuaikan data absensi ID #{$absensi->id} menjadi status {$data['status']}.", 'Absensi #' . $absensi->id);
 
         return back()->with('success', 'Data absensi berhasil diperbarui.');
     }
@@ -1509,6 +1529,8 @@ class AbsensiController extends Controller
         $printedBy       = $user->nama ?: 'Administrator';
         $printedRole     = $user->isAdmin() ? 'Administrator SIMONTU' : ($user->isKepala() ? 'Kepala ' . $this->resolveEmployeeUnitName($user, false) : 'Pegawai');
         $targetUnitName  = $targetUser ? $this->resolveEmployeeUnitName($targetUser, false) : $satkerLabel;
+
+        ActivityLog::record('Export', 'Absensi', "Membuka ekspor PDF: {$judulLaporan} ({$periodeLabel}).", $periodeLabel);
 
         return view('absensi.export_pdf', compact(
             'reportType',

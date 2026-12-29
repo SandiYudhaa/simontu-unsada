@@ -154,6 +154,8 @@ class AuthController extends Controller
                 ])->save();
             }
 
+            ActivityLog::record('Login', 'Autentikasi', "Pengguna {$loggedInUser->nama} berhasil masuk ke portal SIMONTU.", $loggedInUser->username, $loggedInUser);
+
             return redirect()->route('role.select');
         }
 
@@ -273,6 +275,8 @@ class AuthController extends Controller
         $roleName = $selected?->role?->nama_role ?? $user->role_name;
         $target   = $roleName === 'Pelapor' ? 'pelapor.index' : 'dashboard';
         $sapaan   = $this->greetingByTime();
+
+        ActivityLog::record('Ganti Role', 'Autentikasi', "Memilih dan masuk menggunakan role aktif: {$roleName}.", $roleName, $user);
 
         return redirect()
             ->route($target)
@@ -687,6 +691,10 @@ HTML;
             ])->save();
         }
 
+        if ($user) {
+            ActivityLog::record('Logout', 'Autentikasi', "Pengguna {$user->nama} keluar dari portal SIMONTU.", $role ?: null, $user);
+        }
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
@@ -927,7 +935,7 @@ HTML;
 
                 return back()
                     ->with('lockout_seconds', $seconds)
-                    ->withErrors(['otp' => 'Kode OTP salah 3 kali. Silakan tunggu dalam 1 menit untuk mencoba lagi atau kirim ulang OTP baru.']);
+                    ->withErrors(['otp' => 'Kode OTP salah 3 kali. Silakan tunggu 1 menit untuk mencoba lagi atau kirim ulang OTP baru.']);
             }
 
             $remaining = max(1, RateLimiter::remaining($key, self::FORGOT_MAX_ATTEMPTS));

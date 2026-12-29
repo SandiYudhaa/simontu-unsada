@@ -119,6 +119,8 @@ class PelaporController extends Controller
 
         $unitLabel = $satker ? ($satker->nama_satker ?: $satker->kode_satker) : 'Unit Tujuan';
 
+        ActivityLog::record('Tambah', 'Tiket Laporan', "Mengirim tiket laporan {$kode} ke {$unitLabel}: {$request->judul}.", $kode);
+
         return redirect()
             ->route('pelapor.index')
             ->with('success', "Tiket laporan {$kode} berhasil dikirim ke {$unitLabel}.");
@@ -151,6 +153,8 @@ class PelaporController extends Controller
         $task->update(['foto_keluhan' => $fotoPath]);
 
         $kode = $task->kode_tiket ?? 'TKT-' . $task->id;
+
+        ActivityLog::record('Edit', 'Tiket Laporan', "Memperbarui foto bukti kendala untuk tiket {$kode}.", $kode);
 
         return redirect()
             ->route('pelapor.index')
