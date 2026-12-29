@@ -181,10 +181,9 @@
                 <div id="pelaporFotoError" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-[11px] font-medium text-rose-700"></div>
             </div>
 
-            <div class="md:col-span-2 space-y-2">
+            <div class="md:col-span-2 space-y-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-1">
-                    <label for="pelaporBerkasInput" class="block font-semibold text-slate-700">Berkas / Surat Pendukung <span class="font-normal text-slate-400">(Opsional)</span></label>
-                    <span class="text-[10.5px] text-slate-400">PDF, DOC, DOCX, JPG, PNG, WEBP maks. 20 MB</span>
+                    <label for="pelaporBerkasInput" class="block font-semibold text-slate-700">Berkas / Surat Pendukung <span class="font-normal text-slate-400">(Opsional | PDF, DOC, DOCX, JPG, PNG, WEBP maks. 20 MB)</span></label>
                 </div>
 
                 <input
@@ -199,39 +198,43 @@
                 <label
                     id="pelaporBerkasDropzone"
                     for="pelaporBerkasInput"
-                    class="group flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/70 hover:bg-blue-50/40 hover:border-blue-300 px-4 py-3.5 cursor-pointer transition"
+                    class="group block rounded-2xl border-2 border-dashed border-slate-200 hover:border-blue-400 bg-slate-50/60 hover:bg-blue-50/30 p-4 sm:p-5 transition cursor-pointer"
                 >
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 shadow-xs flex items-center justify-center text-blue-600 shrink-0 group-hover:scale-105 transition">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
-                            </svg>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+                            <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0 group-hover:bg-blue-100 transition">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
+                                </svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="font-semibold text-slate-700 text-xs sm:text-[13px] leading-snug">Unggah surat pengantar atau dokumen pendukung</div>
+                                <div class="text-[11px] text-slate-400 mt-0.5 leading-relaxed">Lampirkan surat resmi, memo, atau formulir jika diperlukan untuk mempercepat verifikasi.</div>
+                            </div>
                         </div>
-                        <div class="min-w-0">
-                            <div class="text-xs font-semibold text-slate-700 group-hover:text-blue-700 transition">Unggah surat pengantar atau dokumen pendukung</div>
-                            <div class="text-[11px] text-slate-400">Lampirkan surat resmi, memo, atau formulir jika diperlukan untuk mempercepat verifikasi.</div>
-                        </div>
+                        <span class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 rounded-xl bg-white border border-slate-200 text-blue-700 font-semibold text-xs shadow-sm group-hover:border-blue-300 group-hover:bg-blue-50 transition shrink-0">
+                            Pilih Berkas
+                        </span>
                     </div>
-                    <span class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold text-[11px] shrink-0 group-hover:border-blue-300 group-hover:text-blue-700 transition">Pilih Berkas</span>
                 </label>
 
-                <div id="pelaporBerkasPreviewCard" class="hidden rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5">
+                <div id="pelaporBerkasPreviewCard" class="hidden rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 sm:p-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700 shrink-0">
+                        <div class="flex items-start sm:items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shrink-0">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                                 </svg>
                             </div>
                             <div class="min-w-0">
-                                <div class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold mb-1">Berkas siap dilampirkan</div>
+                                <div class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold mb-1">Berkas siap dilampirkan</div>
                                 <div id="pelaporBerkasName" class="font-semibold text-slate-800 text-xs break-all">-</div>
                                 <div id="pelaporBerkasMeta" class="text-[11px] text-slate-500">-</div>
                             </div>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
-                            <button type="button" onclick="document.getElementById('pelaporBerkasInput').click()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-blue-50 text-blue-700 border border-slate-200 hover:border-blue-300 font-semibold text-[11px] transition">Ganti</button>
-                            <button type="button" onclick="clearPelaporBerkas()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 hover:border-rose-200 font-semibold text-[11px] transition">Hapus</button>
+                            <button type="button" onclick="document.getElementById('pelaporBerkasInput').click()" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-white hover:bg-blue-50 text-blue-700 border border-slate-200 hover:border-blue-300 font-semibold text-[11px] transition text-center">Ganti</button>
+                            <button type="button" onclick="clearPelaporBerkas()" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 hover:border-rose-200 font-semibold text-[11px] transition text-center">Hapus</button>
                         </div>
                     </div>
                 </div>
