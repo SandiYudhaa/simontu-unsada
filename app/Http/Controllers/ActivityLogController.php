@@ -31,7 +31,7 @@ class ActivityLogController extends Controller
             $sampai = '';
         }
 
-        $query = ActivityLog::query()->orderByDesc('created_at')->orderByDesc('id');
+        $query = ActivityLog::query()->orderBy('created_at', 'asc')->orderBy('id', 'asc');
 
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
@@ -61,7 +61,15 @@ class ActivityLogController extends Controller
             $query->whereDate('created_at', '<=', $sampai);
         }
 
-        $logs = $query->paginate($perPage)->withQueryString();
+        // Urutan kronologis: Sebelumnya = riwayat lebih lama, Berikutnya = riwayat lebih baru.
+        // Saat halaman pertama kali dibuka tanpa parameter ?page=, langsung tampilkan halaman terbaru.
+        if (!$request->has('page')) {
+            $totalMatching = (clone $query)->count();
+            $lastPage      = max(1, (int) ceil($totalMatching / $perPage));
+            $logs          = $query->paginate($perPage, ['*'], 'page', $lastPage)->withQueryString();
+        } else {
+            $logs = $query->paginate($perPage)->withQueryString();
+        }
 
         $now       = now('Asia/Jakarta');
         $todayStr  = $now->toDateString();
