@@ -183,7 +183,7 @@
 
             <div class="md:col-span-2 space-y-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-1">
-                    <label for="pelaporBerkasInput" class="block font-semibold text-slate-700">Berkas / Surat Pendukung <span class="font-normal text-slate-400">(Opsional | PDF, DOC, DOCX, JPG, PNG, WEBP maks. 20 MB)</span></label>
+                    <label for="pelaporBerkasInput" class="block font-semibold text-slate-700">Berkas / Surat Pendukung <span class="block sm:inline font-normal text-slate-400 text-[11px] mt-0.5 sm:mt-0">(Opsional | PDF, DOC, DOCX, JPG, PNG, WEBP maks. 20 MB)</span></label>
                 </div>
 
                 <input
@@ -208,8 +208,8 @@
                                 </svg>
                             </div>
                             <div class="min-w-0">
-                                <div class="font-semibold text-slate-700 text-xs sm:text-[13px] leading-snug">Unggah surat pengantar atau dokumen pendukung</div>
-                                <div class="text-[11px] text-slate-400 mt-0.5 leading-relaxed">Lampirkan surat resmi, memo, atau formulir jika diperlukan untuk mempercepat verifikasi.</div>
+                                <div class="font-semibold text-slate-700 text-xs sm:text-[13px] leading-snug">Pilih berkas atau surat pendukung</div>
+                                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">Berkas otomatis tersimpan saat tiket laporan dikirim.</div>
                             </div>
                         </div>
                         <span class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 rounded-xl bg-white border border-slate-200 text-blue-700 font-semibold text-xs shadow-sm group-hover:border-blue-300 group-hover:bg-blue-50 transition shrink-0">
