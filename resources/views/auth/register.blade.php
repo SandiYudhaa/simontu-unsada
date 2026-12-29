@@ -57,7 +57,7 @@
         >
         <div class="absolute inset-0 bg-gradient-to-br from-[#0b1224]/90 via-[#0f172a]/75 to-[#090d16]/90 pointer-events-none"></div>
 
-        <div class="relative z-10 flex flex-col justify-between gap-6 h-full">
+        <div class="relative z-10 flex flex-col justify-start gap-7 md:gap-8 h-full">
             <div class="flex items-center gap-3.5 sm:gap-4">
                 <div class="w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 lg:w-[68px] lg:h-[68px] flex items-center justify-center shrink-0">
                     <img
@@ -78,7 +78,7 @@
                 </div>
             </div>
 
-            <div class="my-auto py-2 md:py-4 space-y-4 md:space-y-5 lg:space-y-6 max-w-lg">
+            <div class="space-y-4 md:space-y-5 max-w-lg">
                 <div class="space-y-2.5 lg:space-y-3.5">
                     <span class="inline-flex items-center px-3 py-1 rounded-full bg-blue-500/20 backdrop-blur-sm border border-blue-400/30 text-blue-200 text-[10.5px] lg:text-[11px] font-semibold tracking-wider uppercase">
                         Registrasi Akun
@@ -119,7 +119,7 @@
                 </div>
             </div>
 
-            <div class="hidden md:block text-xs text-slate-300/80">&copy; {{ date('Y') }} Universitas Darma Persada</div>
+            <div class="hidden md:block mt-auto pt-4 text-xs text-slate-300/80">&copy; {{ date('Y') }} Universitas Darma Persada</div>
         </div>
     </div>
 
