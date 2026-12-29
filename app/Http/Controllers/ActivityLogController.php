@@ -5,7 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\{Auth, DB, Schema};
 
 class ActivityLogController extends Controller
 {
@@ -112,5 +113,111 @@ class ActivityLogController extends Controller
             'sampai',
             'perPage'
         ));
+    }
+
+    public function publicMonitor(Request $request)
+    {
+        $now         = now('Asia/Jakarta');
+        $last24Hours = $now->copy()->subHours(24);
+        $weekStart   = $now->copy()->startOfWeek()->toDateString();
+
+        $onlineUsers = User::with(['karyawan', 'roleUsers.role', 'roleUsers.satker', 'roleUser.role', 'roleUser.satker'])
+            ->whereNotNull('active_session_id')
+            ->where('active_session_id', '!=', '')
+            ->orderBy('nama')
+            ->get();
+
+        $sessionTimes = [];
+        if ($onlineUsers->isNotEmpty() && Schema::hasTable('sessions')) {
+            $sessionIds = $onlineUsers->pluck('active_session_id')->filter()->values()->all();
+            if (!empty($sessionIds)) {
+                $sessionTimes = DB::table('sessions')
+                    ->whereIn('id', $sessionIds)
+                    ->pluck('last_activity', 'id')
+                    ->all();
+            }
+        }
+
+        $onlineRows = $onlineUsers->map(function (User $u) use ($sessionTimes) {
+            $lastActivityTs = $sessionTimes[$u->active_session_id] ?? null;
+            $lastActiveLabel = 'Sedang aktif';
+            if ($lastActivityTs) {
+                $dt = Carbon::createFromTimestamp((int) $lastActivityTs, 'Asia/Jakarta');
+                $diffMin = max(0, (int) $dt->diffInMinutes(now('Asia/Jakarta')));
+                $ago = $diffMin === 0 ? 'Baru saja' : ($diffMin < 60 ? "{$diffMin} menit lalu" : floor($diffMin / 60) . ' jam lalu');
+                $lastActiveLabel = $dt->format('H:i') . ' WIB (' . $ago . ')';
+            }
+
+            $unitNama = $u->roleUser?->satker?->nama_satker
+                ?: ($u->roleUser?->satker?->kode_satker
+                ?: ($u->roleUsers->first()?->satker?->nama_satker
+                ?: ($u->roleUsers->first()?->satker?->kode_satker ?: 'Unit Kerja')));
+
+            $roleNama = $u->roleUser?->role?->nama_role
+                ?: ($u->roleUsers->first()?->role?->nama_role ?: 'Pengguna');
+
+            return [
+                'id'           => $u->id,
+                'nama'         => $u->nama,
+                'nidn_nip'     => $u->karyawan?->nidn_nip ?: ($u->email ?: '-'),
+                'unit'         => $unitNama,
+                'role'         => $roleNama,
+                'last_active'  => $lastActiveLabel,
+            ];
+        })->values();
+
+        $summary = [
+            'aktor_aktif' => $onlineRows->count(),
+            'hari_ini'    => ActivityLog::where('created_at', '>=', $last24Hours)->count(),
+            'minggu_ini'  => ActivityLog::whereDate('created_at', '>=', $weekStart)->count(),
+            'total'       => ActivityLog::count(),
+        ];
+
+        $recentLogs = ActivityLog::query()
+            ->latest('created_at')
+            ->latest('id')
+            ->limit(30)
+            ->get();
+
+        return view('activity_logs.publik', compact('onlineRows', 'summary', 'recentLogs'));
+    }
+
+    public function publicForceLogout(Request $request, User $user)
+    {
+        $oldSessionId = $user->active_session_id;
+
+        $user->forceFill(['active_session_id' => null])->save();
+
+        if (Schema::hasTable('sessions')) {
+            DB::table('sessions')
+                ->where(function ($q) use ($oldSessionId, $user) {
+                    if ($oldSessionId) {
+                        $q->where('id', $oldSessionId);
+                    }
+                    $q->orWhere('user_id', $user->id);
+                })
+                ->delete();
+        }
+
+        if (Auth::check() && (int) Auth::id() === (int) $user->id) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+
+        ActivityLog::create([
+            'user_id'    => $user->id,
+            'actor_name' => $user->nama,
+            'actor_role' => $user->roleUser?->role?->nama_role ?: 'Pengguna',
+            'aktivitas'  => 'Logout',
+            'modul'      => 'Autentikasi',
+            'objek'      => $user->nama,
+            'rincian'    => "Sesi aktif {$user->nama} diakhiri melalui halaman Monitor Aktivitas.",
+            'ip_address' => $request->ip(),
+        ]);
+
+        return redirect()
+            ->route('activity.publik')
+            ->with('success', "Sesi aktif {$user->nama} berhasil diakhiri.");
     }
 }
