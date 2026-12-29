@@ -122,9 +122,9 @@
             <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
                 <div class="flex items-center gap-2 text-xs text-slate-600">
                     <label for="logPerPage" class="font-medium">Tampilkan:</label>
-                    <select id="logPerPage" name="per_page" onchange="this.form.submit()" class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 outline-none focus:border-blue-500">
+                    <select id="logPerPage" name="per_page" onchange="this.form.submit()" class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 tabular-nums outline-none focus:border-blue-500">
                         @foreach([15, 25, 50, 100] as $pp)
-                            <option value="{{ $pp }}" {{ $perPage === $pp ? 'selected' : '' }}>{{ $pp }} / halaman</option>
+                            <option value="{{ $pp }}" {{ $perPage === $pp ? 'selected' : '' }}>{{ $pp }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -243,36 +243,80 @@
             @endforelse
         </div>
 
-        {{-- Navigasi Halaman Bahasa Indonesia (Sebelumnya / Berikutnya) --}}
+        {{-- Navigasi Halaman Bahasa Indonesia (Sebelumnya, Tombol Angka 1, 2, 3, ..., Berikutnya) --}}
         @if($logs->hasPages())
+            @php
+                $curPage  = $logs->currentPage();
+                $lastPage = $logs->lastPage();
+                $pageItems = [];
+                if ($lastPage <= 7) {
+                    $pageItems = range(1, $lastPage);
+                } else {
+                    $pageItems[] = 1;
+                    $startWin = max(2, $curPage - 1);
+                    $endWin   = min($lastPage - 1, $curPage + 1);
+                    if ($startWin > 2) {
+                        $pageItems[] = '...';
+                    }
+                    for ($p = $startWin; $p <= $endWin; $p++) {
+                        $pageItems[] = $p;
+                    }
+                    if ($endWin < $lastPage - 1) {
+                        $pageItems[] = '...';
+                    }
+                    $pageItems[] = $lastPage;
+                }
+            @endphp
             <div class="px-4 sm:px-5 py-3.5 border-t border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div class="text-xs text-slate-500 tabular-nums">
-                    Halaman <span class="font-semibold text-slate-700">{{ $logs->currentPage() }}</span> dari <span class="font-semibold text-slate-700">{{ $logs->lastPage() }}</span>
+                    Halaman <span class="font-semibold text-slate-700">{{ $curPage }}</span> dari <span class="font-semibold text-slate-700">{{ $lastPage }}</span>
                     ({{ number_format($logs->total()) }} catatan)
                 </div>
 
-                <div class="flex items-center justify-between sm:justify-end gap-2">
+                <div class="flex flex-wrap items-center justify-center sm:justify-end gap-1.5">
                     @if($logs->onFirstPage())
-                        <span class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 text-xs font-semibold cursor-not-allowed select-none">
+                        <span title="Halaman pertama" class="px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 text-xs font-bold cursor-not-allowed select-none">
+                            &laquo;
+                        </span>
+                        <span class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 text-xs font-semibold cursor-not-allowed select-none">
                             Sebelumnya
                         </span>
                     @else
-                        <a href="{{ $logs->previousPageUrl() }}" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold shadow-xs transition">
+                        <a href="{{ $logs->url(1) }}" title="Halaman pertama" class="px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold shadow-xs transition">
+                            &laquo;
+                        </a>
+                        <a href="{{ $logs->previousPageUrl() }}" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold shadow-xs transition">
                             Sebelumnya
                         </a>
                     @endif
 
-                    <span class="px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold tabular-nums">
-                        {{ $logs->currentPage() }} / {{ $logs->lastPage() }}
-                    </span>
+                    @foreach($pageItems as $item)
+                        @if($item === '...')
+                            <span class="px-2 py-2 text-xs font-semibold text-slate-400 select-none">...</span>
+                        @elseif($item === $curPage)
+                            <span aria-current="page" class="min-w-[34px] text-center px-2.5 py-2 rounded-xl border border-blue-600 bg-blue-600 text-white text-xs font-bold tabular-nums shadow-xs">
+                                {{ $item }}
+                            </span>
+                        @else
+                            <a href="{{ $logs->url($item) }}" class="min-w-[34px] text-center px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 text-slate-700 text-xs font-semibold tabular-nums transition">
+                                {{ $item }}
+                            </a>
+                        @endif
+                    @endforeach
 
                     @if($logs->hasMorePages())
-                        <a href="{{ $logs->nextPageUrl() }}" class="px-3.5 py-2 rounded-xl border border-blue-600 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition">
+                        <a href="{{ $logs->nextPageUrl() }}" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold shadow-xs transition">
                             Berikutnya
                         </a>
+                        <a href="{{ $logs->url($lastPage) }}" title="Halaman terakhir (terbaru)" class="px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold shadow-xs transition">
+                            &raquo;
+                        </a>
                     @else
-                        <span class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 text-xs font-semibold cursor-not-allowed select-none">
+                        <span class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 text-xs font-semibold cursor-not-allowed select-none">
                             Berikutnya
+                        </span>
+                        <span title="Halaman terakhir (terbaru)" class="px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 text-xs font-bold cursor-not-allowed select-none">
+                            &raquo;
                         </span>
                     @endif
                 </div>
