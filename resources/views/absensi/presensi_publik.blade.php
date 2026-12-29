@@ -134,56 +134,46 @@
             <section class="p-5 sm:p-6 space-y-4">
                 {{-- Pengecekan kondisi tampilan sesuai status jadwal atau hari libur --}}
                 @if($todayHoliday)
-                    <div class="rounded-2xl bg-amber-50/95 border border-amber-200/90 border-l-4 border-l-amber-500 p-3.5 sm:p-4 flex items-start gap-3 shadow-xs">
-                        <div class="w-9 h-9 rounded-xl bg-amber-100 border border-amber-200/80 text-amber-700 flex items-center justify-center shrink-0">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
+                    <div class="rounded-2xl bg-amber-50/90 border border-amber-200 px-4 py-3.5 space-y-1.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-md bg-amber-200/80 text-amber-900 text-[10.5px] font-bold uppercase tracking-wide">Hari Libur</span>
+                            <span class="text-xs sm:text-sm font-bold text-amber-950 leading-snug">{{ $todayHoliday->keterangan }}</span>
                         </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="px-2 py-0.5 rounded-md bg-amber-200/75 text-amber-900 text-[10.5px] font-bold uppercase tracking-wide">Hari Libur</span>
-                                <span class="text-xs sm:text-sm font-bold text-amber-950 leading-snug">{{ $todayHoliday->keterangan }}</span>
-                            </div>
-                            <p class="mt-1 text-xs text-amber-800/95 leading-relaxed">Hari ini tercatat sebagai tanggal merah / hari libur kerja. Pegawai yang tidak presensi tidak dihitung Alpa.</p>
-                        </div>
+                        <p class="text-xs sm:text-[13px] text-amber-900/90 leading-relaxed text-justify">Hari ini tercatat sebagai hari libur kerja. Pegawai yang tidak melakukan presensi tidak dihitung Alpa.</p>
                     </div>
                 @elseif(!empty($todaySpecialSchedule))
-                    <div class="rounded-2xl bg-indigo-50/95 border border-indigo-200/90 border-l-4 border-l-indigo-500 p-3.5 sm:p-4 flex items-start gap-3 shadow-xs">
-                        <div class="w-9 h-9 rounded-xl bg-indigo-100 border border-indigo-200/80 text-indigo-700 flex items-center justify-center shrink-0">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582"/></svg>
+                    <div class="rounded-2xl bg-indigo-50/90 border border-indigo-200 px-4 py-3.5 space-y-1.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-md bg-indigo-200/80 text-indigo-900 text-[10.5px] font-bold uppercase tracking-wide">Jadwal WFA</span>
+                            <span class="text-xs sm:text-sm font-bold text-indigo-950 leading-snug">{{ $todaySpecialSchedule->keterangan }}</span>
                         </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="px-2 py-0.5 rounded-md bg-indigo-200/75 text-indigo-900 text-[10.5px] font-bold uppercase tracking-wide">Jadwal WFA</span>
-                                <span class="text-xs sm:text-sm font-bold text-indigo-950 leading-snug">{{ $todaySpecialSchedule->keterangan }}</span>
-                            </div>
-                            <p class="mt-1 text-xs text-indigo-800/95 leading-relaxed">Presensi hari ini mengikuti jadwal WFA yang ditetapkan Admin.</p>
-                        </div>
+                        <p class="text-xs sm:text-[13px] text-indigo-900/90 leading-relaxed text-justify">Presensi hari ini mengikuti jadwal WFA yang ditetapkan oleh Admin.</p>
                     </div>
                 @endif
 
                 {{-- Menampilkan pesan status umpan balik setelah pengiriman presensi --}}
                 @if(session('success'))
-                    <div class="rounded-2xl bg-emerald-50 border border-emerald-200 border-l-4 border-l-emerald-500 p-3.5 sm:p-4 text-xs sm:text-sm text-emerald-900 flex items-start gap-3">
-                        <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                    <div class="rounded-2xl bg-emerald-50/90 border border-emerald-200 px-4 py-3 text-xs sm:text-sm text-emerald-900 flex items-center gap-2.5">
+                        <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                         </div>
-                        <div class="leading-relaxed font-semibold pt-0.5">{{ session('success') }}</div>
+                        <div class="leading-relaxed font-semibold">{{ session('success') }}</div>
                     </div>
                 @endif
 
                 @if(session('error'))
-                    <div class="rounded-2xl bg-rose-50 border border-rose-200 border-l-4 border-l-rose-500 p-3.5 sm:p-4 text-xs sm:text-sm text-rose-900 flex items-start gap-3">
-                        <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                    <div class="rounded-2xl bg-rose-50/90 border border-rose-200 px-4 py-3 text-xs sm:text-sm text-rose-900 flex items-center gap-2.5">
+                        <div class="w-7 h-7 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
                         </div>
-                        <div class="leading-relaxed font-semibold pt-0.5">{{ session('error') }}</div>
+                        <div class="leading-relaxed font-semibold">{{ session('error') }}</div>
                     </div>
                 @endif
 
                 @if($errors->any())
-                    <div class="rounded-2xl bg-rose-50 border border-rose-200 border-l-4 border-l-rose-500 p-3.5 sm:p-4 text-xs sm:text-sm text-rose-900">
+                    <div class="rounded-2xl bg-rose-50/90 border border-rose-200 px-4 py-3.5 text-xs sm:text-sm text-rose-900">
                         <div class="font-bold mb-1">Periksa kembali data Anda:</div>
-                        <ul class="list-disc pl-5 space-y-0.5 text-xs">
+                        <ul class="list-disc pl-5 space-y-0.5 text-xs leading-relaxed">
                             @foreach($errors->all() as $err)
                                 <li>{{ $err }}</li>
                             @endforeach
@@ -200,16 +190,14 @@
                         <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
                             <label class="cursor-pointer select-none">
                                 <input type="radio" name="aksi" value="masuk" class="peer sr-only" {{ old('aksi', 'masuk') === 'masuk' ? 'checked' : '' }} onchange="toggleModeKerjaBox()">
-                                <div class="rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-300 hover:bg-emerald-50/30 px-3 py-3 flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-slate-600 peer-checked:border-emerald-500 peer-checked:bg-emerald-50/90 peer-checked:text-emerald-700 peer-checked:shadow-sm transition">
-                                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>
-                                    <span>Absen Masuk</span>
+                                <div class="rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-300 hover:bg-emerald-50/30 px-4 py-3 text-center text-xs sm:text-sm font-bold text-slate-600 peer-checked:border-emerald-500 peer-checked:bg-emerald-50/90 peer-checked:text-emerald-700 peer-checked:shadow-sm transition">
+                                    Absen Masuk
                                 </div>
                             </label>
                             <label class="cursor-pointer select-none">
                                 <input type="radio" name="aksi" value="pulang" class="peer sr-only" {{ old('aksi') === 'pulang' ? 'checked' : '' }} onchange="toggleModeKerjaBox()">
-                                <div class="rounded-2xl border-2 border-slate-200 bg-white hover:border-amber-300 hover:bg-amber-50/30 px-3 py-3 flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-slate-600 peer-checked:border-amber-500 peer-checked:bg-amber-50/90 peer-checked:text-amber-700 peer-checked:shadow-sm transition">
-                                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                                    <span>Absen Pulang</span>
+                                <div class="rounded-2xl border-2 border-slate-200 bg-white hover:border-amber-300 hover:bg-amber-50/30 px-4 py-3 text-center text-xs sm:text-sm font-bold text-slate-600 peer-checked:border-amber-500 peer-checked:bg-amber-50/90 peer-checked:text-amber-700 peer-checked:shadow-sm transition">
+                                    Absen Pulang
                                 </div>
                             </label>
                         </div>
@@ -289,11 +277,10 @@
                                 </div>
                             </label>
                         </div>
-                        <div id="pubWfoBlockedHint" class="hidden mt-2.5 rounded-2xl bg-rose-50 border border-rose-200 border-l-4 border-l-rose-500 p-3 sm:p-3.5 flex items-start gap-2.5">
-                            <svg class="w-4 h-4 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
-                            <div class="text-xs font-semibold text-rose-800 leading-relaxed">
-                                Mode WFO hanya dapat digunakan dari jaringan internet kampus. Hubungkan ke jaringan kampus atau pilih mode WFA.
-                            </div>
+                        <div id="pubWfoBlockedHint" class="hidden mt-2.5 rounded-xl bg-rose-50/90 border border-rose-200 px-4 py-3">
+                            <p class="text-xs font-medium text-rose-800 leading-relaxed text-justify">
+                                Mode WFO hanya tersedia dari jaringan internet kampus. Hubungkan ke jaringan kampus atau pilih mode WFA.
+                            </p>
                         </div>
                     </div>
 
