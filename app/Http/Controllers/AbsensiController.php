@@ -533,6 +533,8 @@ class AbsensiController extends Controller
 
         $window = $setting->checkAttendanceWindow('masuk', $now);
         if (!$window['allowed']) {
+            ActivityLog::record('Presensi Gagal', 'Absensi', "Percobaan presensi ditolak karena di luar jam presensi ({$window['message']}).", $today);
+
             return back()->with('error', $window['message']);
         }
 
@@ -543,6 +545,8 @@ class AbsensiController extends Controller
         $requestedMode   = strtoupper((string) ($data['mode_kerja'] ?? 'WFO'));
         $specialSchedule = HariLiburAbsensi::cekModeKhususTanggal($today);
         if (!$specialSchedule && $requestedMode === 'WFO' && $setting->hasCampusIpConfig() && !$setting->isCampusIp($clientIp)) {
+            ActivityLog::record('Presensi Gagal', 'Absensi', "Percobaan absen masuk WFO ditolak karena alamat IP ({$clientIp}) berada di luar jaringan kampus.", $today);
+
             return back()->with('error', "Presensi WFO hanya dapat dilakukan dari jaringan kampus. IP Anda ({$clientIp}) terdeteksi di luar jaringan kampus. Gunakan jaringan kampus atau pilih mode WFA.");
         }
 
@@ -597,6 +601,8 @@ class AbsensiController extends Controller
 
         $window = $setting->checkAttendanceWindow('pulang', $now);
         if (!$window['allowed']) {
+            ActivityLog::record('Presensi Gagal', 'Absensi', "Percobaan presensi ditolak karena di luar jam presensi ({$window['message']}).", $today);
+
             return back()->with('error', $window['message']);
         }
 
@@ -618,6 +624,8 @@ class AbsensiController extends Controller
 
         $isWfa = strtoupper((string) ($absensi->mode_kerja ?? 'WFO')) === 'WFA';
         if (!$isWfa && $setting->hasCampusIpConfig() && !$setting->isCampusIp($clientIp)) {
+            ActivityLog::record('Presensi Gagal', 'Absensi', "Percobaan absen pulang WFO ditolak karena alamat IP ({$clientIp}) berada di luar jaringan kampus.", $today);
+
             return back()->with('error', "Absen pulang WFO hanya dapat dilakukan dari jaringan kampus. IP Anda ({$clientIp}) terdeteksi di luar jaringan kampus.");
         }
 
@@ -942,7 +950,9 @@ class AbsensiController extends Controller
         });
 
         if (!$matchedUser) {
-            return back()->withInput()->with('error', 'Data Nama dan NIDN/NIP tidak cocok dengan akun pegawai internal aktif. Ketik NIDN/NIP lalu tekan Enter untuk mengisi otomatis.');
+            ActivityLog::record('Presensi Gagal', 'Absensi', "Percobaan presensi publik ditolak karena NIDN/NIP '{$inputNidn}' tidak cocok dengan data pegawai aktif.", $inputNidn);
+
+            return back()->withInput()->with('error', 'Data Nama dan NIDN/NIP tidak cocok dengan akun pegawai internal aktif. Masukkan NIDN/NIP lalu klik Cari.');
         }
 
         $setting  = AbsensiSetting::current();
@@ -952,6 +962,8 @@ class AbsensiController extends Controller
 
         $window = $setting->checkAttendanceWindow($data['aksi'], $now);
         if (!$window['allowed']) {
+            ActivityLog::record('Presensi Gagal', 'Absensi', "Percobaan presensi publik {$matchedUser->nama} ditolak karena di luar jam presensi ({$window['message']}).", $today, $matchedUser);
+
             return back()->withInput()->with('error', $window['message']);
         }
 
@@ -967,11 +979,13 @@ class AbsensiController extends Controller
             $requestedMode   = strtoupper((string) ($data['mode_kerja'] ?? 'WFO'));
             $specialSchedule = HariLiburAbsensi::cekModeKhususTanggal($today);
             if (!$specialSchedule && $requestedMode === 'WFO' && $setting->hasCampusIpConfig() && !$setting->isCampusIp($clientIp)) {
+                ActivityLog::record('Presensi Gagal', 'Absensi', "Percobaan presensi masuk WFO publik ditolak karena alamat IP ({$clientIp}) berada di luar jaringan kampus.", $today, $matchedUser);
+
                 return back()->withInput()->with('error', "Presensi WFO hanya dapat dilakukan dari jaringan kampus. IP Anda ({$clientIp}) terdeteksi di luar jaringan kampus. Hubungkan ke jaringan kampus atau pilih mode WFA.");
             }
 
             if (!$request->hasFile('foto_bukti')) {
-                return back()->withInput()->with('error', 'Foto Kesiapan untuk Kerja wajib diambil menggunakan kamera terlebih dahulu.');
+                return back()->withInput()->with('error', 'Foto Kesiapan Absen Pulang wajib diambil menggunakan kamera terlebih dahulu.');
             }
 
             $fotoPath = $request->file('foto_bukti')->store('absensi/bukti', 'public');
@@ -1016,6 +1030,8 @@ class AbsensiController extends Controller
         $isWfaCheckIn = strtoupper((string) ($existing->mode_kerja ?? 'WFO')) === 'WFA';
 
         if (!$isWfaCheckIn && $setting->hasCampusIpConfig() && !$setting->isCampusIp($clientIp)) {
+            ActivityLog::record('Presensi Gagal', 'Absensi', "Percobaan presensi pulang WFO publik ditolak karena alamat IP ({$clientIp}) berada di luar jaringan kampus.", $today, $matchedUser);
+
             return back()->withInput()->with('error', "Absen pulang WFO hanya dapat dilakukan dari jaringan kampus. IP Anda ({$clientIp}) terdeteksi di luar jaringan kampus.");
         }
 
@@ -1119,7 +1135,10 @@ class AbsensiController extends Controller
             'foto_bukti' => $fotoPath,
         ]);
 
-        ActivityLog::record('Edit', 'Absensi', "Admin menyesuaikan data absensi ID #{$absensi->id} menjadi status {$data['status']}.", 'Absensi #' . $absensi->id);
+        $absensi->loadMissing('user');
+        $empName = $absensi->user?->nama ?: 'Pegawai';
+        $tglStr  = $absensi->tanggal ? $absensi->tanggal->format('Y-m-d') : '-';
+        ActivityLog::record('Edit', 'Absensi', "Menyesuaikan data absensi {$empName} tanggal {$tglStr} menjadi status {$data['status']}.", $empName);
 
         return back()->with('success', 'Data absensi berhasil diperbarui.');
     }

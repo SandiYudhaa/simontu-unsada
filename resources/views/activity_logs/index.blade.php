@@ -2,7 +2,7 @@
 
 @section('title', 'Riwayat Aktivitas')
 @section('page_title', 'Riwayat Aktivitas')
-@section('page_subtitle', 'Jejak audit aktivitas pengguna pada Sistem Monitoring Kinerja dan Tugas (SIMONTU)')
+@section('page_subtitle', 'Pemantauan aktivitas pengguna secara kronologis pada Sistem Monitoring Kinerja dan Tugas (SIMONTU)')
 
 @section('content')
 @php
@@ -20,7 +20,8 @@
             'Ganti Role'  => 'bg-indigo-50 text-indigo-700 border-indigo-200',
             'Daftar Akun' => 'bg-sky-50 text-sky-700 border-sky-200',
             'Reset Sandi' => 'bg-orange-50 text-orange-700 border-orange-200',
-            'Presensi'    => 'bg-cyan-50 text-cyan-700 border-cyan-200',
+            'Presensi'       => 'bg-cyan-50 text-cyan-700 border-cyan-200',
+            'Presensi Gagal' => 'bg-rose-50 text-rose-700 border-rose-200',
             'Tambah'      => 'bg-blue-50 text-blue-700 border-blue-200',
             'Edit'        => 'bg-amber-50 text-amber-800 border-amber-200',
             'Hapus'       => 'bg-rose-50 text-rose-700 border-rose-200',
@@ -66,7 +67,7 @@
                     <h2 class="text-sm sm:text-base font-display font-bold text-slate-900">Log Aktivitas Sistem</h2>
                     <span class="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[10.5px] font-semibold">Read-Only</span>
                 </div>
-                <p class="text-xs text-slate-500 mt-0.5">Rekaman jejak aktivitas pengguna yang tidak dapat diubah maupun dihapus demi integritas audit.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Seluruh catatan aktivitas bersifat hanya baca (read-only) untuk menjaga keaslian data audit sistem.</p>
             </div>
             <div class="text-xs font-medium text-slate-500 tabular-nums shrink-0">
                 Menampilkan {{ $logs->firstItem() ?? 0 }} - {{ $logs->lastItem() ?? 0 }} dari {{ number_format($logs->total()) }} catatan
@@ -83,7 +84,7 @@
                         type="text"
                         name="q"
                         value="{{ $search }}"
-                        placeholder="Cari nama, rincian, objek, atau IP..."
+                        placeholder="Cari nama pengguna, aktivitas, rincian, atau alamat IP..."
                         class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition"
                     >
                 </div>
@@ -195,7 +196,7 @@
                         <tr>
                             <td colspan="5" class="px-4 py-12 text-center text-slate-400">
                                 <div class="text-sm font-semibold text-slate-600">Belum ada riwayat aktivitas</div>
-                                <p class="text-xs mt-1">Aktivitas pengguna akan tercatat secara otomatis di halaman ini.</p>
+                                <p class="text-xs mt-1">Catatan aktivitas akan muncul secara otomatis saat pengguna berinteraksi dengan sistem.</p>
                             </td>
                         </tr>
                     @endforelse
@@ -238,7 +239,7 @@
             @empty
                 <div class="p-10 text-center text-slate-400">
                     <div class="text-sm font-semibold text-slate-600">Belum ada riwayat aktivitas</div>
-                    <p class="text-xs mt-1">Aktivitas pengguna akan tercatat secara otomatis di halaman ini.</p>
+                    <p class="text-xs mt-1">Catatan aktivitas akan muncul secara otomatis saat pengguna berinteraksi dengan sistem.</p>
                 </div>
             @endforelse
         </div>

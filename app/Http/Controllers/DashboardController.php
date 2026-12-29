@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{MasterReferensi, Task, User};
+use App\Models\{ActivityLog, MasterReferensi, Task, User};
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -249,6 +249,8 @@ class DashboardController extends Controller
             ? strtoupper($unitFilter)
             : ($user->isKepala() ? ($user->roleUser?->satker?->nama_satker ?? $user->satker_kode) : 'Semua Unit Kerja');
 
+        ActivityLog::record('Export', 'Monitoring Kinerja', 'Mencetak laporan rekapitulasi monitoring kinerja.', 'Rekap Kinerja');
+
         return view('monitoring.cetak_rekap', compact(
             'user',
             'performanceRows',
@@ -409,6 +411,8 @@ class DashboardController extends Controller
             ]);
         }
 
+        ActivityLog::record('Edit', 'Profil', "Memperbarui data profil akun {$user->nama}.", $user->uname);
+
         return redirect()->route('profile.index')->with('success', 'Profil berhasil diperbarui.');
     }
 
@@ -432,6 +436,8 @@ class DashboardController extends Controller
         $path = $request->file('foto_profil')->store('avatars', 'public');
         $user->update(['foto_profil' => $path]);
 
+        ActivityLog::record('Edit', 'Profil', "Memperbarui foto profil akun {$user->nama}.", $user->uname);
+
         return redirect()->route('profile.index')->with('success', 'Foto profil berhasil diperbarui.');
     }
 
@@ -444,6 +450,8 @@ class DashboardController extends Controller
         }
 
         $user->update(['foto_profil' => null]);
+
+        ActivityLog::record('Hapus', 'Profil', "Menghapus foto profil akun {$user->nama}.", $user->uname);
 
         return redirect()->route('profile.index')->with('success', 'Foto profil berhasil dihapus.');
     }
@@ -463,6 +471,8 @@ class DashboardController extends Controller
 
         $user->update(['password' => Hash::make($data['password'])]);
 
-        return redirect()->route('profile.index')->with('success', 'Password berhasil diperbarui.');
+        ActivityLog::record('Reset Sandi', 'Profil', "Mengubah kata sandi akun {$user->nama} melalui halaman profil.", $user->uname);
+
+        return redirect()->route('profile.index')->with('success', 'Kata sandi berhasil diperbarui.');
     }
 }

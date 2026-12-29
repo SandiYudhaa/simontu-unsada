@@ -176,6 +176,10 @@ class ManagementUserController extends Controller
             $karyawan->user->update(['nama' => $data['nama']]);
         }
 
+        $karyawan->loadMissing('user');
+        $empNama = $karyawan->user?->nama ?: 'Karyawan';
+        ActivityLog::record('Edit', 'Manajemen Pengguna', "Memperbarui data kepegawaian {$empNama}.", $empNama);
+
         return redirect()->route('mgmt.users')->with('success', 'Detail karyawan berhasil diperbarui.');
     }
 
@@ -281,7 +285,11 @@ class ManagementUserController extends Controller
             );
         }
 
-        ActivityLog::record('Tambah', 'Role', "Menambahkan pemetaan role baru untuk user ID #{$request->user_id}.", 'User #' . $request->user_id);
+        $mappedUser = User::find($request->user_id);
+        $mappedRole = Role::find($request->role_id);
+        $uNama = $mappedUser?->nama ?: 'Pengguna';
+        $rNama = $mappedRole?->nama_role ?: 'Role';
+        ActivityLog::record('Tambah', 'Role', "Menambahkan role {$rNama} untuk pengguna {$uNama}.", $uNama);
 
         return redirect()->route('mgmt.roles')->with('success', 'Role baru berhasil ditambahkan untuk pengguna.');
     }
@@ -343,7 +351,10 @@ class ManagementUserController extends Controller
             );
         }
 
-        ActivityLog::record('Edit', 'Role', "Memperbarui pemetaan role dan unit kerja (ID #{$roleUser->id}).", 'RoleUser #' . $roleUser->id);
+        $roleUser->load(['user', 'role', 'satker']);
+        $uNama = $roleUser->user?->nama ?: 'Pengguna';
+        $rNama = $roleUser->role?->nama_role ?: 'Role';
+        ActivityLog::record('Edit', 'Role', "Memperbarui pemetaan role {$rNama} untuk pengguna {$uNama}.", $uNama);
 
         return redirect()->route('mgmt.roles')->with('success', 'Pemetaan role dan unit berhasil diperbarui.');
     }
@@ -365,7 +376,9 @@ class ManagementUserController extends Controller
         }
 
         $roleUser->delete();
-        ActivityLog::record('Hapus', 'Role', "Menghapus pemetaan role (ID #{$roleUser->id}).", 'RoleUser #' . $roleUser->id);
+        $uNama = $roleUser->user?->nama ?: 'Pengguna';
+        $rNama = $roleUser->role?->nama_role ?: 'Role';
+        ActivityLog::record('Hapus', 'Role', "Menghapus pemetaan role {$rNama} dari pengguna {$uNama}.", $uNama);
 
         return redirect()->route('mgmt.roles')->with('success', 'Pemetaan role berhasil dihapus.');
     }
@@ -475,6 +488,9 @@ class ManagementUserController extends Controller
             'aktif'      => (bool) ((int) $data['aktif']),
         ]);
 
+        $grupLabel = MasterReferensi::GRUP_LABELS[$data['grup']] ?? $data['grup'];
+        ActivityLog::record('Tambah', 'Data Master', "Menambahkan data master {$grupLabel}: " . trim($data['nama']) . ".", trim($data['nama']));
+
         return redirect()
             ->route('mgmt.referensi', ['grup' => $data['grup']])
             ->with('success', 'Data master berhasil ditambahkan.');
@@ -511,6 +527,9 @@ class ManagementUserController extends Controller
             'aktif'      => (bool) ((int) $data['aktif']),
         ]);
 
+        $grupLabel = MasterReferensi::GRUP_LABELS[$data['grup']] ?? $data['grup'];
+        ActivityLog::record('Edit', 'Data Master', "Memperbarui data master {$grupLabel}: " . trim($data['nama']) . ".", trim($data['nama']));
+
         return redirect()
             ->route('mgmt.referensi', ['grup' => $data['grup']])
             ->with('success', 'Data master berhasil diperbarui.');
@@ -521,7 +540,11 @@ class ManagementUserController extends Controller
     {
         $this->ensureAdmin();
         $grup = $referensi->grup;
+        $namaItem = $referensi->nama;
+        $grupLabel = MasterReferensi::GRUP_LABELS[$grup] ?? $grup;
         $referensi->delete();
+
+        ActivityLog::record('Hapus', 'Data Master', "Menghapus data master {$grupLabel}: {$namaItem}.", $namaItem);
 
         return redirect()
             ->route('mgmt.referensi', ['grup' => $grup])
