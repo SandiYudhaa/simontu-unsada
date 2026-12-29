@@ -18,7 +18,7 @@
         @media (max-width: 767px) {
             #loginCardSection {
                 min-height: 100vh;
-                min-height: 100dvh;
+                min-height: 100svh;
             }
         }
         body {
@@ -79,7 +79,7 @@
                         Universitas Darma Persada
                     </div>
                     <div class="text-[11.5px] sm:text-sm text-slate-200 font-medium mt-0.5 leading-snug">
-                        Sistem Monitoring Tugas &amp; Kinerja (SIMONTU)
+                        Sistem Monitoring Kinerja dan Tugas (SIMONTU)
                     </div>
                 </div>
             </div>
@@ -129,8 +129,8 @@
         </div>
     </div>
 
-    <div id="loginCardSection" class="flex-1 md:w-1/2 bg-[#f8fafc] md:bg-white lg:bg-[#f8fafc] flex flex-col items-center justify-start md:justify-center px-4 pt-6 pb-8 sm:px-8 sm:pt-7 md:p-8 lg:p-14">
-        <div class="w-full max-w-[450px] bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 md:rounded-none md:shadow-none md:border-0 md:p-2 lg:rounded-3xl lg:shadow-xl lg:shadow-slate-200/70 lg:border lg:border-slate-100 lg:p-9 p-5 sm:p-8 space-y-5">
+    <div id="loginCardSection" class="flex-1 md:w-1/2 bg-[#f8fafc] md:bg-white lg:bg-[#f8fafc] flex flex-col items-center justify-between md:justify-center px-4 pt-5 pb-6 sm:px-8 sm:pt-6 md:p-8 lg:p-14">
+        <div class="w-full max-w-[450px] bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 md:rounded-none md:shadow-none md:border-0 md:p-2 lg:rounded-3xl lg:shadow-xl lg:shadow-slate-200/70 lg:border lg:border-slate-100 lg:p-9 p-6 sm:p-8 space-y-5">
             <div>
                 <h2 class="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 leading-snug">Masuk Akun</h2>
                 <p class="text-[13px] sm:text-sm text-slate-500 mt-1 leading-relaxed">Masuk untuk mengakses portal SIMONTU.</p>
@@ -315,7 +315,7 @@
             </div>
         </div>
 
-        <div class="md:hidden text-xs text-slate-400 mt-6 text-center">&copy; {{ date('Y') }} Universitas Darma Persada</div>
+        <div class="md:hidden text-xs text-slate-400 pt-6 pb-1 text-center">&copy; {{ date('Y') }} Universitas Darma Persada</div>
         </div>
     </div>
 

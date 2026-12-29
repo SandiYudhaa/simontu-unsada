@@ -60,7 +60,7 @@
                         Universitas Darma Persada
                     </div>
                     <div class="text-[11.5px] sm:text-sm text-slate-200 font-medium mt-0.5 leading-snug">
-                        Sistem Monitoring Tugas &amp; Kinerja (SIMONTU)
+                        Sistem Monitoring Kinerja dan Tugas (SIMONTU)
                     </div>
                 </div>
             </div>

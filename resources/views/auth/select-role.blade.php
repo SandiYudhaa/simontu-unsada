@@ -76,7 +76,7 @@
                                 Universitas Darma Persada
                             </div>
                             <div class="text-[11.5px] sm:text-xs text-slate-300 font-medium leading-snug mt-0.5">
-                                Sistem Monitoring Tugas &amp; Kinerja
+                                Sistem Monitoring Kinerja dan Tugas
                             </div>
                         </div>
                     </div>
