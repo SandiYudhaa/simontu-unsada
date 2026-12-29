@@ -103,11 +103,77 @@
         .btn-secondary-clean:active {
             transform: translateY(0) scale(0.99);
         }
+        .presensi-shell {
+            box-shadow:
+                0 24px 58px -20px rgba(15, 23, 42, 0.22),
+                0 0 0 1px rgba(203, 213, 225, 0.72),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            animation: shellEnter 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .glass-tile {
+            transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .glass-tile:hover {
+            background-color: rgba(15, 23, 42, 0.52);
+            border-color: rgba(255, 255, 255, 0.26);
+            transform: translateY(-1px);
+        }
+        .choice-tile {
+            transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+        }
+        .choice-tile:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 18px -12px rgba(30, 58, 102, 0.24);
+        }
+        .choice-tile:active {
+            transform: scale(0.985);
+        }
+        .field-group > label {
+            transition: color 0.18s ease;
+        }
+        .field-group:focus-within > label {
+            color: #1e3a66;
+        }
+        .input-senior {
+            transition: background-color 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .input-senior:focus {
+            background-color: #ffffff;
+            border-color: #4a6fa5;
+            box-shadow: 0 0 0 3px rgba(43, 76, 126, 0.14);
+        }
+        .panel-reveal {
+            animation: panelReveal 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        @keyframes shellEnter {
+            from {
+                opacity: 0;
+                transform: translateY(12px) scale(0.992);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        @keyframes panelReveal {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .presensi-shell, .panel-reveal { animation: none; }
+            .btn-unsada::after, .btn-secondary-clean::after { display: none; }
+        }
     </style>
 </head>
 <body class="min-h-[100dvh] bg-unsada-page text-slate-800 antialiased flex flex-col justify-start sm:justify-center py-4 px-3 sm:py-8 sm:px-6">
     <div class="w-full max-w-2xl mx-auto">
-        <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
+        <div class="presensi-shell bg-[#fbfcfe] rounded-3xl overflow-hidden">
 
             {{-- Header kartu presensi menggunakan latar foto gedung kampus Universitas Darma Persada --}}
             <header class="relative overflow-hidden bg-[#090d16] text-white p-4 sm:p-6">
@@ -150,7 +216,7 @@
                         </div>
                     </div>
 
-                    <div class="rounded-2xl bg-slate-950/40 backdrop-blur-sm border border-white/15 px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-3">
+                    <div class="glass-tile rounded-2xl bg-slate-950/40 backdrop-blur-sm border border-white/15 px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-3">
                         <div class="min-w-0">
                             <div class="text-[9.5px] sm:text-[10.5px] uppercase tracking-wider text-slate-300 font-semibold">Waktu Saat Ini</div>
                             <div id="pubLiveDate" class="text-[11.5px] sm:text-sm text-white font-medium mt-0.5 leading-snug">Memuat tanggal...</div>
@@ -164,7 +230,7 @@
                         $pulangWin = $setting->windowConfig('pulang');
                     @endphp
                     <div class="grid grid-cols-2 gap-2.5 sm:gap-3 text-xs">
-                        <div class="min-w-0 rounded-xl bg-slate-950/40 backdrop-blur-sm border border-white/15 px-3 py-2.5 sm:px-4">
+                        <div class="glass-tile min-w-0 rounded-xl bg-slate-950/40 backdrop-blur-sm border border-white/15 px-3 py-2.5 sm:px-4">
                             <div class="text-[10.5px] sm:text-[11px] text-slate-300 font-medium leading-snug">Absen Masuk</div>
                             <div class="font-bold text-[12.5px] sm:text-base tabular-nums mt-1 text-white whitespace-nowrap">{{ $masukWin['mulai'] }} – {{ $masukWin['selesai'] }} WIB</div>
                             {{-- Menampilkan informasi toleransi keterlambatan dalam bahasa baku --}}
@@ -172,7 +238,7 @@
                                 <div class="text-[10.5px] sm:text-[11px] text-emerald-300 mt-1 leading-snug">Toleransi {{ $setting->toleransi_menit }} menit</div>
                             @endif
                         </div>
-                        <div class="min-w-0 rounded-xl bg-slate-950/40 backdrop-blur-sm border border-white/15 px-3 py-2.5 sm:px-4">
+                        <div class="glass-tile min-w-0 rounded-xl bg-slate-950/40 backdrop-blur-sm border border-white/15 px-3 py-2.5 sm:px-4">
                             <div class="text-[10.5px] sm:text-[11px] text-slate-300 font-medium leading-snug">Absen Pulang</div>
                             <div class="font-bold text-[12.5px] sm:text-base tabular-nums mt-1 text-white whitespace-nowrap">{{ $pulangWin['mulai'] }} – {{ $pulangWin['selesai'] }} WIB</div>
                             <div class="text-[10.5px] sm:text-[11px] text-slate-300 mt-1 leading-snug break-words">{{ $setting->workingDaysLabel() }}</div>
@@ -184,7 +250,7 @@
             <section class="p-5 sm:p-6 space-y-4">
                 {{-- Pengecekan kondisi tampilan sesuai status jadwal atau hari libur --}}
                 @if($todayHoliday)
-                    <div class="rounded-2xl bg-amber-50/90 border border-amber-200 px-4 py-3.5 space-y-1.5">
+                    <div class="panel-reveal rounded-2xl bg-amber-50/90 border border-amber-200 px-4 py-3.5 space-y-1.5">
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="px-2 py-0.5 rounded-md bg-amber-200/80 text-amber-900 text-[10.5px] font-bold uppercase tracking-wide">Hari Libur</span>
                             <span class="text-xs sm:text-sm font-bold text-amber-950 leading-snug">{{ $todayHoliday->keterangan }}</span>
@@ -192,7 +258,7 @@
                         <p class="text-xs sm:text-[13px] text-amber-900/90 leading-relaxed text-justify">Hari ini tercatat sebagai hari libur kerja. Pegawai yang tidak melakukan presensi tidak dihitung Alpa.</p>
                     </div>
                 @elseif(!empty($todaySpecialSchedule))
-                    <div class="rounded-2xl bg-indigo-50/90 border border-indigo-200 px-4 py-3.5 space-y-1.5">
+                    <div class="panel-reveal rounded-2xl bg-indigo-50/90 border border-indigo-200 px-4 py-3.5 space-y-1.5">
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="px-2 py-0.5 rounded-md bg-indigo-200/80 text-indigo-900 text-[10.5px] font-bold uppercase tracking-wide">Jadwal WFA</span>
                             <span class="text-xs sm:text-sm font-bold text-indigo-950 leading-snug">{{ $todaySpecialSchedule->keterangan }}</span>
@@ -203,7 +269,7 @@
 
                 {{-- Menampilkan pesan status umpan balik setelah pengiriman presensi --}}
                 @if(session('success'))
-                    <div class="rounded-2xl bg-emerald-50/90 border border-emerald-200 px-4 py-3 text-xs sm:text-sm text-emerald-900 flex items-center gap-2.5">
+                    <div class="panel-reveal rounded-2xl bg-emerald-50/90 border border-emerald-200 px-4 py-3 text-xs sm:text-sm text-emerald-900 flex items-center gap-2.5">
                         <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                         </div>
@@ -212,7 +278,7 @@
                 @endif
 
                 @if(session('error'))
-                    <div class="rounded-2xl bg-rose-50/90 border border-rose-200 px-4 py-3 text-xs sm:text-sm text-rose-900 flex items-center gap-2.5">
+                    <div class="panel-reveal rounded-2xl bg-rose-50/90 border border-rose-200 px-4 py-3 text-xs sm:text-sm text-rose-900 flex items-center gap-2.5">
                         <div class="w-7 h-7 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
                         </div>
@@ -254,7 +320,7 @@
                     </div>
 
                     <div class="space-y-3">
-                        <div>
+                        <div class="field-group">
                             <label for="pubNidn" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">2. NIDN / NIP <span class="text-rose-500">*</span></label>
                             <div class="flex items-stretch gap-2">
                                 <input
@@ -265,7 +331,7 @@
                                     required
                                     autocomplete="off"
                                     placeholder="Masukkan NIDN/NIP"
-                                    class="flex-1 min-w-0 rounded-xl border border-slate-300 bg-slate-50/70 px-4 py-3 text-sm text-slate-800 font-mono outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition"
+                                    class="input-senior flex-1 min-w-0 rounded-xl border border-slate-300 bg-slate-50/70 px-4 py-3 text-sm text-slate-800 font-mono outline-none"
                                 >
                                 <button
                                     id="pubLookupBtn"
@@ -313,20 +379,20 @@
                         <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
                             <label class="cursor-pointer select-none">
                                 <input type="radio" name="mode_kerja" value="WFO" class="peer sr-only" {{ old('mode_kerja', $defaultModeKerja ?? 'WFO') === 'WFO' ? 'checked' : '' }} onchange="handleModeKerjaChange()">
-                                <div class="rounded-2xl border-2 border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/30 px-3 py-3 flex items-center justify-center gap-2 font-bold text-xs sm:text-sm tracking-wide text-slate-600 peer-checked:border-blue-600 peer-checked:bg-blue-50/90 peer-checked:text-blue-700 peer-checked:shadow-sm transition">
+                                <div class="rounded-2xl border-2 border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/30 px-3 py-3 flex items-center justify-center gap-2 font-bold text-xs sm:text-sm tracking-wide text-slate-600 choice-tile peer-checked:border-[#2b4c7e] peer-checked:bg-[#eef3fa] peer-checked:text-[#1e3a66] peer-checked:shadow-sm">
                                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"/></svg>
                                     <span>WFO</span>
                                 </div>
                             </label>
                             <label class="cursor-pointer select-none">
                                 <input type="radio" name="mode_kerja" value="WFA" class="peer sr-only" {{ old('mode_kerja', $defaultModeKerja ?? 'WFO') === 'WFA' ? 'checked' : '' }} onchange="handleModeKerjaChange()">
-                                <div class="rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/30 px-3 py-3 flex items-center justify-center gap-2 font-bold text-xs sm:text-sm tracking-wide text-slate-600 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/90 peer-checked:text-indigo-700 peer-checked:shadow-sm transition">
+                                <div class="rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/30 px-3 py-3 flex items-center justify-center gap-2 font-bold text-xs sm:text-sm tracking-wide text-slate-600 choice-tile peer-checked:border-[#2b4c7e] peer-checked:bg-[#eef3fa] peer-checked:text-[#1e3a66] peer-checked:shadow-sm">
                                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582"/></svg>
                                     <span>WFA</span>
                                 </div>
                             </label>
                         </div>
-                        <div id="pubWfoBlockedHint" class="hidden mt-2.5 rounded-xl bg-rose-50/90 border border-rose-200 px-4 py-3">
+                        <div id="pubWfoBlockedHint" class="panel-reveal hidden mt-2.5 rounded-xl bg-rose-50/90 border border-rose-200 px-4 py-3">
                             <p class="text-xs font-medium text-rose-800 leading-relaxed text-justify">
                                 Mode WFO hanya tersedia dari jaringan internet kampus. Hubungkan ke jaringan kampus atau pilih mode WFA.
                             </p>
@@ -339,7 +405,7 @@
                         <input id="pubCamFallback" type="file" accept="image/*" capture="user" onchange="handleFallbackCamera(this)" class="hidden">
 
                         {{-- Tampilan awal kotak kamera sebelum pengambilan foto dimulai --}}
-                        <div id="pubCamIdle" class="rounded-2xl border-2 border-dashed border-slate-300/90 hover:border-blue-300 bg-gradient-to-b from-slate-50/80 to-white p-4 sm:p-5 text-center space-y-3 transition">
+                        <div id="pubCamIdle" class="rounded-2xl border-2 border-dashed border-slate-300/90 hover:border-[#89a5cc] bg-gradient-to-b from-[#f4f7fb] to-[#fbfcfe] p-4 sm:p-5 text-center space-y-3 transition-colors duration-200">
                             <div class="mx-auto w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center shadow-sm">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/>
@@ -357,7 +423,7 @@
                         </div>
 
                         {{-- Tampilan pratinjau kamera langsung beserta tombol Depan, Belakang, Batal, dan Ambil Foto --}}
-                        <div id="pubCamLiveWrap" class="hidden rounded-2xl border border-slate-200 bg-slate-900 overflow-hidden shadow-md">
+                        <div id="pubCamLiveWrap" class="panel-reveal hidden rounded-2xl border border-slate-200 bg-slate-900 overflow-hidden shadow-md">
                             <div class="relative aspect-[4/3] sm:aspect-video bg-black flex items-center justify-center overflow-hidden">
                                 <video id="pubCamVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
                                 <div class="absolute top-2.5 right-2.5 inline-flex items-center p-1 rounded-full bg-slate-950/75 border border-white/15 backdrop-blur-md shadow-sm" role="group" aria-label="Pilih arah lensa">
@@ -372,7 +438,7 @@
                         </div>
 
                         {{-- Tampilan pratinjau hasil foto kesiapan kerja --}}
-                        <div id="pubFotoPreviewWrap" class="hidden rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
+                        <div id="pubFotoPreviewWrap" class="panel-reveal hidden rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
                             <div class="flex flex-col sm:flex-row sm:items-center gap-3.5">
                                 <div class="w-full sm:w-28 h-44 sm:h-24 rounded-xl border border-slate-200 bg-white overflow-hidden shrink-0">
                                     <img id="pubFotoPreview" src="" alt="Pratinjau foto presensi" class="w-full h-full object-cover">
@@ -451,7 +517,7 @@
                         <div id="pubWfaError" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-semibold text-rose-700"></div>
                     </div>
 
-                    <div>
+                    <div class="field-group">
                         <label for="pubKeterangan" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">Catatan Tambahan <span class="font-normal text-slate-400">(Opsional)</span></label>
                         <input
                             id="pubKeterangan"
@@ -459,7 +525,7 @@
                             name="keterangan"
                             value="{{ old('keterangan') }}"
                             placeholder="Contoh: Rapat unit / tugas luar kampus"
-                            class="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-4 py-3 text-sm text-slate-800 outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition"
+                            class="input-senior w-full rounded-xl border border-slate-300 bg-slate-50/70 px-4 py-3 text-sm text-slate-800 outline-none"
                         >
                     </div>
 
