@@ -22,37 +22,82 @@
         h1, h2, .font-display {
             font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
         }
-        .tabular-nums { font-variant-numeric: tabular-nums; }
         .portal-shell {
-            background: rgba(244, 246, 250, 0.96);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            animation: portalEnter 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
-        }
-        .portal-header-bg {
-            background: linear-gradient(135deg, #162238 0%, #1d2e4c 58%, #24385c 100%);
+            background: rgba(244, 247, 251, 0.96);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow:
+                0 28px 65px -18px rgba(8, 15, 32, 0.62),
+                0 0 0 1px rgba(255, 255, 255, 0.22),
+                0 0 40px -10px rgba(59, 130, 246, 0.22);
+            animation: portalEnter 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
         .btn-calm-primary {
-            background: #2b4c7e;
-            box-shadow: 0 4px 12px -4px rgba(30, 58, 102, 0.35);
-            transition: background-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #274a80 0%, #2f5794 100%);
+            box-shadow: 0 6px 16px -6px rgba(30, 58, 102, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.18s ease;
+        }
+        .btn-calm-primary::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.18) 50%, transparent 75%);
+            transform: translateX(-130%);
+            transition: transform 0.55s ease;
         }
         .role-card {
+            position: relative;
+            overflow: hidden;
             background: #fbfcfe;
-            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+            transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
+            animation: roleCardIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .role-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 12px;
+            bottom: 12px;
+            width: 3px;
+            border-radius: 9999px;
+            background: linear-gradient(180deg, #3b6cb5 0%, #6089c7 100%);
+            opacity: 0;
+            transform: scaleY(0.5);
+            transition: opacity 0.22s ease, transform 0.22s ease;
+        }
+        .role-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(115deg, transparent 30%, rgba(191, 211, 240, 0.16) 50%, transparent 70%);
+            transform: translateX(-120%);
+            transition: transform 0.65s ease;
+            pointer-events: none;
         }
         .role-card:hover:not(:disabled) {
             background: #ffffff;
-            transform: translateY(-1px);
-            border-color: #9bb1d0;
-            box-shadow: 0 10px 24px -12px rgba(29, 46, 76, 0.2);
+            transform: translateY(-2px);
+            border-color: #9bb3d6;
+            box-shadow: 0 14px 28px -14px rgba(29, 49, 84, 0.24);
+        }
+        .role-card:hover:not(:disabled)::before {
+            opacity: 1;
+            transform: scaleY(1);
+        }
+        .role-card:hover:not(:disabled)::after {
+            transform: translateX(120%);
         }
         .role-card:hover:not(:disabled) .btn-calm-primary {
-            background: #223d66;
-            box-shadow: 0 6px 16px -4px rgba(30, 58, 102, 0.42);
+            filter: brightness(1.06);
+            box-shadow: 0 10px 20px -6px rgba(30, 58, 102, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+        .role-card:hover:not(:disabled) .btn-calm-primary::after {
+            transform: translateX(130%);
         }
         .role-card:active:not(:disabled) {
-            transform: scale(0.992);
+            transform: scale(0.99);
         }
         .role-card:disabled {
             cursor: wait;
@@ -70,7 +115,17 @@
         @keyframes portalEnter {
             from {
                 opacity: 0;
-                transform: translateY(10px);
+                transform: translateY(14px) scale(0.985);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        @keyframes roleCardIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
             }
             to {
                 opacity: 1;
@@ -78,12 +133,13 @@
             }
         }
         @media (prefers-reduced-motion: reduce) {
-            .portal-shell { animation: none; }
+            .portal-shell, .role-card { animation: none; }
+            .role-card::after, .btn-calm-primary::after { display: none; }
         }
     </style>
 </head>
-<body class="relative min-h-[100dvh] flex flex-col items-center justify-center p-4 sm:p-6 bg-[#101827] overflow-x-hidden">
-    {{-- Latar belakang Gedung Rektorat Universitas Darma Persada --}}
+<body class="relative min-h-[100dvh] flex flex-col items-center justify-center p-4 sm:p-6 bg-[#0d1524] overflow-x-hidden">
+    {{-- Latar belakang halaman Gedung Rektorat Universitas Darma Persada --}}
     <img
         src="{{ asset('images/bg-role.png') }}?v=6"
         onerror="this.onerror=null;this.src='{{ asset('image/bg-role.png') }}?v=6'"
@@ -95,73 +151,74 @@
     @php
         $userName = trim((string) ($user->nama ?? 'Pengguna'));
         $totalRoles = count($roleOptions);
-        $hasPresensiRoute = \Illuminate\Support\Facades\Route::has('presensi.publik');
     @endphp
 
-    <div class="relative z-10 w-full max-w-[580px]">
-        <div class="portal-shell rounded-3xl overflow-hidden shadow-[0_24px_60px_-18px_rgba(15,23,42,0.58)] border border-white/20">
-            {{-- Header Portal --}}
-            <div class="portal-header-bg px-5 py-5 sm:px-6 sm:py-5 text-slate-100 border-b border-white/10">
-                {{-- Baris Identitas Kampus & Waktu WIB --}}
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-white/10 border border-white/15 p-1.5 flex items-center justify-center shrink-0">
+    <div class="relative z-10 w-full max-w-[560px]">
+        <div class="portal-shell rounded-[26px] overflow-hidden">
+            {{-- Header Portal dengan Latar Belakang UNSADA --}}
+            <div class="relative overflow-hidden px-5 py-5 sm:px-6 sm:py-5 text-slate-100 border-b border-white/10 bg-[#101c33]">
+                <img
+                    src="{{ asset('images/unsada.png') }}"
+                    onerror="this.onerror=null;this.src='{{ asset('image/unsada.png') }}'"
+                    alt="Kampus Universitas Darma Persada"
+                    class="absolute inset-0 w-full h-full object-cover object-center opacity-35 select-none pointer-events-none"
+                >
+                <div class="absolute inset-0 bg-gradient-to-br from-[#0c162b]/88 via-[#152544]/78 to-[#0d182e]/90 pointer-events-none"></div>
+
+                <div class="relative z-10">
+                    {{-- Identitas Kampus & Aplikasi --}}
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-12 h-12 sm:w-[54px] sm:h-[54px] rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 p-1.5 flex items-center justify-center shrink-0 shadow-lg shadow-slate-950/30">
                             <img
                                 src="{{ asset('images/logo-unsada.png') }}?v=2"
                                 onerror="this.onerror=null;this.src='{{ asset('image/logo-unsada.png') }}?v=2'"
                                 alt="Logo Universitas Darma Persada"
-                                class="w-full h-full object-contain"
+                                class="w-full h-full object-contain drop-shadow-[0_3px_8px_rgba(0,0,0,0.4)]"
                             >
                         </div>
                         <div class="min-w-0">
-                            <div class="font-display text-[15px] sm:text-[16.5px] font-bold tracking-tight text-slate-50 leading-snug break-words">
+                            <div class="font-display text-[15.5px] sm:text-[17.5px] font-bold tracking-tight text-white leading-snug break-words">
                                 Universitas Darma Persada
                             </div>
-                            <div class="text-[11.5px] sm:text-xs text-slate-300 font-medium leading-snug mt-0.5 break-words">
+                            <div class="text-[11.5px] sm:text-xs text-slate-200/90 font-medium leading-snug mt-0.5 break-words">
                                 Sistem Monitoring Kinerja dan Tugas (SIMONTU)
                             </div>
                         </div>
                     </div>
 
-                    <div class="px-3 py-1.5 rounded-lg bg-white/10 border border-white/15 text-[11px] font-semibold text-slate-200 shrink-0">
-                        <span id="liveClockWib" class="tabular-nums">--:--:-- WIB</span>
-                    </div>
-                </div>
-
-                {{-- Baris Sapaan Pengguna & Aksi Akun --}}
-                <div class="mt-4 pt-3.5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="min-w-0">
-                        <div class="text-[11px] font-medium text-slate-300 leading-snug">
-                            <span id="greetingText">Selamat Datang</span>, <span id="liveDateText"></span>
+                    {{-- Tanggal Lengkap, Nama Pengguna & Aksi Akun --}}
+                    <div class="mt-4 pt-3.5 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div id="liveDateText" class="text-[11px] font-medium text-sky-100/85 leading-snug"></div>
+                            <div class="font-display text-sm sm:text-[15.5px] font-bold text-white leading-snug mt-0.5 break-words">
+                                {{ $userName }}
+                            </div>
                         </div>
-                        <div class="font-display text-sm sm:text-[15px] font-bold text-slate-50 leading-snug mt-0.5 break-words">
-                            {{ $userName }}
-                        </div>
-                    </div>
 
-                    <div class="flex items-center gap-2 shrink-0">
-                        <a
-                            href="{{ route('profile.index') }}"
-                            class="flex-1 sm:flex-none min-h-[36px] inline-flex items-center justify-center px-4 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-100 text-xs font-semibold transition whitespace-nowrap"
-                        >
-                            Profil
-                        </a>
-
-                        <form action="{{ route('logout') }}" method="POST" class="flex-1 sm:flex-none">
-                            @csrf
-                            <button
-                                type="submit"
-                                class="w-full min-h-[36px] inline-flex items-center justify-center px-4 py-1.5 rounded-xl bg-white/10 hover:bg-rose-600/80 border border-white/15 hover:border-rose-400/50 text-slate-100 text-xs font-semibold transition whitespace-nowrap"
+                        <div class="flex items-center gap-2 shrink-0">
+                            <a
+                                href="{{ route('profile.index') }}"
+                                class="flex-1 sm:flex-none min-h-[36px] inline-flex items-center justify-center px-4 py-1.5 rounded-xl bg-white/12 hover:bg-white/22 backdrop-blur-sm border border-white/20 text-slate-50 text-xs font-semibold transition whitespace-nowrap"
                             >
-                                Keluar
-                            </button>
-                        </form>
+                                Profil
+                            </a>
+
+                            <form action="{{ route('logout') }}" method="POST" class="flex-1 sm:flex-none">
+                                @csrf
+                                <button
+                                    type="submit"
+                                    class="w-full min-h-[36px] inline-flex items-center justify-center px-4 py-1.5 rounded-xl bg-white/12 hover:bg-rose-600/85 backdrop-blur-sm border border-white/20 hover:border-rose-400/50 text-slate-50 text-xs font-semibold transition whitespace-nowrap"
+                                >
+                                    Keluar
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </div>
 
             {{-- Konten Daftar Role --}}
-            <div class="p-5 sm:p-6 bg-[#f4f6fa] space-y-4">
+            <div class="p-5 sm:p-6 bg-[#f3f6fb] space-y-3.5">
                 {{-- Pesan Umpan Balik Sesi --}}
                 @if(session('error'))
                     <div class="bg-[#fdf2f2] border border-[#f5c2c7] text-[#842029] text-xs px-4 py-3 rounded-xl font-medium leading-relaxed">
@@ -176,16 +233,11 @@
                 @endif
 
                 {{-- Judul Bagian & Badge Jumlah Akses --}}
-                <div class="flex flex-wrap items-center justify-between gap-2.5">
-                    <div class="space-y-0.5 min-w-0">
-                        <h1 class="font-display text-base sm:text-[17.5px] font-bold text-slate-800 leading-tight tracking-tight">
-                            Pilih Akses Role
-                        </h1>
-                        <p class="text-xs text-slate-500 leading-relaxed">
-                            Pilih peran kerja untuk masuk ke dasbor SIMONTU.
-                        </p>
-                    </div>
-                    <span class="shrink-0 inline-flex items-center px-3 py-1 rounded-full bg-[#e6edf7] border border-[#cfdcf0] text-[11px] font-semibold text-[#2d4a77]">
+                <div class="flex items-center justify-between gap-3">
+                    <h1 class="font-display text-[15.5px] sm:text-[17px] font-bold text-slate-800 leading-tight tracking-tight">
+                        Pilih Akses Role
+                    </h1>
+                    <span class="shrink-0 inline-flex items-center px-3 py-1 rounded-full bg-[#e6edf7] border border-[#cfdcf0] text-[11px] font-semibold text-[#2a4773]">
                         {{ $totalRoles }} Akses Aktif
                     </span>
                 </div>
@@ -212,26 +264,22 @@
 
                 {{-- Daftar Kartu Role --}}
                 <div id="roleListContainer" class="role-list-scroll space-y-2.5 max-h-[360px] sm:max-h-[400px] overflow-y-auto pr-0.5">
-                    @forelse($roleOptions as $opt)
+                    @forelse($roleOptions as $index => $opt)
                         @php
                             $roleLabel = trim((string) ($opt['label'] ?? 'Pengguna'));
                             $roleLower = mb_strtolower($roleLabel);
                             $rawUnit = trim((string) ($opt['unit'] ?? ''));
-                            $cleanUnit = trim((string) preg_replace('/^\s*\d+\s*(?:—|–|-)\s*/u', '', $rawUnit));
+                            $cleanUnit = trim((string) preg_replace('/^\s*[A-Za-z0-9._-]+\s*(?:—|–|-)\s*/u', '', $rawUnit));
                             $displayUnit = $cleanUnit !== '' ? $cleanUnit : ($rawUnit !== '' ? $rawUnit : 'Universitas Darma Persada');
 
                             if (str_contains($roleLower, 'admin')) {
-                                $unitBadgeClass = 'bg-[#e8eef7] text-[#2c4a75] border-[#d3dfef]';
-                                $roleDesc = 'Pengelolaan sistem, manajemen pengguna, dan monitoring seluruh unit.';
+                                $unitBadgeClass = 'bg-[#e8eef7] text-[#2b4873] border-[#d3dfef]';
                             } elseif (str_contains($roleLower, 'kepala') || str_contains($roleLower, 'pimpinan') || str_contains($roleLower, 'kabag') || str_contains($roleLower, 'dekan') || str_contains($roleLower, 'rektor')) {
                                 $unitBadgeClass = 'bg-[#e7f3ee] text-[#255c47] border-[#cce4da]';
-                                $roleDesc = 'Verifikasi laporan, pembagian tugas, dan evaluasi kinerja tim unit.';
                             } elseif (str_contains($roleLower, 'pelapor')) {
                                 $unitBadgeClass = 'bg-[#f6efe4] text-[#735120] border-[#e8d9c0]';
-                                $roleDesc = 'Pengajuan tiket keluhan layanan dan pemantauan status penanganan.';
                             } else {
                                 $unitBadgeClass = 'bg-[#eaf2f8] text-[#2c526e] border-[#d2e2ee]';
-                                $roleDesc = 'Pelaksanaan tugas harian, pelaporan progres, dan catatan kinerja.';
                             }
                         @endphp
 
@@ -245,56 +293,35 @@
                             <input type="hidden" name="role_user_id" value="{{ $opt['role_user_id'] }}">
                             <button
                                 type="submit"
-                                class="role-card group w-full text-left rounded-2xl border border-slate-200/90 px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-4 cursor-pointer shadow-sm shadow-slate-900/[0.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4a6fa5] focus-visible:ring-offset-2"
+                                style="animation-delay: {{ min($index * 60, 300) }}ms;"
+                                class="role-card group w-full text-left rounded-2xl border border-slate-200/90 px-4 py-3.5 sm:px-5 sm:py-3.5 flex items-center justify-between gap-3.5 cursor-pointer shadow-sm shadow-slate-900/[0.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4a6fa5] focus-visible:ring-offset-2"
                             >
-                                <div class="min-w-0 flex-1">
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <span class="font-display font-bold text-[14.5px] sm:text-[15.5px] text-slate-800 leading-snug break-words group-hover:text-[#223d66] transition">
-                                            {{ $roleLabel }}
-                                        </span>
+                                <div class="min-w-0 flex-1 space-y-1">
+                                    <div class="font-display font-bold text-[14.5px] sm:text-[15.5px] text-slate-800 leading-snug break-words group-hover:text-[#1f3b66] transition">
+                                        {{ $roleLabel }}
+                                    </div>
+                                    <div>
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg border text-[11px] font-semibold leading-snug {{ $unitBadgeClass }}">
                                             {{ $displayUnit }}
                                         </span>
                                     </div>
-
-                                    <p class="mt-1.5 text-[11.5px] text-slate-500 leading-relaxed break-words">
-                                        {{ $roleDesc }}
-                                    </p>
                                 </div>
 
                                 <span class="role-enter-btn btn-calm-primary min-h-[38px] px-4 py-2 rounded-xl text-slate-50 text-xs font-semibold shrink-0 inline-flex items-center justify-center whitespace-nowrap">
-                                    <span class="role-btn-label">Masuk</span>
+                                    <span class="role-btn-label relative z-10">Masuk</span>
                                 </span>
                             </button>
                         </form>
                     @empty
                         <div class="bg-[#fbfcfe] rounded-2xl border border-dashed border-slate-300 px-5 py-7 text-center">
                             <p class="text-xs font-semibold text-slate-700">Belum ada role aktif pada akun ini.</p>
-                            <p class="text-[11.5px] text-slate-500 mt-1 leading-relaxed">
-                                Silakan hubungi administrator SIMONTU untuk mengaktifkan akses peran kerja Anda.
-                            </p>
                         </div>
                     @endforelse
 
                     {{-- Pesan Kosong Saat Pencarian Tidak Cocok --}}
                     <div id="roleSearchEmpty" class="hidden bg-[#fbfcfe] rounded-2xl border border-dashed border-slate-300 px-5 py-6 text-center">
                         <p class="text-xs font-semibold text-slate-700">Role atau unit kerja tidak ditemukan.</p>
-                        <p class="text-[11px] text-slate-500 mt-1">Coba gunakan kata kunci pencarian lain.</p>
                     </div>
-                </div>
-
-                {{-- Footer Ringkas & Pintasan Presensi --}}
-                <div class="pt-3 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2.5 text-[11px] text-slate-500">
-                    <span>&copy; {{ date('Y') }} Universitas Darma Persada</span>
-
-                    @if($hasPresensiRoute)
-                        <a
-                            href="{{ route('presensi.publik') }}"
-                            class="font-semibold text-[#2b4c7e] hover:text-[#1e375c] transition"
-                        >
-                            Presensi Publik
-                        </a>
-                    @endif
                 </div>
             </div>
         </div>
@@ -302,50 +329,26 @@
 
     <script>
         (function () {
-            // 1. Jam WIB dan sapaan waktu dinamis
-            const clockEl = document.getElementById('liveClockWib');
-            const greetingEl = document.getElementById('greetingText');
+            // 1. Hari dan tanggal lengkap zona Asia/Jakarta
             const dateEl = document.getElementById('liveDateText');
-
-            function updateClockAndGreeting() {
+            function updateFullDate() {
+                if (!dateEl) return;
                 const now = new Date();
                 try {
-                    const timeStr = new Intl.DateTimeFormat('id-ID', {
-                        timeZone: 'Asia/Jakarta',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                        second: '2-digit',
-                        hour12: false
-                    }).format(now).replace(/\./g, ':');
-
                     const dateStr = new Intl.DateTimeFormat('id-ID', {
                         timeZone: 'Asia/Jakarta',
                         weekday: 'long',
                         day: 'numeric',
-                        month: 'short',
+                        month: 'long',
                         year: 'numeric'
                     }).format(now);
-
-                    const hourWib = parseInt(new Intl.DateTimeFormat('en-GB', {
-                        timeZone: 'Asia/Jakarta',
-                        hour: '2-digit',
-                        hour12: false
-                    }).format(now), 10);
-
-                    let greeting = 'Selamat Malam';
-                    if (hourWib >= 4 && hourWib < 11) greeting = 'Selamat Pagi';
-                    else if (hourWib >= 11 && hourWib < 15) greeting = 'Selamat Siang';
-                    else if (hourWib >= 15 && hourWib < 18) greeting = 'Selamat Sore';
-
-                    if (clockEl) clockEl.textContent = timeStr + ' WIB';
-                    if (greetingEl) greetingEl.textContent = greeting;
-                    if (dateEl) dateEl.textContent = dateStr;
+                    dateEl.textContent = dateStr;
                 } catch (e) {
-                    if (clockEl) clockEl.textContent = now.toTimeString().slice(0, 8) + ' WIB';
+                    dateEl.textContent = now.toLocaleDateString('id-ID');
                 }
             }
-            updateClockAndGreeting();
-            setInterval(updateClockAndGreeting, 1000);
+            updateFullDate();
+            setInterval(updateFullDate, 60000);
 
             // 2. Efek memuat anti klik ganda saat memilih role
             const roleForms = Array.from(document.querySelectorAll('.role-item-form'));
