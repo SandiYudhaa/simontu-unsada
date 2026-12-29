@@ -57,7 +57,7 @@
         >
         <div class="absolute inset-0 bg-gradient-to-br from-[#0b1224]/90 via-[#0f172a]/75 to-[#090d16]/90 pointer-events-none"></div>
 
-        <div class="relative z-10 flex flex-col justify-between h-full">
+        <div class="relative z-10 flex flex-col justify-between gap-6 h-full">
             <div class="flex items-center gap-3.5 sm:gap-4">
                 <div class="w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 lg:w-[68px] lg:h-[68px] flex items-center justify-center shrink-0">
                     <img
@@ -69,51 +69,51 @@
                     >
                 </div>
                 <div class="min-w-0">
-                    <div class="font-display text-[16px] sm:text-lg md:text-xl lg:text-2xl font-bold tracking-tight text-white leading-snug drop-shadow-sm">
+                    <div class="font-display text-[16px] sm:text-lg md:text-[19px] lg:text-2xl font-bold tracking-tight text-white leading-snug drop-shadow-sm">
                         Universitas Darma Persada
                     </div>
-                    <div class="text-[11.5px] sm:text-sm text-slate-200 font-medium mt-0.5 leading-snug">
+                    <div class="text-[11px] sm:text-xs lg:text-sm text-slate-200/95 font-medium mt-0.5 leading-snug">
                         Sistem Monitoring Kinerja dan Tugas (SIMONTU)
                     </div>
                 </div>
             </div>
 
-            <div class="mt-5 md:my-7 lg:my-10 space-y-3.5 md:space-y-5 lg:space-y-6 max-w-lg">
-                <div class="space-y-2.5 lg:space-y-4">
-                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 backdrop-blur-sm border border-blue-400/30 text-blue-200 text-[10.5px] lg:text-[11px] font-semibold tracking-wider uppercase">
+            <div class="my-auto py-2 md:py-4 space-y-4 md:space-y-5 lg:space-y-6 max-w-lg">
+                <div class="space-y-2.5 lg:space-y-3.5">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full bg-blue-500/20 backdrop-blur-sm border border-blue-400/30 text-blue-200 text-[10.5px] lg:text-[11px] font-semibold tracking-wider uppercase">
                         Registrasi Akun
                     </span>
 
-                    <h1 class="font-display text-[24px] sm:text-[28px] md:text-[30px] lg:text-[38px] font-bold tracking-[-0.015em] leading-[1.24] lg:leading-[1.28] text-white drop-shadow-sm">
+                    <h1 class="font-display text-[24px] sm:text-[28px] md:text-[30px] lg:text-[38px] font-bold tracking-[-0.015em] leading-[1.22] lg:leading-[1.26] text-white drop-shadow-sm">
                         Pendaftaran Akun<br>
                         <span class="bg-gradient-to-r from-sky-300 via-blue-300 to-indigo-300 bg-clip-text text-transparent">
                             Pengguna Baru
                         </span>
                     </h1>
 
-                    <p class="text-[13px] sm:text-sm lg:text-[14.5px] text-slate-200/95 leading-relaxed lg:leading-7 max-w-md">
+                    <p class="text-[13px] sm:text-sm lg:text-[14.5px] text-slate-200/95 leading-relaxed max-w-md">
                         Daftar sebagai Pelapor layanan atau Staf Internal untuk pengelolaan tugas unit kerja.
                     </p>
                 </div>
 
-                <div class="hidden md:block space-y-3 pt-1">
-                    <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-slate-950/45 backdrop-blur-sm border border-white/10">
+                <div class="hidden md:block space-y-3">
+                    <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-slate-950/50 backdrop-blur-sm border border-white/10">
                         <div class="w-10 h-10 rounded-xl bg-blue-500/25 border border-blue-400/35 text-blue-300 flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                         </div>
-                        <div>
-                            <div class="font-semibold text-[14.5px] text-white leading-snug">Verifikasi OTP Email</div>
-                            <div class="text-xs text-slate-200/90 mt-1 leading-relaxed">Kode 6 digit dikirim langsung ke email terdaftar dan berlaku 10 menit</div>
+                        <div class="min-w-0">
+                            <div class="font-semibold text-[14px] text-white leading-snug">Verifikasi OTP Email</div>
+                            <div class="text-xs text-slate-200/90 mt-1 leading-relaxed">Kode OTP 6 digit dikirim ke email terdaftar (berlaku 10 menit).</div>
                         </div>
                     </div>
 
-                    <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-slate-950/45 backdrop-blur-sm border border-white/10">
+                    <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-slate-950/50 backdrop-blur-sm border border-white/10">
                         <div class="w-10 h-10 rounded-xl bg-indigo-500/25 border border-indigo-400/35 text-indigo-300 flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                         </div>
-                        <div>
-                            <div class="font-semibold text-[14.5px] text-white leading-snug">Aktivasi Sesuai Role</div>
-                            <div class="text-xs text-slate-200/90 mt-1 leading-relaxed">Pelapor aktif setelah OTP; Staf menunggu persetujuan Admin</div>
+                        <div class="min-w-0">
+                            <div class="font-semibold text-[14px] text-white leading-snug">Aktivasi Sesuai Role</div>
+                            <div class="text-xs text-slate-200/90 mt-1 leading-relaxed">Akun Pelapor aktif setelah OTP; akun Staf menunggu verifikasi Admin.</div>
                         </div>
                     </div>
                 </div>
