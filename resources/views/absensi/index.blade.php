@@ -158,14 +158,14 @@
 
             {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
             @if($todayHoliday)
-                <div class="mt-3 rounded-xl bg-amber-400/20 border border-amber-300/40 px-3.5 py-2.5 text-xs text-amber-50 flex items-center gap-2">
-                    <span class="font-bold">Hari Libur:</span>
-                    <span>{{ $todayHoliday->keterangan }} (tidak wajib absen &amp; tidak dihitung Alpa).</span>
+                <div class="mt-3 rounded-xl bg-amber-400/20 border border-amber-300/40 px-3.5 py-2.5 text-xs text-amber-50 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5">
+                    <span class="inline-flex items-center self-start sm:self-auto px-2.5 py-0.5 rounded-md bg-amber-300/25 border border-amber-200/40 font-bold text-amber-100 whitespace-nowrap shrink-0">Hari Libur</span>
+                    <span class="leading-relaxed">{{ $todayHoliday->keterangan }} (tidak wajib absen &amp; tidak dihitung Alpa).</span>
                 </div>
             @elseif(!empty($todaySpecialSchedule))
-                <div class="mt-3 rounded-xl bg-indigo-400/25 border border-indigo-200/40 px-3.5 py-2.5 text-xs text-indigo-50 flex flex-wrap items-center gap-2">
-                    <span class="px-2 py-0.5 rounded-md bg-white/20 font-bold text-white">Jadwal {{ $todaySpecialSchedule->jenis }} Admin</span>
-                    <span>{{ $todaySpecialSchedule->keterangan }} (presensi di luar jaringan kampus diizinkan sesuai jadwal hari ini).</span>
+                <div class="mt-3 rounded-xl bg-indigo-400/25 border border-indigo-200/40 px-3.5 py-2.5 text-xs text-indigo-50 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5">
+                    <span class="inline-flex items-center self-start sm:self-auto px-2.5 py-0.5 rounded-md bg-white/20 border border-white/25 font-bold text-white whitespace-nowrap shrink-0">Jadwal WFA Admin</span>
+                    <span class="leading-relaxed">{{ $todaySpecialSchedule->keterangan }} (presensi di luar jaringan kampus diizinkan sesuai jadwal hari ini).</span>
                 </div>
             @endif
 
@@ -179,7 +179,7 @@
                             <label class="block text-[11px] font-semibold text-blue-100 mb-1">Mode Kerja</label>
                             <select name="mode_kerja" class="w-full rounded-xl bg-white/95 text-slate-800 px-3 py-2.5 text-xs font-semibold outline-none focus:ring-2 focus:ring-white/60">
                                 <option value="WFO" {{ ($defaultModeKerja ?? 'WFO') === 'WFO' ? 'selected' : '' }}>WFO (Kampus)</option>
-                                <option value="WFA" {{ ($defaultModeKerja ?? 'WFO') === 'WFA' ? 'selected' : '' }}>WFA (Luar Kampus)</option>
+                                <option value="WFA" {{ ($defaultModeKerja ?? 'WFO') === 'WFA' ? 'selected' : '' }}>WFA (Luar)</option>
                             </select>
                         </div>
                         <div class="md:col-span-3">
@@ -1710,66 +1710,97 @@
 </div>
 
 {{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
-<div id="hariLiburModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4">
-    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
-        <div class="hero-banner-grad px-5 py-3.5 text-white flex items-center justify-between shrink-0">
-            <div>
-                <div class="font-display font-bold text-sm">Kelola Hari Libur &amp; Jadwal WFA</div>
-                <div class="text-[11px] text-blue-100 mt-0.5">Atur tanggal merah (tidak dihitung Alpa) atau jadwal WFA per tanggal dari Admin</div>
+<div id="hariLiburModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-3 sm:p-4">
+    <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+        <div class="hero-banner-grad px-5 py-4 text-white flex items-start justify-between gap-3 shrink-0">
+            <div class="min-w-0">
+                <div class="font-display font-bold text-sm sm:text-[15px] leading-snug">Kelola Hari Libur &amp; Jadwal WFA</div>
+                <div class="text-[11px] sm:text-xs text-blue-100 mt-0.5 leading-relaxed">Atur tanggal merah (tidak dihitung Alpa) atau jadwal WFA khusus dari Admin.</div>
             </div>
-            <button type="button" onclick="closeHariLiburModal()" class="text-white/80 hover:text-white text-xl leading-none px-1">&times;</button>
+            <button type="button" onclick="closeHariLiburModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-lg leading-none shrink-0 transition" aria-label="Tutup">&times;</button>
         </div>
 
         <div class="p-4 sm:p-5 space-y-4 text-xs overflow-y-auto">
-            {{-- Formulir pengiriman data hari libur atau jadwal WFA/WFH per tanggal ke server --}}
-            <form action="{{ route('absensi.holidays.store') }}" method="POST" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+            {{-- Formulir tambah / edit hari libur atau jadwal WFA --}}
+            <form
+                id="holidayForm"
+                action="{{ route('absensi.holidays.store') }}"
+                data-store-action="{{ route('absensi.holidays.store') }}"
+                method="POST"
+                class="space-y-3 bg-slate-50/90 p-3.5 sm:p-4 rounded-2xl border border-slate-200/80"
+            >
                 @csrf
-                <div class="sm:col-span-4">
-                    <label class="block font-semibold text-slate-700 mb-1">Tanggal <span class="text-rose-500">*</span></label>
-                    <input type="date" name="tanggal" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
+                <input id="holidayFormMethod" type="hidden" name="_method" value="POST" disabled>
+
+                <div id="holidayEditBanner" class="hidden rounded-xl bg-blue-50 border border-blue-200 px-3 py-2 flex items-center justify-between gap-2 text-blue-800">
+                    <span class="font-semibold leading-snug">Mode Edit Jadwal Tanggal</span>
+                    <button type="button" onclick="resetHolidayForm()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-100 border border-blue-200 text-blue-700 font-semibold text-[11px] shrink-0 transition">Batal Edit</button>
                 </div>
-                <div class="sm:col-span-3">
-                    <label class="block font-semibold text-slate-700 mb-1">Jenis Jadwal <span class="text-rose-500">*</span></label>
-                    <select name="jenis" required class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 outline-none focus:border-blue-500 font-semibold text-slate-700">
-                        <option value="WFA">WFA</option>
-                        <option value="Libur">Libur</option>
-                    </select>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="min-w-0">
+                        <label for="holidayTanggalInput" class="block font-semibold text-slate-700 mb-1.5">Tanggal <span class="text-rose-500">*</span></label>
+                        <input id="holidayTanggalInput" type="date" name="tanggal" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs sm:text-[13px] outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                    </div>
+                    <div class="min-w-0">
+                        <label for="holidayJenisInput" class="block font-semibold text-slate-700 mb-1.5">Jenis Jadwal <span class="text-rose-500">*</span></label>
+                        <select id="holidayJenisInput" name="jenis" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs sm:text-[13px] outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 font-semibold text-slate-700">
+                            <option value="WFA">WFA</option>
+                            <option value="Libur">Libur</option>
+                        </select>
+                    </div>
                 </div>
-                <div class="sm:col-span-5">
-                    <label class="block font-semibold text-slate-700 mb-1">Keterangan <span class="text-rose-500">*</span></label>
-                    <input type="text" name="keterangan" required maxlength="150" placeholder="Mis. WFA Kebijakan Kampus / Libur Nasional" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
+
+                <div>
+                    <label for="holidayKeteranganInput" class="block font-semibold text-slate-700 mb-1.5">Keterangan <span class="text-rose-500">*</span></label>
+                    <input id="holidayKeteranganInput" type="text" name="keterangan" required maxlength="150" placeholder="Contoh: Libur Nasional / WFA Kampus" class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs sm:text-[13px] outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
                 </div>
-                <div class="sm:col-span-12">
-                    <button type="submit" class="w-full px-3 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm transition">Simpan Jadwal Tanggal</button>
+
+                <div class="flex items-center gap-2 pt-0.5">
+                    <button id="holidaySubmitBtn" type="submit" class="flex-1 px-4 py-2.5 rounded-xl btn-primary-grad text-white font-semibold text-xs sm:text-[13px] shadow-sm transition">
+                        Simpan Jadwal Tanggal
+                    </button>
+                    <button id="holidayCancelBtn" type="button" onclick="resetHolidayForm()" class="hidden px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs sm:text-[13px] transition shrink-0">
+                        Batal
+                    </button>
                 </div>
             </form>
 
-            <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
-                {{-- Perulangan daftar tanggal libur dan jadwal khusus WFA/WFH --}}
+            <div class="space-y-2.5 max-h-72 overflow-y-auto pr-0.5">
                 @forelse($holidays as $h)
                     @php
-                        // Menentukan label dan warna badge berdasarkan jenis jadwal tanggal.
-                        $jenisJadwal = $h->jenis ?? 'Libur';
-                        $jenisBadgeClass = match($jenisJadwal) {
-                            'WFA'   => 'bg-indigo-50 text-indigo-700 border-indigo-200',
-                            'WFH'   => 'bg-teal-50 text-teal-700 border-teal-200',
-                            default => 'bg-amber-50 text-amber-700 border-amber-200',
-                        };
+                        $jenisJadwal = ($h->jenis ?? 'Libur') === 'WFA' ? 'WFA' : 'Libur';
+                        $jenisBadgeClass = $jenisJadwal === 'WFA'
+                            ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                            : 'bg-amber-50 text-amber-700 border-amber-200';
+                        $tglIso = $h->tanggal ? $h->tanggal->format('Y-m-d') : '';
                     @endphp
-                    <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 px-3.5 py-2.5 bg-white">
-                        <div class="min-w-0">
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                <span class="font-bold text-slate-800 tabular-nums">{{ $h->tanggal?->translatedFormat('d F Y') }}</span>
-                                <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold {{ $jenisBadgeClass }}">{{ $jenisJadwal }}</span>
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 rounded-xl border border-slate-200/80 px-3.5 py-3 bg-white hover:border-slate-300 transition">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-bold text-slate-800 text-xs sm:text-[13px] tabular-nums">{{ $h->tanggal?->translatedFormat('d F Y') }}</span>
+                                <span class="px-2.5 py-0.5 rounded-full border text-[10.5px] font-bold {{ $jenisBadgeClass }}">{{ $jenisJadwal }}</span>
                             </div>
-                            <div class="text-[11px] text-slate-500 leading-snug break-words mt-0.5">{{ $h->keterangan }}</div>
+                            <div class="text-xs text-slate-600 leading-relaxed break-words mt-1">{{ $h->keterangan }}</div>
                         </div>
-                        {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
-                        <form action="{{ route('absensi.holidays.destroy', $h) }}" method="POST" onsubmit="return confirm('Hapus jadwal tanggal ini?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 font-semibold text-[11px] transition shrink-0">Hapus</button>
-                        </form>
+                        <div class="flex items-center gap-1.5 shrink-0 pt-1 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                            <button
+                                type="button"
+                                data-action="{{ route('absensi.holidays.update', $h) }}"
+                                data-tanggal="{{ $tglIso }}"
+                                data-jenis="{{ $jenisJadwal }}"
+                                data-keterangan="{{ $h->keterangan }}"
+                                onclick="editHolidayItem(this)"
+                                class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 font-semibold text-[11px] transition"
+                            >
+                                Edit
+                            </button>
+                            <form action="{{ route('absensi.holidays.destroy', $h) }}" method="POST" onsubmit="return confirm('Hapus jadwal tanggal ini?')" class="flex-1 sm:flex-none">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="w-full px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 font-semibold text-[11px] transition">Hapus</button>
+                            </form>
+                        </div>
                     </div>
                 @empty
                     <div class="py-6 text-center text-slate-400">Belum ada tanggal libur atau jadwal WFA yang ditambahkan.</div>
@@ -1948,10 +1979,62 @@
     // Menutup jendela modal yang sedang aktif
     function closeSettingJadwalModal() { const m = document.getElementById('settingJadwalModal'); m?.classList.add('hidden'); m?.classList.remove('flex'); }
 
-    // Membuka jendela modal dan memuat data terkait
-    function openHariLiburModal() { const m = document.getElementById('hariLiburModal'); m?.classList.remove('hidden'); m?.classList.add('flex'); }
-    // Menutup jendela modal yang sedang aktif
-    function closeHariLiburModal() { const m = document.getElementById('hariLiburModal'); m?.classList.add('hidden'); m?.classList.remove('flex'); }
+    // Mengembalikan form hari libur & WFA ke mode tambah baru
+    function resetHolidayForm() {
+        const form = document.getElementById('holidayForm');
+        const methodInput = document.getElementById('holidayFormMethod');
+        const tglInput = document.getElementById('holidayTanggalInput');
+        const jenisInput = document.getElementById('holidayJenisInput');
+        const ketInput = document.getElementById('holidayKeteranganInput');
+        const submitBtn = document.getElementById('holidaySubmitBtn');
+        const cancelBtn = document.getElementById('holidayCancelBtn');
+        const banner = document.getElementById('holidayEditBanner');
+        if (form) form.action = form.dataset.storeAction || form.action;
+        if (methodInput) { methodInput.value = 'POST'; methodInput.disabled = true; }
+        if (tglInput) tglInput.value = '';
+        if (jenisInput) jenisInput.value = 'WFA';
+        if (ketInput) ketInput.value = '';
+        if (submitBtn) submitBtn.textContent = 'Simpan Jadwal Tanggal';
+        cancelBtn?.classList.add('hidden');
+        banner?.classList.add('hidden');
+    }
+
+    // Memuat data jadwal tanggal terpilih ke form untuk diedit
+    function editHolidayItem(btn) {
+        const form = document.getElementById('holidayForm');
+        const methodInput = document.getElementById('holidayFormMethod');
+        const tglInput = document.getElementById('holidayTanggalInput');
+        const jenisInput = document.getElementById('holidayJenisInput');
+        const ketInput = document.getElementById('holidayKeteranganInput');
+        const submitBtn = document.getElementById('holidaySubmitBtn');
+        const cancelBtn = document.getElementById('holidayCancelBtn');
+        const banner = document.getElementById('holidayEditBanner');
+        if (!form) return;
+        form.action = btn.dataset.action || form.action;
+        if (methodInput) { methodInput.value = 'PUT'; methodInput.disabled = false; }
+        if (tglInput) tglInput.value = btn.dataset.tanggal || '';
+        if (jenisInput) jenisInput.value = btn.dataset.jenis || 'Libur';
+        if (ketInput) ketInput.value = btn.dataset.keterangan || '';
+        if (submitBtn) submitBtn.textContent = 'Perbarui Jadwal Tanggal';
+        cancelBtn?.classList.remove('hidden');
+        banner?.classList.remove('hidden');
+        ketInput?.focus();
+    }
+
+    // Membuka jendela modal hari libur & WFA
+    function openHariLiburModal() {
+        resetHolidayForm();
+        const m = document.getElementById('hariLiburModal');
+        m?.classList.remove('hidden');
+        m?.classList.add('flex');
+    }
+    // Menutup jendela modal hari libur & WFA
+    function closeHariLiburModal() {
+        resetHolidayForm();
+        const m = document.getElementById('hariLiburModal');
+        m?.classList.add('hidden');
+        m?.classList.remove('flex');
+    }
 
     // Menyalin tautan atau teks ke papan klip perangkat
     function copyPresensiPublikLink(url) {

@@ -82,6 +82,7 @@ Route::middleware(['auth', 'single.session'])->group(function () {
         Route::middleware('role:Admin')->group(function () {
             Route::put('/absensi/settings',            [AbsensiController::class, 'updateSettings'])->name('absensi.settings.update');
             Route::post('/absensi/holidays',           [AbsensiController::class, 'storeHoliday'])->name('absensi.holidays.store');
+            Route::put('/absensi/holidays/{holiday}',    [AbsensiController::class, 'updateHoliday'])->name('absensi.holidays.update');
             Route::delete('/absensi/holidays/{holiday}', [AbsensiController::class, 'destroyHoliday'])->name('absensi.holidays.destroy');
             Route::put('/absensi/{absensi}',           [AbsensiController::class, 'adjust'])->name('absensi.adjust');
         });

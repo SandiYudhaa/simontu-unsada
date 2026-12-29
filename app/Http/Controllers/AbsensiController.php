@@ -768,7 +768,41 @@ class AbsensiController extends Controller
         return back()->with('success', "{$label} tanggal {$data['tanggal']} berhasil disimpan.");
     }
 
-    // Menghapus data tanggal libur atau jadwal khusus WFA/WFH terpilih
+    // Memperbarui data tanggal libur atau jadwal khusus WFA terpilih dari Admin
+    public function updateHoliday(Request $request, HariLiburAbsensi $holiday)
+    {
+        abort_unless(Auth::user()->isAdmin(), 403);
+
+        $data = $request->validate([
+            'tanggal'    => 'required|date|unique:hari_libur_absensi,tanggal,' . $holiday->id,
+            'jenis'      => 'nullable|in:Libur,WFA',
+            'keterangan' => 'required|string|max:150',
+        ], [
+            'tanggal.unique' => 'Tanggal tersebut sudah terdaftar pada jadwal libur/WFA lain.',
+        ]);
+
+        $jenis = $data['jenis'] ?? HariLiburAbsensi::JENIS_LIBUR;
+        $payload = [
+            'tanggal'    => $data['tanggal'],
+            'keterangan' => trim($data['keterangan']),
+        ];
+        if (Schema::hasColumn('hari_libur_absensi', 'jenis')) {
+            $payload['jenis'] = $jenis;
+        }
+
+        $holiday->update($payload);
+
+        if ($jenis === HariLiburAbsensi::JENIS_LIBUR) {
+            Absensi::whereDate('tanggal', $data['tanggal'])
+                ->where('status', 'Alpa')
+                ->delete();
+        }
+
+        $label = $jenis === HariLiburAbsensi::JENIS_LIBUR ? 'Hari libur' : "Jadwal {$jenis}";
+        return back()->with('success', "{$label} tanggal {$data['tanggal']} berhasil diperbarui.");
+    }
+
+    // Menghapus data tanggal libur atau jadwal khusus WFA terpilih
     public function destroyHoliday(HariLiburAbsensi $holiday)
     {
         abort_unless(Auth::user()->isAdmin(), 403);
