@@ -60,7 +60,7 @@
                         Universitas Darma Persada
                     </div>
                     <div class="text-[11.5px] sm:text-sm text-slate-200 font-medium mt-0.5 leading-snug">
-                        Sistem Monitoring Tugas &amp; Kinerja (SIMONTU)
+                        Sistem Monitoring Kinerja &amp; Tugas (SIMONTU)
                     </div>
                 </div>
             </div>
@@ -275,12 +275,12 @@
             <div class="pt-1 space-y-3">
                 <div class="relative flex items-center">
                     <div class="flex-grow border-t border-slate-200"></div>
-                    <span class="shrink-0 mx-3 text-xs font-medium text-slate-400">Belum memiliki akun?</span>
+                    <span class="shrink-0 mx-3 text-xs font-medium text-slate-400">Akses Presensi Harian</span>
                     <div class="flex-grow border-t border-slate-200"></div>
                 </div>
-                <a href="{{ route('register') }}" class="w-full py-3 px-4 rounded-xl border border-slate-200/90 bg-slate-50/80 hover:bg-blue-50/70 hover:border-blue-300 text-slate-700 hover:text-blue-700 font-semibold text-sm flex items-center justify-center gap-2 transition shadow-sm">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
-                    <span>Daftar Akun Baru</span>
+                <a href="{{ route('presensi.publik') }}" class="w-full py-3 px-4 rounded-xl border border-slate-200/90 bg-slate-50/80 hover:bg-blue-50/70 hover:border-blue-300 text-slate-700 hover:text-blue-700 font-semibold text-sm flex items-center justify-center gap-2 transition shadow-sm">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span>Presensi</span>
                 </a>
             </div>
         </div>
