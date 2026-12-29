@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{MasterReferensi, Satker, Task, User};
+use App\Models\{ActivityLog, MasterReferensi, Satker, Task, User};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{Auth, Storage};
 

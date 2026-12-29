@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Karyawan, Role, RoleUser, Satker, User};
+use App\Models\{ActivityLog, Karyawan, Role, RoleUser, Satker, User};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{Auth, DB, Hash, Log, Mail, RateLimiter};
 

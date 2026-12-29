@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Karyawan, MasterReferensi, Role, RoleUser, Satker, Task, User};
+use App\Models\{ActivityLog, Karyawan, MasterReferensi, Role, RoleUser, Satker, Task, User};
 use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{Auth, Hash};

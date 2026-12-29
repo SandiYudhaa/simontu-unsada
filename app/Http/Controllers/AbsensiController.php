@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Absensi, AbsensiSetting, HariLiburAbsensi, Satker, User};
+use App\Models\{ActivityLog, Absensi, AbsensiSetting, HariLiburAbsensi, Satker, User};
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{Auth, Schema, Storage};
