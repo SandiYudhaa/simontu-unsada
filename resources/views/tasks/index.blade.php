@@ -158,7 +158,7 @@
 
                             <div class="sm:col-span-1 lg:col-span-12 min-w-0">
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">
-                                    Upload Berkas / Surat <span class="font-normal text-slate-400">(Opsional | PDF, DOC, DOCX, JPG, PNG, WEBP maks. 5 MB)</span>
+                                    Upload Berkas / Surat <span class="font-normal text-slate-400">(Opsional | PDF, DOC, DOCX, JPG, PNG, WEBP maks. 20 MB)</span>
                                 </label>
                                 <input
                                     type="file"

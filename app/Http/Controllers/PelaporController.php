@@ -72,18 +72,18 @@ class PelaporController extends Controller
             'lokasi'           => 'required|string|max:150',
             'instansi_pelapor' => 'nullable|string|max:150',
             'deskripsi'        => 'required|string|max:2000',
-            'foto_keluhan'     => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'berkas_pendukung' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,webp|max:5120',
+            'foto_keluhan'     => 'nullable|image|mimes:jpg,jpeg,png,webp|max:20480',
+            'berkas_pendukung' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,webp|max:20480',
         ], [
             'jenis.required'         => 'Kategori tugas wajib dipilih.',
             'sub_kategori.required'  => 'Topik keluhan wajib dipilih.',
             'deskripsi.required'     => 'Uraian keluhan wajib diisi.',
             'foto_keluhan.image'     => 'Lampiran foto harus berformat JPG, PNG, atau WEBP.',
             'foto_keluhan.mimes'     => 'Lampiran foto harus berformat JPG, PNG, atau WEBP.',
-            'foto_keluhan.max'       => 'Ukuran foto maksimal 2 MB.',
+            'foto_keluhan.max'       => 'Ukuran foto maksimal 20 MB.',
             'berkas_pendukung.file'  => 'Berkas pendukung tidak valid.',
             'berkas_pendukung.mimes' => 'Berkas pendukung harus berformat PDF, DOC, DOCX, JPG, PNG, atau WEBP.',
-            'berkas_pendukung.max'   => 'Ukuran berkas pendukung maksimal 5 MB.',
+            'berkas_pendukung.max'   => 'Ukuran berkas pendukung maksimal 20 MB.',
         ]);
 
         $fotoPath = null;
@@ -151,12 +151,12 @@ class PelaporController extends Controller
         }
 
         $request->validate([
-            'foto_keluhan' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'foto_keluhan' => 'required|image|mimes:jpg,jpeg,png,webp|max:20480',
         ], [
             'foto_keluhan.required' => 'Pilih foto bukti kendala terlebih dahulu.',
             'foto_keluhan.image'    => 'Lampiran harus berformat JPG, PNG, atau WEBP.',
             'foto_keluhan.mimes'    => 'Lampiran harus berformat JPG, PNG, atau WEBP.',
-            'foto_keluhan.max'      => 'Ukuran foto maksimal 2 MB.',
+            'foto_keluhan.max'      => 'Ukuran foto maksimal 20 MB.',
         ]);
 
         if ($task->foto_keluhan) {

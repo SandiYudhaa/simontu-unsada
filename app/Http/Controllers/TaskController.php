@@ -292,11 +292,11 @@ class TaskController extends Controller
             'deadline'         => 'nullable|date',
             'prioritas'        => 'required|string|max:50',
             'poin'             => 'nullable|integer|min:1|max:1000',
-            'berkas_pendukung' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,webp|max:5120',
+            'berkas_pendukung' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,webp|max:20480',
         ], [
             'berkas_pendukung.file'  => 'Berkas atau surat pendukung tidak valid.',
             'berkas_pendukung.mimes' => 'Berkas pendukung harus berformat PDF, DOC, DOCX, JPG, PNG, atau WEBP.',
-            'berkas_pendukung.max'   => 'Ukuran berkas pendukung maksimal 5 MB.',
+            'berkas_pendukung.max'   => 'Ukuran berkas pendukung maksimal 20 MB.',
         ]);
 
         $berkasUpdate = [];

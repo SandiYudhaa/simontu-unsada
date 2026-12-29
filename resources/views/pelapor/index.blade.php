@@ -100,7 +100,7 @@
 
             <div class="md:col-span-2 space-y-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-1">
-                    <label for="pelaporFotoInput" class="block font-semibold text-slate-700">Foto Bukti Kendala <span class="font-normal text-slate-400">(Opsional | JPG, PNG, WEBP maks. 2 MB)</span></label>
+                    <label for="pelaporFotoInput" class="block font-semibold text-slate-700">Foto Bukti Kendala <span class="font-normal text-slate-400">(Opsional | JPG, PNG, WEBP maks. 20 MB)</span></label>
                 </div>
 
                 <input
@@ -184,7 +184,7 @@
             <div class="md:col-span-2 space-y-2">
                 <div class="flex flex-wrap items-center justify-between gap-1">
                     <label for="pelaporBerkasInput" class="block font-semibold text-slate-700">Berkas / Surat Pendukung <span class="font-normal text-slate-400">(Opsional)</span></label>
-                    <span class="text-[10.5px] text-slate-400">PDF, DOC, DOCX, JPG, PNG, WEBP maks. 5 MB</span>
+                    <span class="text-[10.5px] text-slate-400">PDF, DOC, DOCX, JPG, PNG, WEBP maks. 20 MB</span>
                 </div>
 
                 <input
@@ -530,7 +530,7 @@
 {{-- Skrip JavaScript untuk mengatur interaksi dan logika sisi klien --}}
 <script>
     const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-    const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+    const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
 
     // Mengonversi ukuran berkas dalam byte ke satuan KB atau MB agar mudah dibaca
     function formatBytes(bytes) {
@@ -546,7 +546,7 @@
             return 'Format file tidak didukung. Gunakan foto JPG, PNG, atau WEBP.';
         }
         if (file.size > MAX_IMAGE_BYTES) {
-            return 'Ukuran foto melebihi 2 MB. Pilih file dengan ukuran lebih kecil.';
+            return 'Ukuran foto melebihi 20 MB. Pilih file dengan ukuran lebih kecil.';
         }
         return null;
     }
@@ -721,7 +721,7 @@
 
     // Mengelola interaksi panel dan pengiriman pesan Asisten AI SIMONTU
 
-    const MAX_BERKAS_BYTES = 5 * 1024 * 1024;
+    const MAX_BERKAS_BYTES = 20 * 1024 * 1024;
     const ALLOWED_BERKAS_EXT = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'webp'];
 
     function handlePelaporBerkasChange(input) {
@@ -751,7 +751,7 @@
 
         if (file.size > MAX_BERKAS_BYTES) {
             input.value = '';
-            errorEl.textContent = 'Ukuran berkas melebihi batas maksimal 5 MB. Silakan pilih berkas yang lebih kecil.';
+            errorEl.textContent = 'Ukuran berkas melebihi batas maksimal 20 MB. Silakan pilih berkas yang lebih kecil.';
             errorEl.classList.remove('hidden');
             clearPelaporBerkas(false);
             return;
