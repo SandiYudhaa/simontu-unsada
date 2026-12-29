@@ -299,17 +299,17 @@
                     <div class="flex-grow border-t border-slate-200/90"></div>
                 </div>
                 <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
-                    <a href="{{ route('presensi.publik') }}" class="group flex items-center justify-center gap-2.5 py-2.5 px-3 sm:py-3 sm:px-3.5 rounded-xl bg-white border border-slate-200/90 hover:border-blue-300 hover:bg-blue-50/40 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_18px_-8px_rgba(37,99,235,0.28)] hover:-translate-y-[1px] active:translate-y-0 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
-                        <span class="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 text-blue-600 group-hover:bg-blue-600 group-hover:border-blue-600 group-hover:text-white flex items-center justify-center shrink-0 transition-colors duration-150">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <a href="{{ route('presensi.publik') }}" class="group min-h-[48px] flex items-center justify-center gap-2 py-2.5 px-2.5 sm:py-3 sm:px-3.5 rounded-xl bg-white border border-slate-200/90 hover:border-blue-300 hover:bg-blue-50/40 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_18px_-8px_rgba(37,99,235,0.28)] hover:-translate-y-[1px] active:translate-y-0 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                        <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-50 border border-blue-100 text-blue-600 group-hover:bg-blue-600 group-hover:border-blue-600 group-hover:text-white flex items-center justify-center shrink-0 transition-colors duration-150">
+                            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         </span>
-                        <span class="font-semibold text-[13px] text-slate-800 group-hover:text-blue-700 transition-colors">Presensi</span>
+                        <span class="font-semibold text-xs sm:text-[13px] text-slate-800 group-hover:text-blue-700 whitespace-nowrap transition-colors">Presensi</span>
                     </a>
-                    <a href="{{ route('register') }}" class="group flex items-center justify-center gap-2.5 py-2.5 px-3 sm:py-3 sm:px-3.5 rounded-xl bg-white border border-slate-200/90 hover:border-slate-300 hover:bg-slate-50/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_18px_-8px_rgba(15,23,42,0.16)] hover:-translate-y-[1px] active:translate-y-0 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-slate-400/30">
-                        <span class="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200/80 text-slate-600 group-hover:bg-slate-800 group-hover:border-slate-800 group-hover:text-white flex items-center justify-center shrink-0 transition-colors duration-150">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+                    <a href="{{ route('register') }}" class="group min-h-[48px] flex items-center justify-center gap-2 py-2.5 px-2.5 sm:py-3 sm:px-3.5 rounded-xl bg-white border border-slate-200/90 hover:border-slate-300 hover:bg-slate-50/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_18px_-8px_rgba(15,23,42,0.16)] hover:-translate-y-[1px] active:translate-y-0 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-slate-400/30">
+                        <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-slate-100 border border-slate-200/80 text-slate-600 group-hover:bg-slate-800 group-hover:border-slate-800 group-hover:text-white flex items-center justify-center shrink-0 transition-colors duration-150">
+                            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
                         </span>
-                        <span class="font-semibold text-[13px] text-slate-800 group-hover:text-slate-950 transition-colors">Daftar Akun</span>
+                        <span class="font-semibold text-xs sm:text-[13px] text-slate-800 group-hover:text-slate-950 whitespace-nowrap transition-colors">Daftar Akun</span>
                     </a>
                 </div>
             </div>

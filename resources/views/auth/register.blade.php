@@ -25,12 +25,25 @@
         }
         .tabular-nums { font-variant-numeric: tabular-nums; }
         .btn-primary-grad {
-            background: linear-gradient(90deg, #2563eb 0%, #6d28d9 100%);
-            transition: opacity 0.18s ease, transform 0.12s ease;
+            background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 52%, #4f46e5 100%);
+            box-shadow: 0 10px 24px -8px rgba(37, 99, 235, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.18s ease;
         }
-        .btn-primary-grad:hover { opacity: 0.94; }
-        .btn-primary-grad:active { transform: scale(0.99); }
-        .btn-primary-grad:disabled { opacity: 0.7; cursor: not-allowed; }
+        .btn-primary-grad:hover:not(:disabled) {
+            filter: brightness(1.04);
+            transform: translateY(-1px);
+            box-shadow: 0 14px 28px -8px rgba(37, 99, 235, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+        .btn-primary-grad:active:not(:disabled) {
+            transform: translateY(0) scale(0.99);
+            box-shadow: 0 6px 14px -6px rgba(37, 99, 235, 0.5);
+        }
+        .btn-primary-grad:disabled {
+            opacity: 0.68;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
     </style>
 </head>
 <body class="min-h-[100dvh] flex flex-col md:items-center md:justify-center md:p-6 lg:p-0 lg:items-stretch lg:justify-start bg-[#eef2f7] lg:bg-[#f8fafc] overflow-x-hidden">
@@ -110,7 +123,7 @@
         </div>
     </div>
 
-    <div class="flex-1 md:w-1/2 bg-[#f8fafc] md:bg-white lg:bg-[#f8fafc] flex flex-col items-center justify-start md:justify-center px-4 pt-5 pb-8 sm:px-8 sm:pt-6 md:p-7 lg:p-12">
+    <div id="registerCardSection" class="flex-1 md:w-1/2 bg-[#f8fafc] md:bg-white lg:bg-[#f8fafc] flex flex-col items-center justify-start md:justify-center px-4 pt-5 pb-8 sm:px-8 sm:pt-6 md:p-7 lg:p-12">
         <div class="w-full max-w-[450px] bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 md:rounded-none md:shadow-none md:border-0 md:p-2 lg:rounded-3xl lg:shadow-xl lg:shadow-slate-200/70 lg:border lg:border-slate-100 lg:p-9 p-5 sm:p-8 space-y-5">
             <div>
                 <h2 class="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 leading-snug">Daftar Akun</h2>
@@ -159,7 +172,7 @@
                 @csrf
 
                 <div>
-                    <label for="regTipe" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Role Akun</label>
+                    <label for="regTipe" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Role Akun <span class="text-rose-500">*</span></label>
                     <div class="relative">
                         <select id="regTipe" name="tipe_akun" onchange="toggleRegFields()" class="w-full appearance-none px-4 pr-10 py-3 rounded-xl border border-slate-200 text-sm font-medium text-slate-800 bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition cursor-pointer">
                             <option value="Pelapor" @selected(old('tipe_akun', 'Pelapor') === 'Pelapor')>Pelapor</option>
@@ -172,18 +185,18 @@
                 </div>
 
                 <div>
-                    <label for="regNama" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Nama Lengkap</label>
+                    <label for="regNama" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Nama Lengkap <span class="text-rose-500">*</span></label>
                     <input id="regNama" type="text" name="nama" value="{{ old('nama') }}" required autocomplete="name" placeholder="Masukkan Nama Lengkap" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
                 </div>
 
                 {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label for="regUname" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Username</label>
+                        <label for="regUname" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Username <span class="text-rose-500">*</span></label>
                         <input id="regUname" type="text" name="uname" value="{{ old('uname') }}" required autocomplete="off" pattern="[A-Za-z0-9_-]+" title="Huruf, angka, garis bawah, atau tanda hubung tanpa spasi" placeholder="Masukkan Username" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
                     </div>
                     <div>
-                        <label for="regEmail" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Email Aktif</label>
+                        <label for="regEmail" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Email Aktif <span class="text-rose-500">*</span></label>
                         <input id="regEmail" type="email" name="email" value="{{ old('email') }}" required autocomplete="email" placeholder="Masukkan Email" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
                     </div>
                 </div>
@@ -205,7 +218,7 @@
                             <select id="regSatker" name="satker_id" class="w-full appearance-none px-4 pr-10 py-3 rounded-xl border border-slate-200 text-sm font-medium text-slate-800 bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition cursor-pointer">
                                 {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                                 @foreach($satkers as $s)
-                                    <option value="{{ $s->id }}" @selected(old('satker_id') == $s->id)>{{ $s->kode_satker === $s->nama_satker ? $s->nama_satker : $s->kode_satker . ' — ' . $s->nama_satker }}</option>
+                                    <option value="{{ $s->id }}" @selected(old('satker_id') == $s->id)>{{ $s->nama_satker ?: $s->kode_satker }}</option>
                                 @endforeach
                             </select>
                             <span class="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-slate-400">
@@ -218,7 +231,7 @@
                 {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                 <div class="grid grid-cols-1 gap-3.5">
                     <div>
-                        <label for="regPassword" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Kata Sandi</label>
+                        <label for="regPassword" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Kata Sandi <span class="text-rose-500">*</span></label>
                         <div class="relative">
                             <input id="regPassword" type="password" name="password" required minlength="6" autocomplete="new-password" placeholder="Minimal 6 Karakter" class="w-full px-4 py-3 pr-10 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
                             <button type="button" onclick="togglePassword('regPassword')" class="absolute inset-y-0 right-3 flex items-center text-slate-400 hover:text-slate-600 transition" aria-label="Tampilkan kata sandi">
@@ -227,9 +240,9 @@
                         </div>
                     </div>
                     <div>
-                        <label for="regPasswordConfirm" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Konfirmasi Sandi</label>
+                        <label for="regPasswordConfirm" class="block text-[13px] font-semibold text-slate-700 mb-1.5">Konfirmasi Sandi <span class="text-rose-500">*</span></label>
                         <div class="relative">
-                            <input id="regPasswordConfirm" type="password" name="password_confirmation" required minlength="6" autocomplete="new-password" placeholder="Mengulangi Kata Sandi" class="w-full px-4 py-3 pr-10 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+                            <input id="regPasswordConfirm" type="password" name="password_confirmation" required minlength="6" autocomplete="new-password" placeholder="Ulangi Kata Sandi" class="w-full px-4 py-3 pr-10 rounded-xl border border-slate-200 bg-white text-sm font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
                             <button type="button" onclick="togglePassword('regPasswordConfirm')" class="absolute inset-y-0 right-3 flex items-center text-slate-400 hover:text-slate-600 transition" aria-label="Tampilkan konfirmasi sandi">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                             </button>
@@ -238,20 +251,23 @@
                 </div>
                 <p id="passwordMismatchMsg" class="hidden text-xs font-semibold text-rose-600">Konfirmasi kata sandi belum sesuai.</p>
 
-                <button id="btnRegisterSubmit" type="submit" class="w-full py-3.5 rounded-xl btn-primary-grad text-white font-semibold text-sm shadow-lg shadow-blue-600/20">
-                    Daftar Akun
+                <button id="btnRegisterSubmit" type="submit" class="w-full py-3.5 px-4 rounded-xl btn-primary-grad text-white font-semibold text-sm flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:ring-offset-2">
+                    <svg class="w-4 h-4 shrink-0 opacity-95" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+                    <span id="btnRegisterSubmitLabel">Daftar Akun</span>
                 </button>
             </form>
 
-            <div class="pt-1 space-y-3">
+            <div class="pt-1.5 space-y-3">
                 <div class="relative flex items-center">
-                    <div class="flex-grow border-t border-slate-200"></div>
-                    <span class="shrink-0 mx-3 text-xs font-medium text-slate-400">Sudah memiliki akun?</span>
-                    <div class="flex-grow border-t border-slate-200"></div>
+                    <div class="flex-grow border-t border-slate-200/90"></div>
+                    <span class="shrink-0 mx-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Sudah Memiliki Akun?</span>
+                    <div class="flex-grow border-t border-slate-200/90"></div>
                 </div>
-                <a href="{{ route('login') }}" class="w-full py-3 px-4 rounded-xl border border-slate-200/90 bg-slate-50/80 hover:bg-blue-50/70 hover:border-blue-300 text-slate-700 hover:text-blue-700 font-semibold text-sm flex items-center justify-center gap-2 transition shadow-sm">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                    <span>Masuk ke Halaman Akun</span>
+                <a href="{{ route('login') }}" class="group w-full min-h-[48px] py-2.5 px-4 rounded-xl bg-white border border-slate-200/90 hover:border-blue-300 hover:bg-blue-50/40 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_18px_-8px_rgba(37,99,235,0.22)] hover:-translate-y-[1px] active:translate-y-0 flex items-center justify-center gap-2.5 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                    <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-50 border border-blue-100 text-blue-600 group-hover:bg-blue-600 group-hover:border-blue-600 group-hover:text-white flex items-center justify-center shrink-0 transition-colors duration-150">
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>
+                    </span>
+                    <span class="font-semibold text-[13px] text-slate-800 group-hover:text-blue-700 whitespace-nowrap transition-colors">Masuk ke Akun</span>
                 </a>
             </div>
         </div>
@@ -309,7 +325,7 @@
                 return;
             }
             submitBtn.disabled = true;
-            submitBtn.textContent = 'Mengirim OTP...';
+            const lbl = document.getElementById('btnRegisterSubmitLabel'); if (lbl) { lbl.textContent = 'Mengirim OTP...'; } else { submitBtn.textContent = 'Mengirim OTP...'; }
         });
 
         // Menjalankan fungsi makeLogoOuterTransparent untuk mendukung interaksi antarmuka
@@ -361,6 +377,10 @@
         // Inisialisasi fungsi dan event listener saat dokumen selesai dimuat
         document.addEventListener('DOMContentLoaded', () => {
             toggleRegFields();
+            const hasRegNotice = @json($errors->any() || session()->has('error') || session()->has('success') || session()->has('info'));
+            if (hasRegNotice && window.innerWidth < 768) {
+                document.getElementById('registerCardSection')?.scrollIntoView({ behavior: 'auto', block: 'start' });
+            }
             const logo = document.getElementById('logoUnsadaImg');
             if (!logo) return;
             if (logo.complete && logo.naturalWidth > 0) {
