@@ -50,12 +50,18 @@ class TaskController extends Controller
         ];
     }
 
+    // Memeriksa apakah pengguna hanya berperan sebagai Staff tanpa hak Admin maupun Kepala Unit
+    private function isStaffOnly(User $user): bool
+    {
+        return $user->isStaff() && !$user->isAdmin() && !$user->isKepala();
+    }
+
     // Menangani proses logika untuk fungsi scopedTaskQuery
     private function scopedTaskQuery(User $user, Request $request)
     {
         $query = Task::with(['pic.roleUser.satker', 'pics.roleUser.satker', 'targetSatker', 'pelapor'])->latest('id');
 
-        if ($user->isStaff()) {
+        if ($this->isStaffOnly($user)) {
             $query->where(function ($sub) use ($user) {
                 $sub->where('pic_user_id', $user->id)
                     ->orWhereHas('pics', fn ($p) => $p->where('users.id', $user->id));
@@ -74,7 +80,7 @@ class TaskController extends Controller
         if ($request->filled('jenis')) {
             $query->where('jenis', $request->jenis);
         }
-        if ($request->filled('pic_user_id') && !$user->isStaff()) {
+        if ($request->filled('pic_user_id') && !$this->isStaffOnly($user)) {
             $picId = (int) $request->pic_user_id;
             $query->where(function ($sub) use ($picId) {
                 $sub->where('pic_user_id', $picId)
@@ -150,11 +156,11 @@ class TaskController extends Controller
     public function index(Request $request)
     {
         Task::syncOverdueTasks();
-        $user = Auth::user()->load('roleUser.satker');
+        $user = Auth::user()->load(['roleUsers.role', 'roleUsers.satker', 'roleUser.role', 'roleUser.satker']);
 
         $tasks = $this->scopedTaskQuery($user, $request)->get();
         // Hanya tampilkan tiket yang benar-benar belum memiliki PIC pada panel Laporan Masuk Menunggu Penugasan.
-        $incomingTasks = !$user->isStaff()
+        $incomingTasks = !$this->isStaffOnly($user)
             ? $tasks->filter(fn ($t) => $t->status === 'Menunggu Penugasan' && empty($t->picIds()))->values()
             : collect();
 
@@ -168,11 +174,12 @@ class TaskController extends Controller
         ));
     }
 
-    // Memvalidasi dan menyimpan data baru ke dalam database
+    // Memvalidasi dan menyimpan data penugasan baru termasuk penugasan mandiri oleh staf
     public function store(Request $request)
     {
-        $user = Auth::user()->load('roleUser.satker');
-        abort_if($user->isStaff(), 403);
+        $user = Auth::user()->load(['roleUsers.role', 'roleUsers.satker', 'roleUser.role', 'roleUser.satker']);
+        abort_unless($user->isInternal(), 403);
+        $isStaffOnly = $this->isStaffOnly($user);
 
         $master = $this->masterOptions();
 
@@ -201,9 +208,17 @@ class TaskController extends Controller
         ]);
 
         $picIds = collect($data['pic_user_ids'])->map(fn ($id) => (int) $id)->unique()->values()->all();
-        $pics = User::with('roleUser')->whereIn('id', $picIds)->get();
 
-        if ($user->isKepala()) {
+        if ($isStaffOnly) {
+            if (count($picIds) !== 1 || (int) $picIds[0] !== (int) $user->id) {
+                return back()->withInput()->with('error', 'Staf hanya dapat membuat penugasan untuk diri sendiri.');
+            }
+            $picIds = [(int) $user->id];
+        }
+
+        $pics = User::with(['roleUsers.satker', 'roleUser.satker'])->whereIn('id', $picIds)->get();
+
+        if ($user->isKepala() && !$user->isAdmin()) {
             $invalidPic = $pics->first(fn ($p) => (int) $p->id !== (int) $user->id && (int) $p->satker_id !== (int) $user->satker_id);
             if ($invalidPic) {
                 return back()->withInput()->with('error', 'Kepala unit hanya dapat menugaskan diri sendiri atau anggota di unitnya.');
@@ -226,7 +241,7 @@ class TaskController extends Controller
             'judul'            => trim($data['judul']),
             'deskripsi'        => $data['deskripsi'] ?? null,
             'lokasi'           => trim($data['lokasi']),
-            'target_satker_id' => $data['target_satker_id'] ?? $firstPic?->satker_id ?? $user->satker_id,
+            'target_satker_id' => $isStaffOnly ? $user->satker_id : ($data['target_satker_id'] ?? $firstPic?->satker_id ?? $user->satker_id),
             'kode_tiket'       => 'TKT-' . now('Asia/Jakarta')->format('Y') . '-' . str_pad((string) $nextNum, 3, '0', STR_PAD_LEFT),
             'pic_user_id'      => $picIds[0],
             'deadline'         => $data['deadline'],
@@ -242,7 +257,11 @@ class TaskController extends Controller
 
         $task->pics()->sync($picIds);
 
-        return redirect()->route('tasks.index')->with('success', 'Tugas baru berhasil ditambahkan.');
+        $successMsg = $isStaffOnly
+            ? 'Tugas mandiri berhasil ditambahkan dan telah masuk ke daftar penugasan unit.'
+            : 'Tugas baru berhasil ditambahkan.';
+
+        return redirect()->route('tasks.index')->with('success', $successMsg);
     }
 
     // Menugaskan tiket laporan masuk kepada satu atau lebih PIC atau meneruskannya ke unit tujuan
@@ -315,10 +334,10 @@ class TaskController extends Controller
     // Memperbarui status penanda atau notifikasi melalui metode toggleNotificationRead
     public function toggleNotificationRead(Request $request, Task $task)
     {
-        $user = Auth::user()->load('roleUser.satker');
-        abort_if($user->isStaff() || $user->isPelapor(), 403);
+        $user = Auth::user()->load(['roleUsers.role', 'roleUsers.satker', 'roleUser.role', 'roleUser.satker']);
+        abort_unless($user->isAdmin() || $user->isKepala(), 403);
 
-        if ($user->isKepala() && (int) $task->target_satker_id !== (int) $user->satker_id) {
+        if ($user->isKepala() && !$user->isAdmin() && (int) $task->target_satker_id !== (int) $user->satker_id) {
             abort(403);
         }
 
@@ -346,11 +365,11 @@ class TaskController extends Controller
     // Memperbarui status penanda atau notifikasi melalui metode markAllNotificationsRead
     public function markAllNotificationsRead(Request $request)
     {
-        $user = Auth::user()->load('roleUser.satker');
-        abort_if($user->isStaff() || $user->isPelapor(), 403);
+        $user = Auth::user()->load(['roleUsers.role', 'roleUsers.satker', 'roleUser.role', 'roleUser.satker']);
+        abort_unless($user->isAdmin() || $user->isKepala(), 403);
 
         $q = Task::where('status', 'Menunggu Penugasan')->whereNull('dibaca_at');
-        if ($user->isKepala()) {
+        if ($user->isKepala() && !$user->isAdmin()) {
             $q->where('target_satker_id', $user->satker_id);
         }
         $q->update(['dibaca_at' => now()]);
@@ -443,10 +462,10 @@ class TaskController extends Controller
         $user = Auth::user()->load('roleUser.satker');
         $task->loadMissing(['pic.roleUser', 'pics.roleUser']);
 
-        if ($user->isStaff() && !$task->hasPic((int) $user->id)) {
+        if ($this->isStaffOnly($user) && !$task->hasPic((int) $user->id)) {
             abort(403, 'Akses ditolak.');
         }
-        if ($user->isKepala() && !$this->canManageUnitTask($user, $task)) {
+        if ($user->isKepala() && !$user->isAdmin() && !$this->canManageUnitTask($user, $task)) {
             abort(403, 'Akses ditolak.');
         }
 

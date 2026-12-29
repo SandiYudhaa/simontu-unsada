@@ -1,11 +1,13 @@
 {{-- Halaman Task Manager untuk mengelola laporan masuk, penugasan multi-PIC, pembaruan progres 4 tahap, dan ekspor CSV --}}
 @extends('layouts.app')
 {{-- Menetapkan judul halaman yang tampil pada tab browser dan header atas --}}
-@section('page_title', $user->isStaff() ? 'Tugas Saya' : 'Task Manager')
+@section('page_title', ($user->isStaff() && !$user->isAdmin() && !$user->isKepala()) ? 'Tugas Saya' : 'Task Manager')
 {{-- Memulai bagian konten utama halaman --}}
 @section('content')
 {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
 @php
+    // Menentukan apakah pengguna hanya berperan sebagai Staff tanpa hak Admin atau Kepala Unit
+    $isStaffOnly = $user->isStaff() && !$user->isAdmin() && !$user->isKepala();
     // Menyiapkan daftar atau kelas warna berdasarkan status data
     $statusFilterOptions = collect(['Menunggu Penugasan', $defaultStatusAwal ?? 'Ditugaskan', 'Pending', 'In Progress', 'Selesai', 'Terlambat'])
         ->filter()
@@ -15,7 +17,7 @@
 
 <div class="space-y-5 pb-20 sm:pb-8">
 {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
-@if(!$user->isStaff() && $incomingTasks->count() > 0)
+@if(!$isStaffOnly && $incomingTasks->count() > 0)
     <div id="panel-laporan-masuk" class="bg-amber-50 border border-amber-200/90 rounded-2xl p-4 sm:p-6">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
             <div class="flex flex-wrap items-center gap-2 min-w-0">
@@ -147,8 +149,7 @@
     </div>
 @endif
 
-{{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
-@if(!$user->isStaff())
+{{-- Panel Tambah Tugas Baru tersedia untuk Admin, Kepala Unit, maupun Staf (penugasan mandiri) --}}
     <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6">
         <div class="flex items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2 min-w-0">
@@ -174,11 +175,11 @@
             <form action="{{ route('tasks.store') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs">
                 @csrf
                 <div class="min-w-0">
-                    <label class="block font-semibold text-slate-700 mb-1.5">Tanggal *</label>
+                    <label class="block font-semibold text-slate-700 mb-1.5">Tanggal <span class="text-rose-500">*</span></label>
                     <input type="date" name="tanggal" value="{{ old('tanggal', now('Asia/Jakarta')->toDateString()) }}" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                 </div>
                 <div class="min-w-0">
-                    <label class="block font-semibold text-slate-700 mb-1.5">Kategori *</label>
+                    <label class="block font-semibold text-slate-700 mb-1.5">Kategori <span class="text-rose-500">*</span></label>
                     <select name="jenis" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                         {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                         @foreach($kategoriList as $kat)
@@ -197,20 +198,20 @@
                     </select>
                 </div>
                 <div class="min-w-0">
-                    <label class="block font-semibold text-slate-700 mb-1.5">Lokasi *</label>
+                    <label class="block font-semibold text-slate-700 mb-1.5">Lokasi <span class="text-rose-500">*</span></label>
                     <input type="text" name="lokasi" value="{{ old('lokasi') }}" required placeholder="Contoh: R. Dosen FT Lt. 2" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                 </div>
 
                 <div class="sm:col-span-2 lg:col-span-2 min-w-0">
-                    <label class="block font-semibold text-slate-700 mb-1.5">Judul Tugas *</label>
+                    <label class="block font-semibold text-slate-700 mb-1.5">Judul Tugas <span class="text-rose-500">*</span></label>
                     <input type="text" name="judul" value="{{ old('judul') }}" required placeholder="Contoh: Perbaikan jaringan ruang dosen" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                 </div>
                 <div class="min-w-0">
-                    <label class="block font-semibold text-slate-700 mb-1.5">Deadline *</label>
+                    <label class="block font-semibold text-slate-700 mb-1.5">Deadline <span class="text-rose-500">*</span></label>
                     <input type="date" name="deadline" value="{{ old('deadline', now('Asia/Jakarta')->addDays(2)->toDateString()) }}" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                 </div>
                 <div class="min-w-0">
-                    <label class="block font-semibold text-slate-700 mb-1.5">Prioritas &amp; Poin Tugas *</label>
+                    <label class="block font-semibold text-slate-700 mb-1.5">Prioritas &amp; Poin Tugas <span class="text-rose-500">*</span></label>
                     {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                     <div class="grid grid-cols-2 gap-2">
                         <select name="prioritas" required class="w-full rounded-xl border border-slate-200 px-3 py-2.5 bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
@@ -227,22 +228,27 @@
                 </div>
 
                 <div class="sm:col-span-2 lg:col-span-2 min-w-0">
-                    <div class="flex items-center justify-between gap-2 mb-1.5">
-                        <label class="font-semibold text-slate-700">PIC Penanggung Jawab * <span class="font-normal text-slate-400">(Bisa pilih lebih dari 1)</span></label>
-                        <span id="createPicCountBadge" class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-bold tabular-nums">0 dipilih</span>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                        <label class="font-semibold text-slate-700 leading-snug">
+                            PIC Penanggung Jawab <span class="text-rose-500">*</span>
+                            <span class="font-normal text-slate-400">{{ $isStaffOnly ? '(Penugasan mandiri)' : '(Bisa pilih lebih dari 1)' }}</span>
+                        </label>
+                        <span id="createPicCountBadge" class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-bold tabular-nums shrink-0">{{ $isStaffOnly ? '1 dipilih' : '0 dipilih' }}</span>
                     </div>
                     <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-2 space-y-2">
-                        <input
-                            type="text"
-                            placeholder="Cari nama PIC..."
-                            oninput="filterPicChecklist(this, 'createPicList')"
-                            class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] outline-none focus:border-blue-500"
-                        >
+                        @if(!$isStaffOnly)
+                            <input
+                                type="text"
+                                placeholder="Cari nama PIC..."
+                                oninput="filterPicChecklist(this, 'createPicList')"
+                                class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] outline-none focus:border-blue-500"
+                            >
+                        @endif
                         <div id="createPicList" class="max-h-36 overflow-y-auto space-y-1 pr-1">
-                            {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
+                            {{-- Blok logika PHP untuk menyiapkan daftar PIC yang terpilih --}}
                             @php
-                                // Menyiapkan daftar PIC penanggung jawab tugas
-                                $oldPicIds = collect(old('pic_user_ids', []))->map(fn ($id) => (int) $id)->all();
+                                $defaultOldPics = $isStaffOnly ? [(int) $user->id] : [];
+                                $oldPicIds = collect(old('pic_user_ids', $defaultOldPics))->map(fn ($id) => (int) $id)->all();
                             @endphp
                             {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                             @foreach($picList as $p)
@@ -267,7 +273,11 @@
                             @endforeach
                         </div>
                     </div>
-                    <p class="text-[10.5px] text-slate-400 mt-1">Poin tugas dibagi rata untuk setiap PIC yang dipilih.</p>
+                    <p class="text-[10.5px] text-slate-400 mt-1 leading-relaxed">
+                        {{ $isStaffOnly
+                            ? 'Tugas mandiri akan masuk ke daftar penugasan unit dan dapat ditinjau atau dihapus oleh Kepala Unit jika tidak disetujui.'
+                            : 'Poin tugas dibagi rata untuk setiap PIC yang dipilih.' }}
+                    </p>
                 </div>
 
                 <div class="sm:col-span-2 lg:col-span-2 min-w-0">
@@ -330,13 +340,12 @@
                 </div>
 
                 <div class="sm:col-span-2 lg:col-span-4 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-slate-100 pt-4 mt-1">
-                    <p class="text-[11px] text-slate-400 text-center sm:text-left">Status awal diatur otomatis ke <span class="font-semibold text-slate-600">{{ $defaultStatusAwal ?? 'Ditugaskan' }}</span> saat disimpan.</p>
+                    <p class="text-[11px] text-slate-400 text-center sm:text-left leading-relaxed">Status awal diatur otomatis ke <span class="font-semibold text-slate-600">{{ $defaultStatusAwal ?? 'Ditugaskan' }}</span> saat disimpan.</p>
                     <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl btn-primary-grad text-white font-semibold shadow-sm shrink-0">+ Simpan Tugas</button>
                 </div>
             </form>
         </div>
     </div>
-@endif
 
 <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6">
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
@@ -372,7 +381,7 @@
                 >
             </div>
             {{-- Filter daftar tugas berdasarkan PIC penanggung jawab --}}
-            @if(!$user->isStaff())
+            @if(!$isStaffOnly)
                 <select id="taskPicFilter" onchange="filterTaskRows()" class="rounded-xl border border-slate-200 px-3 py-2 bg-white text-xs font-medium text-slate-700 outline-none focus:border-blue-500 w-full sm:w-auto sm:max-w-[190px]">
                     <option value="">Semua PIC</option>
                     @foreach($picList as $picOpt)
@@ -544,7 +553,7 @@
                         @endif
 
                         {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
-                        @if(!$user->isStaff())
+                        @if(!$isStaffOnly)
                             <button
                                 type="button"
                                 onclick="openEditTaskModal(this)"
@@ -754,7 +763,7 @@
                                         @endif
 
                                         {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
-                                        @if(!$user->isStaff())
+                                        @if(!$isStaffOnly)
                                             <button
                                                 type="button"
                                                 onclick="openEditTaskModal(this)"
@@ -874,7 +883,7 @@
 </div>
 
 {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
-@if(!$user->isStaff())
+@if(!$isStaffOnly)
 {{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="editTaskModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4">
     <div class="bg-white w-full max-w-2xl max-h-[92vh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">

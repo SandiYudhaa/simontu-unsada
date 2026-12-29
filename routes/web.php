@@ -68,6 +68,7 @@ Route::middleware(['auth', 'single.session'])->group(function () {
         Route::get('/monitoring',             [DashboardController::class, 'monitoring'])->name('monitoring.index');
         Route::get('/monitoring/cetak-pdf',   [DashboardController::class, 'cetakMonitoringPdf'])->name('monitoring.cetak');
         Route::get('/tasks',                  [TaskController::class, 'index'])->name('tasks.index');
+        Route::post('/tasks',                 [TaskController::class, 'store'])->name('tasks.store');
         Route::patch('/tasks/{task}/progres', [TaskController::class, 'updateProgress'])->name('tasks.progress');
         Route::get('/tasks/export-csv',       [TaskController::class, 'exportCsv'])->name('tasks.export');
 
@@ -86,7 +87,6 @@ Route::middleware(['auth', 'single.session'])->group(function () {
     });
 
     Route::middleware('role:Admin,Kepala')->group(function () {
-        Route::post('/tasks',                [TaskController::class, 'store'])->name('tasks.store');
         Route::patch('/tasks/{task}/assign', [TaskController::class, 'assign'])->name('tasks.assign');
         Route::put('/tasks/{task}',          [TaskController::class, 'update'])->name('tasks.update');
         Route::delete('/tasks/{task}',       [TaskController::class, 'destroy'])->name('tasks.destroy');
