@@ -286,7 +286,7 @@
                 </div>
 
                 <div class="sm:col-span-2 lg:col-span-4 space-y-2">
-                    <label for="taskFotoAwalInput" class="block font-semibold text-slate-700">Foto Kondisi Awal <span class="font-normal text-slate-400">(Opsional | JPG, PNG, WEBP maks. 2 MB)</span></label>
+                    <label for="taskFotoAwalInput" class="block font-semibold text-slate-700">Foto Kondisi Awal <span class="font-normal text-slate-400">(Opsional | JPG, PNG, WEBP maks. 20 MB, kompresi otomatis)</span></label>
                     <input
                         id="taskFotoAwalInput"
                         type="file"
@@ -323,8 +323,7 @@
                                 <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-slate-900/70 text-white text-[10px] font-medium">Perbesar</span>
                             </button>
                             <div class="flex-1 min-w-0 space-y-1">
-                                <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                <div class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
                                     Foto siap dilampirkan
                                 </div>
                                 <div id="taskFotoAwalName" class="font-semibold text-slate-800 text-xs leading-snug break-all">-</div>
@@ -1122,7 +1121,7 @@
                             </div>
                             <div class="min-w-0">
                                 <div class="font-semibold text-slate-700 text-xs">Pilih foto bukti progres atau penyelesaian</div>
-                                <div class="text-[10px] text-slate-400">JPG, PNG, WEBP maks. 2 MB</div>
+                                <div class="text-[10px] text-slate-400">JPG, PNG, WEBP maks. 20 MB (kompresi otomatis)</div>
                             </div>
                         </div>
                         <span class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold text-[11px] shrink-0">Pilih Foto</span>
@@ -1134,8 +1133,7 @@
                                 <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-slate-900/70 text-white text-[9px]">Perbesar</span>
                             </button>
                             <div class="flex-1 min-w-0 space-y-1">
-                                <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                <div class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
                                     Siap disimpan
                                 </div>
                                 <div id="pmNewFotoName" class="font-semibold text-slate-800 text-xs leading-snug break-all">-</div>
@@ -1398,7 +1396,8 @@
     }
 
     const TASK_ALLOWED_IMG = ['image/jpeg', 'image/png', 'image/webp'];
-    const TASK_MAX_IMG_BYTES = 2 * 1024 * 1024;
+    const TASK_MAX_IMG_BYTES = 20 * 1024 * 1024;
+    const TASK_TARGET_UPLOAD_BYTES = 700 * 1024;
 
     // Mengonversi ukuran berkas dari byte ke satuan KB atau MB
     function formatTaskBytes(bytes) {
@@ -1407,12 +1406,82 @@
         return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
     }
 
-    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih
+    // Memvalidasi format dan batas ukuran foto maksimal 20 MB
     function validateTaskImage(file) {
         if (!file) return null;
         if (!TASK_ALLOWED_IMG.includes(file.type)) return 'Format file tidak didukung. Gunakan JPG, PNG, atau WEBP.';
-        if (file.size > TASK_MAX_IMG_BYTES) return 'Ukuran foto melebihi 2 MB. Pilih file lebih kecil.';
+        if (file.size > TASK_MAX_IMG_BYTES) return 'Ukuran foto melebihi 20 MB. Pilih file lebih kecil.';
         return null;
+    }
+
+    // Mengubah canvas menjadi Blob JPEG secara asynchronous
+    function canvasToJpegBlob(canvas, quality) {
+        return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), 'image/jpeg', quality));
+    }
+
+    // Mengompresi foto di sisi browser agar ukuran upload aman di bawah batas server
+    async function compressTaskImageFile(file, maxBytes = TASK_TARGET_UPLOAD_BYTES) {
+        const originalSize = file.size;
+        if (originalSize <= maxBytes) {
+            return { file, compressed: false, originalSize };
+        }
+
+        const objectUrl = URL.createObjectURL(file);
+        try {
+            const imgEl = await new Promise((resolve, reject) => {
+                const im = new Image();
+                im.onload = () => resolve(im);
+                im.onerror = () => reject(new Error('Gagal membaca gambar.'));
+                im.src = objectUrl;
+            });
+
+            const dimSteps = [1600, 1280, 960, 720];
+            const qualitySteps = [0.82, 0.68, 0.54, 0.42];
+            let bestBlob = null;
+
+            for (const maxDim of dimSteps) {
+                const ratio = Math.min(1, maxDim / Math.max(imgEl.naturalWidth || 1, imgEl.naturalHeight || 1));
+                const targetW = Math.max(1, Math.round((imgEl.naturalWidth || 1) * ratio));
+                const targetH = Math.max(1, Math.round((imgEl.naturalHeight || 1) * ratio));
+
+                const canvas = document.createElement('canvas');
+                canvas.width = targetW;
+                canvas.height = targetH;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, targetW, targetH);
+                ctx.drawImage(imgEl, 0, 0, targetW, targetH);
+
+                for (const q of qualitySteps) {
+                    const blob = await canvasToJpegBlob(canvas, q);
+                    if (!blob) continue;
+                    if (!bestBlob || blob.size < bestBlob.size) {
+                        bestBlob = blob;
+                    }
+                    if (blob.size <= maxBytes) {
+                        const baseName = file.name.replace(/\.[^.]+$/, '') || 'foto-tugas';
+                        const compressedFile = new File([blob], baseName + '.jpg', {
+                            type: 'image/jpeg',
+                            lastModified: Date.now(),
+                        });
+                        return { file: compressedFile, compressed: true, originalSize };
+                    }
+                }
+            }
+
+            if (bestBlob && bestBlob.size < originalSize) {
+                const baseName = file.name.replace(/\.[^.]+$/, '') || 'foto-tugas';
+                const compressedFile = new File([bestBlob], baseName + '.jpg', {
+                    type: 'image/jpeg',
+                    lastModified: Date.now(),
+                });
+                return { file: compressedFile, compressed: true, originalSize };
+            }
+
+            return { file, compressed: false, originalSize };
+        } finally {
+            URL.revokeObjectURL(objectUrl);
+        }
     }
 
     // Menjalankan fungsi openTaskLightbox untuk mendukung interaksi antarmuka
@@ -1458,8 +1527,8 @@
         }
     }
 
-    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih
-    function handleTaskFotoAwalChange(input) {
+    // Menampilkan pratinjau, memvalidasi, dan mengompresi foto kondisi awal secara otomatis
+    async function handleTaskFotoAwalChange(input) {
         const file = input.files?.[0];
         const dz = document.getElementById('taskFotoAwalDropzone');
         const card = document.getElementById('taskFotoAwalPreviewCard');
@@ -1467,6 +1536,7 @@
         const nameEl = document.getElementById('taskFotoAwalName');
         const metaEl = document.getElementById('taskFotoAwalMeta');
         const errEl = document.getElementById('taskFotoAwalError');
+        const submitBtn = input.closest('form')?.querySelector('button[type="submit"]');
         errEl?.classList.add('hidden');
         if (!file) {
             card?.classList.add('hidden');
@@ -1481,18 +1551,47 @@
             if (errEl) { errEl.textContent = err; errEl.classList.remove('hidden'); }
             return;
         }
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            if (img) img.src = e.target.result;
-            if (nameEl) nameEl.textContent = file.name;
-            if (metaEl) metaEl.textContent = formatTaskBytes(file.size) + ' | ' + file.type.replace('image/', '').toUpperCase();
-            dz?.classList.add('hidden');
-            card?.classList.remove('hidden');
-        };
-        reader.readAsDataURL(file);
+
+        if (submitBtn) submitBtn.disabled = true;
+        if (nameEl) nameEl.textContent = file.name;
+        if (metaEl) metaEl.textContent = 'Mengoptimalkan ukuran foto...';
+        dz?.classList.add('hidden');
+        card?.classList.remove('hidden');
+
+        try {
+            const result = await compressTaskImageFile(file);
+            const finalFile = result.file;
+            if (result.compressed && typeof DataTransfer !== 'undefined') {
+                const dt = new DataTransfer();
+                dt.items.add(finalFile);
+                input.files = dt.files;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                if (img) img.src = e.target.result;
+                if (nameEl) nameEl.textContent = finalFile.name;
+                const extLabel = finalFile.type.replace('image/', '').toUpperCase().replace('JPEG', 'JPG');
+                if (metaEl) {
+                    metaEl.textContent = result.compressed
+                        ? formatTaskBytes(finalFile.size) + ' | ' + extLabel + ' (dikompresi dari ' + formatTaskBytes(result.originalSize) + ')'
+                        : formatTaskBytes(finalFile.size) + ' | ' + extLabel;
+                }
+            };
+            reader.readAsDataURL(finalFile);
+        } catch (e) {
+            input.value = '';
+            card?.classList.add('hidden');
+            dz?.classList.remove('hidden');
+            if (errEl) {
+                errEl.textContent = 'Gagal memproses gambar. Coba pilih file foto lain.';
+                errEl.classList.remove('hidden');
+            }
+        } finally {
+            if (submitBtn) submitBtn.disabled = false;
+        }
     }
 
-    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih
+    // Menghapus foto kondisi awal yang sedang dipilih
     function clearTaskFotoAwal() {
         const input = document.getElementById('taskFotoAwalInput');
         if (input) input.value = '';
@@ -1501,8 +1600,8 @@
         document.getElementById('taskFotoAwalError')?.classList.add('hidden');
     }
 
-    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih
-    function previewProgressPhoto(input) {
+    // Menampilkan pratinjau, memvalidasi, dan mengompresi foto bukti progres secara otomatis
+    async function previewProgressPhoto(input) {
         const file = input.files?.[0];
         const dz   = document.getElementById('pmFotoDropzone');
         const wrap = document.getElementById('pmNewFotoPreviewWrap');
@@ -1511,6 +1610,7 @@
         const metaEl = document.getElementById('pmNewFotoMeta');
         const errEl  = document.getElementById('pmFotoError');
         const submitAlert = document.getElementById('pmSubmitAlert');
+        const submitBtn = input.closest('form')?.querySelector('button[type="submit"]');
         errEl?.classList.add('hidden');
         submitAlert?.classList.add('hidden');
         dz?.classList.remove('border-rose-400', 'bg-rose-50/40');
@@ -1527,15 +1627,44 @@
             if (errEl) { errEl.textContent = err; errEl.classList.remove('hidden'); }
             return;
         }
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            img.src = e.target.result;
-            if (nameEl) nameEl.textContent = file.name;
-            if (metaEl) metaEl.textContent = formatTaskBytes(file.size) + ' | ' + file.type.replace('image/', '').toUpperCase();
-            dz?.classList.add('hidden');
-            wrap.classList.remove('hidden');
-        };
-        reader.readAsDataURL(file);
+
+        if (submitBtn) submitBtn.disabled = true;
+        if (nameEl) nameEl.textContent = file.name;
+        if (metaEl) metaEl.textContent = 'Mengoptimalkan ukuran foto...';
+        dz?.classList.add('hidden');
+        wrap.classList.remove('hidden');
+
+        try {
+            const result = await compressTaskImageFile(file);
+            const finalFile = result.file;
+            if (result.compressed && typeof DataTransfer !== 'undefined') {
+                const dt = new DataTransfer();
+                dt.items.add(finalFile);
+                input.files = dt.files;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                img.src = e.target.result;
+                if (nameEl) nameEl.textContent = finalFile.name;
+                const extLabel = finalFile.type.replace('image/', '').toUpperCase().replace('JPEG', 'JPG');
+                if (metaEl) {
+                    metaEl.textContent = result.compressed
+                        ? formatTaskBytes(finalFile.size) + ' | ' + extLabel + ' (dikompresi dari ' + formatTaskBytes(result.originalSize) + ')'
+                        : formatTaskBytes(finalFile.size) + ' | ' + extLabel;
+                }
+            };
+            reader.readAsDataURL(finalFile);
+        } catch (e) {
+            input.value = '';
+            wrap.classList.add('hidden');
+            dz?.classList.remove('hidden');
+            if (errEl) {
+                errEl.textContent = 'Gagal memproses gambar. Coba pilih file foto lain.';
+                errEl.classList.remove('hidden');
+            }
+        } finally {
+            if (submitBtn) submitBtn.disabled = false;
+        }
     }
 
     // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih

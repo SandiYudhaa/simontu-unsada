@@ -197,14 +197,14 @@ class TaskController extends Controller
             'prioritas'        => 'required|string|max:50',
             'poin'             => 'required|integer|min:1|max:1000',
             'catatan'          => 'nullable|string|max:2000',
-            'foto_keluhan'     => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'foto_keluhan'     => 'nullable|image|mimes:jpg,jpeg,png,webp|max:20480',
         ], [
             'pic_user_ids.required' => 'Pilih minimal 1 PIC penanggung jawab tugas.',
             'pic_user_ids.min'      => 'Pilih minimal 1 PIC penanggung jawab tugas.',
             'poin.required'         => 'Poin tugas wajib diisi.',
             'poin.min'              => 'Poin tugas minimal 1.',
             'foto_keluhan.image'    => 'Lampiran harus berformat JPG, PNG, atau WEBP.',
-            'foto_keluhan.max'      => 'Ukuran foto maksimal 2 MB.',
+            'foto_keluhan.max'      => 'Ukuran foto maksimal 20 MB.',
         ]);
 
         $picIds = collect($data['pic_user_ids'])->map(fn ($id) => (int) $id)->unique()->values()->all();
@@ -474,10 +474,10 @@ class TaskController extends Controller
             'steps.*'      => 'integer|between:1,4',
             'progres'      => 'nullable|integer|min:0|max:100',
             'catatan'      => 'nullable|string|max:2000',
-            'foto_selesai' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'foto_selesai' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:20480',
         ], [
             'foto_selesai.image' => 'Bukti foto harus berformat JPG, PNG, atau WEBP.',
-            'foto_selesai.max'   => 'Ukuran foto maksimal 2 MB.',
+            'foto_selesai.max'   => 'Ukuran foto maksimal 20 MB.',
         ]);
 
         if (!$request->hasFile('foto_selesai') && empty($task->foto_selesai)) {
