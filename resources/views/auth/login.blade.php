@@ -13,8 +13,20 @@
     <script src="https://cdn.tailwindcss.com"></script>
     {{-- Gaya CSS khusus untuk penyesuaian tampilan dan responsivitas --}}
     <style>
-        html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+        html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
         body { overflow-x: clip; }
+        @media (max-width: 767px) {
+            html { scroll-snap-type: y proximity; }
+            .mobile-snap-section {
+                scroll-snap-align: start;
+                min-height: 100vh;
+                min-height: 100svh;
+            }
+            #loginCardSection {
+                min-height: 100vh;
+                min-height: 100dvh;
+            }
+        }
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
             -webkit-font-smoothing: antialiased;
@@ -48,7 +60,7 @@
 </head>
 <body class="min-h-[100dvh] flex flex-col md:items-center md:justify-center md:p-6 lg:p-0 lg:items-stretch lg:justify-start bg-[#eef2f7] lg:bg-[#f8fafc] overflow-x-hidden">
     <div class="w-full flex-1 flex flex-col md:flex-none md:flex-row md:max-w-[940px] md:rounded-3xl md:overflow-hidden md:shadow-2xl md:shadow-slate-300/70 md:border md:border-slate-200/80 md:bg-white lg:flex-1 lg:max-w-none lg:min-h-[100dvh] lg:rounded-none lg:shadow-none lg:border-0 lg:bg-[#f8fafc]">
-    <div class="relative md:w-1/2 bg-[#090d16] text-white px-5 py-6 sm:px-8 sm:py-7 md:p-9 lg:p-14 flex flex-col justify-between overflow-hidden shrink-0">
+    <div id="loginHeroSection" class="mobile-snap-section relative md:w-1/2 bg-[#090d16] text-white px-5 py-7 sm:px-8 sm:py-8 md:p-9 lg:p-14 flex flex-col justify-between overflow-hidden shrink-0">
         <img
             src="{{ asset('images/unsada.png') }}"
             onerror="this.onerror=null;this.src='{{ asset('image/unsada.png') }}'"
@@ -57,7 +69,7 @@
         >
         <div class="absolute inset-0 bg-gradient-to-br from-[#0b1224]/90 via-[#0f172a]/75 to-[#090d16]/90 pointer-events-none"></div>
 
-        <div class="relative z-10 flex flex-col justify-between h-full">
+        <div class="relative z-10 flex flex-col justify-between flex-1 h-full gap-6">
             <div class="flex items-center gap-3.5 sm:gap-4">
                 <div class="w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 lg:w-[68px] lg:h-[68px] flex items-center justify-center shrink-0">
                     <img
@@ -73,12 +85,12 @@
                         Universitas Darma Persada
                     </div>
                     <div class="text-[11.5px] sm:text-sm text-slate-200 font-medium mt-0.5 leading-snug">
-                        Sistem Monitoring Kinerja &amp; Tugas (SIMONTU)
+                        Sistem Monitoring Tugas &amp; Kinerja (SIMONTU)
                     </div>
                 </div>
             </div>
 
-            <div class="mt-5 md:my-7 lg:my-10 space-y-3.5 md:space-y-5 lg:space-y-6 max-w-lg">
+            <div class="my-auto md:my-7 lg:my-10 space-y-4 md:space-y-5 lg:space-y-6 max-w-lg">
                 <div class="space-y-2.5 lg:space-y-4">
                     <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 backdrop-blur-sm border border-blue-400/30 text-blue-200 text-[10.5px] lg:text-[11px] font-semibold tracking-wider uppercase">
                         Portal Monitoring Kinerja
@@ -96,7 +108,7 @@
                     </p>
                 </div>
 
-                <div class="hidden md:block space-y-3 pt-1">
+                <div class="space-y-2.5 md:space-y-3 pt-1">
                     <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-slate-950/45 backdrop-blur-sm border border-white/10">
                         <div class="w-10 h-10 rounded-xl bg-blue-500/25 border border-blue-400/35 text-blue-300 flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -119,11 +131,17 @@
                 </div>
             </div>
 
+            <div class="md:hidden pt-2 flex justify-center">
+                <a href="#loginCardSection" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 backdrop-blur-sm text-xs font-semibold text-white/95 transition">
+                    <span>Masuk Akun</span>
+                    <svg class="w-4 h-4 animate-bounce" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </a>
+            </div>
             <div class="hidden md:block text-xs text-slate-300/80">&copy; {{ date('Y') }} Universitas Darma Persada</div>
         </div>
     </div>
 
-    <div class="flex-1 md:w-1/2 bg-[#f8fafc] md:bg-white lg:bg-[#f8fafc] flex flex-col items-center justify-start md:justify-center px-4 pt-5 pb-8 sm:px-8 sm:pt-6 md:p-8 lg:p-14">
+    <div id="loginCardSection" class="mobile-snap-section flex-1 md:w-1/2 bg-[#f8fafc] md:bg-white lg:bg-[#f8fafc] flex flex-col items-center justify-center px-4 py-8 sm:px-8 md:p-8 lg:p-14">
         <div class="w-full max-w-[450px] bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 md:rounded-none md:shadow-none md:border-0 md:p-2 lg:rounded-3xl lg:shadow-xl lg:shadow-slate-200/70 lg:border lg:border-slate-100 lg:p-9 p-5 sm:p-8 space-y-5">
             <div>
                 <h2 class="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 leading-snug">Masuk Akun</h2>
@@ -293,23 +311,17 @@
                     <div class="flex-grow border-t border-slate-200/90"></div>
                 </div>
                 <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
-                    <a href="{{ route('presensi.publik') }}" class="group flex items-center gap-2.5 p-2.5 sm:px-3.5 sm:py-3 rounded-xl bg-white border border-slate-200/90 hover:border-blue-300 hover:bg-blue-50/40 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_18px_-8px_rgba(37,99,235,0.28)] hover:-translate-y-[1px] active:translate-y-0 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
-                        <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-blue-50 border border-blue-100 text-blue-600 group-hover:bg-blue-600 group-hover:border-blue-600 group-hover:text-white flex items-center justify-center shrink-0 transition-colors duration-150">
+                    <a href="{{ route('presensi.publik') }}" class="group flex items-center justify-center gap-2.5 py-2.5 px-3 sm:py-3 sm:px-3.5 rounded-xl bg-white border border-slate-200/90 hover:border-blue-300 hover:bg-blue-50/40 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_18px_-8px_rgba(37,99,235,0.28)] hover:-translate-y-[1px] active:translate-y-0 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                        <span class="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 text-blue-600 group-hover:bg-blue-600 group-hover:border-blue-600 group-hover:text-white flex items-center justify-center shrink-0 transition-colors duration-150">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         </span>
-                        <span class="min-w-0 text-left leading-tight">
-                            <span class="block font-semibold text-[12.5px] sm:text-[13px] text-slate-800 group-hover:text-blue-700 transition-colors">Presensi</span>
-                            <span class="block text-[10.5px] text-slate-400 mt-0.5">Absen harian</span>
-                        </span>
+                        <span class="font-semibold text-[13px] text-slate-800 group-hover:text-blue-700 transition-colors">Presensi</span>
                     </a>
-                    <a href="{{ route('register') }}" class="group flex items-center gap-2.5 p-2.5 sm:px-3.5 sm:py-3 rounded-xl bg-white border border-slate-200/90 hover:border-slate-300 hover:bg-slate-50/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_18px_-8px_rgba(15,23,42,0.16)] hover:-translate-y-[1px] active:translate-y-0 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-slate-400/30">
-                        <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-100 border border-slate-200/80 text-slate-600 group-hover:bg-slate-800 group-hover:border-slate-800 group-hover:text-white flex items-center justify-center shrink-0 transition-colors duration-150">
+                    <a href="{{ route('register') }}" class="group flex items-center justify-center gap-2.5 py-2.5 px-3 sm:py-3 sm:px-3.5 rounded-xl bg-white border border-slate-200/90 hover:border-slate-300 hover:bg-slate-50/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_18px_-8px_rgba(15,23,42,0.16)] hover:-translate-y-[1px] active:translate-y-0 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-slate-400/30">
+                        <span class="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200/80 text-slate-600 group-hover:bg-slate-800 group-hover:border-slate-800 group-hover:text-white flex items-center justify-center shrink-0 transition-colors duration-150">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
                         </span>
-                        <span class="min-w-0 text-left leading-tight">
-                            <span class="block font-semibold text-[12.5px] sm:text-[13px] text-slate-800 group-hover:text-slate-950 transition-colors">Daftar Akun</span>
-                            <span class="block text-[10.5px] text-slate-400 mt-0.5">Belum punya akun?</span>
-                        </span>
+                        <span class="font-semibold text-[13px] text-slate-800 group-hover:text-slate-950 transition-colors">Daftar Akun</span>
                     </a>
                 </div>
             </div>
@@ -476,6 +488,10 @@
 
         // Inisialisasi fungsi dan event listener saat dokumen selesai dimuat
         document.addEventListener('DOMContentLoaded', () => {
+            const hasLoginNotice = @json($errors->any() || session()->has('error') || session()->has('security_alert') || session()->has('success') || session()->has('info') || $lockoutRemaining > 0);
+            if (hasLoginNotice && window.innerWidth < 768) {
+                document.getElementById('loginCardSection')?.scrollIntoView({ behavior: 'auto', block: 'start' });
+            }
             const logo = document.getElementById('logoUnsadaImg');
             if (!logo) return;
             if (logo.complete && logo.naturalWidth > 0) {
