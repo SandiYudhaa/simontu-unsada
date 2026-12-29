@@ -34,23 +34,73 @@
             background-image: radial-gradient(circle at top center, #f8fafc 0%, #eef2f7 65%, #e2e8f0 100%);
         }
         .btn-unsada {
-            background: linear-gradient(135deg, #2563eb 0%, #4f46e5 55%, #6d28d9 100%);
-            transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.18s ease;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #1e3a66 0%, #274a80 55%, #2f5794 100%);
+            box-shadow: 0 10px 22px -10px rgba(23, 46, 84, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, filter 0.18s ease;
+        }
+        .btn-unsada::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.18) 50%, transparent 75%);
+            transform: translateX(-130%);
+            transition: transform 0.6s ease;
+            pointer-events: none;
         }
         .btn-unsada:hover:not(:disabled) {
-            filter: brightness(1.05);
-            transform: translateY(-1px);
+            filter: brightness(1.06);
+            transform: translateY(-1.5px);
+            box-shadow: 0 14px 26px -10px rgba(23, 46, 84, 0.64), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+        }
+        .btn-unsada:hover:not(:disabled)::after {
+            transform: translateX(130%);
         }
         .btn-unsada:active:not(:disabled) {
             transform: translateY(0) scale(0.99);
+            box-shadow: 0 6px 14px -6px rgba(23, 46, 84, 0.48);
         }
-        .btn-camera-clean {
-            transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.16s ease, box-shadow 0.2s ease;
+        .btn-unsada:disabled {
+            opacity: 0.72;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
         }
-        .btn-camera-clean:hover {
+        .btn-secondary-clean {
+            position: relative;
+            overflow: hidden;
+            background: #ffffff;
+            border: 1px solid rgba(203, 213, 225, 0.9);
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+        }
+        .btn-secondary-clean::after {
+            content: '';
+            position: absolute;
+            left: 20%;
+            right: 20%;
+            bottom: 0;
+            height: 2px;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, transparent, #2b4c7e, transparent);
+            opacity: 0;
+            transform: scaleX(0.4);
+            transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+        }
+        .btn-secondary-clean:hover {
+            background: #f6f9fd;
+            border-color: #9bb3d6;
+            color: #1e3a66;
             transform: translateY(-1px);
+            box-shadow: 0 10px 20px -12px rgba(30, 58, 102, 0.26);
         }
-        .btn-camera-clean:active {
+        .btn-secondary-clean:hover::after {
+            opacity: 1;
+            transform: scaleX(1);
+        }
+        .btn-secondary-clean:active {
             transform: translateY(0) scale(0.99);
         }
     </style>
@@ -221,10 +271,9 @@
                                     id="pubLookupBtn"
                                     type="button"
                                     onclick="lookupPegawaiByNidn()"
-                                    class="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-slate-900 hover:bg-blue-700 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold shadow-sm transition shrink-0"
+                                    class="btn-unsada inline-flex items-center justify-center px-5 py-3 rounded-xl text-slate-50 text-xs sm:text-sm font-semibold shrink-0 focus:outline-none focus:ring-2 focus:ring-[#2b4c7e]/40 focus:ring-offset-1"
                                 >
-                                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
-                                    <span id="pubLookupBtnLabel">Cari</span>
+                                    <span id="pubLookupBtnLabel" class="relative z-10">Cari</span>
                                 </button>
                             </div>
                             <div id="pubLookupStatus" class="hidden mt-1.5 text-xs font-medium leading-snug"></div>
@@ -301,13 +350,9 @@
                             <button
                                 type="button"
                                 onclick="startLiveCamera()"
-                                class="group btn-camera-clean w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-white hover:bg-slate-900 text-slate-800 hover:text-white border border-slate-300 hover:border-slate-900 font-semibold text-xs sm:text-sm shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2"
+                                class="btn-secondary-clean w-full sm:w-auto min-h-[42px] inline-flex items-center justify-center px-6 py-2.5 rounded-xl text-slate-700 font-semibold text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#2b4c7e]/30 focus:ring-offset-1"
                             >
-                                <svg class="w-4 h-4 text-slate-600 group-hover:text-white transition-colors shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z"/>
-                                </svg>
-                                <span>Buka Kamera</span>
+                                <span class="relative z-10">Buka Kamera</span>
                             </button>
                         </div>
 
@@ -422,19 +467,9 @@
                         <button
                             id="pubSubmitBtn"
                             type="submit"
-                            class="group w-full inline-flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-2xl btn-unsada text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-600/25 hover:shadow-xl hover:shadow-indigo-600/35 ring-1 ring-inset ring-white/20 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-90 disabled:cursor-not-allowed"
+                            class="w-full min-h-[48px] inline-flex items-center justify-center py-3.5 px-6 rounded-xl btn-unsada text-slate-50 font-semibold text-sm sm:text-[15px] tracking-[0.01em] focus:outline-none focus:ring-2 focus:ring-[#2b4c7e]/40 focus:ring-offset-2 disabled:opacity-90 disabled:cursor-not-allowed"
                         >
-                            <svg id="pubSubmitIcon" class="w-5 h-5 shrink-0 transition-transform duration-200 group-hover:scale-105" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
-                            </svg>
-                            <svg id="pubSubmitLockIcon" class="hidden w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                            </svg>
-                            <svg id="pubSubmitSpinner" class="hidden w-5 h-5 animate-spin shrink-0" fill="none" viewBox="0 0 24 24">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
-                                <path class="opacity-85" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
-                            </svg>
-                            <span id="pubSubmitLabel">Kirim Presensi</span>
+                            <span id="pubSubmitLabel" class="relative z-10">Kirim Presensi</span>
                         </button>
                         <div id="pubWindowHint" class="text-center text-[11px] sm:text-xs font-medium text-slate-500 leading-snug px-2"></div>
                     </div>
@@ -449,28 +484,16 @@
                     @auth
                         <a
                             href="{{ route(Auth::user()->isPelapor() ? 'pelapor.index' : 'dashboard') }}"
-                            class="group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-900 text-slate-800 hover:text-white border border-slate-200 hover:border-slate-900 text-xs font-bold shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 shrink-0"
+                            class="btn-secondary-clean w-full sm:w-auto min-h-[40px] inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-slate-700 text-xs font-semibold whitespace-nowrap shrink-0 focus:outline-none focus:ring-2 focus:ring-[#2b4c7e]/30"
                         >
-                            <svg class="w-4 h-4 text-blue-600 group-hover:text-blue-300 transition-colors shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/>
-                            </svg>
-                            <span>Buka Dashboard SIMONTU</span>
-                            <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-                            </svg>
+                            <span class="relative z-10">Buka Dashboard SIMONTU</span>
                         </a>
                     @else
                         <a
                             href="{{ route('login') }}"
-                            class="group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-900 text-slate-800 hover:text-white border border-slate-200 hover:border-slate-900 text-xs font-bold shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 shrink-0"
+                            class="btn-secondary-clean w-full sm:w-auto min-h-[40px] inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-slate-700 text-xs font-semibold whitespace-nowrap shrink-0 focus:outline-none focus:ring-2 focus:ring-[#2b4c7e]/30"
                         >
-                            <svg class="w-4 h-4 text-blue-600 group-hover:text-blue-300 transition-colors shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
-                            </svg>
-                            <span>Masuk ke Dashboard SIMONTU</span>
-                            <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-                            </svg>
+                            <span class="relative z-10">Masuk ke Dashboard SIMONTU</span>
                         </a>
                     @endauth
                 </div>
@@ -548,7 +571,7 @@
             } else {
                 currentWindowAllowed = true;
                 btn.disabled = isProcessingPhoto;
-                btn.classList.add('btn-unsada', 'shadow-indigo-600/25', 'hover:shadow-indigo-600/35');
+                btn.classList.add('btn-unsada');
                 if (icon) icon.classList.remove('hidden');
                 if (lockIcon) lockIcon.classList.add('hidden');
                 label.textContent = 'Kirim Presensi';
