@@ -25,16 +25,79 @@
         }
         .tabular-nums { font-variant-numeric: tabular-nums; }
         .btn-primary-grad {
-            background: linear-gradient(90deg, #2563eb 0%, #6d28d9 100%);
-            transition: opacity 0.18s ease, transform 0.12s ease;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #1e3a66 0%, #274a80 55%, #2f5794 100%);
+            box-shadow: 0 10px 22px -10px rgba(23, 46, 84, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, filter 0.18s ease;
         }
-        .btn-primary-grad:hover { opacity: 0.94; }
-        .btn-primary-grad:active { transform: scale(0.99); }
-        .btn-primary-grad:disabled { opacity: 0.7; cursor: not-allowed; }
+        .btn-primary-grad::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.18) 50%, transparent 75%);
+            transform: translateX(-130%);
+            transition: transform 0.6s ease;
+            pointer-events: none;
+        }
+        .btn-primary-grad:hover:not(:disabled) {
+            filter: brightness(1.06);
+            transform: translateY(-1.5px);
+            box-shadow: 0 14px 26px -10px rgba(23, 46, 84, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+        }
+        .btn-primary-grad:hover:not(:disabled)::after {
+            transform: translateX(130%);
+        }
+        .btn-primary-grad:active:not(:disabled) {
+            transform: translateY(0) scale(0.99);
+            box-shadow: 0 6px 14px -6px rgba(23, 46, 84, 0.5);
+        }
+        .btn-primary-grad:disabled {
+            opacity: 0.68;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .btn-secondary-clean {
+            position: relative;
+            overflow: hidden;
+            background: #ffffff;
+            border: 1px solid rgba(203, 213, 225, 0.9);
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+        }
+        .btn-secondary-clean::after {
+            content: '';
+            position: absolute;
+            left: 20%;
+            right: 20%;
+            bottom: 0;
+            height: 2px;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, transparent, #2b4c7e, transparent);
+            opacity: 0;
+            transform: scaleX(0.4);
+            transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+        }
+        .btn-secondary-clean:hover {
+            background: #f6f9fd;
+            border-color: #9bb3d6;
+            color: #1e3a66;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px -12px rgba(30, 58, 102, 0.26);
+        }
+        .btn-secondary-clean:hover::after {
+            opacity: 1;
+            transform: scaleX(1);
+        }
+        .btn-secondary-clean:active {
+            transform: translateY(0) scale(0.99);
+        }
     </style>
 </head>
-<body class="min-h-[100dvh] flex flex-col md:items-center md:justify-center md:p-6 lg:p-0 lg:items-stretch lg:justify-start bg-[#eef2f7] lg:bg-[#f8fafc] overflow-x-hidden">
-    <div class="w-full flex-1 flex flex-col md:flex-none md:flex-row md:max-w-[940px] md:rounded-3xl md:overflow-hidden md:shadow-2xl md:shadow-slate-300/70 md:border md:border-slate-200/80 md:bg-white lg:flex-1 lg:max-w-none lg:min-h-[100dvh] lg:rounded-none lg:shadow-none lg:border-0 lg:bg-[#f8fafc]">
+<body class="min-h-[100dvh] flex flex-col md:items-center md:justify-center md:p-6 bg-[#eef2f7] overflow-x-hidden">
+    <div class="w-full flex-1 flex flex-col md:flex-none md:flex-row md:max-w-[940px] md:rounded-3xl md:overflow-hidden md:shadow-2xl md:shadow-slate-300/70 md:border md:border-slate-200/80 md:bg-white">
     {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
     @php
         // Menyiapkan variabel $pendingReg untuk kebutuhan tampilan
@@ -62,7 +125,7 @@
             : max(0, (int) ($pendingReg['expires_at'] ?? 0) - $nowTs);
     @endphp
 
-    <div class="relative md:w-1/2 bg-[#090d16] text-white px-5 py-6 sm:px-8 sm:py-7 md:p-9 lg:p-14 flex flex-col justify-between overflow-hidden shrink-0">
+    <div class="relative md:w-1/2 bg-[#090d16] text-white px-5 py-6 sm:px-8 sm:py-7 md:p-9 flex flex-col justify-between overflow-hidden shrink-0">
         <img
             src="{{ asset('images/unsada.png') }}"
             onerror="this.onerror=null;this.src='{{ asset('image/unsada.png') }}'"
@@ -71,9 +134,9 @@
         >
         <div class="absolute inset-0 bg-gradient-to-br from-[#0b1224]/90 via-[#0f172a]/75 to-[#090d16]/90 pointer-events-none"></div>
 
-        <div class="relative z-10 flex flex-col justify-between h-full">
+        <div class="relative z-10 flex flex-col justify-start gap-7 md:gap-8 h-full">
             <div class="flex items-center gap-3.5 sm:gap-4">
-                <div class="w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 lg:w-[68px] lg:h-[68px] flex items-center justify-center shrink-0">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 flex items-center justify-center shrink-0">
                     <img
                         id="logoUnsadaImg"
                         src="{{ asset('images/logo-unsada.png') }}"
@@ -83,29 +146,29 @@
                     >
                 </div>
                 <div class="min-w-0">
-                    <div class="font-display text-[16px] sm:text-lg md:text-xl lg:text-2xl font-bold tracking-tight text-white leading-snug drop-shadow-sm">
+                    <div class="font-display text-[16px] sm:text-lg md:text-[19px] font-bold tracking-tight text-white leading-snug drop-shadow-sm">
                         Universitas Darma Persada
                     </div>
-                    <div class="text-[11.5px] sm:text-sm text-slate-200 font-medium mt-0.5 leading-snug">
+                    <div class="text-[11px] sm:text-xs text-slate-200/95 font-medium mt-0.5 leading-snug">
                         Sistem Monitoring Kinerja dan Tugas (SIMONTU)
                     </div>
                 </div>
             </div>
 
-            <div class="mt-5 md:my-7 lg:my-10 space-y-3.5 md:space-y-5 lg:space-y-6 max-w-lg">
-                <div class="space-y-2.5 lg:space-y-4">
-                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 backdrop-blur-sm border border-blue-400/30 text-blue-200 text-[10.5px] lg:text-[11px] font-semibold tracking-wider uppercase">
+            <div class="space-y-4 md:space-y-5 max-w-lg">
+                <div class="space-y-2.5">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full bg-blue-500/20 backdrop-blur-sm border border-blue-400/30 text-blue-200 text-[10.5px] font-semibold tracking-wider uppercase">
                         Verifikasi Email
                     </span>
 
-                    <h1 class="font-display text-[24px] sm:text-[28px] md:text-[30px] lg:text-[38px] font-bold tracking-[-0.015em] leading-[1.24] lg:leading-[1.28] text-white drop-shadow-sm">
+                    <h1 class="font-display text-[24px] sm:text-[28px] md:text-[30px] font-bold tracking-[-0.015em] leading-[1.24] text-white drop-shadow-sm">
                         Verifikasi Email<br>
                         <span class="bg-gradient-to-r from-sky-300 via-blue-300 to-indigo-300 bg-clip-text text-transparent">
                             dengan Kode OTP
                         </span>
                     </h1>
 
-                    <p class="text-[13px] sm:text-sm lg:text-[14.5px] text-slate-200/95 leading-relaxed lg:leading-7 max-w-md">
+                    <p class="text-[13px] sm:text-sm text-slate-200/95 leading-relaxed max-w-md">
                         Masukkan kode 6 digit dari email terdaftar untuk menyelesaikan aktivasi akun SIMONTU.
                     </p>
                 </div>
@@ -133,12 +196,12 @@
                 </div>
             </div>
 
-            <div class="hidden md:block text-xs text-slate-300/80">&copy; {{ date('Y') }} Universitas Darma Persada</div>
+            <div class="hidden md:block mt-auto pt-4 text-xs text-slate-300/80">&copy; {{ date('Y') }} Universitas Darma Persada</div>
         </div>
     </div>
 
-    <div class="flex-1 md:w-1/2 bg-[#f8fafc] md:bg-white lg:bg-[#f8fafc] flex flex-col items-center justify-start md:justify-center px-4 pt-5 pb-8 sm:px-8 sm:pt-6 md:p-8 lg:p-14">
-        <div class="w-full max-w-[450px] bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 md:rounded-none md:shadow-none md:border-0 md:p-2 lg:rounded-3xl lg:shadow-xl lg:shadow-slate-200/70 lg:border lg:border-slate-100 lg:p-9 p-5 sm:p-8 space-y-5">
+    <div class="flex-1 md:w-1/2 bg-[#f8fafc] md:bg-white flex flex-col items-center justify-start md:justify-center px-4 pt-5 pb-8 sm:px-8 sm:pt-6 md:p-8">
+        <div class="w-full max-w-[450px] bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 md:rounded-none md:shadow-none md:border-0 md:p-2 p-5 sm:p-8 space-y-5">
             <div class="space-y-1.5">
                 <div class="w-11 h-11 rounded-2xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center mb-3">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
@@ -203,9 +266,8 @@
                     >
                 </div>
 
-                <button id="btnVerifyOtp" type="submit" class="w-full py-3.5 rounded-xl btn-primary-grad text-white font-semibold text-sm shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                    <span id="btnVerifyLabel">Verifikasi Kode OTP</span>
+                <button id="btnVerifyOtp" type="submit" class="w-full min-h-[46px] py-3 px-4 rounded-xl btn-primary-grad text-slate-50 font-semibold text-sm tracking-[0.01em] flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-[#2b4c7e]/40 focus:ring-offset-2">
+                    <span id="btnVerifyLabel" class="relative z-10">Verifikasi Kode OTP</span>
                 </button>
             </form>
 
@@ -227,11 +289,10 @@
                         id="btnResendOtp"
                         type="submit"
                         disabled
-                        class="w-full py-2.5 px-4 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition
+                        class="w-full min-h-[42px] py-2.5 px-4 rounded-xl border text-xs font-semibold flex items-center justify-center transition
                                border-slate-200 bg-white text-slate-400 cursor-not-allowed
-                               enabled:border-slate-900 enabled:bg-slate-900 enabled:text-white enabled:hover:bg-blue-700 enabled:hover:border-blue-700 enabled:shadow-sm enabled:cursor-pointer"
+                               enabled:border-[#274a80] enabled:bg-[#274a80] enabled:text-slate-50 enabled:hover:bg-[#1e3a66] enabled:hover:border-[#1e3a66] enabled:shadow-sm enabled:cursor-pointer"
                     >
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                         <span id="btnResendLabel">Kirim Ulang Kode OTP</span>
                     </button>
                 </form>
@@ -243,9 +304,8 @@
                     <span class="shrink-0 mx-3 text-xs font-medium text-slate-400">Perlu mengubah data pendaftaran?</span>
                     <div class="flex-grow border-t border-slate-200"></div>
                 </div>
-                <a href="{{ route('register') }}" class="w-full py-3 px-4 rounded-xl border border-slate-200/90 bg-slate-50/80 hover:bg-blue-50/70 hover:border-blue-300 text-slate-700 hover:text-blue-700 font-semibold text-sm flex items-center justify-center gap-2 transition shadow-sm">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                    <span>Kembali ke Halaman Daftar</span>
+                <a href="{{ route('register') }}" class="btn-secondary-clean w-full min-h-[46px] py-2.5 px-4 rounded-xl flex items-center justify-center font-semibold text-[13px] text-slate-700 whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[#2b4c7e]/30">
+                    <span class="relative z-10">Kembali ke Halaman Daftar</span>
                 </a>
             </div>
         </div>
