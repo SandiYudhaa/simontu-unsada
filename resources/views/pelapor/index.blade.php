@@ -42,7 +42,7 @@
                 <select name="target_satker_id" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
                     {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                     @foreach($satkers as $s)
-                        <option value="{{ $s->id }}" @selected(old('target_satker_id') == $s->id)>{{ $s->kode_satker === $s->nama_satker ? $s->nama_satker : $s->kode_satker . ' — ' . $s->nama_satker }}</option>
+                        <option value="{{ $s->id }}" @selected(old('target_satker_id') == $s->id)>{{ $s->nama_satker ?: $s->kode_satker }}</option>
                     @endforeach
                 </select>
             </div>
@@ -181,6 +181,64 @@
                 <div id="pelaporFotoError" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-[11px] font-medium text-rose-700"></div>
             </div>
 
+            <div class="md:col-span-2 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-1">
+                    <label for="pelaporBerkasInput" class="block font-semibold text-slate-700">Berkas / Surat Pendukung <span class="font-normal text-slate-400">(Opsional)</span></label>
+                    <span class="text-[10.5px] text-slate-400">PDF, DOC, DOCX, JPG, PNG, WEBP maks. 5 MB</span>
+                </div>
+
+                <input
+                    id="pelaporBerkasInput"
+                    type="file"
+                    name="berkas_pendukung"
+                    accept=".pdf,.doc,.docx,image/jpeg,image/png,image/webp"
+                    onchange="handlePelaporBerkasChange(this)"
+                    class="hidden"
+                >
+
+                <label
+                    id="pelaporBerkasDropzone"
+                    for="pelaporBerkasInput"
+                    class="group flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/70 hover:bg-blue-50/40 hover:border-blue-300 px-4 py-3.5 cursor-pointer transition"
+                >
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 shadow-xs flex items-center justify-center text-blue-600 shrink-0 group-hover:scale-105 transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-xs font-semibold text-slate-700 group-hover:text-blue-700 transition">Unggah surat pengantar atau dokumen pendukung</div>
+                            <div class="text-[11px] text-slate-400">Lampirkan surat resmi, memo, atau formulir jika diperlukan untuk mempercepat verifikasi.</div>
+                        </div>
+                    </div>
+                    <span class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold text-[11px] shrink-0 group-hover:border-blue-300 group-hover:text-blue-700 transition">Pilih Berkas</span>
+                </label>
+
+                <div id="pelaporBerkasPreviewCard" class="hidden rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700 shrink-0">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                </svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold mb-1">Berkas siap dilampirkan</div>
+                                <div id="pelaporBerkasName" class="font-semibold text-slate-800 text-xs break-all">-</div>
+                                <div id="pelaporBerkasMeta" class="text-[11px] text-slate-500">-</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="document.getElementById('pelaporBerkasInput').click()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-blue-50 text-blue-700 border border-slate-200 hover:border-blue-300 font-semibold text-[11px] transition">Ganti</button>
+                            <button type="button" onclick="clearPelaporBerkas()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 hover:border-rose-200 font-semibold text-[11px] transition">Hapus</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="pelaporBerkasError" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-[11px] font-medium text-rose-700"></div>
+            </div>
+
             <div class="md:col-span-2 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-slate-100 pt-4 mt-1">
                 <p class="text-[11px] text-slate-400 text-center sm:text-left">Pastikan lokasi dan detail kendala sudah sesuai sebelum mengirim tiket laporan.</p>
                 <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl btn-primary-grad text-white font-semibold text-xs shadow-sm shrink-0">Kirim Tiket Laporan</button>
@@ -214,7 +272,7 @@
                     <div class="flex items-start justify-between gap-2">
                         <div class="flex flex-wrap items-center gap-1.5">
                             <span class="font-mono font-bold text-blue-600 text-xs">{{ $r->kode_tiket ?? 'TKT-' . $r->id }}</span>
-                            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold text-[10px]">{{ $r->targetSatker->kode_satker ?? '-' }}</span>
+                            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold text-[10px]">{{ $r->targetSatker?->nama_satker ?: ($r->targetSatker?->kode_satker ?? '-') }}</span>
                         </div>
                         <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-semibold whitespace-nowrap shrink-0 {{ $badgeClass }}">{{ $r->status }}</span>
                     </div>
@@ -244,13 +302,15 @@
                         data-tiket="{{ $r->kode_tiket ?? 'TKT-' . $r->id }}"
                         data-judul="{{ $r->judul }}"
                         data-kategori="{{ $r->jenis }}{{ $r->sub_kategori ? ' | ' . $r->sub_kategori : '' }}"
-                        data-unit="{{ $r->targetSatker->kode_satker ?? '-' }}"
+                        data-unit="{{ $r->targetSatker?->nama_satker ?: ($r->targetSatker?->kode_satker ?? '-') }}"
                         data-lokasi="{{ $r->lokasi }}"
                         data-pic="{{ $r->pic->nama ?? 'Menunggu penugasan' }}"
                         data-status="{{ $r->status }} ({{ $r->progres }}%)"
                         data-deskripsi="{{ $r->deskripsi ?: ($r->catatan ?: '-') }}"
                         data-catatan="{{ $r->catatan ?: 'Belum ada catatan penanganan dari petugas.' }}"
                         data-foto-keluhan="{{ $r->foto_keluhan_url ?? '' }}"
+                        data-berkas-url="{{ $r->berkas_pendukung_url ?? '' }}"
+                        data-berkas-nama="{{ $r->berkas_pendukung_nama ?? '' }}"
                         data-foto-selesai="{{ $r->foto_selesai_url ?? '' }}"
                         class="w-full py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold text-xs transition"
                     >
@@ -298,7 +358,7 @@
                             <td class="py-3.5 px-3 font-mono font-bold text-blue-600 whitespace-nowrap">{{ $r->kode_tiket ?? 'TKT-' . $r->id }}</td>
                             <td class="py-3.5 px-3 tabular-nums whitespace-nowrap text-slate-600">{{ optional($r->tanggal)->format('d/m/Y') }}</td>
                             <td class="py-3.5 px-3 whitespace-nowrap">
-                                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold text-[11px]">{{ $r->targetSatker->kode_satker ?? '-' }}</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold text-[11px]">{{ $r->targetSatker?->nama_satker ?: ($r->targetSatker?->kode_satker ?? '-') }}</span>
                             </td>
                             <td class="py-3.5 px-3 max-w-xs whitespace-normal break-words">
                                 <div class="font-semibold text-slate-800 leading-snug break-words">{{ $r->judul }}</div>
@@ -321,13 +381,15 @@
                                     data-tiket="{{ $r->kode_tiket ?? 'TKT-' . $r->id }}"
                                     data-judul="{{ $r->judul }}"
                                     data-kategori="{{ $r->jenis }}{{ $r->sub_kategori ? ' | ' . $r->sub_kategori : '' }}"
-                                    data-unit="{{ $r->targetSatker->kode_satker ?? '-' }}"
+                                    data-unit="{{ $r->targetSatker?->nama_satker ?: ($r->targetSatker?->kode_satker ?? '-') }}"
                                     data-lokasi="{{ $r->lokasi }}"
                                     data-pic="{{ $r->pic->nama ?? 'Menunggu penugasan' }}"
                                     data-status="{{ $r->status }} ({{ $r->progres }}%)"
                                     data-deskripsi="{{ $r->deskripsi ?: ($r->catatan ?: '-') }}"
                                     data-catatan="{{ $r->catatan ?: 'Belum ada catatan penanganan dari petugas.' }}"
                                     data-foto-keluhan="{{ $r->foto_keluhan_url ?? '' }}"
+                        data-berkas-url="{{ $r->berkas_pendukung_url ?? '' }}"
+                        data-berkas-nama="{{ $r->berkas_pendukung_nama ?? '' }}"
                                     data-foto-selesai="{{ $r->foto_selesai_url ?? '' }}"
                                     class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold text-[11px] transition"
                                 >
@@ -441,6 +503,11 @@
                     <div class="text-[10px] font-bold uppercase text-emerald-700">Foto Bukti Selesai (After)</div>
                     <div id="pdFotoSelesaiBox" class="text-slate-400 italic text-[11px]">Belum ada foto bukti penyelesaian.</div>
                 </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-200/80 bg-slate-50/50 p-3 space-y-2">
+                <div class="text-[10px] font-bold uppercase text-slate-500">Berkas / Surat Pendukung</div>
+                <div id="pdBerkasBox" class="text-slate-400 italic text-[11px]">Tidak ada berkas pendukung yang dilampirkan.</div>
             </div>
         </div>
 
@@ -653,6 +720,64 @@
     }
 
     // Mengelola interaksi panel dan pengiriman pesan Asisten AI SIMONTU
+
+    const MAX_BERKAS_BYTES = 5 * 1024 * 1024;
+    const ALLOWED_BERKAS_EXT = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'webp'];
+
+    function handlePelaporBerkasChange(input) {
+        const errorEl = document.getElementById('pelaporBerkasError');
+        const dropzone = document.getElementById('pelaporBerkasDropzone');
+        const previewCard = document.getElementById('pelaporBerkasPreviewCard');
+        const nameEl = document.getElementById('pelaporBerkasName');
+        const metaEl = document.getElementById('pelaporBerkasMeta');
+        const file = input.files && input.files[0];
+
+        errorEl.classList.add('hidden');
+        errorEl.textContent = '';
+
+        if (!file) {
+            clearPelaporBerkas();
+            return;
+        }
+
+        const ext = (file.name.split('.').pop() || '').toLowerCase();
+        if (!ALLOWED_BERKAS_EXT.includes(ext)) {
+            input.value = '';
+            errorEl.textContent = 'Format berkas tidak didukung. Gunakan berkas PDF, DOC, DOCX, JPG, PNG, atau WEBP.';
+            errorEl.classList.remove('hidden');
+            clearPelaporBerkas(false);
+            return;
+        }
+
+        if (file.size > MAX_BERKAS_BYTES) {
+            input.value = '';
+            errorEl.textContent = 'Ukuran berkas melebihi batas maksimal 5 MB. Silakan pilih berkas yang lebih kecil.';
+            errorEl.classList.remove('hidden');
+            clearPelaporBerkas(false);
+            return;
+        }
+
+        nameEl.textContent = file.name;
+        metaEl.textContent = `${ext.toUpperCase()} | ${formatFileSize(file.size)}`;
+        dropzone.classList.add('hidden');
+        previewCard.classList.remove('hidden');
+    }
+
+    function clearPelaporBerkas(clearError = true) {
+        const input = document.getElementById('pelaporBerkasInput');
+        const dropzone = document.getElementById('pelaporBerkasDropzone');
+        const previewCard = document.getElementById('pelaporBerkasPreviewCard');
+        const errorEl = document.getElementById('pelaporBerkasError');
+
+        if (input) input.value = '';
+        if (previewCard) previewCard.classList.add('hidden');
+        if (dropzone) dropzone.classList.remove('hidden');
+        if (clearError && errorEl) {
+            errorEl.classList.add('hidden');
+            errorEl.textContent = '';
+        }
+    }
+
     function openPelaporDetailModal(btn) {
         document.getElementById('pdTiket').textContent     = btn.dataset.tiket || '-';
         document.getElementById('pdJudul').textContent     = btn.dataset.judul || '-';
@@ -666,6 +791,19 @@
         const hasKeluhanFoto = Boolean(btn.dataset.fotoKeluhan);
         renderEvidencePhoto('pdFotoKeluhanBox', btn.dataset.fotoKeluhan, 'Tidak ada lampiran foto awal.');
         renderEvidencePhoto('pdFotoSelesaiBox', btn.dataset.fotoSelesai, 'Belum ada foto bukti penyelesaian.');
+
+        const berkasBox = document.getElementById('pdBerkasBox');
+        if (berkasBox) {
+            const bUrl = btn.dataset.berkasUrl || '';
+            const bName = btn.dataset.berkasNama || 'Berkas Pendukung';
+            if (bUrl) {
+                const safeUrl = bUrl.replace(/"/g, '&quot;');
+                const safeName = bName.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                berkasBox.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-xl border border-slate-200 px-3 py-2.5"><div class="min-w-0 flex-1"><div class="text-xs font-semibold text-slate-700 break-all">${safeName}</div></div><a href="${safeUrl}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold text-[11px] transition shrink-0">Buka / Unduh</a></div>`;
+            } else {
+                berkasBox.innerHTML = '<span class="text-slate-400 italic text-[11px]">Tidak ada berkas pendukung yang dilampirkan.</span>';
+            }
+        }
 
         const uploadForm = document.getElementById('pdUploadFotoForm');
         const chooseBtn = document.getElementById('pdChooseFotoBtn');

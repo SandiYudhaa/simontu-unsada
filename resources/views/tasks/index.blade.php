@@ -51,7 +51,7 @@
                         <div class="space-y-1.5 min-w-0">
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <span class="font-mono text-[11px] font-bold text-blue-600">{{ $inc->kode_tiket ?? 'TKT-' . $inc->id }}</span>
-                                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">{{ $inc->targetSatker->kode_satker ?? 'Unit' }}</span>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">{{ $inc->targetSatker?->nama_satker ?: ($inc->targetSatker?->kode_satker ?? 'Unit') }}</span>
                                 {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                 @if($inc->sub_kategori)
                                     <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[10px] font-semibold">{{ $inc->sub_kategori }}</span>
@@ -75,12 +75,20 @@
                         </div>
 
                         {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
-                        @if($inc->foto_keluhan_url)
-                            <div class="shrink-0">
-                                <a href="{{ $inc->foto_keluhan_url }}" target="_blank" rel="noopener" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-semibold transition">
-                                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                    <span>Lihat Foto</span>
-                                </a>
+                        @if($inc->foto_keluhan_url || $inc->berkas_pendukung_url)
+                            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                @if($inc->foto_keluhan_url)
+                                    <a href="{{ $inc->foto_keluhan_url }}" target="_blank" rel="noopener" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-semibold transition">
+                                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                        <span>Lihat Foto</span>
+                                    </a>
+                                @endif
+                                @if($inc->berkas_pendukung_url)
+                                    <a href="{{ $inc->berkas_pendukung_url }}" target="_blank" rel="noopener" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl sm:rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-semibold transition">
+                                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                        <span>Lihat Berkas</span>
+                                    </a>
+                                @endif
                             </div>
                         @endif
                     </div>
@@ -90,22 +98,30 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
                             <div class="lg:col-span-2 min-w-0">
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Unit Tujuan</label>
-                                <select name="target_satker_id" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 bg-white text-xs font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                <select
+                                    name="target_satker_id"
+                                    data-incoming-satker
+                                    onchange="filterIncomingPics(this, true)"
+                                    class="w-full rounded-xl border border-slate-200 px-3 py-2.5 bg-white text-xs font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                                >
                                     {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                                     @foreach($satkers as $s)
-                                        <option value="{{ $s->id }}" {{ (int)$inc->target_satker_id === (int)$s->id ? 'selected' : '' }}>{{ $s->kode_satker }}</option>
+                                        <option value="{{ $s->id }}" {{ (int)$inc->target_satker_id === (int)$s->id ? 'selected' : '' }}>{{ $s->nama_satker ?: $s->kode_satker }}</option>
                                     @endforeach
                                 </select>
                             </div>
 
                             <div class="lg:col-span-4 min-w-0">
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">
-                                    Tugaskan PIC <span class="font-normal text-slate-400">(Kosongkan untuk teruskan ke unit)</span>
+                                    Tugaskan PIC <span class="font-normal text-slate-400">(Sesuai Unit Tujuan, kosongkan untuk teruskan ke unit)</span>
                                 </label>
-                                <div class="max-h-32 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50/50 p-2 space-y-1">
+                                <div data-incoming-pic-list class="max-h-32 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50/50 p-2 space-y-1">
                                     {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                                     @foreach($picList as $p)
-                                        <label class="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-white cursor-pointer text-[11px]">
+                                        @php
+                                            $pSatkerIds = $p->roleUsers->pluck('satker_id')->push($p->satker_id)->filter()->map(fn ($id) => (int) $id)->unique()->values()->implode(',');
+                                        @endphp
+                                        <label data-incoming-pic-item data-satker-ids="{{ $pSatkerIds }}" class="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-white cursor-pointer text-[11px]">
                                             <input type="checkbox" name="pic_user_ids[]" value="{{ $p->id }}" class="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0">
                                             <span class="font-medium text-slate-700 leading-snug break-words">
                                                 {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
@@ -114,6 +130,9 @@
                                             <span class="text-[10px] text-slate-400 ml-auto shrink-0">{{ $p->satker_kode }}</span>
                                         </label>
                                     @endforeach
+                                    <div data-incoming-pic-empty class="hidden px-2 py-2 text-[11px] text-slate-400 italic text-center">
+                                        Belum ada PIC aktif pada unit tujuan ini. Kosongkan PIC untuk meneruskan laporan ke unit tujuan.
+                                    </div>
                                 </div>
                             </div>
 
@@ -438,7 +457,7 @@
                     $poinPerOrg = $t->poin_per_pic;
                     // Menyiapkan variabel $searchBlob untuk kebutuhan tampilan
                     $searchBlob = mb_strtolower(
-                        ($t->kode_tiket ?? ('TKT-' . $t->id)) . ' ' . $t->judul . ' ' . ($t->sub_kategori ?? '') . ' ' . $t->lokasi . ' ' . $picNamesText . ' ' . ($t->targetSatker->kode_satker ?? '')
+                        ($t->kode_tiket ?? ('TKT-' . $t->id)) . ' ' . $t->judul . ' ' . ($t->sub_kategori ?? '') . ' ' . $t->lokasi . ' ' . $picNamesText . ' ' . ($t->targetSatker?->nama_satker ?? '') . ' ' . ($t->targetSatker?->kode_satker ?? '')
                     );
                     // Menyiapkan variabel $ringkasanTugas untuk kebutuhan tampilan
                     $ringkasanTugas = $t->deskripsi ?: $t->catatan;
@@ -447,7 +466,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                             <span class="font-mono text-[11px] font-bold text-blue-600">{{ $t->kode_tiket ?? 'TKT-' . $t->id }}</span>
-                            <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-[10px]">{{ $t->targetSatker->kode_satker ?? '-' }}</span>
+                            <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-[10px]">{{ $t->targetSatker?->nama_satker ?: ($t->targetSatker?->kode_satker ?? '-') }}</span>
                             <span class="px-1.5 py-0.5 rounded bg-violet-50 text-violet-700 border border-violet-200/70 font-bold text-[10px] tabular-nums">
                                 {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                 {{ $poinTotal }} Pts @if($picCollection->count() > 1) ({{ $poinPerOrg }}/org) @endif
@@ -515,7 +534,7 @@
                             data-tiket="{{ $t->kode_tiket ?? 'TKT-' . $t->id }}"
                             data-judul="{{ $t->judul }}"
                             data-kategori="{{ $t->jenis }}{{ $t->sub_kategori ? ' | ' . $t->sub_kategori : '' }}"
-                            data-unit="{{ $t->targetSatker->kode_satker ?? '-' }}"
+                            data-unit="{{ $t->targetSatker?->nama_satker ?: ($t->targetSatker?->kode_satker ?? '-') }}"
                             data-lokasi="{{ $t->lokasi }}"
                             data-pelapor="{{ $t->pelapor->nama ?? 'Internal' }}{{ $t->instansi_pelapor ? ' (' . $t->instansi_pelapor . ')' : '' }}"
                             data-pic="{{ $picNamesText }}"
@@ -525,6 +544,8 @@
                             data-catatan="{{ $t->catatan ?: 'Belum ada catatan penanganan.' }}"
                             data-foto-keluhan="{{ $t->foto_keluhan_url ?? '' }}"
                             data-foto-selesai="{{ $t->foto_selesai_url ?? '' }}"
+                            data-berkas-url="{{ $t->berkas_pendukung_url ?? '' }}"
+                            data-berkas-nama="{{ $t->berkas_pendukung_nama ?? '' }}"
                             class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs text-center transition"
                         >
                             Detail
@@ -545,6 +566,8 @@
                                 data-catatan="{{ $t->catatan ?? '' }}"
                                 data-foto-keluhan="{{ $t->foto_keluhan_url ?? '' }}"
                                 data-foto-selesai="{{ $t->foto_selesai_url ?? '' }}"
+                            data-berkas-url="{{ $t->berkas_pendukung_url ?? '' }}"
+                            data-berkas-nama="{{ $t->berkas_pendukung_nama ?? '' }}"
                                 class="py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold text-xs text-center transition"
                             >
                                 Progres
@@ -642,7 +665,7 @@
                                 $poinPerOrg = $t->poin_per_pic;
                                 // Menyiapkan variabel $searchBlob untuk kebutuhan tampilan
                                 $searchBlob = mb_strtolower(
-                                    ($t->kode_tiket ?? ('TKT-' . $t->id)) . ' ' . $t->judul . ' ' . ($t->sub_kategori ?? '') . ' ' . $t->lokasi . ' ' . $picNamesText . ' ' . ($t->targetSatker->kode_satker ?? '')
+                                    ($t->kode_tiket ?? ('TKT-' . $t->id)) . ' ' . $t->judul . ' ' . ($t->sub_kategori ?? '') . ' ' . $t->lokasi . ' ' . $picNamesText . ' ' . ($t->targetSatker?->nama_satker ?? '') . ' ' . ($t->targetSatker?->kode_satker ?? '')
                                 );
                                 // Menyiapkan variabel $ringkasanTugas untuk kebutuhan tampilan
                                 $ringkasanTugas = $t->deskripsi ?: $t->catatan;
@@ -651,7 +674,7 @@
                                 <td class="py-3.5 pr-3">
                                     <div class="flex flex-wrap items-center gap-1.5 mb-1">
                                         <span class="font-mono text-[10px] font-bold text-blue-600">{{ $t->kode_tiket ?? 'TKT-' . $t->id }}</span>
-                                        <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-[10px]">{{ $t->targetSatker->kode_satker ?? '-' }}</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-[10px]">{{ $t->targetSatker?->nama_satker ?: ($t->targetSatker?->kode_satker ?? '-') }}</span>
                                         {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                         @if($t->foto_keluhan_url)
                                             <span class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-semibold">Foto Awal</span>
@@ -725,7 +748,7 @@
                                             data-tiket="{{ $t->kode_tiket ?? 'TKT-' . $t->id }}"
                                             data-judul="{{ $t->judul }}"
                                             data-kategori="{{ $t->jenis }}{{ $t->sub_kategori ? ' | ' . $t->sub_kategori : '' }}"
-                                            data-unit="{{ $t->targetSatker->kode_satker ?? '-' }}"
+                                            data-unit="{{ $t->targetSatker?->nama_satker ?: ($t->targetSatker?->kode_satker ?? '-') }}"
                                             data-lokasi="{{ $t->lokasi }}"
                                             data-pelapor="{{ $t->pelapor->nama ?? 'Internal' }}{{ $t->instansi_pelapor ? ' (' . $t->instansi_pelapor . ')' : '' }}"
                                             data-pic="{{ $picNamesText }}"
@@ -735,6 +758,8 @@
                                             data-catatan="{{ $t->catatan ?: 'Belum ada catatan penanganan.' }}"
                                             data-foto-keluhan="{{ $t->foto_keluhan_url ?? '' }}"
                                             data-foto-selesai="{{ $t->foto_selesai_url ?? '' }}"
+                            data-berkas-url="{{ $t->berkas_pendukung_url ?? '' }}"
+                            data-berkas-nama="{{ $t->berkas_pendukung_nama ?? '' }}"
                                             class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px] transition"
                                         >
                                             Detail
@@ -755,6 +780,8 @@
                                                 data-catatan="{{ $t->catatan ?? '' }}"
                                                 data-foto-keluhan="{{ $t->foto_keluhan_url ?? '' }}"
                                                 data-foto-selesai="{{ $t->foto_selesai_url ?? '' }}"
+                            data-berkas-url="{{ $t->berkas_pendukung_url ?? '' }}"
+                            data-berkas-nama="{{ $t->berkas_pendukung_nama ?? '' }}"
                                                 class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold text-[11px] transition"
                                             >
                                                 Progres
@@ -873,6 +900,11 @@
                     <div id="tdFotoSelesaiBox" class="flex-1 flex flex-col justify-center"></div>
                 </div>
             </div>
+
+            <div class="rounded-xl border border-slate-200/80 bg-slate-50/50 p-3 space-y-2">
+                <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Berkas / Surat Pendukung</div>
+                <div id="tdBerkasBox" class="text-slate-400 italic text-[11px]">Tidak ada berkas pendukung yang dilampirkan.</div>
+            </div>
         </div>
 
         <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end shrink-0">
@@ -954,10 +986,10 @@
                 </div>
                 <div class="min-w-0">
                     <label class="block font-semibold text-slate-700 mb-1">Unit Tujuan</label>
-                    <select id="etSatker" name="target_satker_id" class="w-full rounded-xl border border-slate-200 px-3 py-2 bg-white outline-none focus:border-blue-500">
+                    <select id="etSatker" name="target_satker_id" onchange="filterEditModalPics(true)" class="w-full rounded-xl border border-slate-200 px-3 py-2 bg-white outline-none focus:border-blue-500">
                         {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                         @foreach($satkers as $s)
-                            <option value="{{ $s->id }}">{{ $s->kode_satker }} - {{ $s->nama_satker }}</option>
+                            <option value="{{ $s->id }}">{{ $s->nama_satker ?: $s->kode_satker }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -990,15 +1022,19 @@
                     </div>
                     <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-2 space-y-2">
                         <input
+                            id="editPicSearchInput"
                             type="text"
-                            placeholder="Cari nama PIC..."
-                            oninput="filterPicChecklist(this, 'editPicList')"
+                            placeholder="Cari nama PIC pada unit terpilih..."
+                            oninput="filterEditModalPics(false)"
                             class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] outline-none focus:border-blue-500"
                         >
                         <div id="editPicList" class="max-h-36 overflow-y-auto space-y-1 pr-1">
                             {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                             @foreach($picList as $p)
-                                <label class="pic-check-item flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-white cursor-pointer transition" data-name="{{ mb_strtolower($p->nama . ' ' . $p->satker_kode) }}">
+                                @php
+                                    $epSatkerIds = $p->roleUsers->pluck('satker_id')->push($p->satker_id)->filter()->map(fn ($id) => (int) $id)->unique()->values()->implode(',');
+                                @endphp
+                                <label class="pic-check-item flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-white cursor-pointer transition" data-satker-ids="{{ $epSatkerIds }}" data-name="{{ mb_strtolower($p->nama . ' ' . $p->satker_kode) }}">
                                     <input
                                         type="checkbox"
                                         name="pic_user_ids[]"
@@ -1016,6 +1052,9 @@
                                     <span class="ml-auto text-[10px] font-semibold text-slate-400 shrink-0">{{ $p->satker_kode }}</span>
                                 </label>
                             @endforeach
+                            <div id="editPicEmptyState" class="hidden px-2 py-2 text-[11px] text-slate-400 italic text-center">
+                                Belum ada PIC aktif yang sesuai dengan unit tujuan terpilih.
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1233,7 +1272,78 @@
             } catch (e) {}
         });
         updatePicCount('createPicList', 'createPicCountBadge');
+        document.querySelectorAll('select[data-incoming-satker]').forEach((sel) => {
+            filterIncomingPics(sel, false);
+        });
     });
+
+
+    // Menyaring daftar PIC pada panel Laporan Masuk berdasarkan Unit Tujuan yang dipilih
+    function filterIncomingPics(selectEl, uncheckHidden = true) {
+        if (!selectEl) return;
+        const form = selectEl.closest('form');
+        const list = form ? form.querySelector('[data-incoming-pic-list]') : null;
+        if (!list) return;
+
+        const selectedSatkerId = String(selectEl.value || '').trim();
+        let visibleCount = 0;
+
+        list.querySelectorAll('[data-incoming-pic-item]').forEach((item) => {
+            const satkerIds = (item.dataset.satkerIds || '')
+                .split(',')
+                .map((id) => id.trim())
+                .filter(Boolean);
+            const match = !selectedSatkerId || satkerIds.includes(selectedSatkerId);
+            item.classList.toggle('hidden', !match);
+            if (!match && uncheckHidden) {
+                const cb = item.querySelector('input[type="checkbox"]');
+                if (cb) cb.checked = false;
+            }
+            if (match) visibleCount++;
+        });
+
+        const emptyEl = list.querySelector('[data-incoming-pic-empty]');
+        if (emptyEl) {
+            emptyEl.classList.toggle('hidden', visibleCount > 0);
+        }
+    }
+
+    // Menyaring daftar PIC pada modal Edit Tugas berdasarkan Unit Tujuan dan pencarian nama
+    function filterEditModalPics(uncheckHidden = false) {
+        const satkerSelect = document.getElementById('etSatker');
+        const searchInput = document.getElementById('editPicSearchInput');
+        const list = document.getElementById('editPicList');
+        if (!list) return;
+
+        const selectedSatkerId = String(satkerSelect?.value || '').trim();
+        const keyword = (searchInput?.value || '').toLowerCase().trim();
+        let visibleCount = 0;
+
+        list.querySelectorAll('.pic-check-item').forEach((item) => {
+            const satkerIds = (item.dataset.satkerIds || '')
+                .split(',')
+                .map((id) => id.trim())
+                .filter(Boolean);
+            const name = item.dataset.name || '';
+            const matchSatker = !selectedSatkerId || satkerIds.includes(selectedSatkerId);
+            const matchName = !keyword || name.includes(keyword);
+            const cb = item.querySelector('input[type="checkbox"]');
+
+            if (!matchSatker && uncheckHidden && cb) {
+                cb.checked = false;
+            }
+
+            const show = (matchSatker || (cb && cb.checked && !uncheckHidden)) && matchName;
+            item.classList.toggle('hidden', !show);
+            if (show) visibleCount++;
+        });
+
+        const emptyEl = document.getElementById('editPicEmptyState');
+        if (emptyEl) {
+            emptyEl.classList.toggle('hidden', visibleCount > 0);
+        }
+        updatePicCount('editPicList', 'editPicCountBadge');
+    }
 
     // Menyaring daftar data secara langsung berdasarkan pencarian atau filter
     function filterPicChecklist(input, listId) {
@@ -1375,6 +1485,19 @@
         renderDetailPhoto('tdFotoKeluhanBox', btn.dataset.fotoKeluhan, 'Tidak ada foto kondisi awal.', 'Foto Kondisi Awal (Before)');
         renderDetailPhoto('tdFotoSelesaiBox', btn.dataset.fotoSelesai, 'Belum ada foto bukti penyelesaian.', 'Foto Bukti Progres / Selesai');
 
+        const berkasBox = document.getElementById('tdBerkasBox');
+        if (berkasBox) {
+            const bUrl = btn.dataset.berkasUrl || '';
+            const bName = btn.dataset.berkasNama || 'Berkas Pendukung';
+            if (bUrl) {
+                const safeUrl = bUrl.replace(/"/g, '&quot;');
+                const safeName = bName.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                berkasBox.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-xl border border-slate-200 px-3 py-2.5"><div class="min-w-0 flex-1"><div class="text-xs font-semibold text-slate-700 break-all">${safeName}</div></div><a href="${safeUrl}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold text-[11px] transition shrink-0">Buka / Unduh</a></div>`;
+            } else {
+                berkasBox.innerHTML = '<span class="text-slate-400 italic text-[11px]">Tidak ada berkas pendukung yang dilampirkan.</span>';
+            }
+        }
+
         const modal = document.getElementById('taskDetailModal');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
@@ -1431,10 +1554,12 @@
             selectedIds = [];
         }
 
+        const editSearch = document.getElementById('editPicSearchInput');
+        if (editSearch) editSearch.value = '';
         document.querySelectorAll('#editPicList .et-pic-checkbox').forEach((cb) => {
             cb.checked = selectedIds.includes(String(cb.value));
         });
-        updatePicCount('editPicList', 'editPicCountBadge');
+        filterEditModalPics(false);
 
         modal.classList.remove('hidden');
         modal.classList.add('flex');

@@ -11,7 +11,7 @@ class Task extends Model
         'tanggal', 'jenis', 'sub_kategori', 'judul', 'deskripsi', 'lokasi',
         'target_satker_id', 'kode_tiket', 'pic_user_id', 'pelapor_user_id',
         'instansi_pelapor', 'deadline', 'prioritas', 'poin', 'progres', 'status',
-        'completed_date', 'catatan', 'foto_keluhan', 'foto_selesai', 'dibaca_at',
+        'completed_date', 'catatan', 'foto_keluhan', 'berkas_pendukung', 'berkas_pendukung_nama', 'foto_selesai', 'dibaca_at',
     ];
 
     protected $casts = [
@@ -23,11 +23,16 @@ class Task extends Model
         'poin'           => 'integer',
     ];
 
-    protected $appends = ['foto_keluhan_url', 'foto_selesai_url', 'pic_names', 'poin_per_pic'];
+    protected $appends = ['foto_keluhan_url', 'berkas_pendukung_url', 'foto_selesai_url', 'pic_names', 'poin_per_pic'];
 
     public function getFotoKeluhanUrlAttribute(): ?string
     {
         return $this->foto_keluhan ? asset('storage/' . ltrim($this->foto_keluhan, '/')) : null;
+    }
+
+    public function getBerkasPendukungUrlAttribute(): ?string
+    {
+        return $this->berkas_pendukung ? asset('storage/' . ltrim($this->berkas_pendukung, '/')) : null;
     }
 
     public function getFotoSelesaiUrlAttribute(): ?string

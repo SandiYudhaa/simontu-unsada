@@ -73,18 +73,30 @@ class PelaporController extends Controller
             'instansi_pelapor' => 'nullable|string|max:150',
             'deskripsi'        => 'required|string|max:2000',
             'foto_keluhan'     => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'berkas_pendukung' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png,webp|max:5120',
         ], [
-            'jenis.required'        => 'Kategori tugas wajib dipilih.',
-            'sub_kategori.required' => 'Topik keluhan wajib dipilih.',
-            'deskripsi.required'    => 'Uraian keluhan wajib diisi.',
-            'foto_keluhan.image'    => 'Lampiran harus berformat JPG, PNG, atau WEBP.',
-            'foto_keluhan.mimes'    => 'Lampiran harus berformat JPG, PNG, atau WEBP.',
-            'foto_keluhan.max'      => 'Ukuran foto maksimal 2 MB.',
+            'jenis.required'         => 'Kategori tugas wajib dipilih.',
+            'sub_kategori.required'  => 'Topik keluhan wajib dipilih.',
+            'deskripsi.required'     => 'Uraian keluhan wajib diisi.',
+            'foto_keluhan.image'     => 'Lampiran foto harus berformat JPG, PNG, atau WEBP.',
+            'foto_keluhan.mimes'     => 'Lampiran foto harus berformat JPG, PNG, atau WEBP.',
+            'foto_keluhan.max'       => 'Ukuran foto maksimal 2 MB.',
+            'berkas_pendukung.file'  => 'Berkas pendukung tidak valid.',
+            'berkas_pendukung.mimes' => 'Berkas pendukung harus berformat PDF, DOC, DOCX, JPG, PNG, atau WEBP.',
+            'berkas_pendukung.max'   => 'Ukuran berkas pendukung maksimal 5 MB.',
         ]);
 
         $fotoPath = null;
         if ($request->hasFile('foto_keluhan')) {
             $fotoPath = $request->file('foto_keluhan')->store('tasks/keluhan', 'public');
+        }
+
+        $berkasPath = null;
+        $berkasNama = null;
+        if ($request->hasFile('berkas_pendukung')) {
+            $berkasFile = $request->file('berkas_pendukung');
+            $berkasPath = $berkasFile->store('tasks/berkas', 'public');
+            $berkasNama = $berkasFile->getClientOriginalName();
         }
 
         $nextNum = (Task::max('id') ?? 0) + 1;
@@ -113,8 +125,10 @@ class PelaporController extends Controller
             'prioritas'        => $data['prioritas'] ?? (in_array('Sedang', $prioritasList, true) ? 'Sedang' : ($prioritasList[0] ?? 'Sedang')),
             'progres'          => 0,
             'status'           => $defaultStatus,
-            'catatan'          => null,
-            'foto_keluhan'     => $fotoPath,
+            'catatan'               => null,
+            'foto_keluhan'          => $fotoPath,
+            'berkas_pendukung'      => $berkasPath,
+            'berkas_pendukung_nama' => $berkasNama,
         ]);
 
         $unitLabel = $satker ? ($satker->nama_satker ?: $satker->kode_satker) : 'Unit Tujuan';

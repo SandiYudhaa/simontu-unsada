@@ -129,9 +129,18 @@ class TaskController extends Controller
     }
 
     // Menangani proses logika untuk fungsi allowedPicList
+    private function userSatkerIds(User $target): array
+    {
+        $ids = $target->roleUsers->pluck('satker_id')->filter()->map(fn ($id) => (int) $id)->all();
+        if ($target->satker_id) {
+            $ids[] = (int) $target->satker_id;
+        }
+        return array_values(array_unique($ids));
+    }
+
     private function allowedPicList(User $user)
     {
-        return User::with(['karyawan', 'roleUser.role', 'roleUser.satker'])
+        return User::with(['karyawan', 'roleUsers.role', 'roleUsers.satker', 'roleUser.role', 'roleUser.satker'])
             ->where('status', 'Aktif')
             ->get()
             ->filter(function ($u) use ($user) {
@@ -142,7 +151,8 @@ class TaskController extends Controller
                     return $u->isStaff() || $u->isKepala() || $u->isAdmin();
                 }
                 if ($user->isKepala()) {
-                    return ($u->isStaff() || $u->isKepala()) && (int) $u->satker_id === (int) $user->satker_id;
+                    return ($u->isStaff() || $u->isKepala())
+                        && in_array((int) $user->satker_id, $this->userSatkerIds($u), true);
                 }
                 return false;
             })
@@ -302,16 +312,16 @@ class TaskController extends Controller
                 'dibaca_at'        => null,
             ]);
             $task->pics()->sync([]);
-            $unitName = $targetSatker ? $targetSatker->kode_satker : 'Unit Tujuan';
+            $unitName = $targetSatker ? ($targetSatker->nama_satker ?: $targetSatker->kode_satker) : 'Unit Tujuan';
 
             ActivityLog::record('Edit', 'Tugas', "Meneruskan tiket laporan {$task->kode_tiket} ke {$unitName}.", $task->kode_tiket);
 
             return redirect()->route('tasks.index')->with('success', "Laporan {$task->kode_tiket} diteruskan ke {$unitName}.");
         }
 
-        $pics = User::with('roleUser')->whereIn('id', $picIds)->get();
-        if ($user->isKepala()) {
-            $invalidPic = $pics->first(fn ($p) => (int) $p->id !== (int) $user->id && (int) $p->satker_id !== (int) $user->satker_id);
+        $pics = User::with(['roleUsers.satker', 'roleUser.satker'])->whereIn('id', $picIds)->get();
+        if ($user->isKepala() && !$user->isAdmin()) {
+            $invalidPic = $pics->first(fn ($p) => (int) $p->id !== (int) $user->id && !in_array((int) $user->satker_id, $this->userSatkerIds($p), true));
             if ($invalidPic) {
                 return back()->with('error', 'PIC harus berasal dari unit Anda atau diri sendiri.');
             }
@@ -320,7 +330,7 @@ class TaskController extends Controller
         $firstPic = $pics->firstWhere('id', $picIds[0]) ?? $pics->first();
 
         $task->update([
-            'target_satker_id' => $firstPic?->satker_id ?? $data['target_satker_id'],
+            'target_satker_id' => $data['target_satker_id'] ?? $firstPic?->satker_id ?? $task->target_satker_id,
             'pic_user_id'      => $picIds[0],
             'deadline'         => $data['deadline'] ?: now('Asia/Jakarta')->addDays(2)->toDateString(),
             'prioritas'        => trim($data['prioritas']),
@@ -534,6 +544,9 @@ class TaskController extends Controller
 
         if ($task->foto_keluhan) {
             Storage::disk('public')->delete($task->foto_keluhan);
+        }
+        if ($task->berkas_pendukung) {
+            Storage::disk('public')->delete($task->berkas_pendukung);
         }
         if ($task->foto_selesai) {
             Storage::disk('public')->delete($task->foto_selesai);
