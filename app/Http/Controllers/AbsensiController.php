@@ -33,7 +33,7 @@ class AbsensiController extends Controller
     }
 
     // Mengambil nama unit kerja utama dari role internal pengguna
-    private function resolveEmployeeUnitName(User $user): string
+    private function resolveEmployeeUnitName(User $user, bool $withCode = true): string
     {
         $user->loadMissing(['roleUsers.role', 'roleUsers.satker', 'roleUser.role', 'roleUser.satker']);
         $internalRole = $user->roleUsers->first(fn ($ru) => strcasecmp((string) ($ru->role?->nama_role ?? ''), 'Pelapor') !== 0 && $ru->satker);
@@ -43,6 +43,9 @@ class AbsensiController extends Controller
         }
         $kode = trim((string) ($satker->kode_satker ?? ''));
         $nama = trim((string) ($satker->nama_satker ?? ''));
+        if (!$withCode) {
+            return $nama ?: ($kode ?: 'Belum diatur');
+        }
         return ($kode !== '' && $nama !== '') ? "{$kode} - {$nama}" : ($nama ?: $kode ?: 'Belum diatur');
     }
 
@@ -1283,7 +1286,7 @@ class AbsensiController extends Controller
                 $satkerLabel = $satkerObj?->nama_satker ?: 'Unit Kerja Terpilih';
             }
         } else {
-            $satkerLabel = $this->resolveEmployeeUnitName($user);
+            $satkerLabel = $this->resolveEmployeeUnitName($user, false);
         }
 
         $reportType    = 'detail_log'; // 'detail_log' | 'daily_recap' | 'employee_summary'
@@ -1387,7 +1390,7 @@ class AbsensiController extends Controller
 
                 $holidayInfo       = HariLiburAbsensi::whereDate('tanggal', $tanggal)->first();
                 $isLibur           = $holidayInfo && $holidayInfo->jenis === 'Libur';
-                $isSelectedWorkday = $setting->isWorkingDay($dt) && !$isLibur;
+                $isSelectedWorkday = in_array($dt->dayOfWeekIso, $setting->workingDaysArray(), true) && !$isLibur;
 
                 $dateRecords = Absensi::with(['user.karyawan', 'user.roleUser.satker'])
                     ->whereIn('user_id', $scopedIds)
@@ -1411,7 +1414,7 @@ class AbsensiController extends Controller
 
                     return [
                         'user'       => $emp,
-                        'unit_kerja' => $this->resolveEmployeeUnitName($emp),
+                        'unit_kerja' => $this->resolveEmployeeUnitName($emp, false),
                         'record'     => $rec,
                         'status'     => $status,
                     ];
@@ -1478,7 +1481,7 @@ class AbsensiController extends Controller
 
                     return [
                         'user'       => $emp,
-                        'unit_kerja' => $this->resolveEmployeeUnitName($emp),
+                        'unit_kerja' => $this->resolveEmployeeUnitName($emp, false),
                         'hadir'      => $hadir,
                         'terlambat'  => $terlambat,
                         'izin'       => $izin,
@@ -1504,8 +1507,8 @@ class AbsensiController extends Controller
         $printedDateIndo = $formatTanggalIndo($now);
         $printedTimeIndo = $now->format('H:i') . ' WIB';
         $printedBy       = $user->nama ?: 'Administrator';
-        $printedRole     = $user->isAdmin() ? 'Administrator SIMONTU' : ($user->isKepala() ? 'Kepala ' . $this->resolveEmployeeUnitName($user) : 'Pegawai');
-        $targetUnitName  = $targetUser ? $this->resolveEmployeeUnitName($targetUser) : $satkerLabel;
+        $printedRole     = $user->isAdmin() ? 'Administrator SIMONTU' : ($user->isKepala() ? 'Kepala ' . $this->resolveEmployeeUnitName($user, false) : 'Pegawai');
+        $targetUnitName  = $targetUser ? $this->resolveEmployeeUnitName($targetUser, false) : $satkerLabel;
 
         return view('absensi.export_pdf', compact(
             'reportType',

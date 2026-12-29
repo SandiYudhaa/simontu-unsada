@@ -372,6 +372,20 @@
             padding: 7px 8px;
         }
 
+        .total-label-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            width: 100%;
+            text-align: justify;
+        }
+
+        .total-label-count {
+            font-weight: 600;
+            color: #334155;
+        }
+
         .num {
             font-variant-numeric: tabular-nums;
             white-space: nowrap;
@@ -432,7 +446,8 @@
             font-size: 9px;
             color: #64748b;
             max-width: 60%;
-            line-height: 1.5;
+            line-height: 1.55;
+            text-align: justify;
         }
 
         .signature-box {
@@ -657,16 +672,8 @@
                                 @endphp
                                 <tr>
                                     <td class="center num">{{ $idx + 1 }}</td>
-                                    <td class="num">
-                                        <div>{{ $emp->karyawan?->nip ?: '-' }}</div>
-                                        @if($emp->karyawan?->nidn)
-                                            <div class="emp-sub">NIDN: {{ $emp->karyawan->nidn }}</div>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        <div class="emp-name">{{ $emp->nama }}</div>
-                                        <div class="emp-sub">{{ $emp->karyawan?->jabatan ?: 'Staf Unit Kerja' }}</div>
-                                    </td>
+                                    <td class="num">{{ $emp->karyawan?->nip ?: ($emp->karyawan?->nidn ?: '-') }}</td>
+                                    <td class="emp-name">{{ $emp->nama }}</td>
                                     <td>{{ $item['unit_kerja'] }}</td>
                                     <td class="center num">{{ $item['hadir'] }}</td>
                                     <td class="center num">{{ $item['terlambat'] }}</td>
@@ -690,7 +697,7 @@
                             @endphp
                             <tfoot>
                                 <tr>
-                                    <td colspan="4" class="right">TOTAL KESELURUHAN ({{ $summaryRows->count() }} Pegawai)</td>
+                                    <td colspan="4"><div class="total-label-wrap"><span>TOTAL KESELURUHAN</span><span class="total-label-count">({{ $summaryRows->count() }} Pegawai)</span></div></td>
                                     <td class="center num">{{ $summaryRows->sum('hadir') }}</td>
                                     <td class="center num">{{ $summaryRows->sum('terlambat') }}</td>
                                     <td class="center num">{{ $summaryRows->sum('izin') }}</td>
@@ -738,10 +745,7 @@
                                 <tr>
                                     <td class="center num">{{ $idx + 1 }}</td>
                                     <td class="num">{{ $emp->karyawan?->nip ?: ($emp->karyawan?->nidn ?: '-') }}</td>
-                                    <td>
-                                        <div class="emp-name">{{ $emp->nama }}</div>
-                                        <div class="emp-sub">{{ $emp->karyawan?->jabatan ?: 'Staf Unit Kerja' }}</div>
-                                    </td>
+                                    <td class="emp-name">{{ $emp->nama }}</td>
                                     <td>{{ $item['unit_kerja'] }}</td>
                                     <td class="center num">{{ $rec && $rec->jam_masuk ? substr($rec->jam_masuk, 0, 5) : '-' }}</td>
                                     <td class="center num">{{ $rec && $rec->jam_pulang ? substr($rec->jam_pulang, 0, 5) : '-' }}</td>
@@ -756,6 +760,18 @@
                                 </tr>
                             @endforelse
                         </tbody>
+                        @if($dailyRows->isNotEmpty())
+                            <tfoot>
+                                <tr>
+                                    <td colspan="10">
+                                        <div class="total-label-wrap">
+                                            <span>TOTAL KESELURUHAN ({{ $dailyRows->count() }} Pegawai)</span>
+                                            <span class="total-label-count">Hadir: {{ $stats['hadir'] }} | Terlambat: {{ $stats['terlambat'] }} | Izin: {{ $stats['izin'] }} | Sakit: {{ $stats['sakit'] }} | Alpa: {{ $stats['alpa'] }} | Belum Absen: {{ $stats['belum'] }}</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        @endif
                     </table>
 
                 @else
