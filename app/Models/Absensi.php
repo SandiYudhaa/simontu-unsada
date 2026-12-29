@@ -21,6 +21,8 @@ class Absensi extends Model
         'sumber_absen',
         'keterangan',
         'foto_bukti',
+        'foto_hasil_kerja',
+        'link_hasil_kerja',
     ];
 
     protected $casts = [
@@ -28,11 +30,16 @@ class Absensi extends Model
         'dalam_jaringan_kampus' => 'boolean',
     ];
 
-    protected $appends = ['foto_bukti_url', 'label_lokasi_kerja'];
+    protected $appends = ['foto_bukti_url', 'foto_hasil_kerja_url', 'label_lokasi_kerja'];
 
     public function getFotoBuktiUrlAttribute(): ?string
     {
         return $this->foto_bukti ? asset('storage/' . ltrim($this->foto_bukti, '/')) : null;
+    }
+
+    public function getFotoHasilKerjaUrlAttribute(): ?string
+    {
+        return $this->foto_hasil_kerja ? asset('storage/' . ltrim($this->foto_hasil_kerja, '/')) : null;
     }
 
     public function getLabelLokasiKerjaAttribute(): string
@@ -41,14 +48,14 @@ class Absensi extends Model
             return '-';
         }
         $mode = strtoupper((string) ($this->mode_kerja ?? 'WFO'));
-        if ($mode === 'WFH') {
-            return 'WFH';
-        }
         if ($mode === 'WFA') {
             return 'WFA';
         }
+        if ($mode === 'WFH') {
+            return 'WFA';
+        }
         if ($this->dalam_jaringan_kampus === false) {
-            return 'Di Luar Jaringan Kampus / WFA';
+            return 'Di Luar Jaringan Kampus';
         }
         return 'WFO (Kampus)';
     }

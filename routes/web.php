@@ -21,8 +21,9 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
-Route::get('/presensi',  [AbsensiController::class, 'showPresensiPublik'])->name('presensi.publik');
-Route::post('/presensi', [AbsensiController::class, 'submitPresensiPublik'])->name('presensi.publik.submit');
+Route::get('/presensi',        [AbsensiController::class, 'showPresensiPublik'])->name('presensi.publik');
+Route::get('/presensi/lookup', [AbsensiController::class, 'lookupPegawaiPublik'])->name('presensi.publik.lookup');
+Route::post('/presensi',       [AbsensiController::class, 'submitPresensiPublik'])->name('presensi.publik.submit');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login',                   [AuthController::class, 'showLogin'])->name('login');

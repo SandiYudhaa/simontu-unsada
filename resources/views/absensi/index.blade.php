@@ -1,4 +1,4 @@
-{{-- Halaman Absensi Karyawan untuk presensi harian WFO/WFH/WFA, pengajuan izin, manajemen hari libur, pengaturan jadwal, dan rekap --}}
+{{-- Halaman Absensi Karyawan untuk presensi harian WFO/WFA, pengajuan izin, manajemen hari libur, pengaturan jadwal, dan rekap --}}
 @extends('layouts.app')
 
 {{-- Menetapkan judul halaman yang tampil pada tab browser dan header atas --}}
@@ -179,8 +179,7 @@
                             <label class="block text-[11px] font-semibold text-blue-100 mb-1">Mode Kerja</label>
                             <select name="mode_kerja" class="w-full rounded-xl bg-white/95 text-slate-800 px-3 py-2.5 text-xs font-semibold outline-none focus:ring-2 focus:ring-white/60">
                                 <option value="WFO" {{ ($defaultModeKerja ?? 'WFO') === 'WFO' ? 'selected' : '' }}>WFO (Kampus)</option>
-                                <option value="WFH" {{ ($defaultModeKerja ?? 'WFO') === 'WFH' ? 'selected' : '' }}>WFH (Rumah)</option>
-                                <option value="WFA" {{ ($defaultModeKerja ?? 'WFO') === 'WFA' ? 'selected' : '' }}>WFA / Luar</option>
+                                <option value="WFA" {{ ($defaultModeKerja ?? 'WFO') === 'WFA' ? 'selected' : '' }}>WFA (Luar Kampus)</option>
                             </select>
                         </div>
                         <div class="md:col-span-3">
@@ -256,42 +255,58 @@
                         <div id="checkinFotoError" class="hidden md:col-span-12 rounded-xl bg-rose-500/90 text-white px-3.5 py-2 text-[11px] font-semibold"></div>
                     </form>
                 @elseif(in_array($todayAbsensi->status, ['Hadir', 'Terlambat']) && !$todayAbsensi->jam_pulang)
-                    {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
-                    <form action="{{ route('absensi.checkout') }}" method="POST" class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 bg-white/15 border border-white/20 rounded-xl p-3.5 sm:p-4">
+                    @php
+                        $isTodayWfa = strtoupper((string) ($todayAbsensi->mode_kerja ?? 'WFO')) === 'WFA';
+                    @endphp
+                    {{-- Formulir pengiriman data pulang ke server (mendukung bukti hasil kerja untuk WFA) --}}
+                    <form action="{{ route('absensi.checkout') }}" method="POST" enctype="multipart/form-data" class="space-y-3 bg-white/15 border border-white/20 rounded-xl p-3.5 sm:p-4">
                         @csrf
-                        <div class="flex flex-wrap items-center gap-2.5 text-xs">
-                            <span class="px-3 py-1 rounded-full font-bold {{ $todayAbsensi->status === 'Hadir' ? 'bg-emerald-400/25 text-emerald-100 border border-emerald-300/40' : 'bg-amber-400/25 text-amber-100 border border-amber-300/40' }}">
-                                {{ $todayAbsensi->status }}
-                            </span>
-                            {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
-                            @if($todayAbsensi->label_lokasi_kerja !== '-')
-                                <span class="px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25 text-white text-[11px] font-semibold">
-                                    {{ $todayAbsensi->label_lokasi_kerja }}
+                        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                            <div class="flex flex-wrap items-center gap-2.5 text-xs">
+                                <span class="px-3 py-1 rounded-full font-bold {{ $todayAbsensi->status === 'Hadir' ? 'bg-emerald-400/25 text-emerald-100 border border-emerald-300/40' : 'bg-amber-400/25 text-amber-100 border border-amber-300/40' }}">
+                                    {{ $todayAbsensi->status }}
                                 </span>
-                            @endif
-                            <span>Masuk: <strong class="tabular-nums">{{ substr($todayAbsensi->jam_masuk, 0, 5) }} WIB</strong></span>
-                            {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
-                            @if($todayAbsensi->keterangan)
-                                <span class="text-blue-100">Catatan: {{ $todayAbsensi->keterangan }}</span>
-                            @endif
+                                @if($todayAbsensi->label_lokasi_kerja !== '-')
+                                    <span class="px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25 text-white text-[11px] font-semibold">
+                                        {{ $todayAbsensi->label_lokasi_kerja }}
+                                    </span>
+                                @endif
+                                <span>Masuk: <strong class="tabular-nums">{{ substr($todayAbsensi->jam_masuk, 0, 5) }} WIB</strong></span>
+                                @if($todayAbsensi->keterangan)
+                                    <span class="text-blue-100">Catatan: {{ $todayAbsensi->keterangan }}</span>
+                                @endif
+                            </div>
+
+                            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+                                <input
+                                    type="text"
+                                    name="catatan_pulang"
+                                    placeholder="{{ $isEarlyCheckout ? 'Alasan pulang awal (opsional)' : 'Catatan pulang (opsional)' }}"
+                                    class="rounded-xl bg-white/95 text-slate-800 placeholder-slate-400 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-white/60 sm:w-56"
+                                >
+                                <button
+                                    id="dashCheckoutBtn"
+                                    type="submit"
+                                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-bold text-xs shadow-md transition active:scale-[0.98] disabled:opacity-90 disabled:cursor-not-allowed whitespace-nowrap"
+                                >
+                                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                                    <span id="dashCheckoutLabel">Kirim Presensi</span>
+                                </button>
+                            </div>
                         </div>
 
-                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
-                            <input
-                                type="text"
-                                name="catatan_pulang"
-                                placeholder="{{ $isEarlyCheckout ? 'Alasan pulang awal (opsional)' : 'Catatan pulang (opsional)' }}"
-                                class="rounded-xl bg-white/95 text-slate-800 placeholder-slate-400 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-white/60 sm:w-56"
-                            >
-                            <button
-                                id="dashCheckoutBtn"
-                                type="submit"
-                                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-bold text-xs shadow-md transition active:scale-[0.98] disabled:opacity-90 disabled:cursor-not-allowed whitespace-nowrap"
-                            >
-                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                                <span id="dashCheckoutLabel">Kirim Presensi</span>
-                            </button>
-                        </div>
+                        @if($isTodayWfa)
+                            <div class="pt-3 border-t border-white/20 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-blue-100 mb-1">Foto Hasil Pekerjaan WFA (JPG/PNG/WEBP)</label>
+                                    <input type="file" name="foto_hasil_kerja" accept="image/jpeg,image/png,image/webp" class="w-full rounded-xl bg-white/95 text-slate-700 px-3 py-2 text-xs file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-indigo-50 file:text-indigo-700 file:font-semibold">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-blue-100 mb-1">Atau Link Berkas Hasil Kerja WFA</label>
+                                    <input type="url" name="link_hasil_kerja" value="{{ old('link_hasil_kerja') }}" placeholder="https://drive.google.com/..." class="w-full rounded-xl bg-white/95 text-slate-800 placeholder-slate-400 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-white/60">
+                                </div>
+                            </div>
+                        @endif
                     </form>
                 @else
                     <div class="bg-white/15 border border-white/20 rounded-xl p-3.5 sm:p-4 space-y-3">
@@ -1699,8 +1714,8 @@
     <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
         <div class="hero-banner-grad px-5 py-3.5 text-white flex items-center justify-between shrink-0">
             <div>
-                <div class="font-display font-bold text-sm">Kelola Hari Libur &amp; Jadwal WFA/WFH</div>
-                <div class="text-[11px] text-blue-100 mt-0.5">Atur tanggal merah (tidak dihitung Alpa) atau jadwal WFA/WFH per tanggal dari Admin</div>
+                <div class="font-display font-bold text-sm">Kelola Hari Libur &amp; Jadwal WFA</div>
+                <div class="text-[11px] text-blue-100 mt-0.5">Atur tanggal merah (tidak dihitung Alpa) atau jadwal WFA per tanggal dari Admin</div>
             </div>
             <button type="button" onclick="closeHariLiburModal()" class="text-white/80 hover:text-white text-xl leading-none px-1">&times;</button>
         </div>
@@ -1717,7 +1732,6 @@
                     <label class="block font-semibold text-slate-700 mb-1">Jenis Jadwal <span class="text-rose-500">*</span></label>
                     <select name="jenis" required class="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 outline-none focus:border-blue-500 font-semibold text-slate-700">
                         <option value="WFA">WFA</option>
-                        <option value="WFH">WFH</option>
                         <option value="Libur">Libur</option>
                     </select>
                 </div>
@@ -1758,7 +1772,7 @@
                         </form>
                     </div>
                 @empty
-                    <div class="py-6 text-center text-slate-400">Belum ada tanggal libur atau jadwal WFA/WFH yang ditambahkan.</div>
+                    <div class="py-6 text-center text-slate-400">Belum ada tanggal libur atau jadwal WFA yang ditambahkan.</div>
                 @endforelse
             </div>
         </div>

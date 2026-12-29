@@ -201,106 +201,84 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="space-y-3">
                         <div>
-                            <label for="pubNama" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">2. Nama Lengkap <span class="text-rose-500">*</span></label>
-                            <input
-                                id="pubNama"
-                                type="text"
-                                name="nama"
-                                value="{{ old('nama') }}"
-                                required
-                                autocomplete="name"
-                                placeholder="Sesuai data akun SIMONTU"
-                                class="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-4 py-3 text-sm text-slate-800 outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition"
-                            >
+                            <label for="pubNidn" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">2. NIDN / NIP <span class="text-rose-500">*</span></label>
+                            <div class="flex items-stretch gap-2">
+                                <input
+                                    id="pubNidn"
+                                    type="text"
+                                    name="nidn"
+                                    value="{{ old('nidn') }}"
+                                    required
+                                    autocomplete="off"
+                                    placeholder="Ketik NIDN atau NIP lalu tekan Enter"
+                                    class="flex-1 min-w-0 rounded-xl border border-slate-300 bg-slate-50/70 px-4 py-3 text-sm text-slate-800 font-mono outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition"
+                                >
+                                <button
+                                    id="pubLookupBtn"
+                                    type="button"
+                                    onclick="lookupPegawaiByNidn()"
+                                    class="px-4 py-3 rounded-xl bg-slate-900 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition shrink-0"
+                                >
+                                    Cari
+                                </button>
+                            </div>
+                            <div id="pubLookupStatus" class="hidden mt-1.5 text-xs font-medium leading-snug"></div>
                         </div>
-                        <div>
-                            <label for="pubNidn" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">NIDN / NIP <span class="text-rose-500">*</span></label>
-                            <input
-                                id="pubNidn"
-                                type="text"
-                                name="nidn"
-                                value="{{ old('nidn') }}"
-                                required
-                                placeholder="Masukkan NIDN atau NIP"
-                                class="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-4 py-3 text-sm text-slate-800 font-mono outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition"
-                            >
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label for="pubNama" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">Nama Lengkap <span class="text-rose-500">*</span></label>
+                                <input
+                                    id="pubNama"
+                                    type="text"
+                                    name="nama"
+                                    value="{{ old('nama') }}"
+                                    required
+                                    readonly
+                                    placeholder="Terisi otomatis setelah Enter NIDN/NIP"
+                                    class="w-full rounded-xl border border-slate-200 bg-slate-100/80 px-4 py-3 text-sm font-medium text-slate-700 outline-none cursor-not-allowed"
+                                >
+                            </div>
+                            <div>
+                                <label for="pubUnitKerja" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1.5">Unit Kerja</label>
+                                <input
+                                    id="pubUnitKerja"
+                                    type="text"
+                                    name="unit_kerja"
+                                    value="{{ old('unit_kerja') }}"
+                                    readonly
+                                    placeholder="Terisi otomatis sesuai data pegawai"
+                                    class="w-full rounded-xl border border-slate-200 bg-slate-100/80 px-4 py-3 text-sm font-medium text-slate-700 outline-none cursor-not-allowed"
+                                >
+                            </div>
                         </div>
                     </div>
 
                     <div id="pubModeKerjaBox">
                         <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">3. Mode Kerja <span class="text-rose-500">*</span></label>
-                        <div class="grid grid-cols-3 gap-2.5">
+                        <div class="grid grid-cols-2 gap-2.5">
                             <label class="cursor-pointer select-none">
-                                <input type="radio" name="mode_kerja" value="WFO" class="peer sr-only" {{ old('mode_kerja', $defaultModeKerja ?? 'WFO') === 'WFO' ? 'checked' : '' }}>
+                                <input type="radio" name="mode_kerja" value="WFO" class="peer sr-only" {{ old('mode_kerja', $defaultModeKerja ?? 'WFO') === 'WFO' ? 'checked' : '' }} onchange="handleModeKerjaChange()">
                                 <div class="rounded-2xl border-2 border-slate-200 bg-slate-50/60 hover:border-slate-300 px-3 py-3 text-center font-bold text-sm tracking-wide text-slate-600 peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-700 peer-checked:shadow-sm transition">
                                     WFO
                                 </div>
                             </label>
                             <label class="cursor-pointer select-none">
-                                <input type="radio" name="mode_kerja" value="WFH" class="peer sr-only" {{ old('mode_kerja', $defaultModeKerja ?? 'WFO') === 'WFH' ? 'checked' : '' }}>
-                                <div class="rounded-2xl border-2 border-slate-200 bg-slate-50/60 hover:border-slate-300 px-3 py-3 text-center font-bold text-sm tracking-wide text-slate-600 peer-checked:border-teal-600 peer-checked:bg-teal-50 peer-checked:text-teal-700 peer-checked:shadow-sm transition">
-                                    WFH
-                                </div>
-                            </label>
-                            <label class="cursor-pointer select-none">
-                                <input type="radio" name="mode_kerja" value="WFA" class="peer sr-only" {{ old('mode_kerja', $defaultModeKerja ?? 'WFO') === 'WFA' ? 'checked' : '' }}>
+                                <input type="radio" name="mode_kerja" value="WFA" class="peer sr-only" {{ old('mode_kerja', $defaultModeKerja ?? 'WFO') === 'WFA' ? 'checked' : '' }} onchange="handleModeKerjaChange()">
                                 <div class="rounded-2xl border-2 border-slate-200 bg-slate-50/60 hover:border-slate-300 px-3 py-3 text-center font-bold text-sm tracking-wide text-slate-600 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 peer-checked:shadow-sm transition">
                                     WFA
                                 </div>
                             </label>
                         </div>
-                        {{-- Pengecekan kondisi tampilan sesuai status jadwal atau hari libur --}}
-                        @if($hasCampusIpConfig)
-                            @if($isCampusNetwork)
-                                <div class="mt-3 rounded-2xl bg-emerald-50/90 border border-emerald-200 border-l-4 border-l-emerald-500 p-3.5 sm:p-4 flex items-start gap-3">
-                                    <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                        </svg>
-                                    </div>
-                                    <div class="min-w-0 flex-1">
-                                        <div class="text-[11.5px] sm:text-xs font-bold text-emerald-900">Terhubung di Jaringan Kampus</div>
-                                        <p class="mt-0.5 text-[11.5px] sm:text-xs text-emerald-800 leading-relaxed text-justify">
-                                            IP perangkat Anda (<span class="font-mono font-semibold">{{ $clientIp ?: '-' }}</span>) terverifikasi berada pada <strong>Jaringan Lokal Kampus</strong>.
-                                        </p>
-                                    </div>
-                                </div>
-                            @elseif(!empty($todaySpecialSchedule))
-                                <div class="mt-3 rounded-2xl bg-indigo-50/90 border border-indigo-200 border-l-4 border-l-indigo-500 p-3.5 sm:p-4 flex items-start gap-3">
-                                    <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
-                                        </svg>
-                                    </div>
-                                    <div class="min-w-0 flex-1">
-                                        <div class="text-[11.5px] sm:text-xs font-bold text-indigo-900">Jadwal {{ $todaySpecialSchedule->jenis }} Resmi dari Admin</div>
-                                        <p class="mt-0.5 text-[11.5px] sm:text-xs text-indigo-800 leading-relaxed text-justify">
-                                            IP perangkat Anda (<span class="font-mono font-semibold">{{ $clientIp ?: '-' }}</span>) berada di luar jaringan kampus dan diizinkan sesuai <strong>Jadwal {{ $todaySpecialSchedule->jenis }} Admin</strong>.
-                                        </p>
-                                    </div>
-                                </div>
-                            @else
-                                <div class="mt-3 rounded-2xl bg-amber-50/95 border border-amber-200 border-l-4 border-l-amber-500 p-3.5 sm:p-4 flex items-start gap-3">
-                                    <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
-                                        </svg>
-                                    </div>
-                                    <div class="min-w-0 flex-1">
-                                        <div class="text-[11.5px] sm:text-xs font-bold text-amber-900">Terdeteksi di Luar Jaringan Kampus</div>
-                                        <p class="mt-0.5 text-[11.5px] sm:text-xs text-amber-800 leading-relaxed text-justify">
-                                            IP perangkat Anda (<span class="font-mono font-semibold">{{ $clientIp ?: '-' }}</span>) berada di luar jaringan lokal kampus. Jika memilih WFO, presensi tetap diterima dan ditandai sebagai <strong>Di Luar Jaringan Kampus / WFA</strong>.
-                                        </p>
-                                    </div>
-                                </div>
-                            @endif
-                        @endif
+                        <div id="pubWfoBlockedHint" class="hidden mt-2 rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-semibold text-rose-700 leading-relaxed">
+                            Mode WFO hanya dapat digunakan dari jaringan internet kampus. Hubungkan ke jaringan kampus atau pilih mode WFA.
+                        </div>
                     </div>
 
-                    <div>
-                        <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">4. Foto Kehadiran <span class="text-rose-500">*</span></label>
+                    <div id="pubCamSection">
+                        <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">4. Foto Kesiapan untuk Kerja <span class="text-rose-500">*</span></label>
                         <input id="pubFotoInput" type="file" name="foto_bukti" accept="image/jpeg,image/png,image/webp" class="hidden">
                         <input id="pubCamFallback" type="file" accept="image/*" capture="user" onchange="handleFallbackCamera(this)" class="hidden">
 
@@ -312,7 +290,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z"/>
                                 </svg>
                             </div>
-                            <div class="text-xs sm:text-[13px] font-medium text-slate-600 leading-relaxed">Ambil foto kehadiran menggunakan kamera perangkat Anda.</div>
+                            <div class="text-xs sm:text-[13px] font-medium text-slate-600 leading-relaxed">Ambil foto kesiapan untuk kerja menggunakan kamera perangkat Anda.</div>
                             <button
                                 type="button"
                                 onclick="startLiveCamera()"
@@ -330,45 +308,25 @@
                         <div id="pubCamLiveWrap" class="hidden rounded-2xl border border-slate-200 bg-slate-900 overflow-hidden shadow-md">
                             <div class="relative aspect-[4/3] sm:aspect-video bg-black flex items-center justify-center overflow-hidden">
                                 <video id="pubCamVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
-                                {{-- Pilihan arah lensa Depan dan Belakang saat kamera aktif --}}
                                 <div class="absolute top-2.5 right-2.5 inline-flex items-center p-1 rounded-full bg-slate-950/75 border border-white/15 backdrop-blur-md shadow-sm" role="group" aria-label="Pilih arah lensa">
-                                    <button
-                                        id="btnCamDepan"
-                                        type="button"
-                                        onclick="setLiveCameraFacing('user')"
-                                        class="px-3 py-1 rounded-full text-[11px] font-bold transition bg-white text-slate-900 shadow-sm"
-                                    >
-                                        Depan
-                                    </button>
-                                    <button
-                                        id="btnCamBelakang"
-                                        type="button"
-                                        onclick="setLiveCameraFacing('environment')"
-                                        class="px-3 py-1 rounded-full text-[11px] font-semibold transition text-white/85 hover:text-white"
-                                    >
-                                        Belakang
-                                    </button>
+                                    <button id="btnCamDepan" type="button" onclick="setLiveCameraFacing('user')" class="px-3 py-1 rounded-full text-[11px] font-bold transition bg-white text-slate-900 shadow-sm">Depan</button>
+                                    <button id="btnCamBelakang" type="button" onclick="setLiveCameraFacing('environment')" class="px-3 py-1 rounded-full text-[11px] font-semibold transition text-white/85 hover:text-white">Belakang</button>
                                 </div>
                             </div>
                             <div class="p-3 bg-slate-900 flex items-center justify-between gap-2.5">
-                                <button type="button" onclick="stopLiveCamera(true)" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition">
-                                    Batal
-                                </button>
-                                <button type="button" onclick="captureLivePhoto()" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs sm:text-sm shadow transition active:scale-[0.98]">
-                                    <span>Ambil Foto</span>
-                                </button>
+                                <button type="button" onclick="stopLiveCamera(true)" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition">Batal</button>
+                                <button type="button" onclick="captureLivePhoto()" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs sm:text-sm shadow transition active:scale-[0.98]"><span>Ambil Foto</span></button>
                             </div>
                         </div>
 
-                        {{-- Tampilan pratinjau hasil foto presensi beserta tombol Foto Ulang dan Hapus Foto --}}
+                        {{-- Tampilan pratinjau hasil foto kesiapan kerja --}}
                         <div id="pubFotoPreviewWrap" class="hidden rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
                             <div class="flex flex-col sm:flex-row sm:items-center gap-3.5">
                                 <div class="w-full sm:w-28 h-44 sm:h-24 rounded-xl border border-slate-200 bg-white overflow-hidden shrink-0">
                                     <img id="pubFotoPreview" src="" alt="Pratinjau foto presensi" class="w-full h-full object-cover">
                                 </div>
                                 <div class="flex-1 min-w-0 space-y-1">
-                                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                    <div class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
                                         <span id="pubFotoStatusText">Foto siap dikirim</span>
                                     </div>
                                     <div id="pubFotoName" class="font-bold text-slate-800 text-xs sm:text-sm leading-snug break-all">-</div>
@@ -382,6 +340,63 @@
                         </div>
 
                         <div id="pubFotoError" class="hidden mt-2 rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-semibold text-rose-700"></div>
+                    </div>
+
+                    {{-- Bagian khusus Absen Pulang mode WFA: upload foto hasil pekerjaan atau link berkas hasil kerja --}}
+                    <div id="pubWfaCheckoutSection" class="hidden space-y-3 rounded-2xl border border-indigo-200/90 bg-indigo-50/40 p-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <label class="block text-xs sm:text-sm font-bold text-slate-800">4. Bukti Hasil Pekerjaan WFA <span class="text-rose-500">*</span></label>
+                            <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-200 text-[10.5px] font-bold">Pulang WFA</span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">Lampirkan <strong>foto hasil pekerjaan</strong> atau cantumkan <strong>link berkas hasil kerja</strong> (boleh salah satu atau keduanya).</p>
+
+                        <div>
+                            <label for="pubWfaFotoInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Upload Foto Hasil Pekerjaan <span class="font-normal text-slate-400">(JPG, PNG, WEBP maks. 20 MB)</span></label>
+                            <input id="pubWfaFotoInput" type="file" name="foto_hasil_kerja" accept="image/jpeg,image/png,image/webp" onchange="handleWfaWorkPhotoChange(this)" class="hidden">
+                            <div id="pubWfaFotoDropzone" onclick="document.getElementById('pubWfaFotoInput').click()" class="rounded-xl border-2 border-dashed border-indigo-200 hover:border-indigo-400 bg-white px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer transition">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-semibold text-slate-700">Pilih foto hasil pekerjaan</div>
+                                        <div class="text-[11px] text-slate-400">Otomatis dikompresi agar pengiriman cepat</div>
+                                    </div>
+                                </div>
+                                <span class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold shrink-0">Pilih Foto</span>
+                            </div>
+
+                            <div id="pubWfaFotoPreviewWrap" class="hidden rounded-xl border border-slate-200 bg-white p-3">
+                                <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                                    <div class="w-full sm:w-20 h-32 sm:h-20 rounded-lg border border-slate-200 bg-slate-50 overflow-hidden shrink-0">
+                                        <img id="pubWfaFotoPreview" src="" alt="Pratinjau hasil pekerjaan" class="w-full h-full object-contain p-1">
+                                    </div>
+                                    <div class="flex-1 min-w-0 space-y-1">
+                                        <div class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">Siap dikirim</div>
+                                        <div id="pubWfaFotoName" class="font-semibold text-slate-800 text-xs leading-snug break-all">-</div>
+                                        <div id="pubWfaFotoMeta" class="text-[11px] text-slate-500">-</div>
+                                    </div>
+                                    <div class="flex sm:flex-col gap-2 shrink-0">
+                                        <button type="button" onclick="document.getElementById('pubWfaFotoInput').click()" class="flex-1 px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-indigo-50 text-indigo-700 border border-slate-200 text-xs font-semibold">Ganti</button>
+                                        <button type="button" onclick="resetWfaWorkPhoto()" class="flex-1 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-xs font-semibold">Hapus</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="pubWfaLinkInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Link Berkas Hasil Kerja <span class="font-normal text-slate-400">(Google Drive / Dokumen / Repository)</span></label>
+                            <input
+                                id="pubWfaLinkInput"
+                                type="url"
+                                name="link_hasil_kerja"
+                                value="{{ old('link_hasil_kerja') }}"
+                                placeholder="https://drive.google.com/..."
+                                class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition"
+                            >
+                        </div>
+
+                        <div id="pubWfaError" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-semibold text-rose-700"></div>
                     </div>
 
                     <div>
@@ -462,9 +477,14 @@
             masuk:  { mulai: '{{ $masukWin["mulai"] }}',  selesai: '{{ $masukWin["selesai"] }}' },
             pulang: { mulai: '{{ $pulangWin["mulai"] }}', selesai: '{{ $pulangWin["selesai"] }}' }
         };
+        const LOOKUP_PEGAWAI_URL = @json(route('presensi.publik.lookup'));
+        const HAS_CAMPUS_IP_CONFIG = @json((bool) $hasCampusIpConfig);
+        const IS_CAMPUS_NETWORK = @json((bool) $isCampusNetwork);
+        const HAS_SPECIAL_WFA_SCHEDULE = @json(!empty($todaySpecialSchedule));
         let isSubmittingForm = false;
         let currentWindowAllowed = true;
         let isProcessingPhoto = false;
+        let lookedUpTodayMode = null;
 
         // Mengambil waktu WIB saat ini dalam format HH:MM untuk memvalidasi jendela presensi
         function getCurrentWibHm() {
@@ -553,14 +573,248 @@
         updatePubClock();
         setInterval(updatePubClock, 1000);
 
-        // Menampilkan atau menyembunyikan pilihan Mode Kerja sesuai jenis presensi
-        function toggleModeKerjaBox() {
+        // Menentukan apakah form sedang berada dalam mode Absen Pulang WFA
+        function isWfaCheckoutActive() {
             const aksi = document.querySelector('input[name="aksi"]:checked')?.value || 'masuk';
-            const box = document.getElementById('pubModeKerjaBox');
-            if (box) box.classList.toggle('hidden', aksi !== 'masuk');
+            if (aksi !== 'pulang') return false;
+            if (lookedUpTodayMode) return lookedUpTodayMode === 'WFA';
+            const selectedMode = document.querySelector('input[name="mode_kerja"]:checked')?.value || 'WFO';
+            return selectedMode === 'WFA';
+        }
+
+        // Memeriksa apakah pilihan WFO saat ini diblokir karena berada di luar jaringan kampus
+        function isWfoBlockedNow() {
+            if (!HAS_CAMPUS_IP_CONFIG || IS_CAMPUS_NETWORK || HAS_SPECIAL_WFA_SCHEDULE) return false;
+            const aksi = document.querySelector('input[name="aksi"]:checked')?.value || 'masuk';
+            if (aksi === 'masuk') {
+                const selectedMode = document.querySelector('input[name="mode_kerja"]:checked')?.value || 'WFO';
+                return selectedMode === 'WFO';
+            }
+            return lookedUpTodayMode === 'WFO';
+        }
+
+        // Memperbarui tampilan input foto kamera vs bukti hasil kerja WFA dan peringatan blokir WFO
+        function syncPresensiModeSections() {
+            const aksi = document.querySelector('input[name="aksi"]:checked')?.value || 'masuk';
+            const modeBox = document.getElementById('pubModeKerjaBox');
+            const camSec = document.getElementById('pubCamSection');
+            const wfaSec = document.getElementById('pubWfaCheckoutSection');
+            const wfoHint = document.getElementById('pubWfoBlockedHint');
+
+            if (modeBox) modeBox.classList.toggle('hidden', aksi !== 'masuk');
+
+            const useWfaProof = isWfaCheckoutActive();
+            if (camSec) camSec.classList.toggle('hidden', useWfaProof);
+            if (wfaSec) wfaSec.classList.toggle('hidden', !useWfaProof);
+            if (useWfaProof) stopLiveCamera(false);
+
+            const blocked = isWfoBlockedNow();
+            if (wfoHint) wfoHint.classList.toggle('hidden', !(aksi === 'masuk' && blocked));
+
             updateAttendanceWindowState();
         }
-        toggleModeKerjaBox();
+
+        function handleModeKerjaChange() {
+            syncPresensiModeSections();
+        }
+
+        function toggleModeKerjaBox() {
+            syncPresensiModeSections();
+        }
+
+        // Mengambil data Nama Lengkap dan Unit Kerja otomatis berdasarkan NIDN/NIP saat Enter atau klik Cari
+        async function lookupPegawaiByNidn() {
+            const nidnInput = document.getElementById('pubNidn');
+            const namaInput = document.getElementById('pubNama');
+            const unitInput = document.getElementById('pubUnitKerja');
+            const statusEl  = document.getElementById('pubLookupStatus');
+            const btn       = document.getElementById('pubLookupBtn');
+            const nidn      = (nidnInput?.value || '').trim();
+
+            if (!nidn) {
+                if (namaInput) namaInput.value = '';
+                if (unitInput) unitInput.value = '';
+                lookedUpTodayMode = null;
+                if (statusEl) {
+                    statusEl.textContent = 'Masukkan NIDN atau NIP terlebih dahulu lalu tekan Enter.';
+                    statusEl.className = 'mt-1.5 text-xs font-medium text-amber-700 leading-snug';
+                }
+                syncPresensiModeSections();
+                return;
+            }
+
+            if (btn) { btn.disabled = true; btn.textContent = 'Mencari...'; }
+            if (statusEl) {
+                statusEl.textContent = 'Mencari data pegawai...';
+                statusEl.className = 'mt-1.5 text-xs font-medium text-slate-500 leading-snug';
+            }
+
+            try {
+                const res = await fetch(`${LOOKUP_PEGAWAI_URL}?nidn=${encodeURIComponent(nidn)}`, {
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                });
+                const json = await res.json();
+                if (!res.ok || !json.found) {
+                    if (namaInput) namaInput.value = '';
+                    if (unitInput) unitInput.value = '';
+                    lookedUpTodayMode = null;
+                    if (statusEl) {
+                        statusEl.textContent = json.message || 'NIDN/NIP tidak ditemukan.';
+                        statusEl.className = 'mt-1.5 text-xs font-semibold text-rose-600 leading-snug';
+                    }
+                } else {
+                    if (namaInput) namaInput.value = json.nama || '';
+                    if (unitInput) unitInput.value = json.unit_kerja || '';
+                    lookedUpTodayMode = json.today?.mode_kerja || null;
+                    let note = `Data ditemukan: ${json.nama}`;
+                    if (json.today?.has_checkin && !json.today?.has_checkout) {
+                        note += ` (Masuk ${json.today.jam_masuk} WIB, Mode ${json.today.mode_kerja})`;
+                    } else if (json.today?.has_checkout) {
+                        note += ` (Sudah absen pulang ${json.today.jam_pulang} WIB)`;
+                    }
+                    if (statusEl) {
+                        statusEl.textContent = note;
+                        statusEl.className = 'mt-1.5 text-xs font-semibold text-emerald-700 leading-snug';
+                    }
+                }
+            } catch (err) {
+                if (statusEl) {
+                    statusEl.textContent = 'Gagal memeriksa data pegawai. Periksa koneksi internet Anda.';
+                    statusEl.className = 'mt-1.5 text-xs font-semibold text-rose-600 leading-snug';
+                }
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = 'Cari'; }
+                syncPresensiModeSections();
+            }
+        }
+
+        document.getElementById('pubNidn')?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                lookupPegawaiByNidn();
+            }
+        });
+        document.getElementById('pubNidn')?.addEventListener('input', () => {
+            const namaInput = document.getElementById('pubNama');
+            const unitInput = document.getElementById('pubUnitKerja');
+            if (namaInput) namaInput.value = '';
+            if (unitInput) unitInput.value = '';
+            lookedUpTodayMode = null;
+            document.getElementById('pubLookupStatus')?.classList.add('hidden');
+            syncPresensiModeSections();
+        });
+
+        // Mengompresi foto hasil pekerjaan WFA agar aman dari batas upload server
+        async function handleWfaWorkPhotoChange(input) {
+            const rawFile = input.files?.[0];
+            const dz = document.getElementById('pubWfaFotoDropzone');
+            const wrap = document.getElementById('pubWfaFotoPreviewWrap');
+            const imgEl = document.getElementById('pubWfaFotoPreview');
+            const nameEl = document.getElementById('pubWfaFotoName');
+            const metaEl = document.getElementById('pubWfaFotoMeta');
+            const errEl = document.getElementById('pubWfaError');
+            errEl?.classList.add('hidden');
+
+            if (!rawFile) {
+                wrap?.classList.add('hidden');
+                dz?.classList.remove('hidden');
+                return;
+            }
+            if (!['image/jpeg', 'image/png', 'image/webp'].includes(rawFile.type)) {
+                input.value = '';
+                errEl.textContent = 'Format file tidak didukung. Gunakan JPG, PNG, atau WEBP.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            if (rawFile.size > 20 * 1024 * 1024) {
+                input.value = '';
+                errEl.textContent = 'Ukuran foto hasil pekerjaan melebihi 20 MB.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            isProcessingPhoto = true;
+            updateAttendanceWindowState();
+            if (nameEl) nameEl.textContent = rawFile.name;
+            if (metaEl) metaEl.textContent = 'Mengoptimalkan ukuran foto...';
+            dz?.classList.add('hidden');
+            wrap?.classList.remove('hidden');
+
+            try {
+                let finalFile = rawFile;
+                if (rawFile.size > 700 * 1024) {
+                    const objUrl = URL.createObjectURL(rawFile);
+                    const loaded = await new Promise((resolve, reject) => {
+                        const im = new Image();
+                        im.onload = () => resolve(im);
+                        im.onerror = () => reject(new Error('Gagal memuat gambar'));
+                        im.src = objUrl;
+                    });
+                    URL.revokeObjectURL(objUrl);
+
+                    const dimSteps = [1600, 1280, 960, 720];
+                    const qSteps = [0.82, 0.68, 0.54, 0.42];
+                    let bestBlob = null;
+                    for (const maxDim of dimSteps) {
+                        const ratio = Math.min(1, maxDim / Math.max(loaded.naturalWidth || 1, loaded.naturalHeight || 1));
+                        const w = Math.max(1, Math.round((loaded.naturalWidth || 1) * ratio));
+                        const h = Math.max(1, Math.round((loaded.naturalHeight || 1) * ratio));
+                        const c = document.createElement('canvas');
+                        c.width = w;
+                        c.height = h;
+                        const ctx = c.getContext('2d');
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, w, h);
+                        ctx.drawImage(loaded, 0, 0, w, h);
+                        for (const q of qSteps) {
+                            const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', q));
+                            if (!blob) continue;
+                            if (!bestBlob || blob.size < bestBlob.size) bestBlob = blob;
+                            if (blob.size <= 700 * 1024) break;
+                        }
+                        if (bestBlob && bestBlob.size <= 700 * 1024) break;
+                    }
+                    if (bestBlob && bestBlob.size < rawFile.size) {
+                        const baseName = rawFile.name.replace(/\.[^.]+$/, '') || 'hasil-kerja';
+                        finalFile = new File([bestBlob], baseName + '.jpg', { type: 'image/jpeg', lastModified: Date.now() });
+                        const dt = new DataTransfer();
+                        dt.items.add(finalFile);
+                        input.files = dt.files;
+                    }
+                }
+
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    if (imgEl) imgEl.src = ev.target.result;
+                    if (nameEl) nameEl.textContent = finalFile.name;
+                    if (metaEl) {
+                        metaEl.textContent = finalFile.size < rawFile.size
+                            ? `${formatPubSize(finalFile.size)} (dikompresi dari ${formatPubSize(rawFile.size)})`
+                            : formatPubSize(finalFile.size);
+                    }
+                };
+                reader.readAsDataURL(finalFile);
+            } catch (e) {
+                input.value = '';
+                wrap?.classList.add('hidden');
+                dz?.classList.remove('hidden');
+                errEl.textContent = 'Gagal memproses foto. Coba pilih file lain.';
+                errEl.classList.remove('hidden');
+            } finally {
+                isProcessingPhoto = false;
+                updateAttendanceWindowState();
+            }
+        }
+
+        function resetWfaWorkPhoto() {
+            const input = document.getElementById('pubWfaFotoInput');
+            if (input) input.value = '';
+            document.getElementById('pubWfaFotoPreviewWrap')?.classList.add('hidden');
+            document.getElementById('pubWfaFotoDropzone')?.classList.remove('hidden');
+            document.getElementById('pubWfaError')?.classList.add('hidden');
+        }
+
+        syncPresensiModeSections();
 
         let activeStream = null;
         let currentFacingMode = 'user';
@@ -803,19 +1057,56 @@
         window.addEventListener('beforeunload', () => stopLiveCamera(false));
 
         document.getElementById('presensiPublikForm')?.addEventListener('submit', (e) => {
-            const input = document.getElementById('pubFotoInput');
-            const errEl = document.getElementById('pubFotoError');
+            const namaInput = document.getElementById('pubNama');
+            const statusEl  = document.getElementById('pubLookupStatus');
+            const input     = document.getElementById('pubFotoInput');
+            const errEl     = document.getElementById('pubFotoError');
+            const wfaFoto   = document.getElementById('pubWfaFotoInput');
+            const wfaLink   = document.getElementById('pubWfaLinkInput');
+            const wfaErrEl  = document.getElementById('pubWfaError');
+
             if (isProcessingPhoto || !currentWindowAllowed) {
                 e.preventDefault();
                 return;
             }
-            if (!input.files || !input.files.length) {
+            if (!(namaInput?.value || '').trim()) {
                 e.preventDefault();
-                errEl.textContent = 'Silakan ambil foto kehadiran menggunakan kamera terlebih dahulu.';
+                if (statusEl) {
+                    statusEl.textContent = 'Ketik NIDN/NIP lalu tekan Enter atau tombol Cari agar Nama Lengkap & Unit Kerja terisi otomatis.';
+                    statusEl.className = 'mt-1.5 text-xs font-semibold text-rose-600 leading-snug';
+                }
+                document.getElementById('pubNidn')?.focus();
+                return;
+            }
+            if (isWfoBlockedNow()) {
+                e.preventDefault();
+                const hint = document.getElementById('pubWfoBlockedHint');
+                if (hint) {
+                    hint.classList.remove('hidden');
+                    hint.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                return;
+            }
+            if (isWfaCheckoutActive()) {
+                const hasFoto = wfaFoto?.files && wfaFoto.files.length > 0;
+                const hasLink = (wfaLink?.value || '').trim() !== '';
+                if (!hasFoto && !hasLink) {
+                    e.preventDefault();
+                    if (wfaErrEl) {
+                        wfaErrEl.textContent = 'Lampirkan foto hasil pekerjaan atau isi link berkas hasil kerja terlebih dahulu.';
+                        wfaErrEl.classList.remove('hidden');
+                        wfaErrEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                    return;
+                }
+            } else if (!input.files || !input.files.length) {
+                e.preventDefault();
+                errEl.textContent = 'Silakan ambil Foto Kesiapan untuk Kerja menggunakan kamera terlebih dahulu.';
                 errEl.classList.remove('hidden');
                 document.getElementById('pubCamIdle')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 return;
             }
+
             const btn = document.getElementById('pubSubmitBtn');
             const icon = document.getElementById('pubSubmitIcon');
             const spinner = document.getElementById('pubSubmitSpinner');

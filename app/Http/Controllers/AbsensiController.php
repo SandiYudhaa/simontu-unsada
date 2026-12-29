@@ -7,7 +7,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{Auth, Schema, Storage};
 
-// Controller untuk mengelola seluruh fitur absensi karyawan, presensi mandiri tanpa login, mode kerja WFO/WFH/WFA, izin, hari libur, serta pengaturan jadwal kerja.
+// Controller untuk mengelola seluruh fitur absensi karyawan, presensi mandiri tanpa login, mode kerja WFO/WFA, izin, hari libur, serta pengaturan jadwal kerja.
 class AbsensiController extends Controller
 {
     // Menangani proses logika untuk fungsi ensureInternal
@@ -20,6 +20,30 @@ class AbsensiController extends Controller
     private function resolveClientIp(Request $request): string
     {
         return trim((string) $request->ip());
+    }
+
+    // Membatasi query hanya untuk pengguna internal aktif (mendukung akun multi-role yang juga punya role Pelapor)
+    private function applyInternalUserFilter($query)
+    {
+        return $query->where('status', 'Aktif')
+            ->where(function ($q) {
+                $q->whereHas('roleUsers.role', fn ($r) => $r->where('nama_role', '!=', 'Pelapor'))
+                  ->orWhereHas('roleUser.role', fn ($r) => $r->where('nama_role', '!=', 'Pelapor'));
+            });
+    }
+
+    // Mengambil nama unit kerja utama dari role internal pengguna
+    private function resolveEmployeeUnitName(User $user): string
+    {
+        $user->loadMissing(['roleUsers.role', 'roleUsers.satker', 'roleUser.role', 'roleUser.satker']);
+        $internalRole = $user->roleUsers->first(fn ($ru) => strcasecmp((string) ($ru->role?->nama_role ?? ''), 'Pelapor') !== 0 && $ru->satker);
+        $satker = $internalRole?->satker ?? $user->roleUser?->satker;
+        if (!$satker) {
+            return 'Belum diatur';
+        }
+        $kode = trim((string) ($satker->kode_satker ?? ''));
+        $nama = trim((string) ($satker->nama_satker ?? ''));
+        return ($kode !== '' && $nama !== '') ? "{$kode} - {$nama}" : ($nama ?: $kode ?: 'Belum diatur');
     }
 
     // Menangani proses logika untuk fungsi syncAlpaOtomatis
@@ -50,8 +74,7 @@ class AbsensiController extends Controller
 
         $holidayDates = HariLiburAbsensi::daftarTanggalBulan($bulan);
 
-        $internalUsers = User::where('status', 'Aktif')
-            ->whereDoesntHave('roleUser.role', fn ($r) => $r->where('nama_role', 'Pelapor'))
+        $internalUsers = $this->applyInternalUserFilter(User::query())
             ->get(['id', 'created_at']);
 
         if ($internalUsers->isEmpty()) {
@@ -112,19 +135,24 @@ class AbsensiController extends Controller
     // Menyiapkan dan mengolah data pendukung melalui metode getScopedEmployees
     private function getScopedEmployees($authUser, string $satkerFilter = '', string $search = '')
     {
-        $query = User::with(['karyawan', 'roleUser.role', 'roleUser.satker'])
-            ->where('status', 'Aktif')
-            ->whereDoesntHave('roleUser.role', fn ($r) => $r->where('nama_role', 'Pelapor'))
-            ->orderBy('nama');
+        $query = $this->applyInternalUserFilter(
+            User::with(['karyawan', 'roleUsers.role', 'roleUsers.satker', 'roleUser.role', 'roleUser.satker'])
+        )->orderBy('nama');
 
         if ($authUser->isAdmin()) {
             if ($satkerFilter !== '') {
-                $query->whereHas('roleUser', fn ($q) => $q->where('satker_id', (int) $satkerFilter));
+                $query->where(function ($q) use ($satkerFilter) {
+                    $q->whereHas('roleUsers', fn ($r) => $r->where('satker_id', (int) $satkerFilter))
+                      ->orWhereHas('roleUser', fn ($r) => $r->where('satker_id', (int) $satkerFilter));
+                });
             }
         } elseif ($authUser->isKepala()) {
-            $mySatkerId = $authUser->roleUser?->satker_id;
+            $mySatkerId = $authUser->satker_id ?? $authUser->roleUser?->satker_id;
             if ($mySatkerId) {
-                $query->whereHas('roleUser', fn ($q) => $q->where('satker_id', $mySatkerId));
+                $query->where(function ($q) use ($mySatkerId) {
+                    $q->whereHas('roleUsers', fn ($r) => $r->where('satker_id', $mySatkerId))
+                      ->orWhereHas('roleUser', fn ($r) => $r->where('satker_id', $mySatkerId));
+                });
             } else {
                 $query->where('id', $authUser->id);
             }
@@ -174,22 +202,18 @@ class AbsensiController extends Controller
         }
 
         $upperMode         = strtoupper($modeKerja);
-        $mode              = in_array($upperMode, ['WFO', 'WFH', 'WFA'], true) ? $upperMode : 'WFO';
+        $mode              = in_array($upperMode, ['WFO', 'WFA'], true) ? $upperMode : 'WFO';
         $hasCampusIpConfig = $setting->hasCampusIpConfig();
         $isCampusIp        = $hasCampusIpConfig ? $setting->isCampusIp($clientIp) : true;
         $specialSchedule   = HariLiburAbsensi::cekModeKhususTanggal($now->toDateString());
         $dalamJaringan     = $isCampusIp;
         $outsideWarning    = false;
 
-        // Jika Admin menetapkan jadwal WFA/WFH pada tanggal hari ini, terapkan mode tersebut dan catat hasil cek IP kampus.
+        // Jika Admin menetapkan jadwal WFA pada tanggal hari ini, terapkan mode WFA.
         if ($specialSchedule) {
-            $mode         = strtoupper((string) $specialSchedule->jenis);
-            $scheduleNote = "Jadwal {$mode} Admin: {$specialSchedule->keterangan}";
+            $mode         = 'WFA';
+            $scheduleNote = "Jadwal WFA Admin: {$specialSchedule->keterangan}";
             $keterangan   = $keterangan !== '' ? "{$keterangan} [{$scheduleNote}]" : $scheduleNote;
-        } elseif ($mode === 'WFO' && $hasCampusIpConfig && !$isCampusIp) {
-            $outsideWarning = true;
-            $outsideNote    = 'Di Luar Jaringan Kampus / WFA';
-            $keterangan     = $keterangan !== '' ? "{$keterangan} [{$outsideNote}]" : $outsideNote;
         }
 
         return [
@@ -285,9 +309,9 @@ class AbsensiController extends Controller
         $hasCampusIpConfig       = $setting->hasCampusIpConfig();
         $isCampusNetwork         = $hasCampusIpConfig ? $setting->isCampusIp($clientIp) : true;
         $presensiPublikUrl       = route('presensi.publik');
-        $defaultModeKerja        = $todaySpecialSchedule
-            ? strtoupper((string) $todaySpecialSchedule->jenis)
-            : ($now->dayOfWeekIso === 5 ? 'WFH' : 'WFO');
+        $defaultModeKerja        = ($todaySpecialSchedule || ($hasCampusIpConfig && !$isCampusNetwork))
+            ? 'WFA'
+            : 'WFO';
 
         [$myYear, $myMonth] = explode('-', $bulan);
         $myBaseQuery = Absensi::where('user_id', $user->id)
@@ -494,14 +518,15 @@ class AbsensiController extends Controller
         $this->ensureInternal();
 
         $data = $request->validate([
-            'mode_kerja' => 'nullable|in:WFO,WFH,WFA',
+            'mode_kerja' => 'nullable|in:WFO,WFA',
             'keterangan' => 'nullable|string|max:500',
             'foto_bukti' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:20480',
         ]);
 
-        $setting = AbsensiSetting::current();
-        $now     = now('Asia/Jakarta');
-        $today   = $now->toDateString();
+        $setting  = AbsensiSetting::current();
+        $now      = now('Asia/Jakarta');
+        $today    = $now->toDateString();
+        $clientIp = $this->resolveClientIp($request);
 
         $window = $setting->checkAttendanceWindow('masuk', $now);
         if (!$window['allowed']) {
@@ -512,6 +537,12 @@ class AbsensiController extends Controller
             return back()->with('error', 'Absensi hari ini sudah tercatat.');
         }
 
+        $requestedMode   = strtoupper((string) ($data['mode_kerja'] ?? 'WFO'));
+        $specialSchedule = HariLiburAbsensi::cekModeKhususTanggal($today);
+        if (!$specialSchedule && $requestedMode === 'WFO' && $setting->hasCampusIpConfig() && !$setting->isCampusIp($clientIp)) {
+            return back()->with('error', "Presensi WFO hanya dapat dilakukan dari jaringan kampus. IP Anda ({$clientIp}) terdeteksi di luar jaringan kampus. Gunakan jaringan kampus atau pilih mode WFA.");
+        }
+
         $fotoPath = $request->hasFile('foto_bukti')
             ? $request->file('foto_bukti')->store('absensi/bukti', 'public')
             : null;
@@ -519,14 +550,13 @@ class AbsensiController extends Controller
         $payload = $this->buildCheckInPayload(
             $setting,
             $now,
-            (string) ($data['mode_kerja'] ?? 'WFO'),
-            $this->resolveClientIp($request),
+            $requestedMode,
+            $clientIp,
             trim((string) ($data['keterangan'] ?? '')),
             'dashboard',
             $fotoPath
         );
 
-        $outsideWarning = $payload['_outside_warning'];
         unset($payload['_outside_warning']);
 
         Absensi::create(array_merge([
@@ -534,9 +564,7 @@ class AbsensiController extends Controller
             'tanggal' => $today,
         ], $payload));
 
-        $lokasiLabel = $outsideWarning
-            ? 'Ditandai Di Luar Jaringan Kampus / WFA'
-            : ($payload['mode_kerja'] === 'WFH' ? 'Mode WFH' : ($payload['mode_kerja'] === 'WFA' ? 'Mode WFA' : 'Mode WFO'));
+        $lokasiLabel = $payload['mode_kerja'] === 'WFA' ? 'Mode WFA' : 'Mode WFO (Kampus)';
 
         return redirect()->route('absensi.index', ['tab' => 'saya'])
             ->with('success', "Absen masuk tercatat pukul {$now->format('H:i')} WIB ({$payload['status']} — {$lokasiLabel}).");
@@ -548,12 +576,19 @@ class AbsensiController extends Controller
         $this->ensureInternal();
 
         $data = $request->validate([
-            'catatan_pulang' => 'nullable|string|max:300',
+            'catatan_pulang'   => 'nullable|string|max:300',
+            'foto_hasil_kerja' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:20480',
+            'link_hasil_kerja' => 'nullable|url|max:500',
+        ], [
+            'foto_hasil_kerja.image' => 'Foto hasil pekerjaan harus berupa gambar (JPG, PNG, atau WEBP).',
+            'foto_hasil_kerja.max'   => 'Ukuran foto hasil pekerjaan maksimal 20 MB.',
+            'link_hasil_kerja.url'   => 'Link berkas hasil kerja harus berupa URL yang valid (diawali https:// atau http://).',
         ]);
 
-        $setting = AbsensiSetting::current();
-        $now     = now('Asia/Jakarta');
-        $today   = $now->toDateString();
+        $setting  = AbsensiSetting::current();
+        $now      = now('Asia/Jakarta');
+        $today    = $now->toDateString();
+        $clientIp = $this->resolveClientIp($request);
 
         $window = $setting->checkAttendanceWindow('pulang', $now);
         if (!$window['allowed']) {
@@ -576,6 +611,21 @@ class AbsensiController extends Controller
             return back()->with('error', 'Absen pulang hari ini sudah tercatat.');
         }
 
+        $isWfa = strtoupper((string) ($absensi->mode_kerja ?? 'WFO')) === 'WFA';
+        if (!$isWfa && $setting->hasCampusIpConfig() && !$setting->isCampusIp($clientIp)) {
+            return back()->with('error', "Absen pulang WFO hanya dapat dilakukan dari jaringan kampus. IP Anda ({$clientIp}) terdeteksi di luar jaringan kampus.");
+        }
+
+        $linkHasilKerja = trim((string) ($data['link_hasil_kerja'] ?? ''));
+        $hasFotoHasil   = $request->hasFile('foto_hasil_kerja');
+        if ($isWfa && !$hasFotoHasil && $linkHasilKerja === '') {
+            return back()->withInput()->with('error', 'Untuk absen pulang WFA, wajib mengunggah foto hasil pekerjaan atau mengisi link berkas hasil kerja.');
+        }
+
+        $fotoHasilPath = $hasFotoHasil
+            ? $request->file('foto_hasil_kerja')->store('absensi/hasil-kerja', 'public')
+            : null;
+
         $keterangan    = trim((string) ($absensi->keterangan ?? ''));
         $catatanPulang = trim((string) ($data['catatan_pulang'] ?? ''));
 
@@ -589,10 +639,18 @@ class AbsensiController extends Controller
             $keterangan = $keterangan !== '' ? "{$keterangan} | Pulang: {$catatanPulang}" : "Pulang: {$catatanPulang}";
         }
 
-        $absensi->update([
+        $updatePayload = [
             'jam_pulang' => $now->format('H:i:s'),
             'keterangan' => $keterangan !== '' ? $keterangan : null,
-        ]);
+        ];
+        if (Schema::hasColumn('absensis', 'foto_hasil_kerja') && $fotoHasilPath) {
+            $updatePayload['foto_hasil_kerja'] = $fotoHasilPath;
+        }
+        if (Schema::hasColumn('absensis', 'link_hasil_kerja') && $linkHasilKerja !== '') {
+            $updatePayload['link_hasil_kerja'] = $linkHasilKerja;
+        }
+
+        $absensi->update($updatePayload);
 
         return redirect()->route('absensi.index', ['tab' => 'saya'])
             ->with('success', "Absen pulang tercatat pukul {$now->format('H:i')} WIB.");
@@ -685,7 +743,7 @@ class AbsensiController extends Controller
 
         $data = $request->validate([
             'tanggal'    => 'required|date',
-            'jenis'      => 'nullable|in:Libur,WFA,WFH',
+            'jenis'      => 'nullable|in:Libur,WFA',
             'keterangan' => 'required|string|max:150',
         ]);
 
@@ -734,9 +792,9 @@ class AbsensiController extends Controller
         $clientIp             = $this->resolveClientIp($request);
         $hasCampusIpConfig    = $setting->hasCampusIpConfig();
         $isCampusNetwork      = $hasCampusIpConfig ? $setting->isCampusIp($clientIp) : true;
-        $defaultModeKerja     = $todaySpecialSchedule
-            ? strtoupper((string) $todaySpecialSchedule->jenis)
-            : ($now->dayOfWeekIso === 5 ? 'WFH' : 'WFO');
+        $defaultModeKerja     = ($todaySpecialSchedule || ($hasCampusIpConfig && !$isCampusNetwork))
+            ? 'WFA'
+            : 'WFO';
 
         return view('absensi.presensi_publik', compact(
             'setting',
@@ -750,35 +808,82 @@ class AbsensiController extends Controller
         ));
     }
 
-    // Memvalidasi dan menyimpan data baru melalui metode submitPresensiPublik
+    // Mencari data pegawai internal berdasarkan NIDN/NIP saat pengguna menekan Enter di halaman presensi publik
+    public function lookupPegawaiPublik(Request $request)
+    {
+        $nidn = trim((string) $request->query('nidn', ''));
+        if ($nidn === '') {
+            return response()->json([
+                'found'   => false,
+                'message' => 'Masukkan NIDN atau NIP terlebih dahulu.',
+            ], 422);
+        }
+
+        $user = $this->applyInternalUserFilter(
+            User::with(['karyawan', 'roleUsers.role', 'roleUsers.satker', 'roleUser.role', 'roleUser.satker'])
+        )->whereHas('karyawan', function ($q) use ($nidn) {
+            $q->where('nidn', $nidn)
+              ->orWhere('nip', $nidn);
+        })->first();
+
+        if (!$user) {
+            return response()->json([
+                'found'   => false,
+                'message' => 'NIDN atau NIP tidak ditemukan pada data pegawai internal aktif.',
+            ], 404);
+        }
+
+        $today = now('Asia/Jakarta')->toDateString();
+        $todayAbsensi = Absensi::where('user_id', $user->id)
+            ->whereDate('tanggal', $today)
+            ->first();
+
+        return response()->json([
+            'found'      => true,
+            'nama'       => $user->nama,
+            'unit_kerja' => $this->resolveEmployeeUnitName($user),
+            'today'      => [
+                'has_checkin'  => (bool) ($todayAbsensi && $todayAbsensi->jam_masuk),
+                'has_checkout' => (bool) ($todayAbsensi && $todayAbsensi->jam_pulang),
+                'mode_kerja'   => $todayAbsensi ? strtoupper((string) ($todayAbsensi->mode_kerja ?? 'WFO')) : null,
+                'jam_masuk'    => $todayAbsensi?->jam_masuk ? substr($todayAbsensi->jam_masuk, 0, 5) : null,
+                'jam_pulang'   => $todayAbsensi?->jam_pulang ? substr($todayAbsensi->jam_pulang, 0, 5) : null,
+            ],
+        ]);
+    }
+
+    // Memvalidasi dan menyimpan presensi publik (WFO wajib IP kampus, pulang WFA memakai foto/link hasil kerja)
     public function submitPresensiPublik(Request $request)
     {
         $data = $request->validate([
-            'nama'       => 'required|string|max:150',
-            'nidn'       => 'required|string|max:50',
-            'aksi'       => 'required|in:masuk,pulang',
-            'mode_kerja' => 'nullable|in:WFO,WFH,WFA',
-            'keterangan' => 'nullable|string|max:500',
-            'foto_bukti' => 'required|image|mimes:jpg,jpeg,png,webp|max:20480',
+            'nidn'             => 'required|string|max:50',
+            'nama'             => 'required|string|max:150',
+            'unit_kerja'       => 'nullable|string|max:150',
+            'aksi'             => 'required|in:masuk,pulang',
+            'mode_kerja'       => 'nullable|in:WFO,WFA',
+            'keterangan'       => 'nullable|string|max:500',
+            'foto_bukti'       => 'nullable|image|mimes:jpg,jpeg,png,webp|max:20480',
+            'foto_hasil_kerja' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:20480',
+            'link_hasil_kerja' => 'nullable|url|max:500',
         ], [
-            'nama.required'       => 'Nama lengkap wajib diisi.',
-            'nidn.required'       => 'NIDN atau NIP wajib diisi.',
-            'foto_bukti.required' => 'Foto kehadiran wajib diambil atau diunggah.',
-            'foto_bukti.image'    => 'File bukti harus berupa gambar (JPG, PNG, atau WEBP).',
-            'foto_bukti.max'      => 'Ukuran foto maksimal 20 MB.',
+            'nidn.required'          => 'NIDN atau NIP wajib diisi.',
+            'nama.required'          => 'Nama lengkap wajib diisi (tekan Enter setelah mengisi NIDN/NIP).',
+            'foto_bukti.image'       => 'File foto harus berupa gambar (JPG, PNG, atau WEBP).',
+            'foto_bukti.max'         => 'Ukuran foto maksimal 20 MB.',
+            'foto_hasil_kerja.image' => 'File foto hasil pekerjaan harus berupa gambar (JPG, PNG, atau WEBP).',
+            'foto_hasil_kerja.max'   => 'Ukuran foto hasil pekerjaan maksimal 20 MB.',
+            'link_hasil_kerja.url'   => 'Link berkas hasil kerja harus berupa URL yang valid (diawali https:// atau http://).',
         ]);
 
         $inputNama = mb_strtolower(preg_replace('/\s+/', ' ', trim($data['nama'])));
         $inputNidn = trim($data['nidn']);
 
-        $candidates = User::with(['karyawan', 'roleUser.role'])
-            ->where('status', 'Aktif')
-            ->whereDoesntHave('roleUser.role', fn ($r) => $r->where('nama_role', 'Pelapor'))
-            ->whereHas('karyawan', function ($q) use ($inputNidn) {
-                $q->where('nidn', $inputNidn)
-                  ->orWhere('nip', $inputNidn);
-            })
-            ->get();
+        $candidates = $this->applyInternalUserFilter(
+            User::with(['karyawan', 'roleUsers.role', 'roleUsers.satker', 'roleUser.role', 'roleUser.satker'])
+        )->whereHas('karyawan', function ($q) use ($inputNidn) {
+            $q->where('nidn', $inputNidn)
+              ->orWhere('nip', $inputNidn);
+        })->get();
 
         $matchedUser = $candidates->first(function ($u) use ($inputNama) {
             $userNama = mb_strtolower(preg_replace('/\s+/', ' ', trim((string) $u->nama)));
@@ -786,7 +891,7 @@ class AbsensiController extends Controller
         });
 
         if (!$matchedUser) {
-            return back()->withInput()->with('error', 'Data Nama dan NIDN/NIP tidak cocok dengan akun karyawan internal aktif. Pastikan ejaan sesuai data kepegawaian (akun Pelapor tidak dapat absen di halaman ini).');
+            return back()->withInput()->with('error', 'Data Nama dan NIDN/NIP tidak cocok dengan akun pegawai internal aktif. Ketik NIDN/NIP lalu tekan Enter untuk mengisi otomatis.');
         }
 
         $setting  = AbsensiSetting::current();
@@ -808,19 +913,28 @@ class AbsensiController extends Controller
                 return back()->withInput()->with('error', "Absen masuk untuk {$matchedUser->nama} hari ini sudah tercatat.");
             }
 
+            $requestedMode   = strtoupper((string) ($data['mode_kerja'] ?? 'WFO'));
+            $specialSchedule = HariLiburAbsensi::cekModeKhususTanggal($today);
+            if (!$specialSchedule && $requestedMode === 'WFO' && $setting->hasCampusIpConfig() && !$setting->isCampusIp($clientIp)) {
+                return back()->withInput()->with('error', "Presensi WFO hanya dapat dilakukan dari jaringan kampus. IP Anda ({$clientIp}) terdeteksi di luar jaringan kampus. Hubungkan ke jaringan kampus atau pilih mode WFA.");
+            }
+
+            if (!$request->hasFile('foto_bukti')) {
+                return back()->withInput()->with('error', 'Foto Kesiapan untuk Kerja wajib diambil menggunakan kamera terlebih dahulu.');
+            }
+
             $fotoPath = $request->file('foto_bukti')->store('absensi/bukti', 'public');
 
             $payload = $this->buildCheckInPayload(
                 $setting,
                 $now,
-                (string) ($data['mode_kerja'] ?? 'WFO'),
+                $requestedMode,
                 $clientIp,
                 trim((string) ($data['keterangan'] ?? '')),
                 'publik',
                 $fotoPath
             );
 
-            $outsideWarning = $payload['_outside_warning'];
             unset($payload['_outside_warning']);
 
             Absensi::create(array_merge([
@@ -828,9 +942,7 @@ class AbsensiController extends Controller
                 'tanggal' => $today,
             ], $payload));
 
-            $lokasiLabel = $outsideWarning
-                ? 'Ditandai Di Luar Jaringan Kampus / WFA'
-                : ($payload['mode_kerja'] === 'WFH' ? 'Mode WFH' : ($payload['mode_kerja'] === 'WFA' ? 'Mode WFA' : 'Mode WFO (Kampus)'));
+            $lokasiLabel = $payload['mode_kerja'] === 'WFA' ? 'Mode WFA' : 'Mode WFO (Kampus)';
 
             return redirect()->route('presensi.publik')
                 ->with('success', "Presensi masuk {$matchedUser->nama} tercatat pukul {$now->format('H:i')} WIB ({$payload['status']} — {$lokasiLabel}).");
@@ -848,7 +960,31 @@ class AbsensiController extends Controller
             return back()->withInput()->with('error', "Absen pulang {$matchedUser->nama} hari ini sudah tercatat pukul " . substr($existing->jam_pulang, 0, 5) . ' WIB.');
         }
 
-        $fotoPath      = $request->file('foto_bukti')->store('absensi/bukti', 'public');
+        $isWfaCheckIn = strtoupper((string) ($existing->mode_kerja ?? 'WFO')) === 'WFA';
+
+        if (!$isWfaCheckIn && $setting->hasCampusIpConfig() && !$setting->isCampusIp($clientIp)) {
+            return back()->withInput()->with('error', "Absen pulang WFO hanya dapat dilakukan dari jaringan kampus. IP Anda ({$clientIp}) terdeteksi di luar jaringan kampus.");
+        }
+
+        $fotoPath       = null;
+        $fotoHasilPath  = null;
+        $linkHasilKerja = trim((string) ($data['link_hasil_kerja'] ?? ''));
+
+        if ($isWfaCheckIn) {
+            $hasFotoHasil = $request->hasFile('foto_hasil_kerja');
+            if (!$hasFotoHasil && $linkHasilKerja === '') {
+                return back()->withInput()->with('error', 'Untuk absen pulang WFA, wajib mengunggah foto hasil pekerjaan atau mengisi link berkas hasil kerja.');
+            }
+            if ($hasFotoHasil) {
+                $fotoHasilPath = $request->file('foto_hasil_kerja')->store('absensi/hasil-kerja', 'public');
+            }
+        } else {
+            if (!$request->hasFile('foto_bukti')) {
+                return back()->withInput()->with('error', 'Foto Kesiapan untuk Kerja wajib diambil menggunakan kamera terlebih dahulu.');
+            }
+            $fotoPath = $request->file('foto_bukti')->store('absensi/bukti', 'public');
+        }
+
         $keterangan    = trim((string) ($existing->keterangan ?? ''));
         $catatanPulang = trim((string) ($data['keterangan'] ?? ''));
 
@@ -862,14 +998,25 @@ class AbsensiController extends Controller
             $keterangan = $keterangan !== '' ? "{$keterangan} | Pulang: {$catatanPulang}" : "Pulang: {$catatanPulang}";
         }
 
-        $existing->update([
+        $updateData = [
             'jam_pulang' => $now->format('H:i:s'),
             'keterangan' => $keterangan !== '' ? $keterangan : null,
-            'foto_bukti' => $existing->foto_bukti ?: $fotoPath,
-        ]);
+        ];
+        if ($fotoPath) {
+            $updateData['foto_bukti'] = $existing->foto_bukti ?: $fotoPath;
+        }
+        if (Schema::hasColumn('absensis', 'foto_hasil_kerja') && $fotoHasilPath) {
+            $updateData['foto_hasil_kerja'] = $fotoHasilPath;
+        }
+        if (Schema::hasColumn('absensis', 'link_hasil_kerja') && $linkHasilKerja !== '') {
+            $updateData['link_hasil_kerja'] = $linkHasilKerja;
+        }
 
+        $existing->update($updateData);
+
+        $modeLabel = $isWfaCheckIn ? 'WFA' : 'WFO';
         return redirect()->route('presensi.publik')
-            ->with('success', "Presensi pulang {$matchedUser->nama} tercatat pukul {$now->format('H:i')} WIB.");
+            ->with('success', "Presensi pulang {$matchedUser->nama} ({$modeLabel}) tercatat pukul {$now->format('H:i')} WIB.");
     }
 
     // Memvalidasi dan memperbarui data melalui metode adjust
