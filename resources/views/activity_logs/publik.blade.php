@@ -49,12 +49,12 @@
             <img
                 src="{{ asset('images/unsada.png') }}"
                 onerror="this.onerror=null;this.src='{{ asset('image/unsada.png') }}'"
-                alt="Kampus Universitas Darma Persada"
-                class="absolute inset-0 w-full h-full object-cover object-center opacity-55 scale-105 pointer-events-none select-none"
+                alt="Kampus UNSADA"
+                class="absolute inset-0 w-full h-full object-cover object-center opacity-50 scale-105 pointer-events-none select-none"
             >
-            <div class="absolute inset-0 bg-gradient-to-br from-[#0b1224]/88 via-[#0f172a]/75 to-[#1e1b4b]/85 pointer-events-none"></div>
+            <div class="absolute inset-0 bg-gradient-to-br from-[#090d16]/85 via-[#0f172a]/72 to-[#090d16]/88 pointer-events-none"></div>
 
-            <div class="relative p-4 sm:p-6 lg:p-7 space-y-4">
+            <div class="relative p-4 sm:p-6 lg:p-7">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div class="flex items-center gap-3.5 min-w-0">
                         <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white p-1.5 shadow-lg ring-4 ring-white/15 shrink-0 flex items-center justify-center">
@@ -65,23 +65,23 @@
                                 class="w-full h-full object-contain"
                             >
                         </div>
-                        <div class="min-w-0 space-y-0.5">
-                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/12 border border-white/15 text-[10px] sm:text-[11px] font-semibold tracking-wide text-blue-100">
+                        <div class="min-w-0 space-y-1">
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-950/45 backdrop-blur-sm border border-white/15 text-[10px] sm:text-[11px] font-semibold tracking-wide text-blue-100">
                                 <span>SIMONTU UNSADA</span>
                                 <span class="text-white/35">|</span>
                                 <span>Live Monitor</span>
                             </div>
-                            <h1 class="font-display text-lg sm:text-2xl font-extrabold tracking-tight leading-tight">
+                            <h1 class="font-display text-lg sm:text-2xl font-extrabold tracking-tight leading-tight drop-shadow-xs">
                                 Monitor Sesi &amp; Aktivitas
                             </h1>
-                            <p class="text-[11px] sm:text-xs text-slate-200/85 leading-snug">
-                                Sistem Monitoring Kinerja dan Tugas (SIMONTU) Universitas Darma Persada
+                            <p class="text-[11px] sm:text-xs text-slate-100/90 leading-snug drop-shadow-xs">
+                                Sistem Monitoring Kinerja dan Tugas (SIMONTU)
                             </p>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
-                        <div class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-950/45 backdrop-blur-sm border border-white/15 text-[11px] sm:text-xs font-semibold text-white tabular-nums">
+                        <div class="h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl bg-slate-950/60 backdrop-blur-md border border-white/15 text-[11px] sm:text-xs font-semibold text-white tabular-nums">
                             <svg class="w-3.5 h-3.5 text-sky-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
                             </svg>
@@ -92,7 +92,7 @@
                             id="autoRefreshToggleBtn"
                             type="button"
                             onclick="toggleAutoRefresh()"
-                            class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/12 hover:bg-white/20 backdrop-blur-sm border border-white/20 text-[11px] sm:text-xs font-semibold text-white transition"
+                            class="h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl bg-slate-950/55 hover:bg-slate-950/75 backdrop-blur-md border border-white/20 text-[11px] sm:text-xs font-semibold text-white transition"
                         >
                             <svg class="w-3.5 h-3.5 text-emerald-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
@@ -103,14 +103,14 @@
                         <button
                             type="button"
                             onclick="window.location.reload()"
-                            class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/12 hover:bg-white/20 backdrop-blur-sm border border-white/20 text-[11px] sm:text-xs font-semibold text-white transition"
+                            class="h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl bg-slate-950/55 hover:bg-slate-950/75 backdrop-blur-md border border-white/20 text-[11px] sm:text-xs font-semibold text-white transition"
                         >
                             <span>Muat Ulang</span>
                         </button>
 
                         <a
                             href="{{ route('login') }}"
-                            class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-white text-slate-900 hover:bg-blue-50 text-[11px] sm:text-xs font-bold shadow-sm transition"
+                            class="h-10 inline-flex items-center justify-center px-4 rounded-xl bg-white text-slate-900 hover:bg-blue-50 text-[11px] sm:text-xs font-bold shadow-sm transition"
                         >
                             Masuk SIMONTU
                         </a>
