@@ -864,19 +864,35 @@
 
             {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="rounded-xl border border-slate-200/80 p-3 space-y-2">
-                    <div class="text-[10px] font-bold uppercase text-slate-500">Foto Kondisi Awal (Before)</div>
-                    <div id="tdFotoKeluhanBox" class="text-slate-400 italic text-[11px]">Tidak ada foto kondisi awal.</div>
+                <div class="rounded-xl border border-slate-200/80 bg-slate-50/40 p-3 space-y-2 flex flex-col">
+                    <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Foto Kondisi Awal (Before)</div>
+                    <div id="tdFotoKeluhanBox" class="flex-1 flex flex-col justify-center"></div>
                 </div>
-                <div class="rounded-xl border border-emerald-200/80 bg-emerald-50/30 p-3 space-y-2">
-                    <div class="text-[10px] font-bold uppercase text-emerald-700">Foto Bukti Progres / Selesai</div>
-                    <div id="tdFotoSelesaiBox" class="text-slate-400 italic text-[11px]">Belum ada foto bukti penyelesaian.</div>
+                <div class="rounded-xl border border-emerald-200/80 bg-emerald-50/30 p-3 space-y-2 flex flex-col">
+                    <div class="text-[10px] font-bold uppercase tracking-wide text-emerald-700">Foto Bukti Progres / Selesai</div>
+                    <div id="tdFotoSelesaiBox" class="flex-1 flex flex-col justify-center"></div>
                 </div>
             </div>
         </div>
 
         <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end shrink-0">
             <button type="button" onclick="closeTaskDetailModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 font-semibold text-xs">Tutup</button>
+        </div>
+    </div>
+</div>
+
+{{-- Modal Pratinjau Foto Layar Penuh (Lightbox) --}}
+<div id="taskPhotoLightbox" onclick="if(event.target === this) closeTaskPhotoLightbox()" class="fixed inset-0 z-[80] hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4 sm:p-6">
+    <div class="w-full max-w-4xl max-h-[92vh] flex flex-col items-center gap-3">
+        <div class="w-full flex items-center justify-between gap-3 text-white">
+            <div id="taskPhotoLightboxTitle" class="text-xs sm:text-sm font-semibold text-slate-100">Pratinjau Foto</div>
+            <div class="flex items-center gap-2 shrink-0">
+                <a id="taskPhotoLightboxOpen" href="#" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">Buka Tab Baru</a>
+                <button type="button" onclick="closeTaskPhotoLightbox()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-rose-500/80 text-white text-xs font-semibold transition">Tutup</button>
+            </div>
+        </div>
+        <div class="w-full flex-1 min-h-0 flex items-center justify-center bg-slate-900/70 rounded-2xl border border-white/10 p-2 sm:p-3 overflow-hidden">
+            <img id="taskPhotoLightboxImg" src="" alt="Pratinjau foto penuh" class="max-w-full max-h-[78vh] object-contain rounded-xl">
         </div>
     </div>
 </div>
@@ -1292,17 +1308,54 @@
         }
     }
 
-    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih
-    function renderDetailPhoto(containerId, url, emptyText) {
+    function openTaskPhotoLightbox(url, title) {
+        const lb = document.getElementById('taskPhotoLightbox');
+        const img = document.getElementById('taskPhotoLightboxImg');
+        const label = document.getElementById('taskPhotoLightboxTitle');
+        const openLink = document.getElementById('taskPhotoLightboxOpen');
+        if (!lb || !img) return;
+        img.src = url;
+        if (label) label.textContent = title || 'Pratinjau Foto';
+        if (openLink) openLink.href = url;
+        lb.classList.remove('hidden');
+        lb.classList.add('flex');
+    }
+
+    function closeTaskPhotoLightbox() {
+        const lb = document.getElementById('taskPhotoLightbox');
+        if (!lb) return;
+        lb.classList.add('hidden');
+        lb.classList.remove('flex');
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeTaskPhotoLightbox();
+        }
+    });
+
+    // Menampilkan pratinjau foto utuh (object-contain) beserta tombol pratinjau penuh
+    function renderDetailPhoto(containerId, url, emptyText, labelTitle) {
         const box = document.getElementById(containerId);
         if (!box) return;
         if (url) {
-            box.innerHTML = `<a href="${url}" target="_blank" rel="noopener" class="block group">
-                <img src="${url}" alt="Bukti foto" class="w-full h-40 object-cover rounded-lg border border-slate-200 group-hover:opacity-90 transition">
-                <span class="block text-[10px] text-blue-600 font-semibold mt-1.5 group-hover:underline">Perbesar gambar</span>
-            </a>`;
+            const safeUrl = url.replace(/"/g, '&quot;');
+            const safeTitle = (labelTitle || 'Pratinjau Foto').replace(/'/g, "\'");
+            box.innerHTML = `
+                <div class="space-y-2">
+                    <button type="button" onclick="openTaskPhotoLightbox('${safeUrl.replace(/'/g, "\'")}', '${safeTitle}')" class="w-full h-44 sm:h-48 rounded-xl bg-white border border-slate-200/90 p-2 flex items-center justify-center overflow-hidden hover:border-blue-400 transition group cursor-zoom-in">
+                        <img src="${safeUrl}" alt="${safeTitle}" class="max-w-full max-h-full object-contain rounded-lg group-hover:scale-[1.02] transition">
+                    </button>
+                    <div class="flex items-center justify-between gap-2">
+                        <button type="button" onclick="openTaskPhotoLightbox('${safeUrl.replace(/'/g, "\'")}', '${safeTitle}')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 hover:border-blue-600 text-[11px] font-semibold transition">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607zM10.5 7.5v6m3-3h-6"/></svg>
+                            <span>Perbesar Foto</span>
+                        </button>
+                        <a href="${safeUrl}" target="_blank" rel="noopener" class="text-[11px] font-semibold text-slate-500 hover:text-blue-600 transition">Buka Tab Baru</a>
+                    </div>
+                </div>`;
         } else {
-            box.innerHTML = `<span class="text-slate-400 italic text-[11px]">${emptyText}</span>`;
+            box.innerHTML = `<div class="h-28 sm:h-44 rounded-xl border border-dashed border-slate-200 bg-white/70 flex items-center justify-center p-4 text-center text-slate-400 text-[11px]">${emptyText}</div>`;
         }
     }
 
@@ -1319,8 +1372,8 @@
         document.getElementById('tdDeskripsi').textContent = btn.dataset.deskripsi || '-';
         document.getElementById('tdCatatan').textContent   = btn.dataset.catatan || '-';
 
-        renderDetailPhoto('tdFotoKeluhanBox', btn.dataset.fotoKeluhan, 'Tidak ada foto kondisi awal.');
-        renderDetailPhoto('tdFotoSelesaiBox', btn.dataset.fotoSelesai, 'Belum ada foto bukti penyelesaian.');
+        renderDetailPhoto('tdFotoKeluhanBox', btn.dataset.fotoKeluhan, 'Tidak ada foto kondisi awal.', 'Foto Kondisi Awal (Before)');
+        renderDetailPhoto('tdFotoSelesaiBox', btn.dataset.fotoSelesai, 'Belum ada foto bukti penyelesaian.', 'Foto Bukti Progres / Selesai');
 
         const modal = document.getElementById('taskDetailModal');
         modal.classList.remove('hidden');
