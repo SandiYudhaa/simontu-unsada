@@ -121,13 +121,15 @@
                                         @php
                                             $pSatkerIds = $p->roleUsers->pluck('satker_id')->push($p->satker_id)->filter()->map(fn ($id) => (int) $id)->unique()->values()->implode(',');
                                         @endphp
-                                        <label data-incoming-pic-item data-satker-ids="{{ $pSatkerIds }}" class="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-white cursor-pointer text-[11px]">
-                                            <input type="checkbox" name="pic_user_ids[]" value="{{ $p->id }}" class="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0">
-                                            <span class="font-medium text-slate-700 leading-snug break-words">
-                                                {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
-                                                {{ $p->nama }}@if((int)$p->id === (int)$user->id) <span class="text-blue-600 font-bold">(Saya)</span>@endif
-                                            </span>
-                                            <span class="text-[10px] text-slate-400 ml-auto shrink-0">{{ $p->satker_kode }}</span>
+                                        <label data-incoming-pic-item data-satker-ids="{{ $pSatkerIds }}" class="flex items-start gap-2 px-2 py-1.5 rounded-lg hover:bg-white cursor-pointer text-[11px] transition">
+                                            <input type="checkbox" name="pic_user_ids[]" value="{{ $p->id }}" class="mt-0.5 w-3.5 h-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0">
+                                            <div class="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2">
+                                                <span class="font-medium text-slate-700 leading-snug break-words">
+                                                    {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
+                                                    {{ $p->nama }}@if((int)$p->id === (int)$user->id) <span class="text-blue-600 font-bold">(Saya)</span>@endif
+                                                </span>
+                                                <span class="inline-block self-start sm:self-auto px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-medium leading-snug break-words sm:text-right sm:max-w-[55%]">{{ $p->satker_name }}</span>
+                                            </div>
                                         </label>
                                     @endforeach
                                     <div data-incoming-pic-empty class="hidden px-2 py-2 text-[11px] text-slate-400 italic text-center">
@@ -288,23 +290,25 @@
                             @endphp
                             {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                             @foreach($picList as $p)
-                                <label class="pic-check-item flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-white cursor-pointer transition" data-name="{{ mb_strtolower($p->nama . ' ' . $p->satker_kode) }}">
+                                <label class="pic-check-item flex items-start sm:items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-white cursor-pointer transition" data-name="{{ mb_strtolower($p->nama . ' ' . $p->satker_name) }}">
                                     <input
                                         type="checkbox"
                                         name="pic_user_ids[]"
                                         value="{{ $p->id }}"
                                         onchange="updatePicCount('createPicList', 'createPicCountBadge')"
                                         {{ in_array((int) $p->id, $oldPicIds, true) ? 'checked' : '' }}
-                                        class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0"
+                                        class="mt-0.5 sm:mt-0 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0"
                                     >
-                                    <span class="font-medium text-slate-700 leading-snug break-words">
-                                        {{ $p->nama }}
-                                        {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
-                                        @if((int)$p->id === (int)$user->id)
-                                            <span class="ml-1 px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 text-[10px] font-bold">Saya</span>
-                                        @endif
-                                    </span>
-                                    <span class="ml-auto text-[10px] font-semibold text-slate-400 shrink-0">{{ $p->satker_kode }}</span>
+                                    <div class="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2.5">
+                                        <span class="font-medium text-slate-700 leading-snug break-words">
+                                            {{ $p->nama }}
+                                            {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
+                                            @if((int)$p->id === (int)$user->id)
+                                                <span class="ml-1 px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 text-[10px] font-bold">Saya</span>
+                                            @endif
+                                        </span>
+                                        <span class="inline-block self-start sm:self-auto px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[10px] font-medium leading-snug break-words sm:text-right sm:max-w-[52%]">{{ $p->satker_name }}</span>
+                                    </div>
                                 </label>
                             @endforeach
                         </div>
@@ -1051,22 +1055,24 @@
                                 @php
                                     $epSatkerIds = $p->roleUsers->pluck('satker_id')->push($p->satker_id)->filter()->map(fn ($id) => (int) $id)->unique()->values()->implode(',');
                                 @endphp
-                                <label class="pic-check-item flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-white cursor-pointer transition" data-satker-ids="{{ $epSatkerIds }}" data-name="{{ mb_strtolower($p->nama . ' ' . $p->satker_kode) }}">
+                                <label class="pic-check-item flex items-start sm:items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-white cursor-pointer transition" data-satker-ids="{{ $epSatkerIds }}" data-name="{{ mb_strtolower($p->nama . ' ' . $p->satker_name) }}">
                                     <input
                                         type="checkbox"
                                         name="pic_user_ids[]"
                                         value="{{ $p->id }}"
                                         onchange="updatePicCount('editPicList', 'editPicCountBadge')"
-                                        class="et-pic-checkbox w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0"
+                                        class="et-pic-checkbox mt-0.5 sm:mt-0 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0"
                                     >
-                                    <span class="font-medium text-slate-700 leading-snug break-words">
-                                        {{ $p->nama }}
-                                        {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
-                                        @if((int)$p->id === (int)$user->id)
-                                            <span class="ml-1 px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 text-[10px] font-bold">Saya</span>
-                                        @endif
-                                    </span>
-                                    <span class="ml-auto text-[10px] font-semibold text-slate-400 shrink-0">{{ $p->satker_kode }}</span>
+                                    <div class="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2.5">
+                                        <span class="font-medium text-slate-700 leading-snug break-words">
+                                            {{ $p->nama }}
+                                            {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
+                                            @if((int)$p->id === (int)$user->id)
+                                                <span class="ml-1 px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 text-[10px] font-bold">Saya</span>
+                                            @endif
+                                        </span>
+                                        <span class="inline-block self-start sm:self-auto px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[10px] font-medium leading-snug break-words sm:text-right sm:max-w-[52%]">{{ $p->satker_name }}</span>
+                                    </div>
                                 </label>
                             @endforeach
                             <div id="editPicEmptyState" class="hidden px-2 py-2 text-[11px] text-slate-400 italic text-center">
