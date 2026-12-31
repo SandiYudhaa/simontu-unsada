@@ -9,6 +9,7 @@ use App\Http\Controllers\ManagementUserController;
 use App\Http\Controllers\AiAssistantController;
 use App\Http\Controllers\AbsensiController;
 use App\Http\Controllers\ActivityLogController;
+use App\Http\Controllers\PayrollController;
 
 Route::get('/', function () {
     if (Auth::check()) {
@@ -86,7 +87,10 @@ Route::middleware(['auth', 'single.session'])->group(function () {
         Route::post('/absensi/check-out',     [AbsensiController::class, 'checkOut'])->name('absensi.checkout');
         Route::post('/absensi/izin',          [AbsensiController::class, 'submitIzin'])->name('absensi.izin');
         Route::get('/absensi/export-csv',     [AbsensiController::class, 'exportCsv'])->name('absensi.export');
-    Route::get('/absensi/export-pdf',     [AbsensiController::class, 'exportPdf'])->name('absensi.export.pdf');
+        Route::get('/absensi/export-pdf',     [AbsensiController::class, 'exportPdf'])->name('absensi.export.pdf');
+
+        Route::get('/payroll',                [PayrollController::class, 'index'])->name('payroll.index');
+        Route::get('/payroll/{payroll}/slip', [PayrollController::class, 'slip'])->name('payroll.slip');
 
         Route::middleware('role:Admin')->group(function () {
         Route::get('/riwayat-aktivitas', [ActivityLogController::class, 'index'])->name('activity.index');
@@ -95,6 +99,12 @@ Route::middleware(['auth', 'single.session'])->group(function () {
             Route::put('/absensi/holidays/{holiday}',    [AbsensiController::class, 'updateHoliday'])->name('absensi.holidays.update');
             Route::delete('/absensi/holidays/{holiday}', [AbsensiController::class, 'destroyHoliday'])->name('absensi.holidays.destroy');
             Route::put('/absensi/{absensi}',           [AbsensiController::class, 'adjust'])->name('absensi.adjust');
+
+            Route::put('/payroll/template/{user}',     [PayrollController::class, 'saveTemplate'])->name('payroll.template.save');
+            Route::post('/payroll/generate',           [PayrollController::class, 'generate'])->name('payroll.generate');
+            Route::post('/payroll/finalize-all',       [PayrollController::class, 'finalizeAll'])->name('payroll.finalizeAll');
+            Route::put('/payroll/{payroll}',           [PayrollController::class, 'update'])->name('payroll.update');
+            Route::delete('/payroll/{payroll}',        [PayrollController::class, 'destroy'])->name('payroll.destroy');
         });
     });
 
