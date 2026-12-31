@@ -43,7 +43,7 @@
             <button
                 type="button"
                 onclick="openAddUserModal()"
-                class="col-span-3 sm:col-span-1 h-10 inline-flex items-center justify-center gap-1.5 px-4 rounded-xl btn-primary-grad text-white text-xs font-semibold shadow-sm hover:shadow-md transition active:scale-[0.98] whitespace-nowrap"
+                class="col-span-3 sm:col-span-1 h-10 inline-flex items-center justify-center gap-1.5 px-4 rounded-xl bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] hover:from-[#0b1c36] hover:via-[#16315c] hover:to-[#233f6b] text-white text-xs font-semibold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 active:scale-[0.98] whitespace-nowrap"
             >
                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/>
@@ -175,7 +175,7 @@
         </button>
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 space-y-4">
+    <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-4">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
             <div>
                 <h3 class="text-sm font-bold text-slate-800">Daftar Pengguna</h3>
@@ -226,7 +226,7 @@
                 type="button"
                 data-status-filter=""
                 onclick="setUserStatusFilter('')"
-                class="user-status-tab px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-blue-600 text-white border border-blue-600 transition"
+                class="user-status-tab px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-[#1b3b6f] text-white border border-[#1b3b6f] transition"
             >
                 Semua ({{ $totalUsers }})
             </button>
@@ -248,8 +248,143 @@
             </button>
         </div>
 
-        {{-- Pembungkus tabel responsif agar dapat digulir secara horizontal pada layar kecil --}}
-        <div class="overflow-x-auto">
+        {{-- Tampilan kartu responsif khusus mobile & tablet agar seluruh informasi dan tombol aksi terbaca penuh --}}
+        <div id="userMobileList" class="lg:hidden space-y-3">
+            @forelse($users as $u)
+                @php
+                    $inisial = collect(explode(' ', trim($u->nama ?? 'U')))
+                        ->filter()
+                        ->take(2)
+                        ->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))
+                        ->implode('');
+
+                    $uRoles = $u->roleUsers
+                        ->map(fn ($ru) => $ru->role?->nama_role)
+                        ->filter()
+                        ->unique()
+                        ->values()
+                        ->all();
+                    if (empty($uRoles)) {
+                        $fallbackRole = $u->roleUser?->role?->nama_role;
+                        $uRoles = $fallbackRole ? [$fallbackRole] : ['Belum diatur'];
+                    }
+                    $isSelf = (int) $u->id === (int) Auth::id();
+                @endphp
+                <div class="user-mobile-card rounded-2xl border border-slate-200/85 bg-slate-50/50 p-3.5 space-y-3" data-user-idx="{{ $loop->index }}">
+                    <div class="flex items-start justify-between gap-2.5">
+                        <div class="flex items-start gap-2.5 min-w-0">
+                            <div class="w-9 h-9 rounded-xl bg-[#eef3fa] border border-[#d6e2f2] text-[#1b3b6f] font-bold text-xs flex items-center justify-center shrink-0">
+                                {{ $inisial }}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="font-bold text-slate-800 text-[13px] leading-snug break-words">{{ $u->nama }}</span>
+                                    @if($isSelf)
+                                        <span class="px-1.5 py-0.5 rounded bg-indigo-50 border border-indigo-200/80 text-indigo-700 text-[9px] font-bold uppercase tracking-wide shrink-0">Anda</span>
+                                    @endif
+                                </div>
+                                <div class="text-[11px] text-slate-500 leading-snug break-words mt-0.5">{{ $u->email }}</div>
+                            </div>
+                        </div>
+                        @if($u->status === 'Aktif')
+                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold whitespace-nowrap shrink-0">Aktif</span>
+                        @else
+                            <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-semibold whitespace-nowrap shrink-0">Nonaktif</span>
+                        @endif
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
+                        <button
+                            type="button"
+                            onclick="copyUsername(this, '{{ e($u->uname) }}')"
+                            title="Klik untuk menyalin username"
+                            class="group inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white hover:bg-[#eef3fa] border border-slate-200 hover:border-[#2b4c7e]/40 font-mono text-slate-700 hover:text-[#1b3b6f] text-[11px] transition max-w-full"
+                        >
+                            <span class="uname-label break-all text-left">{{ $u->uname }}</span>
+                            <svg class="w-3 h-3 text-slate-400 group-hover:text-[#1b3b6f] shrink-0 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                            </svg>
+                        </button>
+
+                        <div class="flex flex-wrap items-center gap-1">
+                            @foreach($uRoles as $roleItem)
+                                @php
+                                    $roleBadge = match($roleItem) {
+                                        'Admin'   => 'bg-purple-50 text-purple-700 border-purple-200',
+                                        'Kepala'  => 'bg-blue-50 text-blue-700 border-blue-200',
+                                        'Staff'   => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                        'Pelapor' => 'bg-amber-50 text-amber-700 border-amber-200',
+                                        default   => 'bg-slate-100 text-slate-600 border-slate-200',
+                                    };
+                                @endphp
+                                <span class="inline-block px-2 py-0.5 rounded-full border text-[10px] font-semibold whitespace-nowrap {{ $roleBadge }}">{{ $roleItem }}</span>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <div class="grid {{ $isSelf ? 'grid-cols-1' : 'grid-cols-3' }} gap-1.5 pt-1">
+                        @if(!$isSelf)
+                            <form action="{{ route('mgmt.users.update', $u) }}" method="POST" class="contents">
+                                @csrf
+                                @method('PUT')
+                                <input type="hidden" name="uname" value="{{ $u->uname }}">
+                                <input type="hidden" name="nama" value="{{ $u->nama }}">
+                                <input type="hidden" name="email" value="{{ $u->email }}">
+                                <input type="hidden" name="jabatan" value="{{ $u->karyawan->jabatan ?? '' }}">
+                                <input type="hidden" name="status" value="{{ $u->status === 'Aktif' ? 'Nonaktif' : 'Aktif' }}">
+                                <button
+                                    type="submit"
+                                    class="inline-flex items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-semibold border transition {{ $u->status === 'Aktif' ? 'bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white border-amber-200' : 'bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border-emerald-200' }}"
+                                >
+                                    <span>{{ $u->status === 'Aktif' ? 'Nonaktif' : 'Aktifkan' }}</span>
+                                </button>
+                            </form>
+                        @endif
+
+                        <button
+                            type="button"
+                            onclick="openEditUserModal(this)"
+                            data-action="{{ route('mgmt.users.update', $u) }}"
+                            data-uname="{{ $u->uname }}"
+                            data-nama="{{ $u->nama }}"
+                            data-email="{{ $u->email }}"
+                            data-jabatan="{{ $u->karyawan->jabatan ?? '' }}"
+                            data-status="{{ $u->status }}"
+                            class="inline-flex items-center justify-center gap-1 px-2 py-2 rounded-xl bg-[#eef3fa] hover:bg-[#1b3b6f] text-[#1b3b6f] hover:text-white border border-[#d6e2f2] font-semibold text-[11px] transition"
+                        >
+                            <span>Edit</span>
+                        </button>
+
+                        @if(!$isSelf)
+                            <button
+                                type="button"
+                                onclick="openDeleteUserModal(this)"
+                                data-action="{{ route('mgmt.users.destroy', $u) }}"
+                                data-nama="{{ $u->nama }}"
+                                data-uname="{{ $u->uname }}"
+                                data-email="{{ $u->email }}"
+                                class="inline-flex items-center justify-center gap-1 px-2 py-2 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 font-semibold text-[11px] transition"
+                            >
+                                <span>Hapus</span>
+                            </button>
+                        @endif
+                    </div>
+                </div>
+            @empty
+                <div class="py-8 text-center text-xs text-slate-400">Belum ada data pengguna terdaftar.</div>
+            @endforelse
+
+            <div id="userMobileEmptyFilter" class="hidden py-8 text-center">
+                <p class="text-xs text-slate-400">Tidak ada akun pengguna yang sesuai dengan pencarian atau filter status.</p>
+                <button type="button" onclick="resetUserFilters()" class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#eef3fa] hover:bg-[#dce7f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition">
+                    Atur Ulang Filter
+                </button>
+            </div>
+        </div>
+
+        {{-- Pembungkus tabel desktop --}}
+        <div class="hidden lg:block overflow-x-auto">
             {{-- Tabel utama untuk menampilkan data secara terstruktur --}}
             <table class="w-full text-left border-collapse">
                 {{-- Bagian kepala tabel berisi judul masing-masing kolom --}}
@@ -294,6 +429,7 @@
                         @endphp
                         <tr
                             class="user-row hover:bg-slate-50/80 transition"
+                            data-user-idx="{{ $loop->index }}"
                             data-search="{{ $searchKey }}"
                             data-status="{{ $u->status }}"
                             data-uname="{{ $u->uname }}"
@@ -356,13 +492,11 @@
                             <td class="py-3 px-3 whitespace-nowrap">
                                 {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                 @if($u->status === 'Aktif')
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
                                         Aktif
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-semibold">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-semibold">
                                         Nonaktif
                                     </span>
                                 @endif
@@ -479,7 +613,7 @@
         </div>
     </div>
 
-    <div id="karyawanSectionCard" class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 space-y-4">
+    <div id="karyawanSectionCard" class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
             <div>
                 <div class="flex items-center gap-2">
@@ -501,7 +635,7 @@
                         id="karyawanSearchInput"
                         type="text"
                         oninput="filterKaryawanRows(1)"
-                        placeholder="Cari Nama, NIP,dan Unit"
+                        placeholder="Cari nama, NIP, atau unit..."
                         class="rounded-xl border border-slate-200 pl-8 pr-3 py-2 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 w-full transition"
                     >
                 </div>
@@ -520,12 +654,7 @@
                     <option value="">Semua Unit</option>
                     {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                     @foreach($karyawanUnitOptions as $s)
-                        {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
-                        @php
-                            // Menyiapkan variabel $sameSatker untuk kebutuhan tampilan
-                            $sameSatker = mb_strtolower(trim($s->kode_satker ?? '')) === mb_strtolower(trim($s->nama_satker ?? ''));
-                        @endphp
-                        <option value="{{ $s->id }}">{{ $sameSatker ? $s->nama_satker : $s->kode_satker . ' — ' . $s->nama_satker }}</option>
+                        <option value="{{ $s->id }}">{{ $s->nama_satker ?: $s->kode_satker }}</option>
                     @endforeach
                 </select>
 
@@ -539,8 +668,66 @@
             </div>
         </div>
 
-        {{-- Pembungkus tabel responsif agar dapat digulir secara horizontal pada layar kecil --}}
-        <div class="overflow-x-auto">
+        {{-- Tampilan kartu responsif khusus mobile & tablet untuk Daftar Karyawan Internal --}}
+        <div id="karyawanMobileList" class="lg:hidden space-y-3">
+            @forelse($karyawan as $idx => $k)
+                @php
+                    $unitNama = $k->user
+                        ? $k->user->resolvedRoleUsers()->map(fn ($ru) => $ru->satker?->nama_satker)->filter()->unique()->implode(', ')
+                        : '';
+                    $roleNama = $k->user?->role_names_label ?? 'Staff';
+                @endphp
+                <div class="karyawan-mobile-card rounded-2xl border border-slate-200/85 bg-slate-50/50 p-3.5 space-y-2.5" data-karyawan-idx="{{ $idx }}">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-800 text-[13px] leading-snug break-words">{{ $k->nama }}</div>
+                            <div class="text-[11px] font-mono text-slate-500 mt-0.5">NIP: {{ $k->nip ?: 'Belum diisi' }}</div>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-semibold whitespace-nowrap shrink-0">
+                            {{ $k->status_kepegawaian ?: 'Tetap' }}
+                        </span>
+                    </div>
+
+                    <div class="text-[11px] text-slate-600 space-y-0.5 pt-2 border-t border-slate-200/70">
+                        <div class="font-medium text-slate-700 break-words">{{ $k->jabatan ?: 'Staf Unit Kerja' }}</div>
+                        <div class="text-slate-500 break-words">{{ $unitNama ? $unitNama . ' | ' . $roleNama : 'Unit belum diatur | ' . $roleNama }}</div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-slate-500">
+                            <span class="font-mono">{{ $k->no_hp ?: 'No. HP belum diisi' }}</span>
+                            <span class="tabular-nums">{{ $k->tanggal_masuk ? 'Masuk: ' . $k->tanggal_masuk->format('d M Y') : 'Tgl. masuk belum diisi' }}</span>
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        onclick="openEditKaryawanModal(this)"
+                        data-action="{{ route('mgmt.karyawan.update', $k) }}"
+                        data-nama="{{ $k->nama }}"
+                        data-jabatan="{{ $k->jabatan }}"
+                        data-nip="{{ $k->nip ?? '' }}"
+                        data-no_hp="{{ $k->no_hp ?? '' }}"
+                        data-jenis_kelamin="{{ $k->jenis_kelamin ?? '' }}"
+                        data-status_kepegawaian="{{ $k->status_kepegawaian ?? 'Tetap' }}"
+                        data-tanggal_masuk="{{ $k->tanggal_masuk?->format('Y-m-d') ?? '' }}"
+                        data-alamat="{{ $k->alamat ?? '' }}"
+                        class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#eef3fa] hover:bg-[#1b3b6f] text-[#1b3b6f] hover:text-white border border-[#d6e2f2] font-semibold text-xs transition"
+                    >
+                        <span>Detail / Edit Karyawan</span>
+                    </button>
+                </div>
+            @empty
+                <div class="py-8 text-center text-xs text-slate-400">Belum ada data karyawan tercatat.</div>
+            @endforelse
+
+            <div id="karyawanMobileEmptyFilter" class="hidden py-8 text-center">
+                <div class="text-slate-500 font-semibold text-xs">Tidak ada karyawan yang sesuai filter.</div>
+                <button type="button" onclick="resetKaryawanFilters()" class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#eef3fa] hover:bg-[#dce7f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition">
+                    Atur Ulang Filter
+                </button>
+            </div>
+        </div>
+
+        {{-- Pembungkus tabel desktop --}}
+        <div class="hidden lg:block overflow-x-auto">
             {{-- Tabel utama untuk menampilkan data secara terstruktur --}}
             <table class="w-full text-left border-collapse">
                 {{-- Bagian kepala tabel berisi judul masing-masing kolom --}}
@@ -575,7 +762,7 @@
                                 ($k->status_kepegawaian ?? '')
                             );
                         @endphp
-                        <tr class="karyawan-row hover:bg-slate-50/80 transition" data-search="{{ $karyawanSearch }}" data-unit-id="{{ $k->user?->roleUser?->satker_id ?? '' }}" data-emp-status="{{ $k->status_kepegawaian ?: 'Tetap' }}">
+                        <tr class="karyawan-row hover:bg-slate-50/80 transition" data-karyawan-idx="{{ $idx }}" data-search="{{ $karyawanSearch }}" data-unit-id="{{ $k->user?->roleUser?->satker_id ?? '' }}" data-emp-status="{{ $k->status_kepegawaian ?: 'Tetap' }}">
                             <td class="karyawan-row-number py-3 px-3 font-semibold text-slate-400 tabular-nums">{{ $idx + 1 }}</td>
                             <td class="py-3 px-3">
                                 <div class="font-semibold text-slate-800">{{ $k->nama }}</div>
@@ -671,7 +858,7 @@
 {{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="addUserModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
     <div class="bg-white w-full max-w-xl max-h-[92dvh] flex flex-col rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
-        <div class="hero-banner-grad px-5 sm:px-6 py-4 text-white flex items-center justify-between gap-3 shrink-0">
+        <div class="relative overflow-hidden bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] px-5 sm:px-6 py-4 text-white flex items-center justify-between gap-3 shrink-0">
             <div class="flex items-center gap-3 min-w-0">
                 <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
                     <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -824,7 +1011,7 @@
                     <button type="button" onclick="closeAddUserModal()" class="h-10 px-4 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 text-xs font-semibold transition active:scale-[0.98]">
                         Batal
                     </button>
-                    <button type="submit" class="h-10 inline-flex items-center gap-1.5 px-5 rounded-xl btn-primary-grad text-white text-xs font-semibold shadow-sm hover:shadow-md transition active:scale-[0.98]">
+                    <button type="submit" class="h-10 inline-flex items-center gap-1.5 px-5 rounded-xl bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] hover:from-[#0b1c36] hover:via-[#16315c] hover:to-[#233f6b] text-white text-xs font-semibold shadow-sm hover:shadow-md transition active:scale-[0.98]">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/>
                         </svg>
@@ -839,7 +1026,7 @@
 {{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="editUserModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
     <div class="bg-white w-full max-w-md max-h-[92dvh] flex flex-col rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
-        <div class="hero-banner-grad px-5 sm:px-6 py-4 text-white flex items-center justify-between gap-3 shrink-0">
+        <div class="relative overflow-hidden bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] px-5 sm:px-6 py-4 text-white flex items-center justify-between gap-3 shrink-0">
             <div class="flex items-center gap-3 min-w-0">
                 <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
                     <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -917,7 +1104,7 @@
                 <button type="button" onclick="closeEditUserModal()" class="h-10 px-4 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 text-xs font-semibold transition active:scale-[0.98]">
                     Batal
                 </button>
-                <button type="submit" class="h-10 inline-flex items-center gap-1.5 px-5 rounded-xl btn-primary-grad text-white text-xs font-semibold shadow-sm hover:shadow-md hover:brightness-105 transition active:scale-[0.98]">
+                <button type="submit" class="h-10 inline-flex items-center gap-1.5 px-5 rounded-xl bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] hover:from-[#0b1c36] hover:via-[#16315c] hover:to-[#233f6b] text-white text-xs font-semibold shadow-sm hover:shadow-md hover:brightness-105 transition active:scale-[0.98]">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                     </svg>
@@ -985,7 +1172,7 @@
 {{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="editKaryawanModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
     <div class="bg-white w-full max-w-lg max-h-[92dvh] flex flex-col rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
-        <div class="hero-banner-grad px-5 sm:px-6 py-4 text-white flex items-center justify-between gap-3 shrink-0">
+        <div class="relative overflow-hidden bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] px-5 sm:px-6 py-4 text-white flex items-center justify-between gap-3 shrink-0">
             <div class="flex items-center gap-3 min-w-0">
                 <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
                     <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1068,7 +1255,7 @@
                 <button type="button" onclick="closeEditKaryawanModal()" class="h-10 px-4 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 text-xs font-semibold transition active:scale-[0.98]">
                     Batal
                 </button>
-                <button type="submit" class="h-10 inline-flex items-center gap-1.5 px-5 rounded-xl btn-primary-grad text-white text-xs font-semibold shadow-sm hover:shadow-md hover:brightness-105 transition active:scale-[0.98]">
+                <button type="submit" class="h-10 inline-flex items-center gap-1.5 px-5 rounded-xl bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] hover:from-[#0b1c36] hover:via-[#16315c] hover:to-[#233f6b] text-white text-xs font-semibold shadow-sm hover:shadow-md hover:brightness-105 transition active:scale-[0.98]">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                     </svg>
@@ -1100,7 +1287,7 @@
             btn.textContent = label;
             btn.disabled = disabled;
             btn.className = active
-                ? 'px-2.5 py-1.5 rounded-lg bg-blue-600 text-white font-semibold tabular-nums'
+                ? 'px-2.5 py-1.5 rounded-lg bg-[#1b3b6f] text-white font-semibold tabular-nums'
                 : disabled
                     ? 'px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-300 cursor-not-allowed'
                     : 'px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 font-medium tabular-nums transition';
@@ -1198,9 +1385,9 @@
         });
         document.querySelectorAll('.user-status-tab').forEach((btn) => {
             const isActive = (btn.dataset.statusFilter || '') === status;
-            btn.classList.toggle('bg-blue-600', isActive);
+            btn.classList.toggle('bg-[#1b3b6f]', isActive);
             btn.classList.toggle('text-white', isActive);
-            btn.classList.toggle('border-blue-600', isActive);
+            btn.classList.toggle('border-[#1b3b6f]', isActive);
             btn.classList.toggle('bg-slate-50', !isActive);
             btn.classList.toggle('text-slate-600', !isActive);
             btn.classList.toggle('border-slate-200', !isActive);
@@ -1238,16 +1425,27 @@
         const startIdx = (userCurrentPage - 1) * perPage;
         const endIdx = startIdx + perPage;
 
+        const mobileCards = Array.from(document.querySelectorAll('#userMobileList .user-mobile-card'));
+        const mobileCardMap = new Map(mobileCards.map((c) => [c.dataset.userIdx, c]));
+
         rows.forEach((row) => row.classList.add('hidden'));
+        mobileCards.forEach((card) => card.classList.add('hidden'));
         matched.forEach((row, idx) => {
             if (idx >= startIdx && idx < endIdx) {
                 row.classList.remove('hidden');
+                const mCard = mobileCardMap.get(row.dataset.userIdx);
+                if (mCard) mCard.classList.remove('hidden');
             }
         });
 
+        const isEmpty = rows.length > 0 && totalMatched === 0;
         const emptyRow = document.getElementById('userEmptyFilterRow');
         if (emptyRow) {
-            emptyRow.classList.toggle('hidden', !(rows.length > 0 && totalMatched === 0));
+            emptyRow.classList.toggle('hidden', !isEmpty);
+        }
+        const mobileEmpty = document.getElementById('userMobileEmptyFilter');
+        if (mobileEmpty) {
+            mobileEmpty.classList.toggle('hidden', !isEmpty);
         }
 
         const infoEl = document.getElementById('userVisibleInfo');
@@ -1318,18 +1516,29 @@
         const startIdx = (karyawanCurrentPage - 1) * perPage;
         const endIdx = startIdx + perPage;
 
+        const mobileCards = Array.from(document.querySelectorAll('#karyawanMobileList .karyawan-mobile-card'));
+        const mobileCardMap = new Map(mobileCards.map((c) => [c.dataset.karyawanIdx, c]));
+
         rows.forEach((row) => row.classList.add('hidden'));
+        mobileCards.forEach((card) => card.classList.add('hidden'));
         matched.forEach((row, idx) => {
             if (idx >= startIdx && idx < endIdx) {
                 row.classList.remove('hidden');
                 const numCell = row.querySelector('.karyawan-row-number');
                 if (numCell) numCell.textContent = String(idx + 1);
+                const mCard = mobileCardMap.get(row.dataset.karyawanIdx);
+                if (mCard) mCard.classList.remove('hidden');
             }
         });
 
+        const isEmpty = rows.length > 0 && totalMatched === 0;
         const emptyRow = document.getElementById('karyawanEmptyFilterRow');
         if (emptyRow) {
-            emptyRow.classList.toggle('hidden', !(rows.length > 0 && totalMatched === 0));
+            emptyRow.classList.toggle('hidden', !isEmpty);
+        }
+        const mobileEmpty = document.getElementById('karyawanMobileEmptyFilter');
+        if (mobileEmpty) {
+            mobileEmpty.classList.toggle('hidden', !isEmpty);
         }
 
         const badge = document.getElementById('karyawanCountBadge');
