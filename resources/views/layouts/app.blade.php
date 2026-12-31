@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('page_title', 'Dashboard') — SIMONTU UNSADA</title>
+    <title>@yield('page_title', 'Dashboard') - SIMONTU UNSADA</title>
     <link rel="icon" type="image/png" href="{{ asset('images/logo-unsada.png') }}?v=2">
     <link rel="apple-touch-icon" href="{{ asset('images/logo-unsada.png') }}?v=2">
 
@@ -89,8 +89,8 @@
 
         /* Gaya menu navigasi sidebar */
         .sidebar-dark {
-            background: linear-gradient(180deg, #090f1e 0%, #0f172a 55%, #111c33 100%);
-            border-right: 1px solid rgba(148, 163, 184, 0.12);
+            background: linear-gradient(180deg, #0b182e 0%, #0f2240 55%, #132a4e 100%);
+            border-right: 1px solid rgba(148, 163, 184, 0.14);
         }
         .sidebar-item {
             position: relative;
@@ -106,13 +106,13 @@
             color: #f8fafc;
         }
         .sidebar-item.active {
-            background: rgba(59, 130, 246, 0.16);
-            border-color: rgba(96, 165, 250, 0.28);
+            background: rgba(43, 76, 126, 0.36);
+            border-color: rgba(147, 197, 253, 0.30);
             color: #ffffff; font-weight: 600;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
         }
         .sidebar-item.active svg {
-            color: #60a5fa;
+            color: #93c5fd;
         }
 
         /* Mode sidebar ringkas pada layar desktop */
@@ -123,13 +123,18 @@
         #appSidebar.is-collapsed .side-badge { position: absolute; top: 4px; right: 6px; padding: 1px 5px; font-size: 9px; }
         #appSidebar.is-collapsed #collapseIcon { transform: rotate(180deg); }
 
-        .hero-banner-grad { background: linear-gradient(115deg, #1d4ed8 0%, #4f46e5 55%, #6d28d9 100%); }
+        .hero-banner-grad { background: linear-gradient(135deg, #0f2547 0%, #1b3b6f 55%, #2b4c7e 100%); }
         .btn-primary-grad {
-            background: linear-gradient(90deg, #2563eb 0%, #6d28d9 100%);
-            transition: opacity 0.18s ease, transform 0.12s ease;
+            background: linear-gradient(135deg, #0f2547 0%, #1b3b6f 55%, #2b4c7e 100%);
+            transition: opacity 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
         }
         .btn-primary-grad:hover { opacity: 0.94; }
         .btn-primary-grad:active { transform: scale(0.99); }
+        #aiFloatingBtn.is-dragging {
+            transition: none !important;
+            transform: scale(1.04);
+            box-shadow: 0 18px 34px -8px rgba(15, 37, 71, 0.45);
+        }
 
         /* Animasi notifikasi dan indikator ketik */
         @keyframes bellRing {
@@ -250,7 +255,7 @@
                     </div>
                     <div class="side-text min-w-0">
                         <div class="font-display font-extrabold text-[15px] tracking-wide text-white leading-tight">SIMONTU</div>
-                        <div class="text-[11px] text-slate-400 font-medium mt-0.5 leading-snug">Kinerja &amp; Tugas</div>
+                        <div class="text-[10.5px] text-slate-300/85 font-medium mt-0.5 leading-tight truncate">Universitas Darma Persada</div>
                     </div>
                 </a>
 
@@ -385,11 +390,11 @@
                 // Pemetaan ikon vektor dan gaya aksen untuk setiap menu agar judul tunggal terlihat rapi dan menarik
                 $pageBadgeMap = [
                     'Dashboard'            => ['bg' => 'bg-blue-50 text-blue-600 border-blue-200/80',       'path' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
-                    'Task Manager'         => ['bg' => 'bg-indigo-50 text-indigo-600 border-indigo-200/80', 'path' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4'],
-                    'Tugas Saya'           => ['bg' => 'bg-indigo-50 text-indigo-600 border-indigo-200/80', 'path' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4'],
+                    'Task Manager'         => ['bg' => 'bg-[#eef3fa] text-[#1b3b6f] border-[#d6e2f2]', 'path' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4'],
+                    'Tugas Saya'           => ['bg' => 'bg-[#eef3fa] text-[#1b3b6f] border-[#d6e2f2]', 'path' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4'],
                     'Absensi Karyawan'     => ['bg' => 'bg-emerald-50 text-emerald-600 border-emerald-200/80', 'path' => 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'],
                     'Tiket Laporan'        => ['bg' => 'bg-amber-50 text-amber-600 border-amber-200/80',    'path' => 'M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z'],
-                    'Monitoring Kinerja'   => ['bg' => 'bg-violet-50 text-violet-600 border-violet-200/80', 'path' => 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z'],
+                    'Monitoring Kinerja'   => ['bg' => 'bg-sky-50 text-sky-700 border-sky-200/80', 'path' => 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z'],
                     'Pengguna & Karyawan'  => ['bg' => 'bg-blue-50 text-blue-600 border-blue-200/80',       'path' => 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z'],
                     'Role & Unit Pengguna' => ['bg' => 'bg-cyan-50 text-cyan-600 border-cyan-200/80',       'path' => 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z'],
                     'Unit Kerja'           => ['bg' => 'bg-teal-50 text-teal-600 border-teal-200/80',       'path' => 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4'],
@@ -688,7 +693,7 @@
                         <div class="p-2 space-y-1">
                             <a href="{{ route('profile.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-700 hover:bg-blue-50 hover:text-blue-700 font-medium transition">
                                 <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                                <span>Profil &amp; Password</span>
+                                <span>Profil dan Kata Sandi</span>
                             </a>
                             @if($hasMultipleRoles)
                                 <a href="{{ route('role.select', ['ganti' => 1]) }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-blue-700 bg-blue-50/70 hover:bg-blue-100/80 font-semibold transition">
@@ -789,9 +794,8 @@
         </div>
     </div>
 
-    {{-- Widget asisten percakapan --}}
-    <div id="aiWidgetWrapper" class="fixed bottom-4 right-3.5 sm:right-5 z-50 flex flex-col items-end">
-        <div id="aiChatPanel" class="hidden fixed inset-x-3 bottom-3 sm:static sm:inset-auto sm:mb-3 sm:w-[392px] h-[76dvh] max-h-[580px] sm:h-[540px] sm:max-h-[calc(100vh-110px)] bg-white rounded-3xl shadow-2xl border border-slate-200/90 overflow-hidden flex flex-col">
+    {{-- Panel obrolan Asisten AI (tetap rapi di dalam layar) --}}
+    <div id="aiChatPanel" class="hidden fixed inset-x-3 bottom-3 sm:inset-auto sm:bottom-20 sm:right-5 z-[60] sm:w-[392px] h-[76dvh] max-h-[580px] sm:h-[540px] sm:max-h-[calc(100vh-110px)] bg-white rounded-3xl shadow-2xl border border-slate-200/90 overflow-hidden flex flex-col">
             <div class="hero-banner-grad px-4 py-3.5 text-white flex items-center justify-between gap-2.5 shrink-0">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-9 h-9 rounded-2xl bg-white/20 border border-white/20 flex items-center justify-center shrink-0 shadow-sm">
@@ -838,11 +842,17 @@
             </form>
         </div>
 
-        <button id="aiFloatingBtn" type="button" onclick="toggleAiPanel()" class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-full btn-primary-grad text-white font-semibold text-xs shadow-lg shadow-blue-600/30 hover:opacity-95 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
-            <span class="hidden sm:inline">Asisten AI</span>
-        </button>
-    </div>
+    {{-- Tombol Asisten AI mengambang yang dapat digeser bebas ke seluruh layar --}}
+    <button
+        id="aiFloatingBtn"
+        type="button"
+        title="Asisten AI (geser untuk memindahkan posisi)"
+        aria-label="Buka Asisten AI"
+        class="fixed bottom-4 right-3.5 sm:right-5 z-50 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-full btn-primary-grad text-white font-semibold text-xs shadow-xl shadow-[#0f2547]/35 ring-1 ring-white/20 hover:opacity-95 touch-none select-none cursor-grab active:cursor-grabbing"
+    >
+        <svg class="w-4 h-4 pointer-events-none shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+        <span class="hidden sm:inline pointer-events-none">Asisten AI</span>
+    </button>
 
     {{-- Skrip JavaScript untuk mengatur interaksi dan logika sisi klien --}}
     <script>
@@ -1452,18 +1462,135 @@
                 closeAllHeaderMenus();
                 closeLogoutModal();
                 toggleSidebar(false);
+                toggleAiPanel(false);
             }
         });
+        // Pengelolaan tombol Asisten AI mengambang agar dapat digeser bebas (mouse dan sentuh)
+        let aiButtonHasCustomPos = false;
+        let aiSuppressClickUntil = 0;
+
+        function clampAiButtonPosition(left, top) {
+            const btn = document.getElementById('aiFloatingBtn');
+            if (!btn) return { left, top };
+            const margin = 12;
+            const rect = btn.getBoundingClientRect();
+            const width = rect.width || 48;
+            const height = rect.height || 44;
+            const maxLeft = Math.max(margin, window.innerWidth - width - margin);
+            const maxTop = Math.max(margin, window.innerHeight - height - margin);
+            return {
+                left: Math.min(Math.max(margin, left), maxLeft),
+                top: Math.min(Math.max(margin, top), maxTop),
+            };
+        }
+
+        function applyAiButtonPosition(left, top, persist = false) {
+            const btn = document.getElementById('aiFloatingBtn');
+            if (!btn) return;
+            const clamped = clampAiButtonPosition(left, top);
+            btn.style.left = clamped.left + 'px';
+            btn.style.top = clamped.top + 'px';
+            btn.style.right = 'auto';
+            btn.style.bottom = 'auto';
+            aiButtonHasCustomPos = true;
+            if (persist) {
+                try {
+                    localStorage.setItem('simontu_ai_btn_pos', JSON.stringify(clamped));
+                } catch (e) {}
+            }
+        }
+
+        function initDraggableAiButton() {
+            const btn = document.getElementById('aiFloatingBtn');
+            if (!btn) return;
+
+            try {
+                const saved = JSON.parse(localStorage.getItem('simontu_ai_btn_pos') || 'null');
+                if (saved && typeof saved.left === 'number' && typeof saved.top === 'number') {
+                    applyAiButtonPosition(saved.left, saved.top, false);
+                }
+            } catch (e) {}
+
+            let pointerId = null;
+            let startX = 0;
+            let startY = 0;
+            let origLeft = 0;
+            let origTop = 0;
+            let moved = false;
+
+            btn.addEventListener('pointerdown', (e) => {
+                if (e.button !== undefined && e.button !== 0) return;
+                pointerId = e.pointerId;
+                const rect = btn.getBoundingClientRect();
+                startX = e.clientX;
+                startY = e.clientY;
+                origLeft = rect.left;
+                origTop = rect.top;
+                moved = false;
+                try {
+                    btn.setPointerCapture(pointerId);
+                } catch (err) {}
+            });
+
+            btn.addEventListener('pointermove', (e) => {
+                if (pointerId === null || e.pointerId !== pointerId) return;
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+                if (!moved && Math.hypot(dx, dy) > 6) {
+                    moved = true;
+                    btn.classList.add('is-dragging');
+                }
+                if (moved) {
+                    applyAiButtonPosition(origLeft + dx, origTop + dy, false);
+                }
+            });
+
+            function finishDrag(e) {
+                if (pointerId === null || e.pointerId !== pointerId) return;
+                try {
+                    btn.releasePointerCapture(pointerId);
+                } catch (err) {}
+                btn.classList.remove('is-dragging');
+                if (moved) {
+                    const rect = btn.getBoundingClientRect();
+                    applyAiButtonPosition(rect.left, rect.top, true);
+                    aiSuppressClickUntil = Date.now() + 260;
+                }
+                pointerId = null;
+                moved = false;
+            }
+
+            btn.addEventListener('pointerup', finishDrag);
+            btn.addEventListener('pointercancel', finishDrag);
+
+            btn.addEventListener('click', (e) => {
+                if (Date.now() < aiSuppressClickUntil) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return;
+                }
+                toggleAiPanel();
+            });
+        }
+
         // Menangani event perubahan pada jendela browser
         window.addEventListener('resize', () => {
             if (window.innerWidth >= 1024) {
                 document.getElementById('mobileOverlay')?.classList.add('hidden');
                 document.body.classList.remove('overflow-hidden');
             }
+            if (aiButtonHasCustomPos) {
+                const btn = document.getElementById('aiFloatingBtn');
+                if (btn) {
+                    const rect = btn.getBoundingClientRect();
+                    applyAiButtonPosition(rect.left, rect.top, true);
+                }
+            }
         });
 
         // Inisialisasi fungsi dan event listener saat dokumen selesai dimuat
         document.addEventListener('DOMContentLoaded', () => {
+            initDraggableAiButton();
             if (localStorage.getItem('simontu_sidebar_collapsed') === '1' && window.innerWidth >= 1024) {
                 document.getElementById('appSidebar')?.classList.add('is-collapsed');
             }
