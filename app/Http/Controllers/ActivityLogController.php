@@ -141,22 +141,24 @@ class ActivityLogController extends Controller
             }
         }
 
-        $onlineRows = $onlineUsers->map(function (User $u) use ($sessionTimes) {
-            $lastActivityTs = $sessionTimes[$u->active_session_id] ?? null;
+        $monthNames = [
+            1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr',
+            5 => 'Mei', 6 => 'Jun', 7 => 'Jul', 8 => 'Agu',
+            9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des',
+        ];
+
+        $onlineRows = $onlineUsers->map(function (User $u) use ($sessionTimes, $monthNames) {
+            $loginDt = null;
+            if (!empty($u->last_login_at)) {
+                $loginDt = Carbon::parse($u->last_login_at)->timezone('Asia/Jakarta');
+            } elseif (!empty($sessionTimes[$u->active_session_id])) {
+                $loginDt = Carbon::createFromTimestamp((int) $sessionTimes[$u->active_session_id], 'Asia/Jakarta');
+            }
+
             $lastActiveLabel = 'Sedang aktif';
-            if ($lastActivityTs) {
-                $dt = Carbon::createFromTimestamp((int) $lastActivityTs, 'Asia/Jakarta');
-                $diffMin = max(0, (int) $dt->diffInMinutes(now('Asia/Jakarta')));
-                if ($diffMin === 0) {
-                    $ago = 'Baru saja';
-                } elseif ($diffMin < 60) {
-                    $ago = "{$diffMin} menit lalu";
-                } elseif ($diffMin < 1440) {
-                    $ago = floor($diffMin / 60) . ' jam lalu';
-                } else {
-                    $ago = floor($diffMin / 1440) . ' hari lalu';
-                }
-                $lastActiveLabel = $dt->format('H:i') . ' WIB (' . $ago . ')';
+            if ($loginDt) {
+                $mon = $monthNames[(int) $loginDt->format('n')] ?? $loginDt->format('M');
+                $lastActiveLabel = $loginDt->format('d') . ' ' . $mon . ' ' . $loginDt->format('Y, H:i') . ' WIB';
             }
 
             $unitNama = $u->roleUser?->satker?->nama_satker
@@ -240,8 +242,24 @@ class ActivityLogController extends Controller
             ->take(5)
             ->values();
 
+        $recentLogins = ActivityLog::query()
+            ->where('aktivitas', 'Login')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->take(10)
+            ->get();
+
+        $recentLogouts = ActivityLog::query()
+            ->where('aktivitas', 'Logout')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->take(10)
+            ->get();
+
         return view('activity_logs.publik', compact(
             'onlineRows',
+            'recentLogins',
+            'recentLogouts',
             'summary',
             'logs',
             'modulOptions',

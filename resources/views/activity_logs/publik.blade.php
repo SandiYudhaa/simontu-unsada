@@ -237,7 +237,7 @@
                             </div>
 
                             <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                                <span class="text-[11px] text-slate-400 tabular-nums">{{ $row['last_active'] }}</span>
+                                <span class="text-[11px] text-slate-500 tabular-nums">Login: {{ $row['last_active'] }}</span>
                                 <button
                                     type="button"
                                     data-action="{{ route('activity.publik.logout', $row['id']) }}"
@@ -260,7 +260,7 @@
                                 <th class="px-5 py-3 font-bold">Pengguna</th>
                                 <th class="px-5 py-3 font-bold">Unit Kerja</th>
                                 <th class="px-5 py-3 font-bold">Role</th>
-                                <th class="px-5 py-3 font-bold">Aktivitas Sesi</th>
+                                <th class="px-5 py-3 font-bold">Waktu Login</th>
                                 <th class="px-5 py-3 font-bold text-right">Aksi</th>
                             </tr>
                         </thead>
@@ -310,6 +310,123 @@
             </div>
         </div>
 
+        {{-- Panel Terpisah: Aktivitas Sesi Login dan Sesi Logout --}}
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {{-- Panel Sesi Login --}}
+            <div class="bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
+                <div id="pubLoginLogsHeader" class="px-4 sm:px-5 py-3.5 border-b border-slate-100 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <h2 class="text-sm font-bold text-slate-800">Aktivitas Sesi Login</h2>
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10.5px] font-bold tabular-nums whitespace-nowrap shrink-0">
+                                {{ $recentLogins->count() }} Terbaru
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <a href="{{ route('activity.publik', ['aktivitas' => 'Login']) }}#riwayat-aktivitas" class="px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-600 transition">
+                                Semua
+                            </a>
+                            <button
+                                type="button"
+                                data-pub-toggle="pub_login_logs"
+                                onclick="togglePubSection('pub_login_logs')"
+                                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#eef3fa] hover:bg-[#dfe9f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition"
+                            >
+                                <span data-pub-label="pub_login_logs">Sembunyikan</span>
+                                <svg data-pub-icon="pub_login_logs" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500">Riwayat pengguna yang berhasil masuk ke sistem SIMONTU.</p>
+                </div>
+
+                <div id="pubSection_pub_login_logs" class="divide-y divide-slate-100">
+                    @forelse($recentLogins as $item)
+                        @php $init = mb_strtoupper(mb_substr(trim((string) $item->actor_name), 0, 1)) ?: 'U'; @endphp
+                        <div class="px-4 sm:px-5 py-3 hover:bg-slate-50/70 transition flex items-start justify-between gap-3 text-xs">
+                            <div class="flex items-start gap-2.5 min-w-0">
+                                <div class="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                                    {{ $init }}
+                                </div>
+                                <div class="min-w-0 space-y-0.5">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="font-bold text-slate-800 break-words">{{ $item->actor_name }}</span>
+                                        @if($item->actor_role)
+                                            <span class="px-2 py-0.5 rounded-md bg-[#eef3fa] text-[#1b3b6f] text-[10px] font-semibold">{{ $item->actor_role }}</span>
+                                        @endif
+                                    </div>
+                                    <div class="text-[11px] text-slate-500 leading-snug break-words">{{ $item->rincian }}</div>
+                                </div>
+                            </div>
+                            <div class="text-[10.5px] text-slate-400 tabular-nums shrink-0 text-right">
+                                {{ optional($item->created_at)->timezone('Asia/Jakarta')->format('d/m/Y') }}<br>
+                                <span class="font-semibold text-slate-600">{{ optional($item->created_at)->timezone('Asia/Jakarta')->format('H:i') }} WIB</span>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="px-5 py-7 text-center text-xs text-slate-400">Belum ada riwayat sesi login.</div>
+                    @endforelse
+                </div>
+            </div>
+
+            {{-- Panel Sesi Logout --}}
+            <div class="bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
+                <div id="pubLogoutLogsHeader" class="px-4 sm:px-5 py-3.5 border-b border-slate-100 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <h2 class="text-sm font-bold text-slate-800">Aktivitas Sesi Logout</h2>
+                            <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10.5px] font-bold tabular-nums whitespace-nowrap shrink-0">
+                                {{ $recentLogouts->count() }} Terbaru
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <a href="{{ route('activity.publik', ['aktivitas' => 'Logout']) }}#riwayat-aktivitas" class="px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-600 transition">
+                                Semua
+                            </a>
+                            <button
+                                type="button"
+                                data-pub-toggle="pub_logout_logs"
+                                onclick="togglePubSection('pub_logout_logs')"
+                                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#eef3fa] hover:bg-[#dfe9f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition"
+                            >
+                                <span data-pub-label="pub_logout_logs">Sembunyikan</span>
+                                <svg data-pub-icon="pub_logout_logs" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500">Riwayat pengguna yang keluar atau sesi yang diakhiri.</p>
+                </div>
+
+                <div id="pubSection_pub_logout_logs" class="divide-y divide-slate-100">
+                    @forelse($recentLogouts as $item)
+                        @php $init = mb_strtoupper(mb_substr(trim((string) $item->actor_name), 0, 1)) ?: 'U'; @endphp
+                        <div class="px-4 sm:px-5 py-3 hover:bg-slate-50/70 transition flex items-start justify-between gap-3 text-xs">
+                            <div class="flex items-start gap-2.5 min-w-0">
+                                <div class="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-700 font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                                    {{ $init }}
+                                </div>
+                                <div class="min-w-0 space-y-0.5">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="font-bold text-slate-800 break-words">{{ $item->actor_name }}</span>
+                                        @if($item->actor_role)
+                                            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">{{ $item->actor_role }}</span>
+                                        @endif
+                                    </div>
+                                    <div class="text-[11px] text-slate-500 leading-snug break-words">{{ $item->rincian }}</div>
+                                </div>
+                            </div>
+                            <div class="text-[10.5px] text-slate-400 tabular-nums shrink-0 text-right">
+                                {{ optional($item->created_at)->timezone('Asia/Jakarta')->format('d/m/Y') }}<br>
+                                <span class="font-semibold text-slate-600">{{ optional($item->created_at)->timezone('Asia/Jakarta')->format('H:i') }} WIB</span>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="px-5 py-7 text-center text-xs text-slate-400">Belum ada riwayat sesi logout.</div>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+
         {{-- Distribusi Aktivitas 24 Jam Terakhir Per Modul --}}
         @if($moduleBreakdown->isNotEmpty())
             <div class="bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
@@ -352,7 +469,7 @@
         @endif
 
         {{-- Panel Riwayat Aktivitas dengan Quick Filter dan Pagination --}}
-        <div class="bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div id="riwayat-aktivitas" class="bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
             <div id="pubLogsHeader" class="px-4 sm:px-6 py-4 border-b border-slate-100 space-y-2">
                 <div class="flex flex-wrap items-center justify-between gap-2.5">
                     <div class="flex items-center gap-2 min-w-0">
@@ -647,6 +764,8 @@
 
         const pubSectionHeaders = {
             pub_online: 'pubOnlineHeader',
+            pub_login_logs: 'pubLoginLogsHeader',
+            pub_logout_logs: 'pubLogoutLogsHeader',
             pub_modules: 'pubModulesHeader',
             pub_logs: 'pubLogsHeader',
         };
