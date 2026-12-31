@@ -119,7 +119,7 @@ class AuthController extends Controller
                 'Autentikasi',
                 "Percobaan masuk gagal 3 kali berturut-turut untuk username '{$uname}' (akun dikunci sementara 1 menit).",
                 $uname,
-                $user
+                null
             );
 
             return back()
@@ -139,7 +139,10 @@ class AuthController extends Controller
                 ->onlyInput('uname');
         }
 
-        $user = User::where('uname', $uname)->first();
+        // Pencocokan username secara case-sensitive (membedakan huruf besar dan kecil) untuk semua akun
+        $user = User::where('uname', $uname)
+            ->get()
+            ->first(fn ($candidate) => (string) $candidate->uname === $uname);
 
         if ($user && $user->status !== 'Aktif' && Hash::check($credentials['password'], $user->password)) {
             ActivityLog::record('Gagal Login', 'Autentikasi', "Percobaan masuk ditolak karena akun {$user->nama} ({$uname}) belum aktif.", $uname, $user);
@@ -149,7 +152,8 @@ class AuthController extends Controller
                 ->onlyInput('uname');
         }
 
-        if (Auth::attempt(['uname' => $uname, 'password' => $credentials['password'], 'status' => 'Aktif'])) {
+        if ($user && $user->status === 'Aktif' && Hash::check($credentials['password'], $user->password)) {
+            Auth::login($user);
             RateLimiter::clear($key);
             RateLimiter::clear($ipKey);
             $request->session()->regenerate();
@@ -221,11 +225,7 @@ class AuthController extends Controller
             $satkerKode = $ru->satker?->kode_satker;
             $satkerNama = $ru->satker?->nama_satker;
 
-            if ($satkerKode && $satkerNama && strcasecmp($satkerKode, $satkerNama) !== 0) {
-                $unitLabel = "{$satkerKode} — {$satkerNama}";
-            } else {
-                $unitLabel = $satkerNama ?: ($satkerKode ?: 'Unit belum diatur');
-            }
+            $unitLabel = $satkerNama ?: ($satkerKode ?: 'Unit belum diatur');
 
             $isEksternal = $rawRole === 'Pelapor' || strtoupper((string) $satkerKode) === 'EKSTERNAL';
 
@@ -261,7 +261,7 @@ class AuthController extends Controller
                 'badge_class'  => $user->isPelapor()
                     ? 'bg-amber-50 text-amber-700 border-amber-200'
                     : 'bg-blue-50 text-blue-700 border-blue-200',
-                'unit'         => $user->satker_kode,
+                'unit'         => $user->satker_name,
             ]]);
         }
 
@@ -825,7 +825,8 @@ HTML;
 
         $user = User::where('uname', $uname)
             ->where('email', $email)
-            ->first();
+            ->get()
+            ->first(fn ($candidate) => (string) $candidate->uname === $uname);
 
         if (!$user) {
             RateLimiter::hit($key, self::FORGOT_LOCKOUT_SECONDS);

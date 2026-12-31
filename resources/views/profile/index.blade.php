@@ -33,8 +33,10 @@
     @endif
 
     <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden">
-        <div class="hero-banner-grad px-4 sm:px-6 py-5 text-white">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="relative overflow-hidden bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] px-4 sm:px-6 py-5 text-white">
+            <div class="pointer-events-none absolute -top-14 -right-12 w-48 h-48 rounded-full bg-sky-300/15 blur-2xl"></div>
+            <div class="pointer-events-none absolute -bottom-14 left-12 w-40 h-40 rounded-full bg-indigo-300/10 blur-2xl"></div>
+            <div class="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
                     <div class="relative shrink-0">
                         {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
@@ -42,7 +44,7 @@
                             <button
                                 type="button"
                                 onclick="openProfilePhotoLightbox('{{ $user->foto_profil_url }}')"
-                                class="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-2xl border-2 border-white/40 overflow-hidden shadow-md bg-white/15 block"
+                                class="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-2xl border-2 border-white/35 overflow-hidden shadow-md bg-white/10 block hover:scale-[1.02] transition"
                                 title="Perbesar foto"
                             >
                                 <img id="heroAvatarImg" src="{{ $user->foto_profil_url }}" alt="{{ $user->nama }}" class="w-full h-full object-cover">
@@ -60,8 +62,7 @@
                             <span class="px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[11px] font-semibold text-white">
                                 {{ $user->role_name }}
                             </span>
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/30 text-emerald-100 text-[11px] font-semibold">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/35 text-emerald-100 text-[11px] font-semibold">
                                 {{ $user->status ?? 'Aktif' }}
                             </span>
                         </div>
@@ -71,7 +72,7 @@
                 <button
                     type="button"
                     onclick="salinUsername('{{ $user->uname }}', this)"
-                    class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-semibold transition whitespace-nowrap shrink-0"
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 backdrop-blur-sm text-white text-xs font-semibold transition whitespace-nowrap shrink-0"
                 >
                     <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
                     <span>Salin Username</span>
@@ -102,7 +103,7 @@
                     {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                     <div class="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
                         <button type="button" onclick="cancelProfilePhotoSelection()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-semibold text-xs transition">Batal</button>
-                        <button type="button" onclick="document.getElementById('profilePhotoForm').submit()" class="px-4 py-2 rounded-xl btn-primary-grad text-white font-semibold text-xs shadow-sm transition">Simpan Foto</button>
+                        <button type="button" onclick="document.getElementById('profilePhotoForm').submit()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#0f2547] to-[#2b4c7e] hover:from-[#0b1c36] hover:to-[#1b3b6f] text-white font-semibold text-xs shadow-sm transition">Simpan Foto</button>
                     </div>
                 </div>
             </div>
@@ -111,35 +112,57 @@
         </div>
 
         <div class="p-4 sm:p-5 space-y-4">
-            {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
-            <div class="grid grid-cols-2 {{ !$user->isPelapor() ? 'md:grid-cols-5' : 'md:grid-cols-4' }} gap-2.5 sm:gap-3">
-                <div class="col-span-2 md:col-span-1 rounded-xl bg-slate-50/80 border border-slate-100 p-3 min-w-0">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Nama Lengkap</span>
-                    <div class="text-xs font-bold text-slate-800 mt-1 leading-snug break-words">{{ $user->nama }}</div>
-                </div>
-
-                <div class="rounded-xl bg-slate-50/80 border border-slate-100 p-3 min-w-0">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Username</span>
-                    <div class="font-mono text-xs font-bold text-blue-700 mt-1 leading-snug break-all sm:break-words">{{ $user->uname }}</div>
-                </div>
-
-                @if(!$user->isPelapor())
-                    <div class="rounded-xl bg-slate-50/80 border border-slate-100 p-3 min-w-0">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">NIP</span>
-                        <div class="font-mono text-xs font-bold text-slate-800 mt-1 leading-snug break-all sm:break-words">{{ $user->karyawan?->nip ?: '-' }}</div>
+            {{-- Tata letak grid responsif simetris untuk semua role di Mobile, Situs Desktop, dan Desktop --}}
+            @if($user->isPelapor())
+                <div class="grid grid-cols-2 md:grid-cols-12 gap-2.5 sm:gap-3">
+                    <div class="col-span-2 md:col-span-3 rounded-xl bg-slate-50/90 border border-slate-200/70 p-3 min-w-0">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Nama Lengkap</span>
+                        <div class="text-xs font-bold text-slate-800 mt-1 leading-snug break-words">{{ $user->nama }}</div>
                     </div>
-                @endif
 
-                <div class="col-span-2 md:col-span-1 rounded-xl bg-slate-50/80 border border-slate-100 p-3 min-w-0">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Email</span>
-                    <div class="text-xs font-bold text-slate-800 mt-1 leading-snug break-all sm:break-words">{{ $user->email }}</div>
-                </div>
+                    <div class="col-span-1 md:col-span-3 rounded-xl bg-slate-50/90 border border-slate-200/70 p-3 min-w-0">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Username</span>
+                        <div class="font-mono text-xs font-bold text-[#1b3b6f] mt-1 leading-snug break-words">{{ $user->uname }}</div>
+                    </div>
 
-                <div class="{{ !$user->isPelapor() ? 'col-span-2 md:col-span-1' : '' }} rounded-xl bg-slate-50/80 border border-slate-100 p-3 min-w-0">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Role</span>
-                    <div class="text-xs font-bold text-slate-800 mt-1 leading-snug break-words">{{ $user->role_name }}</div>
+                    <div class="col-span-1 md:col-span-2 md:order-4 rounded-xl bg-slate-50/90 border border-slate-200/70 p-3 min-w-0">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Role</span>
+                        <div class="text-xs font-bold text-slate-800 mt-1 leading-snug break-words">{{ $user->role_name }}</div>
+                    </div>
+
+                    <div class="col-span-2 md:col-span-4 md:order-3 rounded-xl bg-slate-50/90 border border-slate-200/70 p-3 min-w-0">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Email</span>
+                        <div class="text-xs font-bold text-slate-800 mt-1 leading-snug break-words">{{ $user->email }}</div>
+                    </div>
                 </div>
-            </div>
+            @else
+                <div class="grid grid-cols-2 md:grid-cols-6 xl:grid-cols-12 gap-2.5 sm:gap-3">
+                    <div class="col-span-2 md:col-span-2 xl:col-span-3 rounded-xl bg-slate-50/90 border border-slate-200/70 p-3 min-w-0">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Nama Lengkap</span>
+                        <div class="text-xs font-bold text-slate-800 mt-1 leading-snug break-words">{{ $user->nama }}</div>
+                    </div>
+
+                    <div class="col-span-1 md:col-span-2 xl:col-span-2 rounded-xl bg-slate-50/90 border border-slate-200/70 p-3 min-w-0">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Username</span>
+                        <div class="font-mono text-xs font-bold text-[#1b3b6f] mt-1 leading-snug break-words">{{ $user->uname }}</div>
+                    </div>
+
+                    <div class="col-span-1 md:col-span-2 xl:col-span-2 rounded-xl bg-slate-50/90 border border-slate-200/70 p-3 min-w-0">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">NIP</span>
+                        <div class="font-mono text-xs font-bold text-slate-800 mt-1 leading-snug break-words">{{ $user->karyawan?->nip ?: '-' }}</div>
+                    </div>
+
+                    <div class="col-span-2 md:col-span-4 xl:col-span-3 rounded-xl bg-slate-50/90 border border-slate-200/70 p-3 min-w-0">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Email</span>
+                        <div class="text-xs font-bold text-slate-800 mt-1 leading-snug break-words">{{ $user->email }}</div>
+                    </div>
+
+                    <div class="col-span-2 md:col-span-2 xl:col-span-2 rounded-xl bg-slate-50/90 border border-slate-200/70 p-3 min-w-0">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Role</span>
+                        <div class="text-xs font-bold text-slate-800 mt-1 leading-snug break-words">{{ $user->role_name }}</div>
+                    </div>
+                </div>
+            @endif
 
             <div class="pt-3.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div class="flex items-center gap-2.5 min-w-0">
@@ -269,7 +292,7 @@
                     <button type="reset" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-xs font-semibold transition">
                         Reset
                     </button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl btn-primary-grad text-white text-xs font-semibold shadow-sm">
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] hover:from-[#0b1c36] hover:via-[#16315c] hover:to-[#233f6b] text-white text-xs font-semibold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">
                         Simpan
                     </button>
                 </div>
