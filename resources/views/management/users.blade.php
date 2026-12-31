@@ -17,6 +17,49 @@
     $nonaktifUsers = $users->where('status', 'Nonaktif')->count();
     // Menghitung total keseluruhan data untuk kartu ringkasan
     $totalKaryawan = $karyawan->count();
+
+    $homeBaseOptions = isset($satkers) ? $satkers : collect();
+    $agamaOptions = ['Islam', 'Kristen Protestan', 'Katolik', 'Hindu', 'Buddha', 'Konghucu'];
+    $statusPegawaiOptions = ['Aktif', 'Cuti', 'Tugas Belajar', 'Nonaktif'];
+    $jenisPegawaiOptions = [
+        'Dosen Tetap',
+        'Dosen Tidak Tetap',
+        'Karyawan Tetap (Tendik)',
+        'Karyawan Kontrak',
+        'Karyawan Pengawas Ujian',
+        'Honorer / Magang',
+    ];
+    $golonganOptions = [
+        'I/a', 'I/b', 'I/c', 'I/d',
+        'II/a', 'II/b', 'II/c', 'II/d',
+        'III/a', 'III/b', 'III/c', 'III/d',
+        'IV/a', 'IV/b', 'IV/c', 'IV/d', 'IV/e',
+        'Non-Golongan',
+    ];
+    $jabfungOptions = [
+        'Tenaga Pengajar',
+        'Asisten Ahli',
+        'Lektor',
+        'Lektor Kepala',
+        'Guru Besar / Profesor',
+        'Tenaga Kependidikan (Non-Fungsional)',
+    ];
+    $jabatanStrukturalOptions = [
+        'Rektor',
+        'Wakil Rektor',
+        'Dekan',
+        'Wakil Dekan',
+        'Ketua Program Studi',
+        'Sekretaris Program Studi',
+        'Kepala Biro',
+        'Kepala Lembaga',
+        'Kepala UPT',
+        'Kepala Bagian',
+        'Kepala Subbagian',
+        'Koordinator',
+        'Staf Unit Kerja',
+        'Non-Struktural',
+    ];
 @endphp
 
 <div class="space-y-5 pb-20 sm:pb-8">
@@ -736,9 +779,50 @@
                         </span>
                     </div>
 
-                    <div class="text-[11px] text-slate-600 space-y-0.5 pt-2 border-t border-slate-200/70">
-                        <div class="font-medium text-slate-700 break-words">{{ $k->jabatan ?: 'Staf Unit Kerja' }}</div>
+                    @php
+                        $karyawanDetailPayload = [
+                            'nip'                => $k->nip ?? '',
+                            'nidn'               => $k->nidn ?? '',
+                            'nama'               => $k->nama ?? '',
+                            'gelar_depan'        => $k->gelar_depan ?? '',
+                            'gelar_belakang'     => $k->gelar_belakang ?? '',
+                            'jenis_kelamin'      => $k->jenis_kelamin ?? '',
+                            'email_kampus'       => $k->email_kampus ?? '',
+                            'email_pribadi'      => $k->email_pribadi ?: ($k->user?->email ?? ''),
+                            'home_base'          => $k->home_base ?? '',
+                            'jabatan'            => $k->jabatan ?? '',
+                            'jabatan_struktural' => $k->jabatan_struktural ?? '',
+                            'jabatan_fungsional' => $k->jabatan_fungsional ?? '',
+                            'tempat_lahir'       => $k->tempat_lahir ?? '',
+                            'tanggal_lahir'      => $k->tanggal_lahir?->format('Y-m-d') ?? '',
+                            'agama'              => $k->agama ?? '',
+                            'alamat'             => $k->alamat ?? '',
+                            'no_hp'              => $k->no_hp ?? '',
+                            'status_pegawai'     => $k->status_pegawai ?: 'Aktif',
+                            'status_kepegawaian' => $k->status_kepegawaian ?: 'Tetap',
+                            'jenis_pegawai'      => $k->jenis_pegawai ?? '',
+                            'golongan'           => $k->golongan ?? '',
+                            'tanggal_masuk'      => $k->tanggal_masuk?->format('Y-m-d') ?? '',
+                            'nik_ktp'            => $k->nik_ktp ?? '',
+                            'npwp'               => $k->npwp ?? '',
+                            'nama_bank'          => $k->nama_bank ?? '',
+                            'nomor_rekening'     => $k->nomor_rekening ?? '',
+                            'nama_rekening'      => $k->nama_rekening ?? '',
+                        ];
+                    @endphp
+                    <div class="text-[11px] text-slate-600 space-y-1 pt-2 border-t border-slate-200/70">
+                        <div class="font-medium text-slate-700 break-words">{{ $k->jabatan_struktural ?: ($k->jabatan ?: 'Staf Unit Kerja') }}</div>
                         <div class="text-slate-500 break-words">{{ $unitNama ? $unitNama . ' | ' . $roleNama : 'Unit belum diatur | ' . $roleNama }}</div>
+                        @if($k->golongan || $k->jenis_pegawai)
+                            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                                @if($k->golongan)
+                                    <span class="px-2 py-0.5 rounded-md bg-[#eef3fa] text-[#1b3b6f] border border-[#d6e2f2] text-[10.5px] font-semibold">Gol. {{ $k->golongan }}</span>
+                                @endif
+                                @if($k->jenis_pegawai)
+                                    <span class="px-2 py-0.5 rounded-md bg-white text-slate-600 border border-slate-200 text-[10.5px] font-medium">{{ $k->jenis_pegawai }}</span>
+                                @endif
+                            </div>
+                        @endif
                         <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-slate-500">
                             <span class="font-mono">{{ $k->no_hp ?: 'No. HP belum diisi' }}</span>
                             <span class="tabular-nums">{{ $k->tanggal_masuk ? 'Masuk: ' . $k->tanggal_masuk->format('d M Y') : 'Tgl. masuk belum diisi' }}</span>
@@ -749,14 +833,7 @@
                         type="button"
                         onclick="openEditKaryawanModal(this)"
                         data-action="{{ route('mgmt.karyawan.update', $k) }}"
-                        data-nama="{{ $k->nama }}"
-                        data-jabatan="{{ $k->jabatan }}"
-                        data-nip="{{ $k->nip ?? '' }}"
-                        data-no_hp="{{ $k->no_hp ?? '' }}"
-                        data-jenis_kelamin="{{ $k->jenis_kelamin ?? '' }}"
-                        data-status_kepegawaian="{{ $k->status_kepegawaian ?? 'Tetap' }}"
-                        data-tanggal_masuk="{{ $k->tanggal_masuk?->format('Y-m-d') ?? '' }}"
-                        data-alamat="{{ $k->alamat ?? '' }}"
+                        data-detail="{{ json_encode($karyawanDetailPayload, JSON_UNESCAPED_UNICODE) }}"
                         class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#eef3fa] hover:bg-[#1b3b6f] text-[#1b3b6f] hover:text-white border border-[#d6e2f2] font-semibold text-xs transition"
                     >
                         <span>Detail / Edit Karyawan</span>
@@ -841,20 +918,44 @@
                                     <span class="text-[11px] text-slate-400 italic">Belum diisi</span>
                                 @endif
                             </td>
+                            @php
+                                $karyawanDetailPayloadDesktop = [
+                                    'nip'                => $k->nip ?? '',
+                                    'nidn'               => $k->nidn ?? '',
+                                    'nama'               => $k->nama ?? '',
+                                    'gelar_depan'        => $k->gelar_depan ?? '',
+                                    'gelar_belakang'     => $k->gelar_belakang ?? '',
+                                    'jenis_kelamin'      => $k->jenis_kelamin ?? '',
+                                    'email_kampus'       => $k->email_kampus ?? '',
+                                    'email_pribadi'      => $k->email_pribadi ?: ($k->user?->email ?? ''),
+                                    'home_base'          => $k->home_base ?? '',
+                                    'jabatan'            => $k->jabatan ?? '',
+                                    'jabatan_struktural' => $k->jabatan_struktural ?? '',
+                                    'jabatan_fungsional' => $k->jabatan_fungsional ?? '',
+                                    'tempat_lahir'       => $k->tempat_lahir ?? '',
+                                    'tanggal_lahir'      => $k->tanggal_lahir?->format('Y-m-d') ?? '',
+                                    'agama'              => $k->agama ?? '',
+                                    'alamat'             => $k->alamat ?? '',
+                                    'no_hp'              => $k->no_hp ?? '',
+                                    'status_pegawai'     => $k->status_pegawai ?: 'Aktif',
+                                    'status_kepegawaian' => $k->status_kepegawaian ?: 'Tetap',
+                                    'jenis_pegawai'      => $k->jenis_pegawai ?? '',
+                                    'golongan'           => $k->golongan ?? '',
+                                    'tanggal_masuk'      => $k->tanggal_masuk?->format('Y-m-d') ?? '',
+                                    'nik_ktp'            => $k->nik_ktp ?? '',
+                                    'npwp'               => $k->npwp ?? '',
+                                    'nama_bank'          => $k->nama_bank ?? '',
+                                    'nomor_rekening'     => $k->nomor_rekening ?? '',
+                                    'nama_rekening'      => $k->nama_rekening ?? '',
+                                ];
+                            @endphp
                             <td class="py-3 px-3 text-right whitespace-nowrap">
                                 <button
                                     type="button"
                                     onclick="openEditKaryawanModal(this)"
                                     data-action="{{ route('mgmt.karyawan.update', $k) }}"
-                                    data-nama="{{ $k->nama }}"
-                                    data-jabatan="{{ $k->jabatan }}"
-                                    data-nip="{{ $k->nip ?? '' }}"
-                                    data-no_hp="{{ $k->no_hp ?? '' }}"
-                                    data-jenis_kelamin="{{ $k->jenis_kelamin ?? '' }}"
-                                    data-status_kepegawaian="{{ $k->status_kepegawaian ?? 'Tetap' }}"
-                                    data-tanggal_masuk="{{ $k->tanggal_masuk?->format('Y-m-d') ?? '' }}"
-                                    data-alamat="{{ $k->alamat ?? '' }}"
-                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 hover:border-indigo-600 font-semibold text-[11px] transition active:scale-[0.97]"
+                                    data-detail="{{ json_encode($karyawanDetailPayloadDesktop, JSON_UNESCAPED_UNICODE) }}"
+                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#eef3fa] hover:bg-[#1b3b6f] text-[#1b3b6f] hover:text-white border border-[#d6e2f2] hover:border-[#1b3b6f] font-semibold text-[11px] transition active:scale-[0.97]"
                                 >
                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
@@ -1220,7 +1321,7 @@
 
 {{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="editKaryawanModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
-    <div class="bg-white w-full max-w-lg max-h-[92dvh] flex flex-col rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
+    <div class="bg-white w-full max-w-4xl max-h-[84dvh] sm:max-h-[90dvh] flex flex-col rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
         <div class="relative overflow-hidden bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] px-5 sm:px-6 py-4 text-white flex items-center justify-between gap-3 shrink-0">
             <div class="flex items-center gap-3 min-w-0">
                 <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
@@ -1230,8 +1331,8 @@
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <div class="font-display font-bold text-sm sm:text-[15px] leading-snug leading-snug break-words">Detail &amp; Edit Data Karyawan</div>
-                    <div class="text-[11px] text-blue-100/95 mt-0.5 leading-snug break-words">Lengkapi NIP/NIK/NIM, WhatsApp, status, dan alamat</div>
+                    <div class="font-display font-bold text-sm sm:text-[15px] leading-snug break-words">Detail &amp; Edit Data Karyawan</div>
+                    <div class="text-[11px] text-blue-100/95 mt-0.5 leading-snug break-words">Lengkapi identitas kepegawaian, golongan, jabatan, NPWP, dan rekening bank</div>
                 </div>
             </div>
             <button type="button" onclick="closeEditKaryawanModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white/90 hover:text-white flex items-center justify-center transition shrink-0" aria-label="Tutup">
@@ -1244,59 +1345,200 @@
             @csrf
             @method('PUT')
 
-            <div class="p-5 sm:p-6 space-y-3.5 text-xs overflow-y-auto custom-scroll flex-1">
-                {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div>
-                        <label for="ekNama" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Nama Lengkap <span class="text-rose-500">*</span></label>
-                        <input id="ekNama" type="text" name="nama" required placeholder="Masukkan Nama Lengkap" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
+            <div class="p-4 sm:p-6 space-y-5 text-xs overflow-y-auto custom-scroll flex-1">
+
+                {{-- Bagian 1: Identitas & Kontak --}}
+                <div class="space-y-3.5">
+                    <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-200/80">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#1b3b6f]">Identitas &amp; Kontak</span>
+                        <span class="text-[11px] text-slate-400"><span class="text-rose-500 font-bold">*</span> Wajib diisi</span>
                     </div>
-                    <div>
-                        <label for="ekNip" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">NIP / NIK / NIM</label>
-                        <input id="ekNip" type="text" name="nip" placeholder="Masukkan NIP / NIK / NIM" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] font-mono text-slate-800 placeholder:text-slate-400 placeholder:font-sans outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label for="ekNip" class="block text-[12px] font-semibold text-slate-700 mb-1.5">NIK / NIP Karyawan <span class="text-rose-500">*</span></label>
+                            <input id="ekNip" type="text" name="nip" required placeholder="Contoh: 6600321" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] font-mono text-slate-800 placeholder:text-slate-400 placeholder:font-sans outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition">
+                        </div>
+                        <div>
+                            <label for="ekNidn" class="block text-[12px] font-semibold text-slate-700 mb-1.5">NIDN</label>
+                            <input id="ekNidn" type="text" name="nidn" placeholder="Masukkan NIDN (opsional)" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] font-mono text-slate-800 placeholder:text-slate-400 placeholder:font-sans outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition">
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label for="ekNama" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Nama Lengkap <span class="text-rose-500">*</span></label>
+                            <input id="ekNama" type="text" name="nama" required placeholder="Masukkan Nama Lengkap" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition">
+                        </div>
+
+                        <div>
+                            <label for="ekGelarDepan" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Gelar Depan</label>
+                            <input id="ekGelarDepan" type="text" name="gelar_depan" placeholder="Contoh: Dr., Ir., Prof." class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition">
+                        </div>
+                        <div>
+                            <label for="ekGelarBelakang" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Gelar Belakang</label>
+                            <input id="ekGelarBelakang" type="text" name="gelar_belakang" placeholder="Contoh: S.Kom., M.T." class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition">
+                        </div>
+
+                        <div>
+                            <label for="ekJk" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Jenis Kelamin</label>
+                            <select id="ekJk" name="jenis_kelamin" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition cursor-pointer">
+                                <option value="">Pilih Jenis Kelamin</option>
+                                <option value="Laki-laki">Laki-laki</option>
+                                <option value="Perempuan">Perempuan</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="ekAgama" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Agama</label>
+                            <select id="ekAgama" name="agama" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition cursor-pointer">
+                                <option value="">Pilih Agama</option>
+                                @foreach($agamaOptions as $ag)
+                                    <option value="{{ $ag }}">{{ $ag }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="ekTempatLahir" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Tempat Lahir</label>
+                            <input id="ekTempatLahir" type="text" name="tempat_lahir" placeholder="Contoh: Jakarta" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition">
+                        </div>
+                        <div>
+                            <label for="ekTanggalLahir" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Tanggal Lahir</label>
+                            <input id="ekTanggalLahir" type="date" name="tanggal_lahir" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition">
+                        </div>
+
+                        <div>
+                            <label for="ekEmailKampus" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Email Kampus</label>
+                            <input id="ekEmailKampus" type="email" name="email_kampus" placeholder="nama@unsada.ac.id" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition">
+                        </div>
+                        <div>
+                            <label for="ekEmailPribadi" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Email Pribadi <span class="text-rose-500">*</span></label>
+                            <input id="ekEmailPribadi" type="email" name="email_pribadi" required placeholder="nama@gmail.com" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition">
+                        </div>
+
+                        <div>
+                            <label for="ekNoHp" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Handphone / WA</label>
+                            <input id="ekNoHp" type="text" name="no_hp" placeholder="Contoh: 085697011899" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] font-mono text-slate-800 placeholder:text-slate-400 placeholder:font-sans outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition">
+                        </div>
+                        <div>
+                            <label for="ekTglMasuk" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Tanggal Masuk</label>
+                            <input id="ekTglMasuk" type="date" name="tanggal_masuk" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition">
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label for="ekAlamat" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Alamat Rumah</label>
+                            <textarea id="ekAlamat" name="alamat" rows="2" placeholder="Masukkan alamat lengkap tempat tinggal" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition"></textarea>
+                        </div>
                     </div>
                 </div>
 
-                {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div>
-                        <label for="ekJabatan" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Jabatan / Profesi <span class="text-rose-500">*</span></label>
-                        <input id="ekJabatan" type="text" name="jabatan" required placeholder="Masukkan Jabatan / Profesi" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
+                {{-- Bagian 2: Kepegawaian & Akademik --}}
+                <div class="space-y-3.5">
+                    <div class="pb-1.5 border-b border-slate-200/80">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#1b3b6f]">Kepegawaian &amp; Jabatan</span>
                     </div>
-                    <div>
-                        <label for="ekNoHp" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Nomor WhatsApp</label>
-                        <input id="ekNoHp" type="text" name="no_hp" placeholder="Masukkan Nomor" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] font-mono text-slate-800 placeholder:text-slate-400 placeholder:font-sans outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label for="ekHomeBase" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Home Base</label>
+                            <select id="ekHomeBase" name="home_base" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition cursor-pointer">
+                                <option value="">Pilih Home Base / Unit</option>
+                                @foreach($homeBaseOptions as $hb)
+                                    <option value="{{ $hb->nama_satker }}">{{ $hb->nama_satker }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label for="ekStatusAktifPegawai" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Status Pegawai / Dosen</label>
+                            <select id="ekStatusAktifPegawai" name="status_pegawai" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition cursor-pointer">
+                                @foreach($statusPegawaiOptions as $sp)
+                                    <option value="{{ $sp }}">{{ $sp }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="ekJenisPegawai" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Jenis Pegawai</label>
+                            <select id="ekJenisPegawai" name="jenis_pegawai" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition cursor-pointer">
+                                <option value="">Pilih Jenis Pegawai</option>
+                                @foreach($jenisPegawaiOptions as $jp)
+                                    <option value="{{ $jp }}">{{ $jp }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label for="ekStatusPegawai" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Status Kepegawaian <span class="text-rose-500">*</span></label>
+                            <select id="ekStatusPegawai" name="status_kepegawaian" required class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition cursor-pointer">
+                                <option value="Tetap">Tetap</option>
+                                <option value="Kontrak">Kontrak</option>
+                                <option value="Honorer">Honorer</option>
+                                <option value="Magang">Magang</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="ekGolongan" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Golongan / Pangkat</label>
+                            <select id="ekGolongan" name="golongan" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition cursor-pointer">
+                                <option value="">Pilih Golongan / Pangkat</option>
+                                @foreach($golonganOptions as $gol)
+                                    <option value="{{ $gol }}">{{ $gol }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label for="ekJabatanFungsional" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Jabatan Fungsional</label>
+                            <select id="ekJabatanFungsional" name="jabatan_fungsional" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition cursor-pointer">
+                                <option value="">Pilih Jabatan Fungsional</option>
+                                @foreach($jabfungOptions as $jf)
+                                    <option value="{{ $jf }}">{{ $jf }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="ekJabatanStruktural" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Jabatan Struktural</label>
+                            <select id="ekJabatanStruktural" name="jabatan_struktural" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition cursor-pointer">
+                                <option value="">Pilih Jabatan Struktural</option>
+                                @foreach($jabatanStrukturalOptions as $js)
+                                    <option value="{{ $js }}">{{ $js }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label for="ekJabatan" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Jabatan / Posisi Unit</label>
+                            <input id="ekJabatan" type="text" name="jabatan" placeholder="Contoh: Staf Pengembangan Sistem Informasi" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition">
+                        </div>
                     </div>
                 </div>
 
-                {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                    <div>
-                        <label for="ekJk" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Jenis Kelamin</label>
-                        <select id="ekJk" name="jenis_kelamin" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition cursor-pointer">
-                            <option value="">- Pilih -</option>
-                            <option value="Laki-laki">Laki-laki</option>
-                            <option value="Perempuan">Perempuan</option>
-                        </select>
+                {{-- Bagian 3: Kependudukan, Pajak & Rekening Bank --}}
+                <div class="space-y-3.5">
+                    <div class="pb-1.5 border-b border-slate-200/80">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#1b3b6f]">Kependudukan, Pajak &amp; Rekening Bank</span>
                     </div>
-                    <div>
-                        <label for="ekStatusPegawai" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Status Pegawai <span class="text-rose-500">*</span></label>
-                        <select id="ekStatusPegawai" name="status_kepegawaian" required class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition cursor-pointer">
-                            <option value="Tetap">Tetap</option>
-                            <option value="Kontrak">Kontrak</option>
-                            <option value="Honorer">Honorer</option>
-                            <option value="Magang">Magang</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="ekTglMasuk" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Tanggal Masuk</label>
-                        <input id="ekTglMasuk" type="date" name="tanggal_masuk" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
-                    </div>
-                </div>
 
-                <div>
-                    <label for="ekAlamat" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Alamat Domisili</label>
-                    <textarea id="ekAlamat" name="alamat" rows="2" placeholder="Masukkan Alamat" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition"></textarea>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label for="ekNikKtp" class="block text-[12px] font-semibold text-slate-700 mb-1.5">NIK KTP</label>
+                            <input id="ekNikKtp" type="text" name="nik_ktp" placeholder="16 digit Nomor Induk Kependudukan" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] font-mono text-slate-800 placeholder:text-slate-400 placeholder:font-sans outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition">
+                        </div>
+                        <div>
+                            <label for="ekNpwp" class="block text-[12px] font-semibold text-slate-700 mb-1.5">NPWP</label>
+                            <input id="ekNpwp" type="text" name="npwp" placeholder="Nomor Pokok Wajib Pajak" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] font-mono text-slate-800 placeholder:text-slate-400 placeholder:font-sans outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition">
+                        </div>
+
+                        <div>
+                            <label for="ekNamaBank" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Nama Bank</label>
+                            <input id="ekNamaBank" type="text" name="nama_bank" placeholder="Contoh: Bank Mandiri / BNI / BCA" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition">
+                        </div>
+                        <div>
+                            <label for="ekNomorRekening" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Nomor Rekening</label>
+                            <input id="ekNomorRekening" type="text" name="nomor_rekening" placeholder="Masukkan nomor rekening" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] font-mono text-slate-800 placeholder:text-slate-400 placeholder:font-sans outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition">
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label for="ekNamaRekening" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Nama di Rekening</label>
+                            <input id="ekNamaRekening" type="text" name="nama_rekening" placeholder="Nama pemilik sesuai buku tabungan" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition">
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -1722,18 +1964,58 @@
         modal.classList.remove('flex');
     }
 
-    // Membuka jendela modal dan mengisi data yang diperlukan
+    function setSelectValueSafely(selectId, value) {
+        const el = document.getElementById(selectId);
+        if (!el) return;
+        const val = value || '';
+        if (val && !Array.from(el.options).some((opt) => opt.value === val)) {
+            const opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = val;
+            el.appendChild(opt);
+        }
+        el.value = val;
+    }
+
+    // Membuka jendela modal dan mengisi data detail karyawan
     function openEditKaryawanModal(btn) {
         const modal = document.getElementById('editKaryawanModal');
+        let detail = {};
+        try {
+            detail = JSON.parse(btn.dataset.detail || '{}') || {};
+        } catch (e) {
+            detail = {};
+        }
+
         document.getElementById('editKaryawanForm').action = btn.dataset.action;
-        document.getElementById('ekNama').value            = btn.dataset.nama || '';
-        document.getElementById('ekNip').value             = btn.dataset.nip || '';
-        document.getElementById('ekJabatan').value         = btn.dataset.jabatan || '';
-        document.getElementById('ekNoHp').value            = btn.dataset.no_hp || '';
-        document.getElementById('ekJk').value              = btn.dataset.jenis_kelamin || '';
-        document.getElementById('ekStatusPegawai').value   = btn.dataset.status_kepegawaian || 'Tetap';
-        document.getElementById('ekTglMasuk').value        = btn.dataset.tanggal_masuk || '';
-        document.getElementById('ekAlamat').value          = btn.dataset.alamat || '';
+        document.getElementById('ekNip').value           = detail.nip || '';
+        document.getElementById('ekNidn').value          = detail.nidn || '';
+        document.getElementById('ekNama').value          = detail.nama || '';
+        document.getElementById('ekGelarDepan').value    = detail.gelar_depan || '';
+        document.getElementById('ekGelarBelakang').value = detail.gelar_belakang || '';
+        document.getElementById('ekEmailKampus').value   = detail.email_kampus || '';
+        document.getElementById('ekEmailPribadi').value  = detail.email_pribadi || '';
+        document.getElementById('ekTempatLahir').value   = detail.tempat_lahir || '';
+        document.getElementById('ekTanggalLahir').value  = detail.tanggal_lahir || '';
+        document.getElementById('ekNoHp').value          = detail.no_hp || '';
+        document.getElementById('ekTglMasuk').value      = detail.tanggal_masuk || '';
+        document.getElementById('ekAlamat').value        = detail.alamat || '';
+        document.getElementById('ekJabatan').value       = detail.jabatan || '';
+        document.getElementById('ekNikKtp').value        = detail.nik_ktp || '';
+        document.getElementById('ekNpwp').value          = detail.npwp || '';
+        document.getElementById('ekNamaBank').value      = detail.nama_bank || '';
+        document.getElementById('ekNomorRekening').value = detail.nomor_rekening || '';
+        document.getElementById('ekNamaRekening').value  = detail.nama_rekening || '';
+
+        setSelectValueSafely('ekJk', detail.jenis_kelamin || '');
+        setSelectValueSafely('ekAgama', detail.agama || '');
+        setSelectValueSafely('ekHomeBase', detail.home_base || '');
+        setSelectValueSafely('ekStatusAktifPegawai', detail.status_pegawai || 'Aktif');
+        setSelectValueSafely('ekStatusPegawai', detail.status_kepegawaian || 'Tetap');
+        setSelectValueSafely('ekJenisPegawai', detail.jenis_pegawai || '');
+        setSelectValueSafely('ekGolongan', detail.golongan || '');
+        setSelectValueSafely('ekJabatanFungsional', detail.jabatan_fungsional || '');
+        setSelectValueSafely('ekJabatanStruktural', detail.jabatan_struktural || '');
 
         modal.classList.remove('hidden');
         modal.classList.add('flex');

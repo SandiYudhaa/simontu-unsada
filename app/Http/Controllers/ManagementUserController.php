@@ -27,7 +27,11 @@ class ManagementUserController extends Controller
             ->filter(fn ($k) => !$k->user?->isOnlyPelapor())
             ->values();
 
-        return view('management.users', compact('users', 'karyawan'));
+        $satkers = Satker::where('kode_satker', '!=', 'EKSTERNAL')
+            ->orderBy('nama_satker')
+            ->get();
+
+        return view('management.users', compact('users', 'karyawan', 'satkers'));
     }
 
     // Memvalidasi dan menyimpan data baru melalui metode storeUser
@@ -157,18 +161,51 @@ class ManagementUserController extends Controller
         }
 
         $data = $request->validate([
+            'nip'                => 'required|string|max:40|unique:karyawan,nip,' . $karyawan->id,
+            'nidn'               => 'nullable|string|max:40',
             'nama'               => 'required|string|max:120',
-            'jabatan'            => 'required|string|max:150',
-            'nip'                => 'nullable|string|max:40|unique:karyawan,nip,' . $karyawan->id,
-            'no_hp'              => 'nullable|string|max:25',
+            'gelar_depan'        => 'nullable|string|max:50',
+            'gelar_belakang'     => 'nullable|string|max:80',
             'jenis_kelamin'      => 'nullable|in:Laki-laki,Perempuan',
-            'status_kepegawaian' => 'required|in:Tetap,Kontrak,Honorer,Magang',
-            'tanggal_masuk'      => 'nullable|date',
+            'email_kampus'       => 'nullable|email|max:150',
+            'email_pribadi'      => 'required|email|max:150',
+            'home_base'          => 'nullable|string|max:150',
+            'jabatan'            => 'nullable|string|max:150',
+            'jabatan_struktural' => 'nullable|string|max:150',
+            'jabatan_fungsional' => 'nullable|string|max:80',
+            'tempat_lahir'       => 'nullable|string|max:100',
+            'tanggal_lahir'      => 'nullable|date',
+            'agama'              => 'nullable|string|max:30',
             'alamat'             => 'nullable|string|max:500',
+            'no_hp'              => 'nullable|string|max:25',
+            'status_pegawai'     => 'nullable|string|max:40',
+            'status_kepegawaian' => 'required|in:Tetap,Kontrak,Honorer,Magang',
+            'jenis_pegawai'      => 'nullable|string|max:80',
+            'golongan'           => 'nullable|string|max:60',
+            'tanggal_masuk'      => 'nullable|date',
+            'nik_ktp'            => 'nullable|string|max:25',
+            'npwp'               => 'nullable|string|max:35',
+            'nama_bank'          => 'nullable|string|max:80',
+            'nomor_rekening'     => 'nullable|string|max:50',
+            'nama_rekening'      => 'nullable|string|max:150',
         ]);
 
-        $data['nama']    = trim($data['nama']);
-        $data['jabatan'] = trim($data['jabatan']);
+        foreach ([
+            'nip', 'nidn', 'nama', 'gelar_depan', 'gelar_belakang',
+            'email_kampus', 'email_pribadi', 'home_base', 'jabatan',
+            'jabatan_struktural', 'jabatan_fungsional', 'tempat_lahir',
+            'agama', 'alamat', 'no_hp', 'status_pegawai', 'jenis_pegawai',
+            'golongan', 'nik_ktp', 'npwp', 'nama_bank', 'nomor_rekening', 'nama_rekening',
+        ] as $field) {
+            if (array_key_exists($field, $data)) {
+                $val = trim((string) ($data[$field] ?? ''));
+                $data[$field] = $val !== '' ? $val : null;
+            }
+        }
+
+        $data['jabatan'] = $data['jabatan']
+            ?: ($data['jabatan_struktural'] ?: ($karyawan->jabatan ?: 'Staf Unit Kerja'));
+        $data['status_pegawai'] = $data['status_pegawai'] ?: 'Aktif';
 
         $karyawan->update($data);
 
@@ -178,9 +215,9 @@ class ManagementUserController extends Controller
 
         $karyawan->loadMissing('user');
         $empNama = $karyawan->user?->nama ?: 'Karyawan';
-        ActivityLog::record('Edit', 'Manajemen Pengguna', "Memperbarui data kepegawaian {$empNama}.", $empNama);
+        ActivityLog::record('Edit', 'Manajemen Pengguna', "Memperbarui detail data kepegawaian {$empNama}.", $empNama);
 
-        return redirect()->route('mgmt.users')->with('success', 'Detail karyawan berhasil diperbarui.');
+        return redirect()->route('mgmt.users')->with('success', 'Detail data karyawan berhasil diperbarui.');
     }
 
     // Menghapus data terpilih melalui metode destroyUser

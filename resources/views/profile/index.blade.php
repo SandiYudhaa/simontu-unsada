@@ -380,6 +380,65 @@
             </form>
         </div>
     </div>
+
+    @if(!$isPelapor && $karyawan)
+        @php
+            $detailItems = [
+                'NIK / NIP Karyawan' => $karyawan->nip ?: '-',
+                'NIDN'               => $karyawan->nidn ?: '-',
+                'Nama & Gelar'       => $karyawan->nama_lengkap_gelar ?: ($karyawan->nama ?: $user->nama),
+                'Jenis Kelamin'      => $karyawan->jenis_kelamin ?: '-',
+                'Tempat, Tgl. Lahir' => trim(($karyawan->tempat_lahir ?: '') . ($karyawan->tanggal_lahir ? (($karyawan->tempat_lahir ? ', ' : '') . $karyawan->tanggal_lahir->format('d M Y')) : '')) ?: '-',
+                'Agama'              => $karyawan->agama ?: '-',
+                'Email Kampus'       => $karyawan->email_kampus ?: '-',
+                'Email Pribadi'      => $karyawan->email_pribadi ?: ($user->email ?: '-'),
+                'Handphone / WA'     => $karyawan->no_hp ?: '-',
+                'Home Base'          => $karyawan->home_base ?: ($user->satker_name ?: '-'),
+                'Status Pegawai'     => ($karyawan->status_pegawai ?: 'Aktif') . ($karyawan->status_kepegawaian ? ' (' . $karyawan->status_kepegawaian . ')' : ''),
+                'Jenis Pegawai'      => $karyawan->jenis_pegawai ?: '-',
+                'Golongan / Pangkat' => $karyawan->golongan ?: '-',
+                'Jabatan Fungsional' => $karyawan->jabatan_fungsional ?: '-',
+                'Jabatan Struktural' => $karyawan->jabatan_struktural ?: ($karyawan->jabatan ?: '-'),
+                'NIK KTP'            => $karyawan->nik_ktp ?: '-',
+                'NPWP'               => $karyawan->npwp ?: '-',
+                'Rekening Bank'      => trim(($karyawan->nama_bank ? $karyawan->nama_bank . ' - ' : '') . ($karyawan->nomor_rekening ?: '')) ?: '-',
+                'Nama di Rekening'   => $karyawan->nama_rekening ?: '-',
+                'Alamat Rumah'       => $karyawan->alamat ?: '-',
+            ];
+        @endphp
+        <div id="profileKaryawanDetailCard" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-6">
+            <div id="profileKaryawanDetailHeader" class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <h3 class="font-display text-sm sm:text-base font-bold text-slate-900">Detail Kepegawaian &amp; Rekening</h3>
+                    <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Data lengkap kepegawaian, golongan, pajak, dan rekening bank yang tercatat di sistem.</p>
+                </div>
+                <button
+                    type="button"
+                    id="toggleProfileDetailBtn"
+                    onclick="toggleProfileKaryawanDetail()"
+                    aria-expanded="false"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#eef3fa] hover:bg-[#dfe9f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition shrink-0"
+                >
+                    <span id="toggleProfileDetailLabel">Tampilkan</span>
+                    <svg id="toggleProfileDetailIcon" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div id="profileKaryawanDetailBody" class="hidden mt-4 pt-4 border-t border-slate-100">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    @foreach($detailItems as $label => $value)
+                        <div class="rounded-xl border border-slate-200/70 bg-slate-50/70 px-3.5 py-2.5 {{ $label === 'Alamat Rumah' ? 'sm:col-span-2 lg:col-span-3' : '' }}">
+                            <div class="text-[10.5px] font-semibold uppercase tracking-wide text-slate-400">{{ $label }}</div>
+                            <div class="text-xs font-semibold text-slate-800 mt-0.5 break-words">{{ $value }}</div>
+                        </div>
+                    @endforeach
+                </div>
+                <p class="text-[11px] text-slate-400 mt-3">Jika terdapat pembaruan data kepegawaian atau rekening bank, silakan hubungi Admin SDM / Pengelola Pengguna.</p>
+            </div>
+        </div>
+    @endif
 </div>
 
 <div id="profilePhotoLightbox" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4" onclick="closeProfilePhotoLightbox()">
@@ -622,6 +681,20 @@
             info.textContent = 'Kata sandi belum cocok.';
             info.className = 'text-[11px] font-medium text-rose-600 mt-1.5';
         }
+    }
+
+    function toggleProfileKaryawanDetail() {
+        const body = document.getElementById('profileKaryawanDetailBody');
+        const btn = document.getElementById('toggleProfileDetailBtn');
+        const label = document.getElementById('toggleProfileDetailLabel');
+        const icon = document.getElementById('toggleProfileDetailIcon');
+        if (!body || !btn) return;
+
+        const willExpand = body.classList.contains('hidden');
+        body.classList.toggle('hidden', !willExpand);
+        btn.setAttribute('aria-expanded', willExpand ? 'true' : 'false');
+        if (label) label.textContent = willExpand ? 'Sembunyikan' : 'Tampilkan';
+        if (icon) icon.classList.toggle('rotate-180', willExpand);
     }
 </script>
 @endpush
