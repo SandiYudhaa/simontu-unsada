@@ -376,32 +376,48 @@
 
                     @php
                         $lockedModeKerja = !empty($todaySpecialSchedule) ? 'WFA' : 'WFO';
+                        $isWfoLockedActive = $lockedModeKerja === 'WFO';
+                        $isWfaLockedActive = $lockedModeKerja === 'WFA';
                     @endphp
                     <div id="pubModeKerjaBox">
-                        <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">3. Mode Kerja</label>
-                        <input id="pubModeKerjaInput" type="hidden" name="mode_kerja" value="{{ $lockedModeKerja }}">
-                        <div class="rounded-2xl border {{ $lockedModeKerja === 'WFA' ? 'border-indigo-200 bg-indigo-50/60' : 'border-slate-200 bg-slate-50/90' }} px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <span class="px-2.5 py-1 rounded-lg font-bold text-xs tracking-wide {{ $lockedModeKerja === 'WFA' ? 'bg-indigo-600 text-white' : 'bg-[#1e3a66] text-white' }}">
-                                    {{ $lockedModeKerja }}
-                                </span>
-                                <span class="text-xs sm:text-[13px] font-semibold text-slate-700 leading-snug">
-                                    {{ $lockedModeKerja === 'WFA' ? 'Work From Anywhere (Jadwal Admin)' : 'Work From Office (Wajib Jaringan Kampus)' }}
-                                </span>
-                            </div>
-                            <span class="self-start sm:self-auto px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold {{ $lockedModeKerja === 'WFA' ? 'bg-indigo-100 text-indigo-700 border border-indigo-200' : 'bg-slate-200/70 text-slate-600 border border-slate-300/70' }} whitespace-nowrap">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <label class="block text-xs sm:text-sm font-bold text-slate-700">3. Mode Kerja <span class="text-rose-500">*</span></label>
+                            <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
                                 Otomatis dari Jadwal Admin
                             </span>
                         </div>
+                        <input id="pubModeKerjaInput" type="hidden" name="mode_kerja" value="{{ $lockedModeKerja }}">
+                        <div class="grid grid-cols-2 gap-2.5 sm:gap-3" aria-label="Mode kerja otomatis dari jadwal Admin">
+                            <button
+                                type="button"
+                                disabled
+                                aria-pressed="{{ $isWfoLockedActive ? 'true' : 'false' }}"
+                                class="rounded-2xl border-2 px-3 py-3 flex items-center justify-center gap-2 font-bold text-xs sm:text-sm tracking-wide select-none {{ $isWfoLockedActive ? 'border-[#2b4c7e] bg-[#eef3fa] text-[#1e3a66] shadow-sm cursor-default' : 'border-slate-200 bg-slate-100/80 text-slate-400 opacity-65 cursor-not-allowed' }}"
+                                title="{{ $isWfoLockedActive ? 'Mode WFO aktif otomatis hari ini' : 'Mode WFO nonaktif karena hari ini berlaku jadwal WFA Admin' }}"
+                            >
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"/></svg>
+                                <span>WFO</span>
+                            </button>
+                            <button
+                                type="button"
+                                disabled
+                                aria-pressed="{{ $isWfaLockedActive ? 'true' : 'false' }}"
+                                class="rounded-2xl border-2 px-3 py-3 flex items-center justify-center gap-2 font-bold text-xs sm:text-sm tracking-wide select-none {{ $isWfaLockedActive ? 'border-[#2b4c7e] bg-[#eef3fa] text-[#1e3a66] shadow-sm cursor-default' : 'border-slate-200 bg-slate-100/80 text-slate-400 opacity-65 cursor-not-allowed' }}"
+                                title="{{ $isWfaLockedActive ? 'Mode WFA aktif otomatis sesuai jadwal Admin' : 'Mode WFA tidak tersedia karena tidak ada jadwal WFA dari Admin hari ini' }}"
+                            >
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582"/></svg>
+                                <span>WFA</span>
+                            </button>
+                        </div>
                         <p class="mt-1.5 text-[11px] sm:text-xs text-slate-500 leading-relaxed">
-                            @if($lockedModeKerja === 'WFA')
-                                Mode WFA aktif sesuai jadwal yang ditetapkan Admin hari ini ({{ $todaySpecialSchedule->keterangan }}).
+                            @if($isWfaLockedActive)
+                                Mode WFA aktif otomatis sesuai jadwal Admin hari ini ({{ $todaySpecialSchedule->keterangan }}).
                             @else
-                                Hari ini tidak ada jadwal WFA dari Admin, sehingga seluruh presensi otomatis berlaku mode WFO.
+                                Hari ini tidak ada jadwal WFA dari Admin, sehingga presensi otomatis berlaku mode WFO.
                             @endif
                         </p>
                         <div id="pubWfoBlockedHint" class="panel-reveal hidden mt-2.5 rounded-xl bg-rose-50/90 border border-rose-200 px-4 py-3">
-                            <p class="text-xs font-medium text-rose-800 leading-relaxed text-justify">
+                            <p class="text-xs font-medium text-rose-800 leading-relaxed text-left">
                                 Presensi hari ini berlaku mode WFO dan hanya tersedia dari jaringan internet kampus. Hubungkan perangkat Anda ke jaringan kampus untuk melakukan presensi.
                             </p>
                         </div>
