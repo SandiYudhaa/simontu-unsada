@@ -39,6 +39,16 @@
         .btn-primary-grad:hover {
             background: linear-gradient(135deg, #0b1c36 0%, #16315c 55%, #233f6b 100%);
         }
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.8rem center;
+            background-size: 0.9rem 0.9rem;
+            padding-right: 2.2rem !important;
+        }
     </style>
 </head>
 <body class="min-h-screen text-slate-800 antialiased">
@@ -66,10 +76,9 @@
                             >
                         </div>
                         <div class="min-w-0 space-y-1">
-                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-950/45 backdrop-blur-sm border border-white/15 text-[10px] sm:text-[11px] font-semibold tracking-wide text-blue-100">
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-950/45 backdrop-blur-sm border border-white/15 text-[10px] sm:text-[11px] font-semibold tracking-wide text-slate-100">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
                                 <span>SIMONTU UNSADA</span>
-                                <span class="text-white/35">|</span>
-                                <span>Live Monitor</span>
                             </div>
                             <h1 class="font-display text-lg sm:text-2xl font-extrabold tracking-tight leading-tight drop-shadow-sm">
                                 Monitor Sesi dan Aktivitas
@@ -110,7 +119,7 @@
 
                         <a
                             href="{{ route('login') }}"
-                            class="h-10 inline-flex items-center justify-center px-4 rounded-xl bg-white text-slate-900 hover:bg-blue-50 text-[11px] sm:text-xs font-bold shadow-sm transition"
+                            class="h-10 inline-flex items-center justify-center px-4 rounded-xl bg-white text-[#0f2547] hover:bg-[#eef3fa] text-[11px] sm:text-xs font-bold shadow-sm transition"
                         >
                             Masuk SIMONTU
                         </a>
@@ -156,27 +165,39 @@
 
         {{-- Panel Daftar Pengguna Sedang Online --}}
         <div class="bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-            <div class="px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
-                <div class="min-w-0">
-                    <h2 class="text-sm sm:text-base font-bold text-slate-800">Daftar Pengguna Sedang Online</h2>
-                    <p class="text-[11px] text-slate-400 mt-0.5">Kelola sesi login aktif secara langsung tanpa perlu masuk ke dashboard.</p>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold tabular-nums">
-                        {{ $onlineRows->count() }} Online
-                    </span>
-                    @if($onlineRows->isNotEmpty())
+            <div id="pubOnlineHeader" class="px-4 sm:px-6 py-4 border-b border-slate-100 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2.5">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <h2 class="text-sm sm:text-base font-bold text-slate-800">Daftar Pengguna Sedang Online</h2>
+                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold tabular-nums whitespace-nowrap shrink-0">
+                            {{ $onlineRows->count() }} Online
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        @if($onlineRows->isNotEmpty())
+                            <button
+                                type="button"
+                                onclick="openLogoutAllModal()"
+                                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 hover:border-rose-600 text-[11px] font-semibold transition"
+                            >
+                                Logout Semua
+                            </button>
+                        @endif
                         <button
                             type="button"
-                            onclick="openLogoutAllModal()"
-                            class="px-3 py-1 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 hover:border-rose-600 text-[11px] font-semibold transition"
+                            data-pub-toggle="pub_online"
+                            onclick="togglePubSection('pub_online')"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#eef3fa] hover:bg-[#dfe9f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition shrink-0"
                         >
-                            Logout Semua
+                            <span data-pub-label="pub_online">Sembunyikan</span>
+                            <svg data-pub-icon="pub_online" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
                         </button>
-                    @endif
+                    </div>
                 </div>
+                <p class="text-[11px] text-slate-500">Kelola sesi login aktif secara langsung tanpa perlu masuk ke dashboard.</p>
             </div>
 
+            <div id="pubSection_pub_online">
             @if($onlineRows->isEmpty())
                 <div class="px-6 py-8 text-center space-y-1.5">
                     <div class="w-10 h-10 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center">
@@ -212,7 +233,7 @@
 
                             <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
                                 <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-semibold">{{ $row['unit'] }}</span>
-                                <span class="px-2.5 py-0.5 rounded-lg bg-blue-50 text-blue-700 font-semibold">{{ $row['role'] }}</span>
+                                <span class="px-2.5 py-0.5 rounded-lg bg-[#eef3fa] text-[#1b3b6f] border border-[#d6e2f2] font-semibold">{{ $row['role'] }}</span>
                             </div>
 
                             <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
@@ -264,7 +285,7 @@
                                         <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold text-[11px]">{{ $row['unit'] }}</span>
                                     </td>
                                     <td class="px-5 py-3.5">
-                                        <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-semibold text-[11px]">{{ $row['role'] }}</span>
+                                        <span class="px-2.5 py-1 rounded-lg bg-[#eef3fa] text-[#1b3b6f] border border-[#d6e2f2] font-semibold text-[11px]">{{ $row['role'] }}</span>
                                     </td>
                                     <td class="px-5 py-3.5 text-slate-600 tabular-nums">
                                         {{ $row['last_active'] }}
@@ -286,27 +307,38 @@
                     </table>
                 </div>
             @endif
+            </div>
         </div>
 
         {{-- Distribusi Aktivitas 24 Jam Terakhir Per Modul --}}
         @if($moduleBreakdown->isNotEmpty())
-            <div class="bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
+            <div class="bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div id="pubModulesHeader" class="px-4 sm:px-6 py-4 border-b border-slate-100 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2.5">
                         <h2 class="text-sm font-bold text-slate-800">Aktivitas Terbanyak (24 Jam Terakhir)</h2>
-                        <p class="text-[11px] text-slate-400">Ketuk modul untuk langsung menyaring riwayat di bawah.</p>
+                        <button
+                            type="button"
+                            data-pub-toggle="pub_modules"
+                            onclick="togglePubSection('pub_modules')"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#eef3fa] hover:bg-[#dfe9f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition shrink-0"
+                        >
+                            <span data-pub-label="pub_modules">Sembunyikan</span>
+                            <svg data-pub-icon="pub_modules" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+                        </button>
                     </div>
+                    <p class="text-[11px] text-slate-500">Ketuk modul untuk langsung menyaring riwayat di bawah.</p>
                 </div>
+                <div id="pubSection_pub_modules" class="p-4 sm:p-5">
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
                     @foreach($moduleBreakdown as $mb)
                         @php $isActiveMod = $modul === $mb['modul']; @endphp
                         <a
                             href="{{ route('activity.publik', array_filter(['modul' => $isActiveMod ? '' : $mb['modul'], 'q' => $search, 'aktivitas' => $aktivitas, 'per_page' => $perPage])) }}"
-                            class="rounded-xl border p-3 transition space-y-2 {{ $isActiveMod ? 'border-blue-500 bg-blue-50/70' : 'border-slate-200/80 bg-slate-50/50 hover:bg-white hover:border-blue-300' }}"
+                            class="rounded-xl border p-3 transition space-y-2 {{ $isActiveMod ? 'border-[#1b3b6f] bg-[#eef3fa]' : 'border-slate-200/80 bg-slate-50/50 hover:bg-white hover:border-[#c8d8ee]' }}"
                         >
                             <div class="flex items-center justify-between gap-1.5 text-xs">
                                 <span class="font-bold text-slate-800 break-words leading-snug">{{ $mb['modul'] }}</span>
-                                <span class="text-[11px] font-bold text-blue-700 tabular-nums shrink-0">{{ $mb['total'] }}</span>
+                                <span class="text-[11px] font-bold text-[#1b3b6f] tabular-nums shrink-0">{{ $mb['total'] }}</span>
                             </div>
                             <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
                                 <div class="h-full rounded-full bg-gradient-to-r from-[#0f2547] to-[#2b4c7e]" style="width: {{ max(8, (int) round($mb['pct'])) }}%"></div>
@@ -315,21 +347,35 @@
                         </a>
                     @endforeach
                 </div>
+                </div>
             </div>
         @endif
 
-        {{-- Panel Riwayat Aktivitas dengan Quick Filter & Pagination --}}
+        {{-- Panel Riwayat Aktivitas dengan Quick Filter dan Pagination --}}
         <div class="bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-            <div class="px-4 sm:px-6 py-4 border-b border-slate-100 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
+            <div id="pubLogsHeader" class="px-4 sm:px-6 py-4 border-b border-slate-100 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2.5">
+                    <div class="flex items-center gap-2 min-w-0">
                         <h2 class="text-sm sm:text-base font-bold text-slate-800">Riwayat Aktivitas Sistem</h2>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Catatan aktivitas kronologis dengan penyaringan cepat dan navigasi halaman.</p>
+                        <span class="px-2.5 py-0.5 rounded-full bg-[#eef3fa] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold tabular-nums whitespace-nowrap shrink-0">
+                            {{ number_format($logs->total(), 0, ',', '.') }} Catatan
+                        </span>
                     </div>
-                    <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold tabular-nums">
-                        Total {{ number_format($logs->total(), 0, ',', '.') }} Catatan
-                    </span>
+                    <button
+                        type="button"
+                        data-pub-toggle="pub_logs"
+                        onclick="togglePubSection('pub_logs')"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#eef3fa] hover:bg-[#dfe9f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition shrink-0"
+                    >
+                        <span data-pub-label="pub_logs">Sembunyikan</span>
+                        <svg data-pub-icon="pub_logs" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+                    </button>
                 </div>
+                <p class="text-[11px] text-slate-500">Catatan aktivitas kronologis dengan penyaringan cepat dan navigasi halaman.</p>
+            </div>
+
+            <div id="pubSection_pub_logs">
+            <div class="px-4 sm:px-6 py-3.5 border-b border-slate-100 bg-slate-50/40 space-y-3">
 
                 {{-- Quick Filter Chips --}}
                 @php
@@ -358,13 +404,13 @@
                             name="q"
                             value="{{ $search }}"
                             placeholder="Cari nama pengguna, modul, atau rincian..."
-                            class="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white px-3.5 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                            class="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white px-3.5 py-2 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15"
                         >
                     </div>
                     <div class="sm:col-span-3">
                         <select
                             name="modul"
-                            class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                            class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-medium outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15"
                         >
                             <option value="">Semua Modul</option>
                             @foreach($modulOptions as $mOpt)
@@ -377,7 +423,7 @@
                             name="per_page"
                             onchange="this.form.submit()"
                             aria-label="Jumlah baris per halaman"
-                            class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-semibold tabular-nums outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                            class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 font-semibold tabular-nums outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15"
                         >
                             @foreach([15, 25, 50, 100] as $opt)
                                 <option value="{{ $opt }}" @selected($perPage === $opt)>{{ $opt }}</option>
@@ -410,7 +456,7 @@
                                 str_contains($act, 'Gagal') || str_contains($act, 'Hapus') => 'bg-rose-50 text-rose-700 border-rose-200',
                                 str_contains($act, 'Login') || str_contains($act, 'Tambah') => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                                 str_contains($act, 'Logout') => 'bg-amber-50 text-amber-700 border-amber-200',
-                                default => 'bg-blue-50 text-blue-700 border-blue-200',
+                                default => 'bg-[#eef3fa] text-[#1b3b6f] border-[#d6e2f2]',
                             };
                             $actorInit = mb_strtoupper(mb_substr(trim((string) $log->actor_name), 0, 1)) ?: 'S';
                         @endphp
@@ -474,12 +520,13 @@
                     </div>
                 </div>
             @endif
+            </div>
         </div>
     </div>
 
     {{-- Modal Konfirmasi Logout Satuan --}}
     <div id="logoutConfirmModal" onclick="if(event.target === this) closeLogoutConfirmModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4">
-        <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden">
+        <div class="w-full max-w-md max-h-[84dvh] sm:max-h-[90dvh] bg-white rounded-2xl border border-slate-200 shadow-xl overflow-y-auto">
             <div class="px-5 py-4 border-b border-slate-100">
                 <h3 class="text-sm font-bold text-slate-900">Akhiri Sesi Pengguna</h3>
                 <p class="text-xs text-slate-500 mt-1">
@@ -500,7 +547,7 @@
 
     {{-- Modal Konfirmasi Logout Semua --}}
     <div id="logoutAllModal" onclick="if(event.target === this) closeLogoutAllModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4">
-        <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden">
+        <div class="w-full max-w-md max-h-[84dvh] sm:max-h-[90dvh] bg-white rounded-2xl border border-slate-200 shadow-xl overflow-y-auto">
             <div class="px-5 py-4 border-b border-slate-100">
                 <h3 class="text-sm font-bold text-slate-900">Akhiri Semua Sesi Aktif</h3>
                 <p class="text-xs text-slate-500 mt-1">
@@ -597,6 +644,47 @@
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
+
+        const pubSectionHeaders = {
+            pub_online: 'pubOnlineHeader',
+            pub_modules: 'pubModulesHeader',
+            pub_logs: 'pubLogsHeader',
+        };
+
+        function setPubSectionState(key, collapsed, persist = true) {
+            const body = document.getElementById('pubSection_' + key);
+            const label = document.querySelector('[data-pub-label="' + key + '"]');
+            const icon = document.querySelector('[data-pub-icon="' + key + '"]');
+            const header = document.getElementById(pubSectionHeaders[key] || '');
+            if (!body) return;
+
+            body.classList.toggle('hidden', collapsed);
+            if (label) label.textContent = collapsed ? 'Tampilkan' : 'Sembunyikan';
+            if (icon) icon.classList.toggle('rotate-180', collapsed);
+            if (header) header.classList.toggle('border-b', !collapsed);
+
+            if (persist) {
+                try {
+                    localStorage.setItem('simontu_pub_sec_' + key, collapsed ? '1' : '0');
+                } catch (e) {}
+            }
+        }
+
+        function togglePubSection(key) {
+            const body = document.getElementById('pubSection_' + key);
+            if (!body) return;
+            setPubSectionState(key, !body.classList.contains('hidden'), true);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            Object.keys(pubSectionHeaders).forEach((key) => {
+                try {
+                    if (localStorage.getItem('simontu_pub_sec_' + key) === '1') {
+                        setPubSectionState(key, true, false);
+                    }
+                } catch (e) {}
+            });
+        });
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {

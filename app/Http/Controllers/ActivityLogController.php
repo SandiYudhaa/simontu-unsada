@@ -31,6 +31,9 @@ class ActivityLogController extends Controller
         if ($sampai !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $sampai)) {
             $sampai = '';
         }
+        if ($dari !== '' && $sampai !== '' && $dari > $sampai) {
+            [$dari, $sampai] = [$sampai, $dari];
+        }
 
         $query = ActivityLog::query()->orderBy('created_at', 'asc')->orderBy('id', 'asc');
 
@@ -74,7 +77,7 @@ class ActivityLogController extends Controller
 
         $now          = now('Asia/Jakarta');
         $last24Hours  = $now->copy()->subHours(24);
-        $weekStart    = $now->copy()->startOfWeek()->toDateString();
+        $last7Days    = $now->copy()->subDays(7);
 
         // Pengguna aktif real-time berdasarkan sesi login yang sedang aktif
         $activeSessionCount = User::query()
@@ -85,7 +88,7 @@ class ActivityLogController extends Controller
         $summary = [
             'total'       => ActivityLog::count(),
             'hari_ini'    => ActivityLog::where('created_at', '>=', $last24Hours)->count(),
-            'minggu_ini'  => ActivityLog::whereDate('created_at', '>=', $weekStart)->count(),
+            'minggu_ini'  => ActivityLog::where('created_at', '>=', $last7Days)->count(),
             'aktor_aktif' => $activeSessionCount,
         ];
 
@@ -119,7 +122,7 @@ class ActivityLogController extends Controller
     {
         $now         = now('Asia/Jakarta');
         $last24Hours = $now->copy()->subHours(24);
-        $weekStart   = $now->copy()->startOfWeek()->toDateString();
+        $last7Days   = $now->copy()->subDays(7);
 
         $onlineUsers = User::with(['karyawan', 'roleUsers.role', 'roleUsers.satker', 'roleUser.role', 'roleUser.satker'])
             ->whereNotNull('active_session_id')
@@ -144,7 +147,15 @@ class ActivityLogController extends Controller
             if ($lastActivityTs) {
                 $dt = Carbon::createFromTimestamp((int) $lastActivityTs, 'Asia/Jakarta');
                 $diffMin = max(0, (int) $dt->diffInMinutes(now('Asia/Jakarta')));
-                $ago = $diffMin === 0 ? 'Baru saja' : ($diffMin < 60 ? "{$diffMin} menit lalu" : floor($diffMin / 60) . ' jam lalu');
+                if ($diffMin === 0) {
+                    $ago = 'Baru saja';
+                } elseif ($diffMin < 60) {
+                    $ago = "{$diffMin} menit lalu";
+                } elseif ($diffMin < 1440) {
+                    $ago = floor($diffMin / 60) . ' jam lalu';
+                } else {
+                    $ago = floor($diffMin / 1440) . ' hari lalu';
+                }
                 $lastActiveLabel = $dt->format('H:i') . ' WIB (' . $ago . ')';
             }
 
@@ -169,7 +180,7 @@ class ActivityLogController extends Controller
         $summary = [
             'aktor_aktif' => $onlineRows->count(),
             'hari_ini'    => ActivityLog::where('created_at', '>=', $last24Hours)->count(),
-            'minggu_ini'  => ActivityLog::whereDate('created_at', '>=', $weekStart)->count(),
+            'minggu_ini'  => ActivityLog::where('created_at', '>=', $last7Days)->count(),
             'total'       => ActivityLog::count(),
         ];
 
@@ -186,8 +197,10 @@ class ActivityLogController extends Controller
         if ($search !== '') {
             $logQuery->where(function ($q) use ($search) {
                 $q->where('actor_name', 'like', "%{$search}%")
+                    ->orWhere('actor_role', 'like', "%{$search}%")
                     ->orWhere('modul', 'like', "%{$search}%")
                     ->orWhere('aktivitas', 'like', "%{$search}%")
+                    ->orWhere('objek', 'like', "%{$search}%")
                     ->orWhere('rincian', 'like', "%{$search}%");
             });
         }
@@ -263,15 +276,20 @@ class ActivityLogController extends Controller
             $request->session()->regenerateToken();
         }
 
+        $user->loadMissing('roleUser.role', 'roleUsers.role');
+        $actorRole = $user->roleUser?->role?->nama_role
+            ?: ($user->roleUsers->first()?->role?->nama_role ?: 'Pengguna');
+
         ActivityLog::create([
             'user_id'    => $user->id,
             'actor_name' => $user->nama,
-            'actor_role' => $user->roleUser?->role?->nama_role ?: 'Pengguna',
+            'actor_role' => $actorRole,
             'aktivitas'  => 'Logout',
             'modul'      => 'Autentikasi',
             'objek'      => $user->nama,
             'rincian'    => "Sesi aktif {$user->nama} diakhiri melalui halaman Monitor Aktivitas.",
-            'ip_address' => $request->ip(),
+            'ip_address' => $this->resolveClientIp($request),
+            'created_at' => now('Asia/Jakarta'),
         ]);
 
         return redirect()
@@ -316,18 +334,26 @@ class ActivityLogController extends Controller
         }
 
         ActivityLog::create([
-            'user_id'    => null,
-            'actor_name' => 'Sistem',
-            'actor_role' => 'Admin',
+            'user_id'    => Auth::id(),
+            'actor_name' => Auth::user()?->nama ?: 'Sistem',
+            'actor_role' => Auth::user()?->role_name ?: 'Admin',
             'aktivitas'  => 'Logout',
             'modul'      => 'Autentikasi',
             'objek'      => 'Semua Sesi Aktif',
             'rincian'    => "Mengakhiri seluruh {$count} sesi pengguna aktif melalui halaman Monitor Sesi.",
-            'ip_address' => $request->ip(),
+            'ip_address' => $this->resolveClientIp($request),
+            'created_at' => now('Asia/Jakarta'),
         ]);
 
         return redirect()
             ->route('activity.publik')
             ->with('success', "Berhasil mengakhiri seluruh {$count} sesi pengguna aktif.");
+    }
+
+    private function resolveClientIp(Request $request): ?string
+    {
+        $forwarded = $request->header('X-Forwarded-For');
+        $ip = $forwarded ? trim(explode(',', $forwarded)[0]) : $request->ip();
+        return $ip ? mb_substr($ip, 0, 45) : null;
     }
 }
