@@ -74,7 +74,7 @@
                 </svg>
             </div>
             <div>
-                <h3 class="text-base font-bold text-slate-800">Pengelolaan Pengguna &amp; Karyawan</h3>
+                <h3 class="text-base font-bold text-slate-800">Manajemen Pengguna dan Karyawan</h3>
                 <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
                     Kelola akun pengguna, aktivasi, dan data karyawan.
                 </p>
@@ -812,7 +812,7 @@
                     @endphp
                     <div class="text-[11px] text-slate-600 space-y-1 pt-2 border-t border-slate-200/70">
                         <div class="font-medium text-slate-700 break-words">{{ $k->jabatan_struktural ?: ($k->jabatan ?: 'Staf Unit Kerja') }}</div>
-                        <div class="text-slate-500 break-words">{{ $unitNama ? $unitNama . ' | ' . $roleNama : 'Unit belum diatur | ' . $roleNama }}</div>
+                        <div class="text-slate-500 break-words">{{ $unitNama ? $unitNama . ', ' . $roleNama : 'Unit belum diatur, ' . $roleNama }}</div>
                         @if($k->golongan || $k->jenis_pegawai)
                             <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
                                 @if($k->golongan)
@@ -836,7 +836,7 @@
                         data-detail="{{ json_encode($karyawanDetailPayload, JSON_UNESCAPED_UNICODE) }}"
                         class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#eef3fa] hover:bg-[#1b3b6f] text-[#1b3b6f] hover:text-white border border-[#d6e2f2] font-semibold text-xs transition"
                     >
-                        <span>Detail / Edit Karyawan</span>
+                        <span>Detail Karyawan</span>
                     </button>
                 </div>
             @empty
@@ -859,9 +859,9 @@
                 <thead>
                     <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold text-slate-400">
                         <th class="py-3 px-3 w-12">No</th>
-                        <th class="py-3 px-3">Karyawan &amp; NIP</th>
-                        <th class="py-3 px-3">Unit &amp; Jabatan</th>
-                        <th class="py-3 px-3">Kontak &amp; Status</th>
+                        <th class="py-3 px-3">Karyawan dan NIP</th>
+                        <th class="py-3 px-3">Unit dan Jabatan</th>
+                        <th class="py-3 px-3">Kontak dan Status</th>
                         <th class="py-3 px-3">Tgl. Masuk</th>
                         <th class="py-3 px-3 text-right">Aksi</th>
                     </tr>
@@ -897,7 +897,7 @@
                             </td>
                             <td class="py-3 px-3">
                                 <div class="text-slate-700 font-medium">{{ $k->jabatan ?: 'Staf Unit Kerja' }}</div>
-                                <div class="text-[11px] text-slate-400 mt-0.5">{{ $unitNama ? $unitNama . ' | ' . $roleNama : 'Unit belum diatur | ' . $roleNama }}</div>
+                                <div class="text-[11px] text-slate-400 mt-0.5">{{ $unitNama ? $unitNama . ', ' . $roleNama : 'Unit belum diatur, ' . $roleNama }}</div>
                             </td>
                             <td class="py-3 px-3 whitespace-nowrap">
                                 {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
@@ -961,7 +961,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
                                     </svg>
-                                    <span>Detail / Edit</span>
+                                    <span>Detail</span>
                                 </button>
                             </td>
                         </tr>
@@ -1007,7 +1007,7 @@
 
 {{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="addUserModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
-    <div class="bg-white w-full max-w-xl max-h-[92dvh] flex flex-col rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
+    <div class="bg-white w-full max-w-xl max-h-[84dvh] sm:max-h-[90dvh] flex flex-col rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
         <div class="relative overflow-hidden bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] px-5 sm:px-6 py-4 text-white flex items-center justify-between gap-3 shrink-0">
             <div class="flex items-center gap-3 min-w-0">
                 <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
@@ -1018,7 +1018,7 @@
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <div class="font-display font-bold text-sm sm:text-[15px] leading-snug leading-snug break-words">Tambah Pengguna &amp; Karyawan</div>
+                    <div class="font-display font-bold text-sm sm:text-[15px] leading-snug break-words">Tambah Pengguna dan Karyawan</div>
                     <div class="text-[11px] text-blue-100/95 mt-0.5 leading-snug break-words">Akun baru otomatis terhubung dengan data karyawan internal</div>
                 </div>
             </div>
@@ -1075,8 +1075,8 @@
                 {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                        <label for="addJabatan" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Jabatan / Profesi</label>
-                        <input id="addJabatan" type="text" name="jabatan" value="{{ old('jabatan') }}" placeholder="Masukkan Jabatan / Profesi" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
+                        <label for="addJabatan" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Jabatan</label>
+                        <input id="addJabatan" type="text" name="jabatan" value="{{ old('jabatan') }}" placeholder="Masukkan Jabatan" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
                     </div>
                     <div>
                         <label for="addStatus" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Status Akun <span class="text-rose-500">*</span></label>
@@ -1113,8 +1113,8 @@
                         {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             <div>
-                                <label for="addNip" class="block text-[12px] font-semibold text-slate-600 mb-1.5">NIP / NIK / NIM</label>
-                                <input id="addNip" type="text" name="nip" value="{{ old('nip') }}" placeholder="Masukkan NIP / NIK / NIM" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] font-mono text-slate-800 placeholder:text-slate-400 placeholder:font-sans outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
+                                <label for="addNip" class="block text-[12px] font-semibold text-slate-600 mb-1.5">NIP atau NIK</label>
+                                <input id="addNip" type="text" name="nip" value="{{ old('nip') }}" placeholder="Masukkan NIP atau NIK" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] font-mono text-slate-800 placeholder:text-slate-400 placeholder:font-sans outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
                             </div>
                             <div>
                                 <label for="addNoHp" class="block text-[12px] font-semibold text-slate-600 mb-1.5">Nomor WhatsApp</label>
@@ -1175,7 +1175,7 @@
 
 {{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="editUserModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
-    <div class="bg-white w-full max-w-md max-h-[92dvh] flex flex-col rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
+    <div class="bg-white w-full max-w-md max-h-[84dvh] sm:max-h-[90dvh] flex flex-col rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
         <div class="relative overflow-hidden bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] px-5 sm:px-6 py-4 text-white flex items-center justify-between gap-3 shrink-0">
             <div class="flex items-center gap-3 min-w-0">
                 <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
@@ -1185,7 +1185,7 @@
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <div class="font-display font-bold text-sm sm:text-[15px] leading-snug leading-snug break-words">Edit Data Pengguna</div>
+                    <div class="font-display font-bold text-sm sm:text-[15px] leading-snug break-words">Edit Data Pengguna</div>
                     <div class="text-[11px] text-blue-100/95 mt-0.5 leading-snug break-words">Perbarui identitas, profesi, status, atau kata sandi</div>
                 </div>
             </div>
@@ -1216,8 +1216,8 @@
                 </div>
 
                 <div>
-                    <label for="euJabatan" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Jabatan / Profesi</label>
-                    <input id="euJabatan" type="text" name="jabatan" placeholder="Masukkan Jabatan / Profesi" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
+                    <label for="euJabatan" class="block text-[12.5px] font-semibold text-slate-700 mb-1.5">Jabatan</label>
+                    <input id="euJabatan" type="text" name="jabatan" placeholder="Masukkan Jabatan" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
                 </div>
 
                 {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
@@ -1267,7 +1267,7 @@
 
 {{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="deleteUserModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
-    <div class="bg-white w-full max-w-md max-h-[92dvh] flex flex-col rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
+    <div class="bg-white w-full max-w-md max-h-[84dvh] sm:max-h-[90dvh] flex flex-col rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
         <div class="bg-rose-600 px-5 sm:px-6 py-4 text-white flex items-center justify-between gap-3 shrink-0">
             <div class="flex items-center gap-3 min-w-0">
                 <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
@@ -1276,7 +1276,7 @@
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <div class="font-display font-bold text-sm sm:text-[15px] leading-snug leading-snug break-words">Konfirmasi Hapus Pengguna</div>
+                    <div class="font-display font-bold text-sm sm:text-[15px] leading-snug break-words">Konfirmasi Hapus Pengguna</div>
                     <div class="text-[11px] text-rose-100 mt-0.5 leading-snug break-words">Akun akan dihapus secara permanen dari sistem</div>
                 </div>
             </div>
@@ -1331,7 +1331,7 @@
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <div class="font-display font-bold text-sm sm:text-[15px] leading-snug break-words">Detail &amp; Edit Data Karyawan</div>
+                    <div class="font-display font-bold text-sm sm:text-[15px] leading-snug break-words">Detail Data Karyawan</div>
                     <div class="text-[11px] text-blue-100/95 mt-0.5 leading-snug break-words">Lengkapi identitas kepegawaian, golongan, jabatan, NPWP, dan rekening bank</div>
                 </div>
             </div>
@@ -1350,13 +1350,13 @@
                 {{-- Bagian 1: Identitas & Kontak --}}
                 <div class="space-y-3.5">
                     <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-200/80">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#1b3b6f]">Identitas &amp; Kontak</span>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#1b3b6f]">Identitas dan Kontak</span>
                         <span class="text-[11px] text-slate-400"><span class="text-rose-500 font-bold">*</span> Wajib diisi</span>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div>
-                            <label for="ekNip" class="block text-[12px] font-semibold text-slate-700 mb-1.5">NIK / NIP Karyawan <span class="text-rose-500">*</span></label>
+                            <label for="ekNip" class="block text-[12px] font-semibold text-slate-700 mb-1.5">NIK Karyawan <span class="text-rose-500">*</span></label>
                             <input id="ekNip" type="text" name="nip" required placeholder="Contoh: 6600321" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] font-mono text-slate-800 placeholder:text-slate-400 placeholder:font-sans outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition">
                         </div>
                         <div>
@@ -1415,7 +1415,7 @@
                         </div>
 
                         <div>
-                            <label for="ekNoHp" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Handphone / WA</label>
+                            <label for="ekNoHp" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Nomor Handphone</label>
                             <input id="ekNoHp" type="text" name="no_hp" placeholder="Contoh: 085697011899" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] font-mono text-slate-800 placeholder:text-slate-400 placeholder:font-sans outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition">
                         </div>
                         <div>
@@ -1433,21 +1433,21 @@
                 {{-- Bagian 2: Kepegawaian & Akademik --}}
                 <div class="space-y-3.5">
                     <div class="pb-1.5 border-b border-slate-200/80">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#1b3b6f]">Kepegawaian &amp; Jabatan</span>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#1b3b6f]">Kepegawaian dan Jabatan</span>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div>
                             <label for="ekHomeBase" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Home Base</label>
                             <select id="ekHomeBase" name="home_base" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition cursor-pointer">
-                                <option value="">Pilih Home Base / Unit</option>
+                                <option value="">Pilih Home Base</option>
                                 @foreach($homeBaseOptions as $hb)
                                     <option value="{{ $hb->nama_satker }}">{{ $hb->nama_satker }}</option>
                                 @endforeach
                             </select>
                         </div>
                         <div>
-                            <label for="ekStatusAktifPegawai" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Status Pegawai / Dosen</label>
+                            <label for="ekStatusAktifPegawai" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Status Pegawai</label>
                             <select id="ekStatusAktifPegawai" name="status_pegawai" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition cursor-pointer">
                                 @foreach($statusPegawaiOptions as $sp)
                                     <option value="{{ $sp }}">{{ $sp }}</option>
@@ -1475,9 +1475,9 @@
                         </div>
 
                         <div>
-                            <label for="ekGolongan" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Golongan / Pangkat</label>
+                            <label for="ekGolongan" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Golongan dan Pangkat</label>
                             <select id="ekGolongan" name="golongan" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition cursor-pointer">
-                                <option value="">Pilih Golongan / Pangkat</option>
+                                <option value="">Pilih Golongan dan Pangkat</option>
                                 @foreach($golonganOptions as $gol)
                                     <option value="{{ $gol }}">{{ $gol }}</option>
                                 @endforeach
@@ -1503,7 +1503,7 @@
                             </select>
                         </div>
                         <div>
-                            <label for="ekJabatan" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Jabatan / Posisi Unit</label>
+                            <label for="ekJabatan" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Jabatan Unit</label>
                             <input id="ekJabatan" type="text" name="jabatan" placeholder="Contoh: Staf Pengembangan Sistem Informasi" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition">
                         </div>
                     </div>
@@ -1512,7 +1512,7 @@
                 {{-- Bagian 3: Kependudukan, Pajak & Rekening Bank --}}
                 <div class="space-y-3.5">
                     <div class="pb-1.5 border-b border-slate-200/80">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#1b3b6f]">Kependudukan, Pajak &amp; Rekening Bank</span>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#1b3b6f]">Kependudukan, Pajak, dan Rekening Bank</span>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -1527,7 +1527,7 @@
 
                         <div>
                             <label for="ekNamaBank" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Nama Bank</label>
-                            <input id="ekNamaBank" type="text" name="nama_bank" placeholder="Contoh: Bank Mandiri / BNI / BCA" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition">
+                            <input id="ekNamaBank" type="text" name="nama_bank" placeholder="Contoh: Bank Mandiri, BNI, atau BCA" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] text-slate-800 placeholder:text-slate-400 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition">
                         </div>
                         <div>
                             <label for="ekNomorRekening" class="block text-[12px] font-semibold text-slate-700 mb-1.5">Nomor Rekening</label>

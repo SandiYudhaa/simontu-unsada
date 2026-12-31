@@ -384,19 +384,19 @@
     @if(!$isPelapor && $karyawan)
         @php
             $detailItems = [
-                'NIK / NIP Karyawan' => $karyawan->nip ?: '-',
+                'NIK Karyawan' => $karyawan->nip ?: '-',
                 'NIDN'               => $karyawan->nidn ?: '-',
-                'Nama & Gelar'       => $karyawan->nama_lengkap_gelar ?: ($karyawan->nama ?: $user->nama),
+                'Nama dan Gelar'       => $karyawan->nama_lengkap_gelar ?: ($karyawan->nama ?: $user->nama),
                 'Jenis Kelamin'      => $karyawan->jenis_kelamin ?: '-',
                 'Tempat, Tgl. Lahir' => trim(($karyawan->tempat_lahir ?: '') . ($karyawan->tanggal_lahir ? (($karyawan->tempat_lahir ? ', ' : '') . $karyawan->tanggal_lahir->format('d M Y')) : '')) ?: '-',
                 'Agama'              => $karyawan->agama ?: '-',
                 'Email Kampus'       => $karyawan->email_kampus ?: '-',
                 'Email Pribadi'      => $karyawan->email_pribadi ?: ($user->email ?: '-'),
-                'Handphone / WA'     => $karyawan->no_hp ?: '-',
+                'Nomor Handphone'     => $karyawan->no_hp ?: '-',
                 'Home Base'          => $karyawan->home_base ?: ($user->satker_name ?: '-'),
                 'Status Pegawai'     => ($karyawan->status_pegawai ?: 'Aktif') . ($karyawan->status_kepegawaian ? ' (' . $karyawan->status_kepegawaian . ')' : ''),
                 'Jenis Pegawai'      => $karyawan->jenis_pegawai ?: '-',
-                'Golongan / Pangkat' => $karyawan->golongan ?: '-',
+                'Golongan dan Pangkat' => $karyawan->golongan ?: '-',
                 'Jabatan Fungsional' => $karyawan->jabatan_fungsional ?: '-',
                 'Jabatan Struktural' => $karyawan->jabatan_struktural ?: ($karyawan->jabatan ?: '-'),
                 'NIK KTP'            => $karyawan->nik_ktp ?: '-',
@@ -409,7 +409,7 @@
         <div id="profileKaryawanDetailCard" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-6">
             <div id="profileKaryawanDetailHeader" class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
-                    <h3 class="font-display text-sm sm:text-base font-bold text-slate-900">Detail Kepegawaian &amp; Rekening</h3>
+                    <h3 class="font-display text-sm sm:text-base font-bold text-slate-900">Detail Kepegawaian dan Rekening</h3>
                     <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Data lengkap kepegawaian, golongan, pajak, dan rekening bank yang tercatat di sistem.</p>
                 </div>
                 <button
@@ -435,7 +435,7 @@
                         </div>
                     @endforeach
                 </div>
-                <p class="text-[11px] text-slate-400 mt-3">Jika terdapat pembaruan data kepegawaian atau rekening bank, silakan hubungi Admin SDM / Pengelola Pengguna.</p>
+                <p class="text-[11px] text-slate-400 mt-3">Jika terdapat pembaruan data kepegawaian atau rekening bank, silakan hubungi Admin Pengelola Pengguna.</p>
             </div>
         </div>
     @endif
