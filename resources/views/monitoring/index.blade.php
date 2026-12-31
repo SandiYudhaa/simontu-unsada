@@ -24,7 +24,7 @@
     // Menghitung total keseluruhan data untuk kartu ringkasan
     $totalTerlambat = $rowsCollection->sum('overdue');
     // Menentukan data dengan capaian poin tertinggi pada periode aktif
-    $unitOptions    = $rowsCol->map(fn ($r) => trim((string) ($r['satker_nama'] ?? $r['satker_kode'] ?? '')))->filter()->unique()->sort()->values();
+    $unitOptions    = $rowsCollection->map(fn ($r) => trim((string) ($r['satker_nama'] ?? $r['satker_kode'] ?? '')))->filter()->unique()->sort()->values();
     // Menyiapkan variabel $fmtPoin untuk kebutuhan tampilan
     $fmtPoin        = fn ($v) => rtrim(rtrim(number_format((float) $v, 1, '.', ''), '0'), '.');
 @endphp
@@ -199,7 +199,7 @@
                         </div>
                         <button
                             type="button"
-                            onclick='openPointDetailModal(@json($detailPayload))'
+                            data-detail="{{ json_encode($detailPayload) }}" onclick="openPointDetailModal(this)"
                             class="text-right shrink-0 pl-1 group cursor-pointer focus:outline-none"
                             title="Lihat rincian perhitungan poin"
                         >
@@ -361,7 +361,7 @@
                             <td class="py-3 px-3 text-center whitespace-nowrap">
                                 <button
                                     type="button"
-                                    onclick='openPointDetailModal(@json($detailPayload))'
+                                    data-detail="{{ json_encode($detailPayload) }}" onclick="openPointDetailModal(this)"
                                     class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200/80 text-blue-700 font-extrabold text-xs tabular-nums transition cursor-pointer"
                                     title="Klik untuk lihat rincian perhitungan poin"
                                 >
@@ -437,7 +437,7 @@
     </div>
 </div>
 {{-- Modal Rincian Perhitungan Poin Kinerja per Pegawai --}}
-<div id="pointDetailModal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target === this) closePointDetailModal()">
+<div id="pointDetailModal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closePointDetailModal()">
     <div class="w-full max-w-lg rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
         <div class="px-5 py-4 bg-slate-50 border-b border-slate-200/80 flex items-start justify-between gap-3">
             <div class="min-w-0">
@@ -654,9 +654,18 @@
         return (num > 0 ? '+' : '') + clean + ' pt';
     }
 
-    function openPointDetailModal(d) {
+    function openPointDetailModal(trigger) {
         const modal = document.getElementById('pointDetailModal');
-        if (!modal || !d) return;
+        if (!modal || !trigger) return;
+        let d = null;
+        try {
+            d = typeof trigger === 'string'
+                ? JSON.parse(trigger)
+                : (trigger.dataset && trigger.dataset.detail ? JSON.parse(trigger.dataset.detail) : trigger);
+        } catch (e) {
+            return;
+        }
+        if (!d) return;
 
         document.getElementById('pdmNama').textContent = d.nama || '-';
         document.getElementById('pdmMeta').textContent = (d.unit || '-') + ' | ' + (d.jabatan || '-');

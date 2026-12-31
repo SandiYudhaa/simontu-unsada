@@ -245,6 +245,7 @@ class DashboardController extends Controller
             $performanceRows = array_values(array_filter(
                 $performanceRows,
                 fn ($r) => mb_strtolower((string) ($r['satker_kode'] ?? '')) === $unitLower
+                    || mb_strtolower((string) ($r['satker_nama'] ?? '')) === $unitLower
             ));
         }
 
@@ -276,12 +277,13 @@ class DashboardController extends Controller
             $unitLower = mb_strtolower($unitFilter);
             $taskRows = $taskRows->filter(function ($t) use ($unitLower) {
                 $kode = mb_strtolower((string) ($t->targetSatker->kode_satker ?? $t->pic?->satker_kode ?? ''));
-                return $kode === $unitLower;
+                $nama = mb_strtolower((string) ($t->targetSatker->nama_satker ?? $t->pic?->roleUser?->satker?->nama_satker ?? ''));
+                return $kode === $unitLower || $nama === $unitLower;
             })->values();
         }
 
         $unitLabel = $unitFilter !== ''
-            ? strtoupper($unitFilter)
+            ? ($performanceRows[0]['satker_nama'] ?? $unitFilter)
             : ($user->isKepala() ? ($user->roleUser?->satker?->nama_satker ?? $user->satker_kode) : 'Semua Unit Kerja');
 
         ActivityLog::record('Export', 'Monitoring Kinerja', 'Mencetak laporan rekapitulasi monitoring kinerja.', 'Rekap Kinerja');
