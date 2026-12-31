@@ -5,7 +5,7 @@
 
 {{-- Memulai bagian konten utama halaman --}}
 @section('content')
-<div class="space-y-6">
+<div class="space-y-5 sm:space-y-6 pb-20 sm:pb-8">
 
     {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
     <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
@@ -35,11 +35,11 @@
         </div>
 
         {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
-        <form action="{{ route('pelapor.store') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <form id="pelaporCreateForm" action="{{ route('pelapor.store') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-2 gap-3 sm:gap-4 text-xs">
             @csrf
-            <div>
+            <div class="col-span-2 md:col-span-1 min-w-0">
                 <label class="block font-semibold text-slate-700 mb-1.5">Unit Kerja Tujuan <span class="text-rose-500">*</span></label>
-                <select name="target_satker_id" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                <select name="target_satker_id" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium bg-white outline-none focus:border-[#2b4c7e] focus:ring-2 focus:ring-[#2b4c7e]/15 transition">
                     {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                     @foreach($satkers as $s)
                         <option value="{{ $s->id }}" @selected(old('target_satker_id') == $s->id)>{{ $s->nama_satker ?: $s->kode_satker }}</option>
@@ -47,9 +47,9 @@
                 </select>
             </div>
 
-            <div>
+            <div class="col-span-1 md:col-span-1 min-w-0">
                 <label class="block font-semibold text-slate-700 mb-1.5">Kategori Tugas <span class="text-rose-500">*</span></label>
-                <select name="jenis" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                <select name="jenis" required class="w-full px-3 sm:px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium bg-white outline-none focus:border-[#2b4c7e] focus:ring-2 focus:ring-[#2b4c7e]/15 transition">
                     {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                     @foreach($kategoriList as $kat)
                         <option value="{{ $kat }}" @selected(old('jenis') === $kat)>{{ $kat }}</option>
@@ -57,9 +57,19 @@
                 </select>
             </div>
 
-            <div>
+            <div class="col-span-1 md:col-span-1 md:order-6 min-w-0">
+                <label class="block font-semibold text-slate-700 mb-1.5">Prioritas <span class="text-rose-500">*</span></label>
+                <select name="prioritas" required class="w-full px-3 sm:px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium bg-white outline-none focus:border-[#2b4c7e] focus:ring-2 focus:ring-[#2b4c7e]/15 transition">
+                    {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
+                    @foreach($prioritasList as $pr)
+                        <option value="{{ $pr }}" @selected(old('prioritas', 'Sedang') === $pr)>{{ $pr }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="col-span-2 md:col-span-1 md:order-3 min-w-0">
                 <label class="block font-semibold text-slate-700 mb-1.5">Topik / Jenis Keluhan <span class="text-rose-500">*</span></label>
-                <select name="sub_kategori" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                <select name="sub_kategori" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium bg-white outline-none focus:border-[#2b4c7e] focus:ring-2 focus:ring-[#2b4c7e]/15 transition">
                     <option value="">-- Pilih Jenis Keluhan --</option>
                     {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                     @foreach($subKategoriList as $sk)
@@ -68,37 +78,27 @@
                 </select>
             </div>
 
-            <div>
+            <div class="col-span-2 md:col-span-1 md:order-4 min-w-0">
                 <label class="block font-semibold text-slate-700 mb-1.5">Lokasi Spesifik (Gedung / Lantai / Ruang) <span class="text-rose-500">*</span></label>
-                <input type="text" name="lokasi" value="{{ old('lokasi') }}" required placeholder="Contoh: Gedung FT Lt. 2 Ruang Lab Jaringan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                <input type="text" name="lokasi" value="{{ old('lokasi') }}" required placeholder="Contoh: Gedung FT Lt. 2 Ruang Lab Jaringan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium outline-none focus:border-[#2b4c7e] focus:ring-2 focus:ring-[#2b4c7e]/15 transition">
             </div>
 
-            <div>
+            <div class="col-span-2 md:col-span-1 md:order-5 min-w-0">
                 <label class="block font-semibold text-slate-700 mb-1.5">Judul Singkat Tiket Laporan <span class="text-rose-500">*</span></label>
-                <input type="text" name="judul" value="{{ old('judul') }}" required placeholder="Contoh: Wi-Fi Lab Jaringan tidak terhubung ke internet" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                <input type="text" name="judul" value="{{ old('judul') }}" required placeholder="Contoh: Wi-Fi Lab Jaringan tidak terhubung ke internet" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium outline-none focus:border-[#2b4c7e] focus:ring-2 focus:ring-[#2b4c7e]/15 transition">
             </div>
 
-            <div>
-                <label class="block font-semibold text-slate-700 mb-1.5">Prioritas <span class="text-rose-500">*</span></label>
-                <select name="prioritas" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium bg-white outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
-                    {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
-                    @foreach($prioritasList as $pr)
-                        <option value="{{ $pr }}" @selected(old('prioritas', 'Sedang') === $pr)>{{ $pr }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="md:col-span-2">
+            <div class="col-span-2 md:order-7 min-w-0">
                 <label class="block font-semibold text-slate-700 mb-1.5">Asal Instansi / Fakultas / Unit Kerja</label>
                 <input type="text" name="instansi_pelapor" value="{{ old('instansi_pelapor', !$user->isOnlyPelapor() ? $user->satker_name : '') }}" placeholder="Contoh: Fakultas Teknik / Prodi Teknologi Informasi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
             </div>
 
-            <div class="md:col-span-2">
+            <div class="col-span-2 md:order-8 min-w-0">
                 <label class="block font-semibold text-slate-700 mb-1.5">Uraian Detail Keluhan <span class="text-rose-500">*</span></label>
                 <textarea name="deskripsi" rows="3" required placeholder="Jelaskan kronologi kendala, perangkat/fasilitas yang bermasalah, atau kondisi di lokasi..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">{{ old('deskripsi') }}</textarea>
             </div>
 
-            <div class="md:col-span-2 space-y-2.5">
+            <div class="col-span-2 md:order-9 space-y-2.5 min-w-0">
                 <div class="flex flex-wrap items-center justify-between gap-1">
                     <label for="pelaporFotoInput" class="block font-semibold text-slate-700">Foto Bukti Kendala <span class="font-normal text-slate-400">(Opsional | JPG, PNG, WEBP maks. 20 MB)</span></label>
                 </div>
@@ -150,8 +150,7 @@
                         </button>
 
                         <div class="flex-1 min-w-0 space-y-1.5">
-                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                            <div class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
                                 Foto siap dilampirkan
                             </div>
                             <div id="pelaporFotoName" class="font-semibold text-slate-800 text-xs break-all">-</div>
@@ -181,7 +180,7 @@
                 <div id="pelaporFotoError" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-[11px] font-medium text-rose-700"></div>
             </div>
 
-            <div class="md:col-span-2 space-y-2.5">
+            <div class="col-span-2 md:order-10 space-y-2.5 min-w-0">
                 <div class="flex flex-wrap items-center justify-between gap-1">
                     <label for="pelaporBerkasInput" class="block font-semibold text-slate-700">Berkas / Surat Pendukung <span class="block sm:inline font-normal text-slate-400 text-[11px] mt-0.5 sm:mt-0">(Opsional | PDF, DOC, DOCX, JPG, PNG, WEBP maks. 20 MB)</span></label>
                 </div>
@@ -242,9 +241,12 @@
                 <div id="pelaporBerkasError" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-[11px] font-medium text-rose-700"></div>
             </div>
 
-            <div class="md:col-span-2 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-slate-100 pt-4 mt-1">
+            <div class="col-span-2 md:order-11 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-slate-100 pt-4 mt-1">
                 <p class="text-[11px] text-slate-400 text-center sm:text-left">Pastikan lokasi dan detail kendala sudah sesuai sebelum mengirim tiket laporan.</p>
-                <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl btn-primary-grad text-white font-semibold text-xs shadow-sm shrink-0">Kirim Tiket Laporan</button>
+                <button id="pelaporSubmitBtn" type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] hover:from-[#0b1c36] hover:via-[#16315c] hover:to-[#233f6b] text-white font-semibold text-xs shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 inline-flex items-center justify-center gap-2 shrink-0">
+                    <svg id="pelaporSubmitIcon" class="w-3.5 h-3.5 text-sky-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
+                    <span id="pelaporSubmitLabel">Kirim Tiket Laporan</span>
+                </button>
             </div>
         </form>
     </div>
@@ -288,7 +290,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-1 border-t border-slate-200/70">
                         <div class="min-w-0 break-words">
                             <span class="text-slate-400">PIC:</span>
-                            <span class="font-medium text-slate-700">{{ $r->pic->nama ?? 'Menunggu' }}</span>
+                            <span class="font-medium text-slate-700">{{ $r->pic_names && $r->pic_names !== '-' ? $r->pic_names : ($r->pic->nama ?? 'Menunggu') }}</span>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
                             <span class="tabular-nums text-slate-400">{{ optional($r->tanggal)->format('d/m/Y') }}</span>
@@ -307,7 +309,7 @@
                         data-kategori="{{ $r->jenis }}{{ $r->sub_kategori ? ' | ' . $r->sub_kategori : '' }}"
                         data-unit="{{ $r->targetSatker?->nama_satker ?: ($r->targetSatker?->kode_satker ?? '-') }}"
                         data-lokasi="{{ $r->lokasi }}"
-                        data-pic="{{ $r->pic->nama ?? 'Menunggu penugasan' }}"
+                        data-pic="{{ $r->pic_names && $r->pic_names !== '-' ? $r->pic_names : ($r->pic->nama ?? 'Menunggu penugasan') }}"
                         data-status="{{ $r->status }} ({{ $r->progres }}%)"
                         data-deskripsi="{{ $r->deskripsi ?: ($r->catatan ?: '-') }}"
                         data-catatan="{{ $r->catatan ?: 'Belum ada catatan penanganan dari petugas.' }}"
@@ -360,8 +362,8 @@
                         <tr class="hover:bg-slate-50/70 transition">
                             <td class="py-3.5 px-3 font-mono font-bold text-blue-600 whitespace-nowrap">{{ $r->kode_tiket ?? 'TKT-' . $r->id }}</td>
                             <td class="py-3.5 px-3 tabular-nums whitespace-nowrap text-slate-600">{{ optional($r->tanggal)->format('d/m/Y') }}</td>
-                            <td class="py-3.5 px-3 whitespace-nowrap">
-                                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold text-[11px]">{{ $r->targetSatker?->nama_satker ?: ($r->targetSatker?->kode_satker ?? '-') }}</span>
+                            <td class="py-3.5 px-3 max-w-[180px] whitespace-normal break-words">
+                                <span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold text-[11px] leading-snug break-words">{{ $r->targetSatker?->nama_satker ?: ($r->targetSatker?->kode_satker ?? '-') }}</span>
                             </td>
                             <td class="py-3.5 px-3 max-w-xs whitespace-normal break-words">
                                 <div class="font-semibold text-slate-800 leading-snug break-words">{{ $r->judul }}</div>
@@ -369,7 +371,7 @@
                                     {{ $r->sub_kategori ?: $r->jenis }} — {{ $r->lokasi }}
                                 </div>
                             </td>
-                            <td class="py-3.5 px-3 text-slate-700 whitespace-normal break-words">{{ $r->pic->nama ?? 'Menunggu penugasan' }}</td>
+                            <td class="py-3.5 px-3 text-slate-700 whitespace-normal break-words">{{ $r->pic_names && $r->pic_names !== '-' ? $r->pic_names : ($r->pic->nama ?? 'Menunggu penugasan') }}</td>
                             <td class="py-3.5 px-3 font-bold text-blue-600 tabular-nums whitespace-nowrap">{{ $r->progres }}%</td>
                             <td class="py-3.5 px-3 whitespace-nowrap">
                                 <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-semibold {{ $badgeClass }}">{{ $r->status }}</span>
@@ -386,7 +388,7 @@
                                     data-kategori="{{ $r->jenis }}{{ $r->sub_kategori ? ' | ' . $r->sub_kategori : '' }}"
                                     data-unit="{{ $r->targetSatker?->nama_satker ?: ($r->targetSatker?->kode_satker ?? '-') }}"
                                     data-lokasi="{{ $r->lokasi }}"
-                                    data-pic="{{ $r->pic->nama ?? 'Menunggu penugasan' }}"
+                                    data-pic="{{ $r->pic_names && $r->pic_names !== '-' ? $r->pic_names : ($r->pic->nama ?? 'Menunggu penugasan') }}"
                                     data-status="{{ $r->status }} ({{ $r->progres }}%)"
                                     data-deskripsi="{{ $r->deskripsi ?: ($r->catatan ?: '-') }}"
                                     data-catatan="{{ $r->catatan ?: 'Belum ada catatan penanganan dari petugas.' }}"
@@ -410,9 +412,9 @@
 </div>
 
 {{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
-<div id="pelaporDetailModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/55 backdrop-blur-[2px] p-3 sm:p-4">
-    <div class="bg-white w-full max-w-2xl max-h-[90dvh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
-        <div class="hero-banner-grad px-4 sm:px-5 py-4 text-white flex items-center justify-between gap-3 shrink-0">
+<div id="pelaporDetailModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="my-auto bg-white w-full max-w-2xl max-h-[82dvh] sm:max-h-[90dvh] rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden flex flex-col">
+        <div class="relative overflow-hidden bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] px-4 sm:px-5 py-3.5 sm:py-4 text-white flex items-center justify-between gap-3 shrink-0">
             <div class="min-w-0">
                 <div id="pdTiket" class="text-[11px] font-mono text-blue-100">-</div>
                 <div class="font-display font-bold text-sm leading-snug">Detail Tiket Laporan &amp; Bukti Penanganan</div>
@@ -420,7 +422,7 @@
             <button type="button" onclick="closePelaporDetailModal()" class="p-1 rounded-lg text-white/80 hover:text-white hover:bg-white/15 text-lg leading-none px-2">&times;</button>
         </div>
 
-        <div class="p-4 sm:p-5 space-y-4 overflow-y-auto text-xs flex-1">
+        <div class="p-3.5 sm:p-5 space-y-3.5 sm:space-y-4 overflow-y-auto overscroll-contain text-xs flex-1">
             <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 sm:p-4 space-y-1 min-w-0">
                 <div id="pdJudul" class="font-bold text-slate-800 text-sm leading-snug break-words">-</div>
                 <div id="pdKategori" class="text-[11px] text-slate-500 leading-snug break-words">-</div>
@@ -494,7 +496,7 @@
                             <button
                                 id="pdSubmitFotoBtn"
                                 type="submit"
-                                class="hidden flex-1 px-3 py-1.5 rounded-lg btn-primary-grad text-white font-semibold text-[11px] shadow-sm text-center"
+                                class="hidden flex-1 px-3 py-1.5 rounded-lg bg-gradient-to-r from-[#0f2547] to-[#2b4c7e] hover:from-[#0b1c36] hover:to-[#1b3b6f] text-white font-semibold text-[11px] shadow-sm text-center transition"
                             >
                                 Simpan Foto
                             </button>
@@ -520,7 +522,7 @@
     </div>
 </div>
 
-<div id="pelaporImageLightbox" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/80 backdrop-blur-xs p-4" onclick="closeImageLightbox()">
+<div id="pelaporImageLightbox" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4" onclick="closeImageLightbox()">
     <div class="relative max-w-3xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
         <button type="button" onclick="closeImageLightbox()" class="self-end mb-2 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">Tutup &times;</button>
         <img id="pelaporLightboxImg" src="" alt="Pratinjau gambar penuh" class="max-h-[80vh] w-auto max-w-full rounded-2xl bg-white p-1.5 shadow-2xl object-contain">
@@ -841,6 +843,19 @@
             closeImageLightbox();
             closePelaporDetailModal();
         }
+    });
+    document.getElementById('pelaporCreateForm')?.addEventListener('submit', () => {
+        const btn = document.getElementById('pelaporSubmitBtn');
+        const label = document.getElementById('pelaporSubmitLabel');
+        const icon = document.getElementById('pelaporSubmitIcon');
+        if (btn) {
+            btn.disabled = true;
+            btn.classList.add('opacity-80', 'cursor-wait');
+        }
+        if (icon) {
+            icon.outerHTML = '<svg class="w-3.5 h-3.5 animate-spin text-sky-200 shrink-0" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>';
+        }
+        if (label) label.textContent = 'Mengirim...';
     });
 </script>
 @endpush
