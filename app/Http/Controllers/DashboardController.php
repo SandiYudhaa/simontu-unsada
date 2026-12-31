@@ -7,6 +7,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\{Auth, Hash, Storage};
+use Illuminate\Validation\Rule;
 
 // Controller untuk menyajikan ringkasan statistik Dashboard, halaman Monitoring Kinerja khusus Staff, serta pratinjau cetak rekap PDF.
 class DashboardController extends Controller
@@ -454,11 +455,31 @@ class DashboardController extends Controller
     // Memvalidasi dan memperbarui data melalui metode updateProfile
     public function updateProfile(Request $request)
     {
-        $user = Auth::user();
-        $data = $request->validate([
+        $user = Auth::user()->load('karyawan');
+
+        $nipInput = trim((string) $request->input('nip', ''));
+        $request->merge([
+            'nip' => $nipInput !== '' ? $nipInput : null,
+        ]);
+
+        $rules = [
             'nama'    => 'required|string|max:120',
             'email'   => 'required|email|unique:users,email,' . $user->id,
             'jabatan' => 'nullable|string|max:150',
+        ];
+
+        if (!$user->isPelapor()) {
+            $rules['nip'] = [
+                'nullable',
+                'string',
+                'max:50',
+                Rule::unique('karyawan', 'nip')->ignore($user->karyawan?->id),
+            ];
+        }
+
+        $data = $request->validate($rules, [
+            'nip.unique' => 'NIP sudah terdaftar pada pegawai lain.',
+            'nip.max'    => 'NIP maksimal 50 karakter.',
         ]);
 
         $user->update([
@@ -466,11 +487,23 @@ class DashboardController extends Controller
             'email' => $data['email'],
         ]);
 
-        if ($user->karyawan) {
-            $user->karyawan->update([
-                'nama'    => $data['nama'],
-                'jabatan' => $data['jabatan'] ?: $user->karyawan->jabatan,
-            ]);
+        if (!$user->isPelapor()) {
+            $nip = $data['nip'] ?? null;
+            $jabatan = trim((string) ($data['jabatan'] ?? ''));
+
+            if ($user->karyawan) {
+                $user->karyawan->update([
+                    'nama'    => $data['nama'],
+                    'nip'     => $nip,
+                    'jabatan' => $jabatan !== '' ? $jabatan : $user->karyawan->jabatan,
+                ]);
+            } elseif ($nip !== null || $jabatan !== '') {
+                $user->karyawan()->create([
+                    'nama'    => $data['nama'],
+                    'nip'     => $nip,
+                    'jabatan' => $jabatan !== '' ? $jabatan : 'Staf Unit Kerja',
+                ]);
+            }
         }
 
         ActivityLog::record('Edit', 'Profil', "Memperbarui data profil akun {$user->nama}.", $user->uname);

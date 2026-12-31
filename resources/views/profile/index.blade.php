@@ -112,7 +112,7 @@
 
         <div class="p-4 sm:p-5 space-y-4">
             {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3">
+            <div class="grid grid-cols-2 {{ !$user->isPelapor() ? 'md:grid-cols-5' : 'md:grid-cols-4' }} gap-2.5 sm:gap-3">
                 <div class="col-span-2 md:col-span-1 rounded-xl bg-slate-50/80 border border-slate-100 p-3 min-w-0">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Nama Lengkap</span>
                     <div class="text-xs font-bold text-slate-800 mt-1 leading-snug break-words">{{ $user->nama }}</div>
@@ -123,14 +123,21 @@
                     <div class="font-mono text-xs font-bold text-blue-700 mt-1 leading-snug break-all sm:break-words">{{ $user->uname }}</div>
                 </div>
 
-                <div class="md:order-4 rounded-xl bg-slate-50/80 border border-slate-100 p-3 min-w-0">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Role</span>
-                    <div class="text-xs font-bold text-slate-800 mt-1 leading-snug break-words">{{ $user->role_name }}</div>
-                </div>
+                @if(!$user->isPelapor())
+                    <div class="rounded-xl bg-slate-50/80 border border-slate-100 p-3 min-w-0">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">NIP</span>
+                        <div class="font-mono text-xs font-bold text-slate-800 mt-1 leading-snug break-all sm:break-words">{{ $user->karyawan?->nip ?: '-' }}</div>
+                    </div>
+                @endif
 
-                <div class="col-span-2 md:col-span-1 md:order-3 rounded-xl bg-slate-50/80 border border-slate-100 p-3 min-w-0">
+                <div class="col-span-2 md:col-span-1 rounded-xl bg-slate-50/80 border border-slate-100 p-3 min-w-0">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Email</span>
                     <div class="text-xs font-bold text-slate-800 mt-1 leading-snug break-all sm:break-words">{{ $user->email }}</div>
+                </div>
+
+                <div class="{{ !$user->isPelapor() ? 'col-span-2 md:col-span-1' : '' }} rounded-xl bg-slate-50/80 border border-slate-100 p-3 min-w-0">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Role</span>
+                    <div class="text-xs font-bold text-slate-800 mt-1 leading-snug break-words">{{ $user->role_name }}</div>
                 </div>
             </div>
 
@@ -209,6 +216,24 @@
                             class="w-full appearance-none px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition"
                         >
                     </div>
+
+                    @if(!$user->isPelapor())
+                    <div>
+                        <label for="inputNip" class="block text-xs font-semibold text-slate-700 mb-1.5">NIP</label>
+                        <input
+                            id="inputNip"
+                            type="text"
+                            name="nip"
+                            value="{{ old('nip', $user->karyawan->nip ?? '') }}"
+                            maxlength="50"
+                            placeholder="Masukkan NIP pegawai"
+                            class="w-full appearance-none px-3.5 py-2.5 rounded-xl border {{ $errors->has('nip') ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-slate-200 focus:border-blue-500 focus:ring-blue-500/20' }} bg-white text-xs font-medium text-slate-800 outline-none focus:ring-2 transition"
+                        >
+                        @error('nip')
+                            <p class="text-[11px] font-medium text-rose-600 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    @endif
 
                     <div>
                         <label for="inputEmail" class="block text-xs font-semibold text-slate-700 mb-1.5">Email</label>
