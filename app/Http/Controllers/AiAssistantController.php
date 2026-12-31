@@ -22,7 +22,7 @@ class AiAssistantController extends Controller
 
         Task::syncOverdueTasks();
 
-        $user     = Auth::user()->loadMissing('roleUser.role', 'roleUser.satker');
+        $user     = Auth::user()->loadMissing('roleUsers.role', 'roleUsers.satker', 'roleUser.role', 'roleUser.satker', 'karyawan');
         $question = trim($data['message']);
         $history  = $data['history'] ?? [];
         $context  = $this->buildContextData($user);
@@ -108,13 +108,15 @@ class AiAssistantController extends Controller
                 "Gunakan paragraf singkat atau poin seperlunya agar enak dibaca di layar HP.",
                 "",
                 "Modul SIMONTU UNSADA:",
-                "- Dashboard: ringkasan KPI tugas dan ketepatan waktu.",
+                "- Dashboard: ringkasan KPI tugas, progres, dan ketepatan waktu.",
                 "- Task Manager: penugasan laporan, pembaruan progres 4 tahap (25% per tahap), dan ekspor CSV.",
                 "- Monitoring Kinerja: skor 60% rata-rata progres + 40% ketepatan waktu (A >= 85, B >= 70, C >= 55, D < 55) serta cetak PDF.",
-                "- Absensi: absen masuk/pulang, pengajuan izin/sakit, pengaturan jadwal kerja, serta rekap Harian, Bulanan, dan Tahunan.",
-                "- Profil Saya: ubah nama, email, kata sandi, dan foto profil.",
-                "- Master Data (Admin): Pengguna, Role, dan Unit.",
-                "- Portal Pelapor: pengajuan dan pelacakan laporan berdasarkan kode tiket.",
+                "- Absensi: presensi masuk dan pulang (WFO atau WFA), pengajuan izin atau sakit, pengaturan jadwal kerja, hari libur, serta rekap Harian, Bulanan, dan Tahunan.",
+                "- Profil Saya: ubah nama, email, kata sandi, foto profil, dan lihat Detail Karyawan.",
+                "- Master Data (Admin): Manajemen Pengguna dan Karyawan (termasuk detail kepegawaian dan rekening), Role, dan Unit Kerja.",
+                "- Ganti Role: perpindahan peran aktif bagi akun yang memiliki lebih dari satu penugasan role atau unit.",
+                "- Log Aktivitas: pemantauan riwayat aktivitas sistem dan aktivitas publik.",
+                "- Tiket Laporan (Pelapor): pengajuan dan pelacakan laporan berdasarkan kode tiket.",
                 "",
                 "Pengguna Aktif:",
                 "- Nama: {$user->nama}",
@@ -190,15 +192,22 @@ class AiAssistantController extends Controller
     {
         $query = Task::with(['pic', 'targetSatker'])->latest('id');
 
+        $isAdmin     = $user->isAdmin();
+        $isKepala    = $user->isKepala() && !$isAdmin;
+        $isStaffOnly = $user->isStaff() && !$isAdmin && !$user->isKepala();
+        $satkerIds   = !empty($user->all_satker_ids)
+            ? array_values(array_unique(array_map('intval', $user->all_satker_ids)))
+            : array_values(array_filter([(int) $user->satker_id]));
+
         if ($user->isPelapor()) {
             $query->where('pelapor_user_id', $user->id);
-        } elseif ($user->isStaff()) {
+        } elseif ($isStaffOnly) {
             $query->where('pic_user_id', $user->id);
-        } elseif ($user->isKepala()) {
-            $satkerId = $user->satker_id;
-            $query->where(function ($sub) use ($satkerId) {
-                $sub->where('target_satker_id', $satkerId)
-                    ->orWhereHas('pic.roleUser', fn ($r) => $r->where('satker_id', $satkerId));
+        } elseif ($isKepala && !empty($satkerIds)) {
+            $query->where(function ($sub) use ($satkerIds) {
+                $sub->whereIn('target_satker_id', $satkerIds)
+                    ->orWhereHas('pic.roleUsers', fn ($r) => $r->whereIn('satker_id', $satkerIds))
+                    ->orWhereHas('pic.roleUser', fn ($r) => $r->whereIn('satker_id', $satkerIds));
             });
         }
 
@@ -216,16 +225,19 @@ class AiAssistantController extends Controller
         $predikat      = $skorKinerja >= 85 ? 'A' : ($skorKinerja >= 70 ? 'B' : ($skorKinerja >= 55 ? 'C' : 'D'));
 
         $staffLoad = [];
-        if ($user->isAdmin() || $user->isKepala()) {
-            $staffUsers = User::with(['roleUser.role', 'roleUser.satker', 'tasks'])
+        if ($isAdmin || $isKepala) {
+            $staffUsers = User::with(['roleUsers.role', 'roleUsers.satker', 'roleUser.role', 'roleUser.satker', 'tasks'])
                 ->where('status', 'Aktif')
                 ->get()
-                ->filter(function ($u) use ($user) {
+                ->filter(function ($u) use ($isKepala, $satkerIds) {
                     if (!$u->isStaff()) {
                         return false;
                     }
-                    if ($user->isKepala()) {
-                        return (int) $u->satker_id === (int) $user->satker_id;
+                    if ($isKepala && !empty($satkerIds)) {
+                        $uSatkerIds = !empty($u->all_satker_ids)
+                            ? array_map('intval', $u->all_satker_ids)
+                            : array_filter([(int) $u->satker_id]);
+                        return count(array_intersect($satkerIds, $uSatkerIds)) > 0;
                     }
                     return true;
                 });
@@ -251,11 +263,13 @@ class AiAssistantController extends Controller
                 ->whereDate('tanggal', $today)
                 ->first();
 
-            if ($user->isAdmin() || $user->isKepala()) {
+            if ($isAdmin || $isKepala) {
                 $absQuery = Absensi::whereDate('tanggal', $today);
-                if ($user->isKepala()) {
-                    $satkerId = $user->satker_id;
-                    $absQuery->whereHas('user.roleUser', fn ($r) => $r->where('satker_id', $satkerId));
+                if ($isKepala && !empty($satkerIds)) {
+                    $absQuery->where(function ($sub) use ($satkerIds) {
+                        $sub->whereHas('user.roleUsers', fn ($r) => $r->whereIn('satker_id', $satkerIds))
+                            ->orWhereHas('user.roleUser', fn ($r) => $r->whereIn('satker_id', $satkerIds));
+                    });
                 }
                 $rows = $absQuery->get();
                 $rekapAbsenHariIni = [
@@ -372,7 +386,7 @@ class AiAssistantController extends Controller
                 'Jumlah laporan selesai',
                 'Laporan sedang diproses',
             ];
-        } elseif ($user->isStaff()) {
+        } elseif ($user->isStaff() && !$user->isAdmin() && !$user->isKepala()) {
             $defaults = [
                 $ctx['overdue']->isNotEmpty() ? 'Tugas terlambat saya' : 'Ringkasan tugas aktif saya',
                 'Status absensi hari ini',
@@ -479,14 +493,14 @@ class AiAssistantController extends Controller
                 if ($ctx['tasks']->isEmpty()) {
                     return "Belum ada laporan yang kamu kirimkan sejauh ini.";
                 }
-                $list = $ctx['tasks']->take(5)->map(fn ($t) => "- **" . ($t->kode_tiket ?? 'TKT-' . $t->id) . "** — {$t->judul} ({$t->status}, {$t->progres}%)")->implode("\n");
+                $list = $ctx['tasks']->take(5)->map(fn ($t) => "- **" . ($t->kode_tiket ?? 'TKT-' . $t->id) . "**: {$t->judul} ({$t->status}, {$t->progres}%)")->implode("\n");
                 return "Status tiket laporan kamu:\n{$list}";
             }
 
             if ($ctx['incoming']->isEmpty()) {
                 return "Tidak ada laporan masuk yang menunggu penugasan saat ini.";
             }
-            $list = $ctx['incoming']->map(fn ($t) => "- **" . ($t->kode_tiket ?? 'TKT-' . $t->id) . "** — {$t->judul} (" . ($t->targetSatker->kode_satker ?? '-') . ")")->implode("\n");
+            $list = $ctx['incoming']->map(fn ($t) => "- **" . ($t->kode_tiket ?? 'TKT-' . $t->id) . "**: {$t->judul} (" . ($t->targetSatker->kode_satker ?? '-') . ")")->implode("\n");
             return "Ada **{$ctx['incoming']->count()} laporan masuk** menunggu penugasan:\n{$list}";
         }
 
@@ -495,7 +509,7 @@ class AiAssistantController extends Controller
                 return "Data beban kerja Staff tersedia untuk Admin dan Kepala Unit.";
             }
             $top  = array_slice($ctx['staff_load'], 0, 3);
-            $list = collect($top)->map(fn ($s) => "- **{$s['nama']}** ({$s['unit']}) — {$s['aktif']} aktif, {$s['selesai']} selesai")->implode("\n");
+            $list = collect($top)->map(fn ($s) => "- **{$s['nama']}** ({$s['unit']}): {$s['aktif']} aktif, {$s['selesai']} selesai")->implode("\n");
             return "Staff dengan beban tugas aktif paling ringan:\n{$list}";
         }
 
@@ -523,6 +537,6 @@ class AiAssistantController extends Controller
             return "Hasil pencarian tugas:\n{$list}";
         }
 
-        return "Siap, **{$user->nama}**! Saya bisa bantu cek tugas, laporan masuk, skor kinerja, atau absensi hari ini — mau cek yang mana dulu?";
+        return "Siap, **{$user->nama}**! Saya bisa bantu cek tugas, laporan masuk, skor kinerja, atau absensi hari ini. Mau cek yang mana dulu?";
     }
 }
