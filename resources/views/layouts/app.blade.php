@@ -794,53 +794,45 @@
         </div>
     </div>
 
-    {{-- Panel obrolan Asisten AI (tetap rapi di dalam layar) --}}
-    <div id="aiChatPanel" class="hidden fixed inset-x-3 bottom-3 sm:inset-auto sm:bottom-20 sm:right-5 z-[60] sm:w-[392px] h-[76dvh] max-h-[580px] sm:h-[540px] sm:max-h-[calc(100vh-110px)] bg-white rounded-3xl shadow-2xl border border-slate-200/90 overflow-hidden flex flex-col">
-            <div class="hero-banner-grad px-4 py-3.5 text-white flex items-center justify-between gap-2.5 shrink-0">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-9 h-9 rounded-2xl bg-white/20 border border-white/20 flex items-center justify-center shrink-0 shadow-sm">
-                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="font-display font-bold text-[13px] leading-tight">Asisten SIMONTU</div>
-                        <div class="flex items-center gap-1.5 mt-0.5">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 shrink-0"></span>
-                            <span id="aiModeBadge" class="text-[10.5px] text-blue-100 leading-snug">Online - Siap membantu</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" onclick="resetAiChat()" title="Obrolan baru" class="w-8 h-8 rounded-xl text-white/85 hover:text-white hover:bg-white/15 flex items-center justify-center transition" aria-label="Reset obrolan">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                    </button>
-                    <button type="button" onclick="toggleAiPanel(false)" title="Tutup" class="w-8 h-8 rounded-xl text-white/85 hover:text-white hover:bg-white/15 flex items-center justify-center text-lg leading-none transition" aria-label="Tutup asisten">&times;</button>
+    {{-- Latar redup khusus layar mobile saat panel Asisten AI terbuka --}}
+    <div id="aiChatBackdrop" onclick="toggleAiPanel(false)" class="hidden fixed inset-0 z-[55] bg-slate-900/40 backdrop-blur-sm sm:hidden"></div>
+
+    {{-- Panel obrolan Asisten AI (bersih, responsif, dan selaras Deep Navy UNSADA) --}}
+    <div id="aiChatPanel" class="hidden fixed inset-x-3 bottom-3 sm:inset-auto sm:bottom-20 sm:right-5 z-[60] sm:w-[404px] h-[80dvh] max-h-[640px] sm:h-[560px] sm:max-h-[calc(100vh-110px)] bg-white rounded-3xl shadow-2xl shadow-[#0f2547]/20 border border-slate-200/90 overflow-hidden flex flex-col">
+        <div class="hero-banner-grad px-4 py-3.5 text-white flex items-center justify-between gap-3 shrink-0">
+            <div class="min-w-0">
+                <div class="font-display font-bold text-[14px] tracking-tight leading-tight">Asisten SIMONTU</div>
+                <div class="flex items-center gap-1.5 mt-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+                    <span id="aiModeBadge" class="text-[11px] text-slate-200/90 leading-none truncate">Siap membantu</span>
                 </div>
             </div>
-
-            <div id="aiMessages" class="px-3.5 py-4 space-y-3 overflow-y-auto custom-scroll bg-slate-50/80 text-[12.5px] leading-relaxed flex-1">
-                <div class="flex items-end gap-2">
-                    <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mb-0.5">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                    </div>
-                    <div class="max-w-[84%] bg-white border border-slate-200/80 rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-slate-700 shadow-sm">
-                        Halo, <strong class="font-semibold text-slate-900">{{ $authUser->nama }}</strong>! Ada yang mau diobrolkan atau dicek hari ini?
-                    </div>
-                </div>
-            </div>
-
-            <div class="px-3 py-2 bg-white border-t border-slate-100 shrink-0">
-                {{-- Pembungkus tabel responsif agar dapat digulir secara horizontal pada layar kecil --}}
-                <div id="aiSuggestions" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
-            </div>
-
-            {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
-            <form id="aiChatForm" onsubmit="submitAiMessage(event)" class="px-3 py-2.5 bg-white border-t border-slate-100 flex items-center gap-2 shrink-0">
-                <input id="aiInput" type="text" required autocomplete="off" placeholder="Tulis pesan atau tanya apa saja..." class="flex-1 min-w-0 rounded-full border border-slate-200 bg-slate-50/70 focus:bg-white px-4 py-2 text-xs text-slate-800 placeholder-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
-                <button id="aiSendBtn" type="submit" aria-label="Kirim pesan" class="w-9 h-9 rounded-full btn-primary-grad text-white flex items-center justify-center shadow-sm shrink-0 hover:opacity-95 active:scale-95 transition">
-                    <svg class="w-4 h-4 translate-x-[1px]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="resetAiChat()" title="Mulai obrolan baru" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white/90 hover:text-white flex items-center justify-center transition" aria-label="Mulai obrolan baru">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                 </button>
-            </form>
+                <button type="button" onclick="toggleAiPanel(false)" title="Tutup panel" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white/90 hover:text-white flex items-center justify-center transition" aria-label="Tutup asisten">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
         </div>
+
+        <div id="aiMessages" class="px-4 py-4 space-y-3.5 overflow-y-auto custom-scroll bg-[#f8fafc] text-[12.5px] leading-relaxed flex-1"></div>
+
+        <div id="aiSuggestionsBar" class="hidden px-3.5 py-2.5 bg-white border-t border-slate-100 shrink-0">
+            <div id="aiSuggestions" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        {{-- Formulir pengiriman pesan Asisten AI --}}
+        <form id="aiChatForm" onsubmit="submitAiMessage(event)" class="px-3.5 py-3 bg-white border-t border-slate-200/80 shrink-0">
+            <div class="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50/80 pl-3.5 pr-1.5 py-1.5 focus-within:bg-white focus-within:border-[#1b3b6f] focus-within:ring-2 focus-within:ring-[#1b3b6f]/15 transition">
+                <input id="aiInput" type="text" required autocomplete="off" placeholder="Tulis pertanyaan Anda di sini..." class="flex-1 min-w-0 bg-transparent py-1 text-[13px] text-slate-800 placeholder-slate-400 outline-none">
+                <button id="aiSendBtn" type="submit" aria-label="Kirim pesan" class="w-9 h-9 rounded-xl btn-primary-grad text-white flex items-center justify-center shadow-sm shrink-0 hover:opacity-95 active:scale-95 transition disabled:opacity-50">
+                    <svg class="w-4 h-4 translate-x-[0.5px]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                </button>
+            </div>
+        </form>
+    </div>
 
     {{-- Tombol Asisten AI mengambang yang dapat digeser bebas ke seluruh layar --}}
     <button
@@ -1228,6 +1220,8 @@
 
         let aiConversationHistory = [];
         const initialAiSuggestions = @json($initialAiSuggestions);
+        const aiUserDisplayName = @json($authUser->nama ?? 'Pengguna');
+        const aiUserRoleLabel = @json($authUser->role_name ?? 'Pengguna');
 
         // Utilitas tampilan dan interaksi widget asisten percakapan
         function escapeAiHtml(text) {
@@ -1239,7 +1233,7 @@
                 .replace(/'/g, '&#039;');
         }
 
-        // Mengelola interaksi panel dan pengiriman pesan Asisten AI SIMONTU
+        // Mengelola label waktu WIB untuk setiap pesan Asisten AI
         function getAiTimeLabel() {
             return new Intl.DateTimeFormat('id-ID', {
                 timeZone: 'Asia/Jakarta',
@@ -1249,46 +1243,124 @@
             }).format(new Date()).replaceAll('.', ':');
         }
 
-        // Mengelola interaksi panel dan pengiriman pesan Asisten AI SIMONTU
+        // Memformat balasan teks Asisten AI dengan tipografi rapi
         function formatAiReply(text) {
             const lines = escapeAiHtml(text).split('\n');
             return lines.map((line) => {
                 const formatted = line
                     .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-slate-900">$1</strong>')
-                    .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-100 text-blue-700 text-[11px] font-mono">$1</code>');
+                    .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded-md bg-[#eef3fa] text-[#1b3b6f] text-[11px] font-mono">$1</code>');
                 if (/^[-*]\s+/.test(line.trim())) {
                     const itemText = formatted.replace(/^\s*[-*]\s+/, '');
-                    return '<div class="flex items-start gap-1.5 mt-1"><span class="w-1.5 h-1.5 rounded-full bg-blue-500 mt-[6px] shrink-0"></span><span class="min-w-0">' + itemText + '</span></div>';
+                    return '<div class="flex items-start gap-2 mt-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#1b3b6f] mt-[7px] shrink-0"></span><span class="min-w-0">' + itemText + '</span></div>';
                 }
                 return formatted === '' ? '<div class="h-1.5"></div>' : '<div>' + formatted + '</div>';
             }).join('');
         }
 
-        // Mengelola interaksi panel dan pengiriman pesan Asisten AI SIMONTU
+        // Menampilkan kartu sambutan awal beserta daftar pertanyaan cepat yang utuh dan tidak terpotong
+        function renderAiWelcomeState(isReset = false) {
+            const box = document.getElementById('aiMessages');
+            const bar = document.getElementById('aiSuggestionsBar');
+            const badge = document.getElementById('aiModeBadge');
+            if (!box) return;
+
+            if (bar) bar.classList.add('hidden');
+            if (badge) badge.textContent = 'Siap membantu';
+
+            box.innerHTML = '';
+
+            const welcomeWrap = document.createElement('div');
+            welcomeWrap.id = 'aiWelcomeBlock';
+            welcomeWrap.className = 'space-y-3';
+
+            const greetingText = isReset
+                ? 'Obrolan baru dimulai. Pilih pertanyaan cepat di bawah atau ketik langsung kebutuhan Anda.'
+                : 'Tanyakan status tugas, laporan masuk, jadwal, atau ringkasan kinerja kapan saja.';
+
+            const card = document.createElement('div');
+            card.className = 'bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm space-y-1.5';
+            card.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-semibold text-[#1b3b6f]">Halo, ${escapeAiHtml(aiUserDisplayName)}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#eef3fa] text-[#1b3b6f] text-[10px] font-semibold shrink-0">${escapeAiHtml(aiUserRoleLabel)}</span>
+                </div>
+                <p class="text-[12.5px] text-slate-600 leading-relaxed">${greetingText}</p>
+            `;
+            welcomeWrap.appendChild(card);
+
+            if (Array.isArray(initialAiSuggestions) && initialAiSuggestions.length > 0) {
+                const promptSection = document.createElement('div');
+                promptSection.className = 'space-y-2';
+
+                const label = document.createElement('div');
+                label.className = 'text-[10.5px] font-semibold uppercase tracking-wider text-slate-400 px-1';
+                label.textContent = 'Pertanyaan Cepat';
+                promptSection.appendChild(label);
+
+                const listEl = document.createElement('div');
+                listEl.className = 'space-y-1.5';
+
+                initialAiSuggestions.forEach((item) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'w-full text-left px-3.5 py-2.5 rounded-xl bg-white hover:bg-[#eef3fa] border border-slate-200/80 hover:border-[#c8d8ee] text-[12px] font-medium text-slate-700 hover:text-[#0f2547] shadow-sm flex items-center justify-between gap-2.5 transition';
+                    btn.innerHTML = `
+                        <span class="leading-snug">${escapeAiHtml(item)}</span>
+                        <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    `;
+                    btn.onclick = () => sendQuickAi(item);
+                    listEl.appendChild(btn);
+                });
+
+                promptSection.appendChild(listEl);
+                welcomeWrap.appendChild(promptSection);
+            }
+
+            box.appendChild(welcomeWrap);
+            box.scrollTop = 0;
+        }
+
+        // Menampilkan saran lanjutan secara rapi tanpa terpotong ke samping
         function renderAiSuggestions(list) {
+            const bar = document.getElementById('aiSuggestionsBar');
             const container = document.getElementById('aiSuggestions');
-            if (!container) return;
+            if (!container || !bar) return;
             container.innerHTML = '';
 
-            (list || []).forEach((item) => {
+            const items = (list || []).filter(Boolean);
+            if (items.length === 0) {
+                bar.classList.add('hidden');
+                return;
+            }
+
+            items.slice(0, 3).forEach((item) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full bg-slate-100 hover:bg-blue-50 hover:text-blue-700 border border-slate-200/70 hover:border-blue-200 text-[11px] font-medium text-slate-600 transition';
+                btn.className = 'text-left px-3 py-1.5 rounded-xl bg-[#eef3fa] hover:bg-[#dfe9f7] border border-[#d6e2f2] text-[11px] font-medium text-[#1b3b6f] leading-snug transition';
                 btn.textContent = item;
                 btn.onclick = () => sendQuickAi(item);
                 container.appendChild(btn);
             });
+            bar.classList.remove('hidden');
         }
 
-        // Mengelola interaksi panel dan pengiriman pesan Asisten AI SIMONTU
+        // Membuka atau menutup panel Asisten AI beserta latar redup di mobile
         function toggleAiPanel(forceOpen = null) {
             const panel = document.getElementById('aiChatPanel');
+            const backdrop = document.getElementById('aiChatBackdrop');
             const floatBtn = document.getElementById('aiFloatingBtn');
             if (!panel) return;
             const shouldOpen = forceOpen !== null ? forceOpen : panel.classList.contains('hidden');
             panel.classList.toggle('hidden', !shouldOpen);
+            if (backdrop) {
+                backdrop.classList.toggle('hidden', !shouldOpen);
+            }
             if (floatBtn) {
                 floatBtn.classList.toggle('max-sm:hidden', shouldOpen);
+            }
+            if (window.innerWidth < 640) {
+                document.body.classList.toggle('overflow-hidden', shouldOpen);
             }
             if (shouldOpen) {
                 const box = document.getElementById('aiMessages');
@@ -1297,16 +1369,19 @@
             }
         }
 
-        // Mengelola interaksi panel dan pengiriman pesan Asisten AI SIMONTU
+        // Menambahkan gelembung percakapan pengguna atau Asisten AI
         function appendAiBubble(text, isUser) {
             const box = document.getElementById('aiMessages');
+            const welcome = document.getElementById('aiWelcomeBlock');
+            if (welcome) welcome.remove();
+
             const timeLabel = getAiTimeLabel();
             const wrapper = document.createElement('div');
-            wrapper.className = isUser ? 'flex flex-col items-end gap-1' : 'flex items-end gap-2';
+            wrapper.className = isUser ? 'flex flex-col items-end gap-1' : 'flex flex-col items-start gap-1';
 
             if (isUser) {
                 const bubble = document.createElement('div');
-                bubble.className = 'max-w-[82%] rounded-2xl rounded-br-sm px-3.5 py-2.5 btn-primary-grad text-white shadow-sm whitespace-pre-line break-words';
+                bubble.className = 'max-w-[85%] rounded-2xl rounded-tr-md px-3.5 py-2.5 btn-primary-grad text-white shadow-sm whitespace-pre-line break-words leading-relaxed';
                 bubble.textContent = text;
                 const ts = document.createElement('span');
                 ts.className = 'text-[10px] text-slate-400 pr-1 tabular-nums';
@@ -1314,25 +1389,21 @@
                 wrapper.appendChild(bubble);
                 wrapper.appendChild(ts);
             } else {
-                const avatar = document.createElement('div');
-                avatar.className = 'w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mb-4';
-                avatar.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>';
-
-                const col = document.createElement('div');
-                col.className = 'max-w-[84%] flex flex-col items-start gap-1 min-w-0';
+                const sender = document.createElement('span');
+                sender.className = 'text-[10.5px] font-semibold text-[#1b3b6f] pl-1';
+                sender.textContent = 'Asisten SIMONTU';
 
                 const bubble = document.createElement('div');
-                bubble.className = 'w-full rounded-2xl rounded-bl-sm px-3.5 py-2.5 bg-white border border-slate-200/80 text-slate-700 shadow-sm break-words';
+                bubble.className = 'max-w-[92%] rounded-2xl rounded-tl-md px-3.5 py-2.5 bg-white border border-slate-200/80 text-slate-700 shadow-sm break-words leading-relaxed';
                 bubble.innerHTML = formatAiReply(text);
 
                 const ts = document.createElement('span');
                 ts.className = 'text-[10px] text-slate-400 pl-1 tabular-nums';
                 ts.textContent = timeLabel;
 
-                col.appendChild(bubble);
-                col.appendChild(ts);
-                wrapper.appendChild(avatar);
-                wrapper.appendChild(col);
+                wrapper.appendChild(sender);
+                wrapper.appendChild(bubble);
+                wrapper.appendChild(ts);
             }
 
             box.appendChild(wrapper);
@@ -1340,19 +1411,17 @@
             return wrapper;
         }
 
-        // Mengelola interaksi panel dan pengiriman pesan Asisten AI SIMONTU
+        // Menampilkan indikator mengetik Asisten AI
         function appendAiTyping() {
             const box = document.getElementById('aiMessages');
             const wrapper = document.createElement('div');
-            wrapper.className = 'flex items-end gap-2';
+            wrapper.className = 'flex flex-col items-start gap-1';
             wrapper.innerHTML = `
-                <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mb-0.5">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                </div>
-                <div class="rounded-2xl rounded-bl-sm px-4 py-3 bg-white border border-slate-200/80 shadow-sm inline-flex items-center gap-1.5">
-                    <span class="ai-dot w-1.5 h-1.5 rounded-full bg-blue-500"></span>
-                    <span class="ai-dot w-1.5 h-1.5 rounded-full bg-blue-500"></span>
-                    <span class="ai-dot w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                <span class="text-[10.5px] font-semibold text-[#1b3b6f] pl-1">Asisten SIMONTU</span>
+                <div class="rounded-2xl rounded-tl-md px-4 py-3 bg-white border border-slate-200/80 shadow-sm inline-flex items-center gap-1.5">
+                    <span class="ai-dot w-1.5 h-1.5 rounded-full bg-[#1b3b6f]"></span>
+                    <span class="ai-dot w-1.5 h-1.5 rounded-full bg-[#1b3b6f]"></span>
+                    <span class="ai-dot w-1.5 h-1.5 rounded-full bg-[#1b3b6f]"></span>
                 </div>
             `;
             box.appendChild(wrapper);
@@ -1360,31 +1429,20 @@
             return wrapper;
         }
 
-        // Mengelola interaksi panel dan pengiriman pesan Asisten AI SIMONTU
+        // Mengatur ulang obrolan Asisten AI ke tampilan awal
         function resetAiChat() {
             aiConversationHistory = [];
-            const box = document.getElementById('aiMessages');
-            box.innerHTML = `
-                <div class="flex items-end gap-2">
-                    <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mb-0.5">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                    </div>
-                    <div class="max-w-[84%] bg-white border border-slate-200/80 rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-slate-700 shadow-sm">
-                        Obrolan baru dimulai. Ada yang bisa saya bantu?
-                    </div>
-                </div>
-            `;
-            renderAiSuggestions(initialAiSuggestions);
+            renderAiWelcomeState(true);
         }
 
-        // Mengelola interaksi panel dan pengiriman pesan Asisten AI SIMONTU
+        // Mengirim pertanyaan cepat langsung dari tombol saran
         function sendQuickAi(promptText) {
             const input = document.getElementById('aiInput');
             input.value = promptText;
             submitAiMessage(new Event('submit'));
         }
 
-        // Mengelola interaksi panel dan pengiriman pesan Asisten AI SIMONTU
+        // Mengirim pesan ke endpoint Asisten AI SIMONTU
         async function submitAiMessage(e) {
             e.preventDefault();
             const input = document.getElementById('aiInput');
@@ -1427,7 +1485,7 @@
                 }
 
                 if (badge) {
-                    badge.textContent = data.mode === 'gemini' ? 'Online - Gemini AI' : 'Online - Mode Cepat';
+                    badge.textContent = data.mode === 'gemini' ? 'Aktif · Gemini AI' : 'Aktif · Mode Cepat';
                 }
 
                 if (Array.isArray(data.suggestions) && data.suggestions.length > 0) {
@@ -1609,7 +1667,7 @@
 
             updateLiveClockWib();
             setInterval(updateLiveClockWib, 1000);
-            renderAiSuggestions(initialAiSuggestions);
+            renderAiWelcomeState(false);
 
             document.querySelectorAll('.flash-auto').forEach((el) => {
                 setTimeout(() => dismissFlash(el), 5000);
