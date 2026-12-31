@@ -48,8 +48,24 @@
             </button>
         </div>
 
+        <div class="flex items-center justify-between gap-2 mt-5 pt-4 border-t border-slate-100">
+            <span class="text-xs font-bold text-slate-700">Pilihan Grup Data Master</span>
+            <button
+                type="button"
+                data-collapse-btn="ref_grup"
+                onclick="toggleMasterBlock('ref_grup')"
+                aria-expanded="true"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#eef3fa] hover:bg-[#dfe9f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition shrink-0"
+            >
+                <span data-collapse-label>Sembunyikan</span>
+                <svg data-collapse-icon class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </button>
+        </div>
+
         {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mt-5">
+        <div data-collapse-body="ref_grup" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mt-3">
             {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
             @foreach($grupLabels as $gKey => $gLabel)
                 <button
@@ -69,12 +85,27 @@
     </div>
 
     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-6 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
+        <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="min-w-0">
                 <h3 id="activeGrupHeading" class="font-display text-sm sm:text-base font-bold text-slate-900">{{ $grupLabels[$activeGrup] }}</h3>
                 <p class="text-xs text-slate-500 mt-0.5">Item berstatus aktif langsung tampil pada pilihan dropdown aplikasi.</p>
             </div>
-            <div class="relative w-full sm:w-64">
+            <button
+                type="button"
+                data-collapse-btn="ref_list"
+                onclick="toggleMasterBlock('ref_list')"
+                aria-expanded="true"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#eef3fa] hover:bg-[#dfe9f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition shrink-0"
+            >
+                <span data-collapse-label>Sembunyikan</span>
+                <svg data-collapse-icon class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </button>
+        </div>
+
+        <div data-collapse-body="ref_list" class="space-y-4">
+            <div class="relative w-full sm:w-72">
                 <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                 <input
                     id="refSearchInput"
@@ -84,7 +115,6 @@
                     class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition"
                 >
             </div>
-        </div>
 
         <div class="md:hidden space-y-2.5" id="refMobileList">
             {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
@@ -202,6 +232,7 @@
                     </tr>
                 </tbody>
             </table>
+        </div>
         </div>
     </div>
 </div>
@@ -421,8 +452,64 @@
         openRefModal('deleteRefModal');
     }
 
+
+    // Pengaturan blok sembunyikan dan tampilkan (hide/expand) tersimpan per halaman
+    const MASTER_COLLAPSE_KEY = 'simontu_collapse_referensi';
+
+    function readMasterCollapseState() {
+        try {
+            return JSON.parse(localStorage.getItem(MASTER_COLLAPSE_KEY) || '{}') || {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveMasterCollapseState(state) {
+        try {
+            localStorage.setItem(MASTER_COLLAPSE_KEY, JSON.stringify(state));
+        } catch (e) {}
+    }
+
+    function setMasterBlockState(key, expanded, persist = true) {
+        const body = document.querySelector(`[data-collapse-body="${key}"]`);
+        const btn = document.querySelector(`[data-collapse-btn="${key}"]`);
+        if (!body || !btn) return;
+
+        body.classList.toggle('hidden', !expanded);
+        btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+
+        const label = btn.querySelector('[data-collapse-label]');
+        if (label) label.textContent = expanded ? 'Sembunyikan' : 'Tampilkan';
+
+        const icon = btn.querySelector('[data-collapse-icon]');
+        if (icon) icon.classList.toggle('rotate-180', expanded);
+
+        if (persist) {
+            const state = readMasterCollapseState();
+            state[key] = expanded;
+            saveMasterCollapseState(state);
+        }
+    }
+
+    function toggleMasterBlock(key) {
+        const body = document.querySelector(`[data-collapse-body="${key}"]`);
+        if (!body) return;
+        const currentlyExpanded = !body.classList.contains('hidden');
+        setMasterBlockState(key, !currentlyExpanded, true);
+    }
+
+    function initMasterBlocks() {
+        const saved = readMasterCollapseState();
+        const defaults = { ref_grup: true, ref_list: true };
+        Object.keys(defaults).forEach((key) => {
+            const expanded = typeof saved[key] === 'boolean' ? saved[key] : defaults[key];
+            setMasterBlockState(key, expanded, false);
+        });
+    }
+
     // Inisialisasi fungsi dan event listener saat dokumen selesai dimuat
     document.addEventListener('DOMContentLoaded', () => {
+        initMasterBlocks();
         selectGrupTab(currentGrup);
     });
 </script>

@@ -83,8 +83,25 @@
         </div>
     </div>
 
-    {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+    <div class="space-y-3">
+        <div class="flex items-center justify-between gap-2 px-1">
+            <span class="text-xs font-bold text-slate-700">Ringkasan Statistik</span>
+            <button
+                type="button"
+                data-collapse-btn="users_kpi"
+                onclick="toggleMasterBlock('users_kpi')"
+                aria-expanded="true"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#eef3fa] hover:bg-[#dfe9f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition shrink-0"
+            >
+                <span data-collapse-label>Sembunyikan</span>
+                <svg data-collapse-icon class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </button>
+        </div>
+
+        {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
+        <div data-collapse-body="users_kpi" class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         <button
             type="button"
             data-kpi-status=""
@@ -173,17 +190,35 @@
                 <div class="text-[11px] text-slate-400 mt-1.5 leading-snug break-words">Karyawan internal</div>
             </div>
         </button>
+        </div>
     </div>
 
     <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-4">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-            <div>
-                <h3 class="text-sm font-bold text-slate-800">Daftar Pengguna</h3>
+        <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                    <h3 class="text-sm font-bold text-slate-800">Daftar Pengguna</h3>
+                    <span class="px-2 py-0.5 rounded-full bg-[#eef3fa] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold tabular-nums">{{ $totalUsers }}</span>
+                </div>
                 <p id="userVisibleInfo" class="text-xs text-slate-400 mt-0.5">
                     Menampilkan {{ $totalUsers }} dari {{ $totalUsers }} akun terdaftar.
                 </p>
             </div>
+            <button
+                type="button"
+                data-collapse-btn="users_list"
+                onclick="toggleMasterBlock('users_list')"
+                aria-expanded="true"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#eef3fa] hover:bg-[#dfe9f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition shrink-0"
+            >
+                <span data-collapse-label>Sembunyikan</span>
+                <svg data-collapse-icon class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </button>
+        </div>
 
+        <div data-collapse-body="users_list" class="space-y-4">
             <div class="flex flex-wrap items-center gap-2">
                 <div class="relative w-full sm:w-auto">
                     <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -219,7 +254,6 @@
                     <span>Export CSV</span>
                 </button>
             </div>
-        </div>
 
         <div class="flex flex-wrap items-center gap-2 pt-1">
             <button
@@ -611,21 +645,36 @@
                 <div id="userPageButtons" class="flex flex-wrap items-center gap-1"></div>
             </div>
         </div>
+        </div>
     </div>
 
     <div id="karyawanSectionCard" class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-4">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-            <div>
+        <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="min-w-0">
                 <div class="flex items-center gap-2">
                     <h3 class="text-sm font-bold text-slate-800">Daftar Karyawan Internal</h3>
-                    <span id="karyawanCountBadge" class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100 text-[11px] font-semibold tabular-nums">
+                    <span id="karyawanCountBadge" class="px-2.5 py-0.5 rounded-full bg-[#eef3fa] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold tabular-nums">
                         {{ $totalKaryawan }} Orang
                     </span>
                 </div>
                 <p id="karyawanVisibleInfo" class="text-xs text-slate-400 mt-0.5">Data kepegawaian karyawan internal.</p>
             </div>
+            <button
+                type="button"
+                data-collapse-btn="users_karyawan"
+                onclick="toggleMasterBlock('users_karyawan')"
+                aria-expanded="true"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#eef3fa] hover:bg-[#dfe9f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition shrink-0"
+            >
+                <span data-collapse-label>Sembunyikan</span>
+                <svg data-collapse-icon class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </button>
+        </div>
 
-            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+        <div data-collapse-body="users_karyawan" class="space-y-4">
+            <div class="flex flex-wrap items-center gap-2 w-full">
                 <div class="relative w-full sm:w-56">
                     <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <circle cx="11" cy="11" r="8"/>
@@ -666,7 +715,6 @@
                     <option value="Magang">Magang</option>
                 </select>
             </div>
-        </div>
 
         {{-- Tampilan kartu responsif khusus mobile & tablet untuk Daftar Karyawan Internal --}}
         <div id="karyawanMobileList" class="lg:hidden space-y-3">
@@ -851,6 +899,7 @@
                 </label>
                 <div id="karyawanPageButtons" class="flex flex-wrap items-center gap-1"></div>
             </div>
+        </div>
         </div>
     </div>
 </div>
@@ -1376,6 +1425,7 @@
 
     // Menyaring baris data secara langsung berdasarkan pencarian atau filter
     function setUserStatusFilter(status) {
+        setMasterBlockState('users_list', true, false);
         activeUserStatusFilter = status;
         document.querySelectorAll('.user-kpi-card').forEach((card) => {
             const isActive = (card.dataset.kpiStatus || '') === status;
@@ -1580,6 +1630,7 @@
 
     // Menjalankan fungsi scrollToKaryawanSection untuk mendukung interaksi antarmuka
     function scrollToKaryawanSection() {
+        setMasterBlockState('users_karyawan', true, false);
         document.getElementById('karyawanSectionCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
@@ -1719,8 +1770,64 @@
         openAddUserModal();
     @endif
 
+
+    // Pengaturan blok sembunyikan dan tampilkan (hide/expand) tersimpan per halaman
+    const MASTER_COLLAPSE_KEY = 'simontu_collapse_users';
+
+    function readMasterCollapseState() {
+        try {
+            return JSON.parse(localStorage.getItem(MASTER_COLLAPSE_KEY) || '{}') || {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveMasterCollapseState(state) {
+        try {
+            localStorage.setItem(MASTER_COLLAPSE_KEY, JSON.stringify(state));
+        } catch (e) {}
+    }
+
+    function setMasterBlockState(key, expanded, persist = true) {
+        const body = document.querySelector(`[data-collapse-body="${key}"]`);
+        const btn = document.querySelector(`[data-collapse-btn="${key}"]`);
+        if (!body || !btn) return;
+
+        body.classList.toggle('hidden', !expanded);
+        btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+
+        const label = btn.querySelector('[data-collapse-label]');
+        if (label) label.textContent = expanded ? 'Sembunyikan' : 'Tampilkan';
+
+        const icon = btn.querySelector('[data-collapse-icon]');
+        if (icon) icon.classList.toggle('rotate-180', expanded);
+
+        if (persist) {
+            const state = readMasterCollapseState();
+            state[key] = expanded;
+            saveMasterCollapseState(state);
+        }
+    }
+
+    function toggleMasterBlock(key) {
+        const body = document.querySelector(`[data-collapse-body="${key}"]`);
+        if (!body) return;
+        const currentlyExpanded = !body.classList.contains('hidden');
+        setMasterBlockState(key, !currentlyExpanded, true);
+    }
+
+    function initMasterBlocks() {
+        const saved = readMasterCollapseState();
+        const defaults = { users_kpi: true, users_list: true, users_karyawan: true };
+        Object.keys(defaults).forEach((key) => {
+            const expanded = typeof saved[key] === 'boolean' ? saved[key] : defaults[key];
+            setMasterBlockState(key, expanded, false);
+        });
+    }
+
     // Inisialisasi fungsi dan event listener saat dokumen selesai dimuat
     document.addEventListener('DOMContentLoaded', () => {
+        initMasterBlocks();
         filterUserRows(1);
         filterKaryawanRows(1);
     });

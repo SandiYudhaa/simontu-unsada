@@ -94,22 +94,34 @@
 
         <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 space-y-5">
 
-            <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
-                <div class="flex items-center gap-3">
+            <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                <div class="flex items-center gap-3 min-w-0">
 
-                    <div class="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                    <div class="w-9 h-9 rounded-xl bg-[#eef3fa] border border-[#d6e2f2] text-[#1b3b6f] flex items-center justify-center shrink-0">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/>
                         </svg>
                     </div>
-                    <div>
+                    <div class="min-w-0">
                         <h3 class="text-sm font-bold text-slate-800">Tambah Unit Baru</h3>
                     </div>
                 </div>
+                <button
+                    type="button"
+                    data-collapse-btn="satker_add_form"
+                    onclick="toggleMasterBlock('satker_add_form')"
+                    aria-expanded="true"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#eef3fa] hover:bg-[#dfe9f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition shrink-0"
+                >
+                    <span data-collapse-label>Sembunyikan</span>
+                    <svg data-collapse-icon class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
             </div>
 
             {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
-            <form id="addSatkerForm" action="{{ route('mgmt.satker.store') }}" method="POST" class="space-y-4 text-xs">
+            <form id="addSatkerForm" data-collapse-body="satker_add_form" action="{{ route('mgmt.satker.store') }}" method="POST" class="space-y-4 text-xs">
 
                 @csrf
 
@@ -171,17 +183,34 @@
             </form>
         </div>
 
-        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/70 shadow-sm p-6 space-y-4">
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-4">
 
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div>
-                    <h3 class="text-sm font-bold text-slate-800">Daftar Unit Kerja</h3>
+            <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-sm font-bold text-slate-800">Daftar Unit Kerja</h3>
+                        <span class="px-2 py-0.5 rounded-full bg-[#eef3fa] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold tabular-nums">{{ $totalUnit }}</span>
+                    </div>
 
                     <p id="satkerVisibleInfo" class="text-xs text-slate-400 mt-0.5">
                         Menampilkan {{ $totalUnit }} dari {{ $totalUnit }} unit kerja terdaftar.
                     </p>
                 </div>
+                <button
+                    type="button"
+                    data-collapse-btn="satker_list"
+                    onclick="toggleMasterBlock('satker_list')"
+                    aria-expanded="true"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#eef3fa] hover:bg-[#dfe9f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition shrink-0"
+                >
+                    <span data-collapse-label>Sembunyikan</span>
+                    <svg data-collapse-icon class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
+            </div>
 
+            <div data-collapse-body="satker_list" class="space-y-4">
                 <div class="flex flex-wrap items-center gap-2">
 
                     <div class="relative">
@@ -231,7 +260,6 @@
                         <span>Export CSV</span>
                     </button>
                 </div>
-            </div>
 
             <div class="flex flex-wrap items-center gap-2 pt-1">
 
@@ -458,6 +486,7 @@
                         </tr>
                     </tbody>
                 </table>
+            </div>
             </div>
         </div>
     </div>
@@ -831,11 +860,70 @@
     });
 
     // Menangani event global pada dokumen untuk interaksi pengguna
+
+    // Pengaturan blok sembunyikan dan tampilkan (hide/expand) tersimpan per halaman
+    const MASTER_COLLAPSE_KEY = 'simontu_collapse_satker';
+
+    function readMasterCollapseState() {
+        try {
+            return JSON.parse(localStorage.getItem(MASTER_COLLAPSE_KEY) || '{}') || {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveMasterCollapseState(state) {
+        try {
+            localStorage.setItem(MASTER_COLLAPSE_KEY, JSON.stringify(state));
+        } catch (e) {}
+    }
+
+    function setMasterBlockState(key, expanded, persist = true) {
+        const body = document.querySelector(`[data-collapse-body="${key}"]`);
+        const btn = document.querySelector(`[data-collapse-btn="${key}"]`);
+        if (!body || !btn) return;
+
+        body.classList.toggle('hidden', !expanded);
+        btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+
+        const label = btn.querySelector('[data-collapse-label]');
+        if (label) label.textContent = expanded ? 'Sembunyikan' : 'Tampilkan';
+
+        const icon = btn.querySelector('[data-collapse-icon]');
+        if (icon) icon.classList.toggle('rotate-180', expanded);
+
+        if (persist) {
+            const state = readMasterCollapseState();
+            state[key] = expanded;
+            saveMasterCollapseState(state);
+        }
+    }
+
+    function toggleMasterBlock(key) {
+        const body = document.querySelector(`[data-collapse-body="${key}"]`);
+        if (!body) return;
+        const currentlyExpanded = !body.classList.contains('hidden');
+        setMasterBlockState(key, !currentlyExpanded, true);
+    }
+
+    function initMasterBlocks() {
+        const saved = readMasterCollapseState();
+        const defaults = { satker_add_form: window.innerWidth >= 1024, satker_list: true };
+        Object.keys(defaults).forEach((key) => {
+            const expanded = typeof saved[key] === 'boolean' ? saved[key] : defaults[key];
+            setMasterBlockState(key, expanded, false);
+        });
+    }
+
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             closeEditSatkerModal();
             closeDeleteSatkerModal();
         }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+        initMasterBlocks();
     });
 </script>
 @endpush

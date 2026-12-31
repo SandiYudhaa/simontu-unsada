@@ -28,8 +28,25 @@
 
 <div class="space-y-5 pb-20 sm:pb-8">
 
-    {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 items-stretch">
+    <div class="space-y-3">
+        <div class="flex items-center justify-between gap-2 px-1">
+            <span class="text-xs font-bold text-slate-700">Ringkasan Statistik</span>
+            <button
+                type="button"
+                data-collapse-btn="roles_kpi"
+                onclick="toggleMasterBlock('roles_kpi')"
+                aria-expanded="true"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#eef3fa] hover:bg-[#dfe9f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition shrink-0"
+            >
+                <span data-collapse-label>Sembunyikan</span>
+                <svg data-collapse-icon class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </button>
+        </div>
+
+        {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
+        <div data-collapse-body="roles_kpi" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 items-stretch">
         <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3.5 sm:p-5 flex flex-col justify-between gap-1">
             <div class="text-xs font-medium text-slate-500">Total Role</div>
             <div class="text-2xl font-extrabold text-slate-800 tabular-nums">{{ $totalRoles }}</div>
@@ -56,17 +73,33 @@
             <div class="text-2xl font-extrabold text-emerald-600 tabular-nums">{{ $totalSatker }}</div>
             <div class="text-[11px] text-slate-400">Satuan kerja aktif untuk penugasan</div>
         </div>
+        </div>
     </div>
 
     {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-4">
-            <div class="border-b border-slate-100 pb-3">
-                <h3 class="text-sm font-bold text-slate-800">Daftar Role</h3>
-
+            <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2 min-w-0">
+                    <h3 class="text-sm font-bold text-slate-800">Daftar Role</h3>
+                    <span class="px-2 py-0.5 rounded-full bg-[#eef3fa] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold tabular-nums">{{ $totalRoles }}</span>
+                </div>
+                <button
+                    type="button"
+                    data-collapse-btn="roles_list"
+                    onclick="toggleMasterBlock('roles_list')"
+                    aria-expanded="true"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#eef3fa] hover:bg-[#dfe9f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition shrink-0"
+                >
+                    <span data-collapse-label>Sembunyikan</span>
+                    <svg data-collapse-icon class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
             </div>
 
+            <div data-collapse-body="roles_list" class="space-y-4">
             {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
             <form action="{{ route('mgmt.roles.store') }}" method="POST" class="flex items-center gap-2 text-xs">
                 @csrf
@@ -177,28 +210,60 @@
                     </tbody>
                 </table>
             </div>
+            </div>
         </div>
 
         <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-4 sm:space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                <div>
+                <div class="flex items-center gap-2 min-w-0">
                     <h3 class="text-sm font-bold text-slate-800">Penetapan Role &amp; Unit Pengguna</h3>
-
+                    <span class="px-2 py-0.5 rounded-full bg-[#eef3fa] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold tabular-nums">{{ $totalAssigned }}</span>
                 </div>
-                <div id="editingRoleBar" class="hidden inline-flex items-center gap-1.5">
-                    <span id="editingUserBadge" class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-semibold"></span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <div id="editingRoleBar" class="hidden inline-flex items-center gap-1.5">
+                        <span id="editingUserBadge" class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-semibold"></span>
+                        <button
+                            type="button"
+                            onclick="cancelEditRoleMapping()"
+                            class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 text-[11px] font-semibold transition"
+                        >
+                            Batal Ubah
+                        </button>
+                    </div>
                     <button
                         type="button"
-                        onclick="cancelEditRoleMapping()"
-                        class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 text-[11px] font-semibold transition"
+                        data-collapse-btn="roles_mapping"
+                        onclick="toggleMasterBlock('roles_mapping')"
+                        aria-expanded="true"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#eef3fa] hover:bg-[#dfe9f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition shrink-0"
                     >
-                        Batal Ubah
+                        <span data-collapse-label>Sembunyikan</span>
+                        <svg data-collapse-icon class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
                     </button>
                 </div>
             </div>
 
+            <div data-collapse-body="roles_mapping" class="space-y-4 sm:space-y-5">
+            <div class="bg-slate-50/80 border border-slate-200/70 rounded-xl p-3.5 sm:p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-slate-700">Formulir Tambah / Ubah Role</span>
+                    <button
+                        type="button"
+                        data-collapse-btn="roles_assign_form"
+                        onclick="toggleMasterBlock('roles_assign_form')"
+                        aria-expanded="true"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#eef3fa] hover:bg-[#dfe9f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition shrink-0"
+                    >
+                        <span data-collapse-label>Sembunyikan</span>
+                        <svg data-collapse-icon class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                </div>
             {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
-            <form id="assignRoleForm" action="{{ route('mgmt.role-users.assign') }}" method="POST" class="space-y-3 text-xs bg-slate-50/80 border border-slate-200/70 rounded-xl p-4 transition">
+            <form id="assignRoleForm" data-collapse-body="roles_assign_form" action="{{ route('mgmt.role-users.assign') }}" method="POST" class="space-y-3 text-xs pt-1 transition">
                 @csrf
                 <input type="hidden" id="assignRoleUserId" name="role_user_id" value="">
                 {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
@@ -265,6 +330,7 @@
                     </div>
                 </div>
             </form>
+            </div>
 
             {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 text-xs">
@@ -488,6 +554,7 @@
                     <div id="roleMapPageButtons" class="flex flex-wrap items-center gap-1"></div>
                 </div>
             </div>
+            </div>
         </div>
     </div>
 </div>
@@ -518,6 +585,8 @@
 
     // Menjalankan fungsi focusUnmappedUser untuk mendukung interaksi antarmuka
     function focusUnmappedUser() {
+        setMasterBlockState('roles_mapping', true, false);
+        setMasterBlockState('roles_assign_form', true, false);
         const select = document.getElementById('assignUser');
         const form = document.getElementById('assignRoleForm');
         if (!select || !form) return;
@@ -533,6 +602,8 @@
 
     // Menjalankan mode ubah untuk satu baris pemetaan role tertentu
     function editRoleMapping(btn) {
+        setMasterBlockState('roles_mapping', true, false);
+        setMasterBlockState('roles_assign_form', true, false);
         const hiddenId   = document.getElementById('assignRoleUserId');
         const selectUser = document.getElementById('assignUser');
         const selectRole = document.getElementById('assignRole');
@@ -687,6 +758,62 @@
         );
     }
 
+
+    // Pengaturan blok sembunyikan dan tampilkan (hide/expand) tersimpan per halaman
+    const MASTER_COLLAPSE_KEY = 'simontu_collapse_roles';
+
+    function readMasterCollapseState() {
+        try {
+            return JSON.parse(localStorage.getItem(MASTER_COLLAPSE_KEY) || '{}') || {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveMasterCollapseState(state) {
+        try {
+            localStorage.setItem(MASTER_COLLAPSE_KEY, JSON.stringify(state));
+        } catch (e) {}
+    }
+
+    function setMasterBlockState(key, expanded, persist = true) {
+        const body = document.querySelector(`[data-collapse-body="${key}"]`);
+        const btn = document.querySelector(`[data-collapse-btn="${key}"]`);
+        if (!body || !btn) return;
+
+        body.classList.toggle('hidden', !expanded);
+        btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+
+        const label = btn.querySelector('[data-collapse-label]');
+        if (label) label.textContent = expanded ? 'Sembunyikan' : 'Tampilkan';
+
+        const icon = btn.querySelector('[data-collapse-icon]');
+        if (icon) icon.classList.toggle('rotate-180', expanded);
+
+        if (persist) {
+            const state = readMasterCollapseState();
+            state[key] = expanded;
+            saveMasterCollapseState(state);
+        }
+    }
+
+    function toggleMasterBlock(key) {
+        const body = document.querySelector(`[data-collapse-body="${key}"]`);
+        if (!body) return;
+        const currentlyExpanded = !body.classList.contains('hidden');
+        setMasterBlockState(key, !currentlyExpanded, true);
+    }
+
+    function initMasterBlocks() {
+        const saved = readMasterCollapseState();
+        const defaults = { roles_kpi: true, roles_list: true, roles_mapping: true, roles_assign_form: window.innerWidth >= 1024 };
+        Object.keys(defaults).forEach((key) => {
+            const expanded = typeof saved[key] === 'boolean' ? saved[key] : defaults[key];
+            setMasterBlockState(key, expanded, false);
+        });
+    }
+
+    initMasterBlocks();
     applyRoleMapFilters(1);
 </script>
 @endpush
