@@ -1118,6 +1118,14 @@
     }
     .pm-modal-card {
         animation: pmModalIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+        max-height: 84vh;
+        max-height: calc(100dvh - 2rem);
+    }
+    @media (min-width: 640px) {
+        .pm-modal-card {
+            max-height: 90vh;
+            max-height: calc(100dvh - 3rem);
+        }
     }
     .pm-bar-sheen::after {
         content: "";
@@ -1133,9 +1141,9 @@
 </style>
 
 {{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
-<div id="progressModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-4">
-    <div class="pm-modal-card bg-white w-full max-w-xl max-h-[92vh] rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden flex flex-col">
-        <div class="relative overflow-hidden bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] px-5 py-4 text-white flex items-center justify-between gap-3 shrink-0">
+<div id="progressModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="pm-modal-card my-auto bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden flex flex-col">
+        <div class="relative overflow-hidden bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] px-4 py-3 sm:px-5 sm:py-4 text-white flex items-center justify-between gap-3 shrink-0">
             <div class="pointer-events-none absolute -top-12 -right-10 w-40 h-40 rounded-full bg-sky-300/15 blur-2xl"></div>
             <div class="pointer-events-none absolute -bottom-10 left-12 w-32 h-32 rounded-full bg-indigo-400/15 blur-2xl"></div>
             <div class="relative flex items-center gap-3 min-w-0">
@@ -1156,10 +1164,10 @@
             @method('PATCH')
             <input type="hidden" name="checklist_submitted" value="1">
 
-            <div class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
+            <div class="p-3.5 sm:p-5 space-y-3 sm:space-y-4 overflow-y-auto overscroll-contain flex-1">
                 <div id="pmSubmitAlert" class="hidden rounded-xl bg-rose-50/90 border border-rose-200 px-3.5 py-2.5 text-rose-700 font-medium text-xs leading-relaxed"></div>
 
-                <div class="rounded-xl bg-slate-50/90 border border-slate-200/80 border-l-4 border-l-[#1b3b6f] px-4 py-3 space-y-1">
+                <div class="rounded-xl bg-slate-50/90 border border-slate-200/80 border-l-4 border-l-[#1b3b6f] px-3.5 py-2.5 sm:px-4 sm:py-3 space-y-1">
                     <div id="pmJudul" class="font-bold text-slate-800 text-[13px] leading-snug break-words">-</div>
                     <div id="pmMeta" class="text-[11px] text-slate-500 break-words">-</div>
                     <div id="pmDeskripsiBox" class="hidden pt-1.5 mt-1.5 border-t border-slate-200/70 text-[11px] text-slate-600 leading-relaxed break-words"></div>
@@ -1198,7 +1206,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                         @foreach($stageLabels as $idx => [$kode, $ket])
-                            <label data-stage="{{ $idx }}" class="pm-stage-card group flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-white hover:border-[#2b4c7e]/50 hover:bg-slate-50/70 hover:-translate-y-0.5 hover:shadow-sm cursor-pointer transition-all duration-200">
+                            <label data-stage="{{ $idx }}" class="pm-stage-card group flex items-start gap-2.5 p-2.5 sm:p-3 rounded-xl border border-slate-200 bg-white hover:border-[#2b4c7e]/50 hover:bg-slate-50/70 hover:-translate-y-0.5 hover:shadow-sm cursor-pointer transition-all duration-200">
                                 <input
                                     type="checkbox"
                                     name="steps[]"
@@ -1280,9 +1288,9 @@
                 </div>
             </div>
 
-            <div class="px-5 py-3.5 bg-slate-50/90 border-t border-slate-200/80 flex items-center justify-end gap-2.5 shrink-0">
-                <button type="button" onclick="closeProgressModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-800 font-semibold transition">Batal</button>
-                <button id="pmSubmitBtn" type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#0f2547] to-[#2b4c7e] hover:from-[#0b1c36] hover:to-[#1b3b6f] text-white font-semibold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">Simpan Progres</button>
+            <div class="px-4 py-3 sm:px-5 sm:py-3.5 bg-slate-50/95 border-t border-slate-200/80 flex items-center justify-end gap-2.5 shrink-0">
+                <button type="button" onclick="closeProgressModal()" class="flex-1 sm:flex-none px-4 py-2.5 sm:py-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-800 font-semibold text-center transition">Batal</button>
+                <button id="pmSubmitBtn" type="submit" class="flex-1 sm:flex-none px-5 py-2.5 sm:py-2 rounded-xl bg-gradient-to-r from-[#0f2547] to-[#2b4c7e] hover:from-[#0b1c36] hover:to-[#1b3b6f] text-white font-semibold text-center shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">Simpan Progres</button>
             </div>
         </form>
     </div>
@@ -1974,6 +1982,7 @@
         recalcProgressPreview();
         modal.classList.remove('hidden');
         modal.classList.add('flex');
+        document.body.classList.add('overflow-hidden');
     }
 
     // Menutup jendela modal yang sedang aktif
@@ -1981,6 +1990,7 @@
         const modal = document.getElementById('progressModal');
         modal.classList.add('hidden');
         modal.classList.remove('flex');
+        document.body.classList.remove('overflow-hidden');
     }
 
     // Memperbarui pratinjau progres 4 tahap, status wajib foto Tahap 4, serta gaya kartu aktif
@@ -1998,8 +2008,8 @@
                 if (stageNum === 4) isStage4Checked = true;
                 if (card) {
                     card.className = stageNum === 4
-                        ? 'pm-stage-card group flex items-start gap-2.5 p-3 rounded-xl border border-emerald-400 bg-emerald-50/60 ring-1 ring-emerald-200/70 shadow-sm cursor-pointer transition-all duration-200'
-                        : 'pm-stage-card group flex items-start gap-2.5 p-3 rounded-xl border border-[#2b4c7e]/60 bg-[#f4f7fc] ring-1 ring-[#2b4c7e]/15 shadow-sm cursor-pointer transition-all duration-200';
+                        ? 'pm-stage-card group flex items-start gap-2.5 p-2.5 sm:p-3 rounded-xl border border-emerald-400 bg-emerald-50/60 ring-1 ring-emerald-200/70 shadow-sm cursor-pointer transition-all duration-200'
+                        : 'pm-stage-card group flex items-start gap-2.5 p-2.5 sm:p-3 rounded-xl border border-[#2b4c7e]/60 bg-[#f4f7fc] ring-1 ring-[#2b4c7e]/15 shadow-sm cursor-pointer transition-all duration-200';
                 }
                 if (pill) {
                     pill.className = stageNum === 4
@@ -2008,7 +2018,7 @@
                 }
             } else {
                 if (card) {
-                    card.className = 'pm-stage-card group flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-white hover:border-[#2b4c7e]/50 hover:bg-slate-50/70 hover:-translate-y-0.5 hover:shadow-sm cursor-pointer transition-all duration-200';
+                    card.className = 'pm-stage-card group flex items-start gap-2.5 p-2.5 sm:p-3 rounded-xl border border-slate-200 bg-white hover:border-[#2b4c7e]/50 hover:bg-slate-50/70 hover:-translate-y-0.5 hover:shadow-sm cursor-pointer transition-all duration-200';
                 }
                 if (pill) {
                     pill.className = 'pm-stage-pill px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-500 transition-colors';
@@ -2062,14 +2072,14 @@
             catBadge.innerHTML = '<span class="text-rose-500 font-bold">*</span> Wajib diisi saat 100% Selesai';
             catBadge.className = 'text-[10px] font-semibold text-emerald-700';
             if (submitBtn) {
-                submitBtn.className = 'px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-semibold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200';
+                submitBtn.className = 'flex-1 sm:flex-none px-5 py-2.5 sm:py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-semibold text-center shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200';
             }
         } else {
             catInput.required = false;
             catBadge.textContent = '(Wajib saat 100% Selesai)';
             catBadge.className = 'text-[10px] font-normal text-slate-400';
             if (submitBtn) {
-                submitBtn.className = 'px-5 py-2 rounded-xl bg-gradient-to-r from-[#0f2547] to-[#2b4c7e] hover:from-[#0b1c36] hover:to-[#1b3b6f] text-white font-semibold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200';
+                submitBtn.className = 'flex-1 sm:flex-none px-5 py-2.5 sm:py-2 rounded-xl bg-gradient-to-r from-[#0f2547] to-[#2b4c7e] hover:from-[#0b1c36] hover:to-[#1b3b6f] text-white font-semibold text-center shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200';
             }
 
             if (pct > 0) {
