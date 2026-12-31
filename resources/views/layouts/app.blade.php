@@ -1365,7 +1365,14 @@
             if (shouldOpen) {
                 const box = document.getElementById('aiMessages');
                 if (box) box.scrollTop = box.scrollHeight;
-                setTimeout(() => document.getElementById('aiInput')?.focus(), 100);
+                if (window.innerWidth >= 640) {
+                    setTimeout(() => document.getElementById('aiInput')?.focus(), 100);
+                }
+            } else {
+                document.getElementById('aiInput')?.blur();
+                if (aiButtonPos) {
+                    requestAnimationFrame(() => applyAiButtonPosition(aiButtonPos.left, aiButtonPos.top, false));
+                }
             }
         }
 
@@ -1523,8 +1530,8 @@
                 toggleAiPanel(false);
             }
         });
-        // Pengelolaan tombol Asisten AI mengambang agar dapat digeser bebas (mouse dan sentuh)
-        let aiButtonHasCustomPos = false;
+        // Pengelolaan tombol Asisten AI mengambang agar dapat digeser bebas dan posisinya tetap terkunci
+        let aiButtonPos = null;
         let aiSuppressClickUntil = 0;
 
         function clampAiButtonPosition(left, top) {
@@ -1532,13 +1539,13 @@
             if (!btn) return { left, top };
             const margin = 12;
             const rect = btn.getBoundingClientRect();
-            const width = rect.width || 48;
-            const height = rect.height || 44;
+            const width = rect.width > 0 ? rect.width : (window.innerWidth < 640 ? 46 : 124);
+            const height = rect.height > 0 ? rect.height : 44;
             const maxLeft = Math.max(margin, window.innerWidth - width - margin);
             const maxTop = Math.max(margin, window.innerHeight - height - margin);
             return {
-                left: Math.min(Math.max(margin, left), maxLeft),
-                top: Math.min(Math.max(margin, top), maxTop),
+                left: Math.round(Math.min(Math.max(margin, left), maxLeft)),
+                top: Math.round(Math.min(Math.max(margin, top), maxTop)),
             };
         }
 
@@ -1550,11 +1557,13 @@
             btn.style.top = clamped.top + 'px';
             btn.style.right = 'auto';
             btn.style.bottom = 'auto';
-            aiButtonHasCustomPos = true;
             if (persist) {
+                aiButtonPos = clamped;
                 try {
                     localStorage.setItem('simontu_ai_btn_pos', JSON.stringify(clamped));
                 } catch (e) {}
+            } else if (!aiButtonPos) {
+                aiButtonPos = clamped;
             }
         }
 
@@ -1565,6 +1574,7 @@
             try {
                 const saved = JSON.parse(localStorage.getItem('simontu_ai_btn_pos') || 'null');
                 if (saved && typeof saved.left === 'number' && typeof saved.top === 'number') {
+                    aiButtonPos = { left: saved.left, top: saved.top };
                     applyAiButtonPosition(saved.left, saved.top, false);
                 }
             } catch (e) {}
@@ -1611,7 +1621,9 @@
                 btn.classList.remove('is-dragging');
                 if (moved) {
                     const rect = btn.getBoundingClientRect();
-                    applyAiButtonPosition(rect.left, rect.top, true);
+                    if (rect.width > 0 && rect.height > 0) {
+                        applyAiButtonPosition(rect.left, rect.top, true);
+                    }
                     aiSuppressClickUntil = Date.now() + 260;
                 }
                 pointerId = null;
@@ -1631,18 +1643,17 @@
             });
         }
 
-        // Menangani event perubahan pada jendela browser
+        // Menangani event perubahan pada jendela browser tanpa menggeser posisi tombol AI saat panel terbuka
         window.addEventListener('resize', () => {
             if (window.innerWidth >= 1024) {
                 document.getElementById('mobileOverlay')?.classList.add('hidden');
                 document.body.classList.remove('overflow-hidden');
             }
-            if (aiButtonHasCustomPos) {
-                const btn = document.getElementById('aiFloatingBtn');
-                if (btn) {
-                    const rect = btn.getBoundingClientRect();
-                    applyAiButtonPosition(rect.left, rect.top, true);
-                }
+            const panel = document.getElementById('aiChatPanel');
+            const btn = document.getElementById('aiFloatingBtn');
+            const panelOpen = panel && !panel.classList.contains('hidden');
+            if (aiButtonPos && btn && !panelOpen && btn.offsetParent !== null) {
+                applyAiButtonPosition(aiButtonPos.left, aiButtonPos.top, false);
             }
         });
 
