@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Monitor Sesi &amp; Aktivitas — SIMONTU UNSADA</title>
+    <title>Monitor Sesi dan Aktivitas - SIMONTU UNSADA</title>
     <link rel="icon" type="image/png" href="{{ asset('images/logo-unsada.png') }}?v=2">
     <link rel="apple-touch-icon" href="{{ asset('images/logo-unsada.png') }}?v=2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,10 +34,10 @@
         }
         .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
         .btn-primary-grad {
-            background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+            background: linear-gradient(135deg, #0f2547 0%, #1b3b6f 55%, #2b4c7e 100%);
         }
         .btn-primary-grad:hover {
-            background: linear-gradient(135deg, #1d4ed8 0%, #4338ca 100%);
+            background: linear-gradient(135deg, #0b1c36 0%, #16315c 55%, #233f6b 100%);
         }
     </style>
 </head>
@@ -71,10 +71,10 @@
                                 <span class="text-white/35">|</span>
                                 <span>Live Monitor</span>
                             </div>
-                            <h1 class="font-display text-lg sm:text-2xl font-extrabold tracking-tight leading-tight drop-shadow-xs">
-                                Monitor Sesi &amp; Aktivitas
+                            <h1 class="font-display text-lg sm:text-2xl font-extrabold tracking-tight leading-tight drop-shadow-sm">
+                                Monitor Sesi dan Aktivitas
                             </h1>
-                            <p class="text-[11px] sm:text-xs text-slate-100/90 leading-snug drop-shadow-xs">
+                            <p class="text-[11px] sm:text-xs text-slate-100/90 leading-snug drop-shadow-sm">
                                 Sistem Monitoring Kinerja dan Tugas (SIMONTU)
                             </p>
                         </div>
@@ -120,63 +120,42 @@
         </header>
 
         @if(session('success'))
-            <div class="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs font-semibold text-emerald-800 flex items-center gap-2.5 shadow-xs">
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs font-semibold text-emerald-800 flex items-center gap-2.5 shadow-sm">
                 <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                 <span>{{ session('success') }}</span>
             </div>
         @endif
 
         @if(session('error'))
-            <div class="rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs font-semibold text-rose-800 flex items-center gap-2.5 shadow-xs">
+            <div class="rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs font-semibold text-rose-800 flex items-center gap-2.5 shadow-sm">
                 <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 <span>{{ session('error') }}</span>
             </div>
         @endif
 
-        {{-- 3 Kartu Statistik (Bento Ringkas di Mobile) --}}
+        {{-- 3 Kartu Statistik (Bento Ringkas dan Bersih) --}}
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
-            <div class="col-span-2 sm:col-span-1 bg-white/95 backdrop-blur-xs rounded-2xl border border-emerald-200/80 shadow-sm p-4 sm:p-5 flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                    <div class="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wide text-emerald-700">Pengguna Online</div>
-                    <div class="mt-1 text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">{{ $summary['aktor_aktif'] }}</div>
-                    <div class="mt-0.5 text-[11px] text-slate-500">Sesi login aktif saat ini</div>
-                </div>
-                <div class="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-                    </svg>
-                </div>
+            <div class="col-span-2 sm:col-span-1 bg-white/95 backdrop-blur-sm rounded-2xl border border-emerald-200/80 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 p-4 sm:p-5">
+                <div class="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wide text-emerald-700">Pengguna Online</div>
+                <div class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">{{ $summary['aktor_aktif'] }}</div>
+                <div class="mt-1 text-[11px] text-slate-500">Sesi login aktif saat ini</div>
             </div>
 
-            <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-blue-200/70 shadow-sm p-3.5 sm:p-5 flex items-center justify-between gap-2.5">
-                <div class="min-w-0">
-                    <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wide text-blue-700">Hari Ini</div>
-                    <div class="mt-1 text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">{{ $summary['hari_ini'] }}</div>
-                    <div class="mt-0.5 text-[10.5px] sm:text-[11px] text-slate-500">Tercatat 24 Jam</div>
-                </div>
-                <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center shrink-0">
-                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                    </svg>
-                </div>
+            <div class="bg-white/95 backdrop-blur-sm rounded-2xl border border-[#d6e2f2] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 p-4 sm:p-5">
+                <div class="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wide text-[#1b3b6f]">Hari Ini</div>
+                <div class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">{{ $summary['hari_ini'] }}</div>
+                <div class="mt-1 text-[11px] text-slate-500">Tercatat 24 jam terakhir</div>
             </div>
 
-            <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-violet-200/70 shadow-sm p-3.5 sm:p-5 flex items-center justify-between gap-2.5">
-                <div class="min-w-0">
-                    <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wide text-violet-700">Minggu Ini</div>
-                    <div class="mt-1 text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">{{ $summary['minggu_ini'] }}</div>
-                    <div class="mt-0.5 text-[10.5px] sm:text-[11px] text-slate-500">Tercatat setiap hari</div>
-                </div>
-                <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-violet-50 border border-violet-100 text-violet-600 flex items-center justify-center shrink-0">
-                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                    </svg>
-                </div>
+            <div class="bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 p-4 sm:p-5">
+                <div class="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wide text-slate-600">Minggu Ini</div>
+                <div class="mt-1.5 text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">{{ $summary['minggu_ini'] }}</div>
+                <div class="mt-1 text-[11px] text-slate-500">Aktivitas 7 hari terakhir</div>
             </div>
         </div>
 
         {{-- Panel Daftar Pengguna Sedang Online --}}
-        <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
             <div class="px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
                 <div class="min-w-0">
                     <h2 class="text-sm sm:text-base font-bold text-slate-800">Daftar Pengguna Sedang Online</h2>
@@ -218,7 +197,7 @@
                         <div class="p-4 space-y-2.5">
                             <div class="flex items-start justify-between gap-2.5">
                                 <div class="flex items-center gap-3 min-w-0">
-                                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-xs">
+                                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0f2547] to-[#2b4c7e] text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-sm">
                                         {{ $initial }}
                                     </div>
                                     <div class="min-w-0">
@@ -272,7 +251,7 @@
                                 <tr class="hover:bg-slate-50/70 transition">
                                     <td class="px-5 py-3.5">
                                         <div class="flex items-center gap-3">
-                                            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-xs">
+                                            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0f2547] to-[#2b4c7e] text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-sm">
                                                 {{ $initial }}
                                             </div>
                                             <div class="min-w-0">
@@ -311,7 +290,7 @@
 
         {{-- Distribusi Aktivitas 24 Jam Terakhir Per Modul --}}
         @if($moduleBreakdown->isNotEmpty())
-            <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-3">
+            <div class="bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h2 class="text-sm font-bold text-slate-800">Aktivitas Terbanyak (24 Jam Terakhir)</h2>
@@ -330,7 +309,7 @@
                                 <span class="text-[11px] font-bold text-blue-700 tabular-nums shrink-0">{{ $mb['total'] }}</span>
                             </div>
                             <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
-                                <div class="h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-600" style="width: {{ max(8, (int) round($mb['pct'])) }}%"></div>
+                                <div class="h-full rounded-full bg-gradient-to-r from-[#0f2547] to-[#2b4c7e]" style="width: {{ max(8, (int) round($mb['pct'])) }}%"></div>
                             </div>
                             <div class="text-[10px] text-slate-500 tabular-nums">{{ $mb['pct'] }}% dari total 24 jam</div>
                         </a>
@@ -340,7 +319,7 @@
         @endif
 
         {{-- Panel Riwayat Aktivitas dengan Quick Filter & Pagination --}}
-        <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
             <div class="px-4 sm:px-6 py-4 border-b border-slate-100 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -361,7 +340,7 @@
                         @php $chipActive = $aktivitas === $chip; @endphp
                         <a
                             href="{{ route('activity.publik', array_filter(['aktivitas' => $chip, 'modul' => $modul, 'q' => $search, 'per_page' => $perPage])) }}"
-                            class="px-3 py-1 rounded-full text-[11px] font-semibold border transition {{ $chipActive ? 'btn-primary-grad text-white border-transparent shadow-xs' : 'bg-slate-50 hover:bg-white text-slate-600 border-slate-200' }}"
+                            class="px-3 py-1 rounded-full text-[11px] font-semibold border transition {{ $chipActive ? 'btn-primary-grad text-white border-transparent shadow-sm' : 'bg-slate-50 hover:bg-white text-slate-600 border-slate-200' }}"
                         >
                             {{ $chip === '' ? 'Semua' : $chip }}
                         </a>
@@ -406,7 +385,7 @@
                         </select>
                     </div>
                     <div class="sm:col-span-2 flex items-center gap-1.5">
-                        <button type="submit" class="flex-1 px-3 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-xs transition">
+                        <button type="submit" class="flex-1 px-3 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm transition">
                             Terapkan
                         </button>
                         @if($search !== '' || $modul !== '' || $aktivitas !== '')
@@ -479,7 +458,7 @@
 
                         @for($p = $startWin; $p <= $endWin; $p++)
                             @if($p === $curPage)
-                                <span class="px-3 py-1.5 rounded-lg btn-primary-grad text-white font-bold shadow-xs">{{ $p }}</span>
+                                <span class="px-3 py-1.5 rounded-lg btn-primary-grad text-white font-bold shadow-sm">{{ $p }}</span>
                             @else
                                 <a href="{{ $logs->url($p) }}" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-semibold transition">{{ $p }}</a>
                             @endif
@@ -499,7 +478,7 @@
     </div>
 
     {{-- Modal Konfirmasi Logout Satuan --}}
-    <div id="logoutConfirmModal" onclick="if(event.target === this) closeLogoutConfirmModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4">
+    <div id="logoutConfirmModal" onclick="if(event.target === this) closeLogoutConfirmModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4">
         <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-100">
                 <h3 class="text-sm font-bold text-slate-900">Akhiri Sesi Pengguna</h3>
@@ -520,7 +499,7 @@
     </div>
 
     {{-- Modal Konfirmasi Logout Semua --}}
-    <div id="logoutAllModal" onclick="if(event.target === this) closeLogoutAllModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4">
+    <div id="logoutAllModal" onclick="if(event.target === this) closeLogoutAllModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4">
         <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-100">
                 <h3 class="text-sm font-bold text-slate-900">Akhiri Semua Sesi Aktif</h3>

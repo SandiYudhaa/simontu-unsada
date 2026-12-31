@@ -17,7 +17,7 @@
             'Login'       => 'bg-emerald-50 text-emerald-700 border-emerald-200',
             'Gagal Login' => 'bg-rose-50 text-rose-700 border-rose-200',
             'Logout'      => 'bg-slate-100 text-slate-700 border-slate-200',
-            'Ganti Role'  => 'bg-indigo-50 text-indigo-700 border-indigo-200',
+            'Ganti Role'  => 'bg-[#eef3fa] text-[#1b3b6f] border-[#d6e2f2]',
             'Daftar Akun' => 'bg-sky-50 text-sky-700 border-sky-200',
             'Reset Sandi' => 'bg-orange-50 text-orange-700 border-orange-200',
             'Presensi'       => 'bg-cyan-50 text-cyan-700 border-cyan-200',
@@ -25,7 +25,7 @@
             'Tambah'      => 'bg-blue-50 text-blue-700 border-blue-200',
             'Edit'        => 'bg-amber-50 text-amber-800 border-amber-200',
             'Hapus'       => 'bg-rose-50 text-rose-700 border-rose-200',
-            'Pengaturan'  => 'bg-purple-50 text-purple-700 border-purple-200',
+            'Pengaturan'  => 'bg-slate-100 text-slate-700 border-slate-200',
             'Export'      => 'bg-teal-50 text-teal-700 border-teal-200',
             default       => 'bg-slate-100 text-slate-700 border-slate-200',
         };
@@ -48,8 +48,8 @@
             <div class="mt-1 text-[11px] text-slate-400">Tercatat 24 Jam</div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
-            <div class="text-[11px] font-bold uppercase tracking-wide text-indigo-600">Minggu Ini</div>
-            <div class="mt-1.5 text-2xl font-display font-bold text-indigo-700 tabular-nums">{{ number_format($summary['minggu_ini']) }}</div>
+            <div class="text-[11px] font-bold uppercase tracking-wide text-[#1b3b6f]">Minggu Ini</div>
+            <div class="mt-1.5 text-2xl font-display font-bold text-[#0f2547] tabular-nums">{{ number_format($summary['minggu_ini']) }}</div>
             <div class="mt-1 text-[11px] text-slate-400">Tercatat setiap hari</div>
         </div>
         <div class="bg-white rounded-2xl border border-emerald-200/80 shadow-sm p-4">
@@ -149,7 +149,7 @@
                     <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                         <th class="px-4 py-3 w-36">Waktu</th>
                         <th class="px-4 py-3 w-32">Aktivitas</th>
-                        <th class="px-4 py-3 w-48">Modul / Objek</th>
+                        <th class="px-4 py-3 w-48">Modul dan Objek</th>
                         <th class="px-4 py-3">Rincian</th>
                         <th class="px-4 py-3 w-52">Oleh</th>
                     </tr>

@@ -17,7 +17,7 @@
         <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3 sm:p-5 flex flex-col justify-between min-w-0">
             <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-snug break-words">Diproses</span>
             <div class="font-display text-2xl sm:text-[28px] font-extrabold text-blue-600 mt-1.5 tabular-nums">{{ $reports->where('status', '!=', 'Selesai')->count() }}</div>
-            <div class="hidden sm:block text-[11px] text-slate-400 mt-1">Menunggu penugasan / dalam pengerjaan</div>
+            <div class="hidden sm:block text-[11px] text-slate-400 mt-1">Menunggu penugasan atau dalam pengerjaan</div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-3 sm:p-5 flex flex-col justify-between min-w-0">
             <span class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-snug break-words">Selesai</span>
@@ -26,16 +26,28 @@
         </div>
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-            <div>
+    <div data-pel-collapse-card="pel_form" class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-4">
+        <div data-pel-collapse-header="pel_form" class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="min-w-0">
                 <h3 class="text-sm font-bold text-slate-800">Buat Tiket Laporan Baru</h3>
                 <p class="text-xs text-slate-400 mt-0.5">Isi rincian kendala atau permintaan dan lampirkan foto kondisi awal.</p>
             </div>
+            <button
+                type="button"
+                data-pel-collapse-btn="pel_form"
+                onclick="togglePelBlock('pel_form')"
+                aria-expanded="true"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#eef3fa] hover:bg-[#dfe9f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition shrink-0"
+            >
+                <span data-pel-collapse-label>Sembunyikan</span>
+                <svg data-pel-collapse-icon class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </button>
         </div>
 
         {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
-        <form id="pelaporCreateForm" action="{{ route('pelapor.store') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-2 gap-3 sm:gap-4 text-xs">
+        <form id="pelaporCreateForm" data-pel-collapse-body="pel_form" action="{{ route('pelapor.store') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-2 gap-3 sm:gap-4 text-xs">
             @csrf
             <div class="col-span-2 md:col-span-1 min-w-0">
                 <label class="block font-semibold text-slate-700 mb-1.5">Unit Kerja Tujuan <span class="text-rose-500">*</span></label>
@@ -68,7 +80,7 @@
             </div>
 
             <div class="col-span-2 md:col-span-1 md:order-3 min-w-0">
-                <label class="block font-semibold text-slate-700 mb-1.5">Topik / Jenis Keluhan <span class="text-rose-500">*</span></label>
+                <label class="block font-semibold text-slate-700 mb-1.5">Topik Keluhan <span class="text-rose-500">*</span></label>
                 <select name="sub_kategori" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium bg-white outline-none focus:border-[#2b4c7e] focus:ring-2 focus:ring-[#2b4c7e]/15 transition">
                     <option value="">-- Pilih Jenis Keluhan --</option>
                     {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
@@ -79,7 +91,7 @@
             </div>
 
             <div class="col-span-2 md:col-span-1 md:order-4 min-w-0">
-                <label class="block font-semibold text-slate-700 mb-1.5">Lokasi Spesifik (Gedung / Lantai / Ruang) <span class="text-rose-500">*</span></label>
+                <label class="block font-semibold text-slate-700 mb-1.5">Lokasi Spesifik (Gedung, Lantai, Ruang) <span class="text-rose-500">*</span></label>
                 <input type="text" name="lokasi" value="{{ old('lokasi') }}" required placeholder="Contoh: Gedung FT Lt. 2 Ruang Lab Jaringan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium outline-none focus:border-[#2b4c7e] focus:ring-2 focus:ring-[#2b4c7e]/15 transition">
             </div>
 
@@ -89,7 +101,7 @@
             </div>
 
             <div class="col-span-2 md:order-7 min-w-0">
-                <label class="block font-semibold text-slate-700 mb-1.5">Asal Instansi / Fakultas / Unit Kerja</label>
+                <label class="block font-semibold text-slate-700 mb-1.5">Asal Instansi atau Unit Kerja</label>
                 <input type="text" name="instansi_pelapor" value="{{ old('instansi_pelapor', !$user->isOnlyPelapor() ? $user->satker_name : '') }}" placeholder="Contoh: Fakultas Teknik / Prodi Teknologi Informasi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
             </div>
 
@@ -182,7 +194,7 @@
 
             <div class="col-span-2 md:order-10 space-y-2.5 min-w-0">
                 <div class="flex flex-wrap items-center justify-between gap-1">
-                    <label for="pelaporBerkasInput" class="block font-semibold text-slate-700">Berkas / Surat Pendukung <span class="block sm:inline font-normal text-slate-400 text-[11px] mt-0.5 sm:mt-0">(Opsional | PDF, DOC, DOCX, JPG, PNG, WEBP maks. 20 MB)</span></label>
+                    <label for="pelaporBerkasInput" class="block font-semibold text-slate-700">Berkas Pendukung <span class="block sm:inline font-normal text-slate-400 text-[11px] mt-0.5 sm:mt-0">(Opsional | PDF, DOC, DOCX, JPG, PNG, WEBP maks. 20 MB)</span></label>
                 </div>
 
                 <input
@@ -251,15 +263,28 @@
         </form>
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-4">
-        <div class="flex items-center justify-between">
-            <div>
-                <h3 class="text-sm font-bold text-slate-800">Status Tiket Laporan &amp; Bukti Penanganan</h3>
+    <div data-pel-collapse-card="pel_list" class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-4">
+        <div data-pel-collapse-header="pel_list" class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="min-w-0">
+                <h3 class="text-sm font-bold text-slate-800">Status Tiket Laporan dan Bukti Penanganan</h3>
                 <p class="text-xs text-slate-400 mt-0.5">Riwayat tiket laporan, progres pengerjaan, dan lampiran foto bukti.</p>
             </div>
+            <button
+                type="button"
+                data-pel-collapse-btn="pel_list"
+                onclick="togglePelBlock('pel_list')"
+                aria-expanded="true"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#eef3fa] hover:bg-[#dfe9f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition shrink-0"
+            >
+                <span data-pel-collapse-label>Sembunyikan</span>
+                <svg data-pel-collapse-icon class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </button>
         </div>
 
-        <div class="md:hidden space-y-3">
+        <div data-pel-collapse-body="pel_list" class="space-y-4">
+        <div class="md:hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
             {{-- Perulangan data disertai tampilan cadangan apabila daftar masih kosong --}}
             @forelse($reports as $r)
                 {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
@@ -319,7 +344,7 @@
                         data-foto-selesai="{{ $r->foto_selesai_url ?? '' }}"
                         class="w-full py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold text-xs transition"
                     >
-                        Detail &amp; Foto Bukti
+                        Detail dan Foto Bukti
                     </button>
                 </div>
             @empty
@@ -337,11 +362,11 @@
                         <th class="py-3 px-3">Kode Tiket</th>
                         <th class="py-3 px-3">Tanggal</th>
                         <th class="py-3 px-3">Unit Tujuan</th>
-                        <th class="py-3 px-3">Tiket Laporan &amp; Lokasi</th>
+                        <th class="py-3 px-3">Tiket Laporan dan Lokasi</th>
                         <th class="py-3 px-3">PIC Ditugaskan</th>
                         <th class="py-3 px-3">Progres</th>
                         <th class="py-3 px-3">Status</th>
-                        <th class="py-3 px-3 text-right">Bukti &amp; Detail</th>
+                        <th class="py-3 px-3 text-right">Bukti dan Detail</th>
                     </tr>
                 </thead>
                 {{-- Bagian isi tabel yang memuat baris data secara dinamis --}}
@@ -398,7 +423,7 @@
                                     data-foto-selesai="{{ $r->foto_selesai_url ?? '' }}"
                                     class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold text-[11px] transition"
                                 >
-                                    Detail &amp; Bukti
+                                    Detail dan Bukti
                                 </button>
                             </td>
                         </tr>
@@ -407,6 +432,7 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
         </div>
     </div>
 </div>
@@ -417,7 +443,7 @@
         <div class="relative overflow-hidden bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] px-4 sm:px-5 py-3.5 sm:py-4 text-white flex items-center justify-between gap-3 shrink-0">
             <div class="min-w-0">
                 <div id="pdTiket" class="text-[11px] font-mono text-blue-100">-</div>
-                <div class="font-display font-bold text-sm leading-snug">Detail Tiket Laporan &amp; Bukti Penanganan</div>
+                <div class="font-display font-bold text-sm leading-snug">Detail Tiket Laporan dan Bukti Penanganan</div>
             </div>
             <button type="button" onclick="closePelaporDetailModal()" class="p-1 rounded-lg text-white/80 hover:text-white hover:bg-white/15 text-lg leading-none px-2">&times;</button>
         </div>
@@ -431,7 +457,7 @@
             {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div class="rounded-xl border border-slate-100 p-3 min-w-0">
-                    <div class="text-[10px] font-bold uppercase text-slate-400">Unit &amp; Lokasi</div>
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Unit dan Lokasi</div>
                     <div id="pdLokasi" class="font-semibold text-slate-700 mt-1 leading-snug break-words">-</div>
                 </div>
                 <div class="rounded-xl border border-slate-100 p-3 min-w-0">
@@ -439,7 +465,7 @@
                     <div id="pdPic" class="font-semibold text-slate-700 mt-1 leading-snug break-words">-</div>
                 </div>
                 <div class="rounded-xl border border-slate-100 p-3 min-w-0">
-                    <div class="text-[10px] font-bold uppercase text-slate-400">Status &amp; Progres</div>
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Status dan Progres</div>
                     <div id="pdStatus" class="font-semibold text-blue-700 mt-1 leading-snug break-words">-</div>
                 </div>
             </div>
@@ -511,7 +537,7 @@
             </div>
 
             <div class="rounded-xl border border-slate-200/80 bg-slate-50/50 p-3 space-y-2">
-                <div class="text-[10px] font-bold uppercase text-slate-500">Berkas / Surat Pendukung</div>
+                <div class="text-[10px] font-bold uppercase text-slate-500">Berkas Pendukung</div>
                 <div id="pdBerkasBox" class="text-slate-400 italic text-[11px]">Tidak ada berkas pendukung yang dilampirkan.</div>
             </div>
         </div>
@@ -856,6 +882,50 @@
             icon.outerHTML = '<svg class="w-3.5 h-3.5 animate-spin text-sky-200 shrink-0" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>';
         }
         if (label) label.textContent = 'Mengirim...';
+    });
+
+    const PEL_COLLAPSE_KEY = 'simontu_collapse_pelapor';
+    function readPelCollapseState() {
+        try { return JSON.parse(localStorage.getItem(PEL_COLLAPSE_KEY) || '{}') || {}; } catch (e) { return {}; }
+    }
+    function savePelCollapseState(state) {
+        try { localStorage.setItem(PEL_COLLAPSE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+    function setPelBlockState(key, expanded, persist = true) {
+        const body = document.querySelector(`[data-pel-collapse-body="${key}"]`);
+        const btn = document.querySelector(`[data-pel-collapse-btn="${key}"]`);
+        if (!body || !btn) return;
+        body.classList.toggle('hidden', !expanded);
+        btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        const label = btn.querySelector('[data-pel-collapse-label]');
+        if (label) label.textContent = expanded ? 'Sembunyikan' : 'Tampilkan';
+        const icon = btn.querySelector('[data-pel-collapse-icon]');
+        if (icon) icon.classList.toggle('rotate-180', expanded);
+        const header = document.querySelector(`[data-pel-collapse-header="${key}"]`);
+        if (header) {
+            header.classList.toggle('border-b', expanded);
+            header.classList.toggle('border-slate-100', expanded);
+            header.classList.toggle('pb-3', expanded);
+        }
+        const card = document.querySelector(`[data-pel-collapse-card="${key}"]`);
+        if (card) card.classList.toggle('space-y-4', expanded);
+        if (persist) {
+            const st = readPelCollapseState();
+            st[key] = expanded;
+            savePelCollapseState(st);
+        }
+    }
+    function togglePelBlock(key) {
+        const body = document.querySelector(`[data-pel-collapse-body="${key}"]`);
+        if (!body) return;
+        setPelBlockState(key, body.classList.contains('hidden'), true);
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+        const saved = readPelCollapseState();
+        ['pel_form', 'pel_list'].forEach((key) => {
+            const expanded = typeof saved[key] === 'boolean' ? saved[key] : true;
+            setPelBlockState(key, expanded, false);
+        });
     });
 </script>
 @endpush

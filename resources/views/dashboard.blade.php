@@ -30,7 +30,7 @@
 @endphp
 
 <div class="space-y-5 pb-20 sm:pb-8">
-    <div class="hero-banner-grad rounded-2xl p-4 sm:p-6 lg:p-7 text-white shadow-sm relative overflow-hidden">
+    <div class="bg-gradient-to-br from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] rounded-2xl p-4 sm:p-6 lg:p-7 text-white shadow-sm relative overflow-hidden">
         <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5">
             <div class="space-y-1.5 min-w-0">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-semibold tracking-wide text-blue-50">
@@ -130,31 +130,31 @@
                 </div>
             </a>
 
-            <a href="{{ route('tasks.index') }}" class="group bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/70 hover:border-indigo-300 shadow-sm hover:shadow-md transition flex flex-col justify-between h-full">
+            <a href="{{ route('tasks.index') }}" class="group bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/70 hover:border-[#2b4c7e]/40 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 shadow-sm hover:shadow-md transition flex flex-col justify-between h-full">
                 <div class="flex items-start justify-between gap-2">
                     <span class="text-[11.5px] sm:text-xs font-medium text-slate-500 leading-tight">Sedang Diproses</span>
-                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#eef3fa] text-[#1b3b6f] flex items-center justify-center shrink-0">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     </div>
                 </div>
                 <div class="mt-2.5 sm:mt-3">
-                    <div class="font-display text-2xl sm:text-3xl font-extrabold text-indigo-600 tabular-nums leading-none">{{ $myStatsData['in_progress'] }}</div>
+                    <div class="font-display text-2xl sm:text-3xl font-extrabold text-[#1b3b6f] tabular-nums leading-none">{{ $myStatsData['in_progress'] }}</div>
                     <p class="text-[11px] {{ $myStatsData['overdue'] > 0 ? 'text-rose-600 font-semibold' : 'text-slate-400' }} mt-1.5">
                         {{ $myStatsData['overdue'] > 0 ? $myStatsData['overdue'] . ' terlambat' : 'Aktif dikerjakan' }}
                     </p>
                 </div>
             </a>
 
-            <a href="{{ route('monitoring.index') }}" class="group bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/70 hover:border-violet-300 shadow-sm hover:shadow-md transition flex flex-col justify-between h-full">
+            <a href="{{ route('monitoring.index') }}" class="group bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/70 hover:border-emerald-300/80 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 shadow-sm hover:shadow-md transition flex flex-col justify-between h-full">
                 <div class="flex items-start justify-between gap-2">
                     <span class="text-[11.5px] sm:text-xs font-medium text-slate-500 leading-tight">Total Poin Saya</span>
-                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
                     </div>
                 </div>
                 <div class="mt-2.5 sm:mt-3">
                     <div class="flex items-baseline gap-1.5">
-                        <span class="font-display text-2xl sm:text-3xl font-extrabold text-violet-700 tabular-nums leading-none">{{ $myStatsData['poin'] }}</span>
+                        <span class="font-display text-2xl sm:text-3xl font-extrabold text-[#1b3b6f] tabular-nums leading-none">{{ $myStatsData['poin'] }}</span>
                         <span class="text-[11px] font-semibold text-slate-400">Pts</span>
                     </div>
                     <div class="flex items-center justify-between text-[10px] text-slate-500 mt-2">
@@ -204,24 +204,24 @@
                     </div>
                 </div>
 
-                <div class="rounded-xl bg-indigo-50/60 border border-indigo-200/70 p-3.5 flex flex-col justify-between">
-                    <span class="text-[11px] font-medium text-indigo-800">Diproses / Terlambat</span>
+                <div class="rounded-xl bg-[#eef3fa]/80 border border-[#d6e2f2] p-3.5 flex flex-col justify-between">
+                    <span class="text-[11px] font-medium text-[#0f2547]">Diproses dan Terlambat</span>
                     <div class="mt-2">
-                        <div class="font-display text-2xl font-extrabold text-indigo-600 tabular-nums leading-none">{{ $myStatsData['in_progress'] }}</div>
-                        <p class="text-[10.5px] mt-1 {{ $myStatsData['overdue'] > 0 ? 'text-rose-600 font-semibold' : 'text-indigo-700/70' }}">
+                        <div class="font-display text-2xl font-extrabold text-[#1b3b6f] tabular-nums leading-none">{{ $myStatsData['in_progress'] }}</div>
+                        <p class="text-[10.5px] mt-1 {{ $myStatsData['overdue'] > 0 ? 'text-rose-600 font-semibold' : 'text-[#1b3b6f]/75' }}">
                             {{ $myStatsData['overdue'] }} terlambat aktif
                         </p>
                     </div>
                 </div>
 
-                <div class="rounded-xl bg-violet-50/60 border border-violet-200/70 p-3.5 flex flex-col justify-between">
-                    <span class="text-[11px] font-medium text-violet-800">Total Poin Saya</span>
+                <div class="rounded-xl bg-emerald-50/60 border border-emerald-200/70 p-3.5 flex flex-col justify-between">
+                    <span class="text-[11px] font-medium text-emerald-900">Total Poin Saya</span>
                     <div class="mt-2">
                         <div class="flex items-baseline gap-1">
-                            <span class="font-display text-2xl font-extrabold text-violet-700 tabular-nums leading-none">{{ $myStatsData['poin'] }}</span>
-                            <span class="text-[11px] font-semibold text-violet-500">Pts</span>
+                            <span class="font-display text-2xl font-extrabold text-[#1b3b6f] tabular-nums leading-none">{{ $myStatsData['poin'] }}</span>
+                            <span class="text-[11px] font-semibold text-emerald-600">Pts</span>
                         </div>
-                        <p class="text-[10.5px] text-violet-700/75 mt-1">Ketepatan {{ $myStatsData['on_time_pct'] }}%</p>
+                        <p class="text-[10.5px] text-emerald-700/80 mt-1">Ketepatan {{ $myStatsData['on_time_pct'] }}%</p>
                     </div>
                 </div>
             </div>
@@ -268,10 +268,10 @@
                         </div>
                     </a>
 
-                    <a href="{{ route('tasks.index') }}" class="group rounded-xl p-3.5 border border-slate-200/80 hover:border-indigo-300 bg-slate-50/50 hover:bg-white transition flex flex-col justify-between">
+                    <a href="{{ route('tasks.index') }}" class="group rounded-xl p-3.5 border border-slate-200/80 hover:border-[#2b4c7e]/40 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 bg-slate-50/50 hover:bg-white transition flex flex-col justify-between">
                         <span class="text-[11px] font-medium text-slate-500">Sedang Diproses</span>
                         <div class="mt-2">
-                            <div class="font-display text-2xl font-extrabold text-indigo-600 tabular-nums leading-none">{{ $progTask }}</div>
+                            <div class="font-display text-2xl font-extrabold text-[#1b3b6f] tabular-nums leading-none">{{ $progTask }}</div>
                             <p class="text-[10.5px] text-slate-400 mt-1">Aktif dikerjakan</p>
                         </div>
                     </a>
@@ -304,7 +304,7 @@
                                             <div class="font-bold text-slate-800 leading-snug break-words">{{ $m['nama'] }}</div>
                                             <div class="text-[11px] text-slate-400 leading-snug break-words">{{ $m['jabatan'] }} | {{ $m['satker_nama'] ?? $m['satker_kode'] }}</div>
                                         </div>
-                                        <span class="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200/70 font-bold text-[11px] tabular-nums shrink-0">{{ $m['poin'] }} Pts</span>
+                                        <span class="px-2 py-0.5 rounded-full bg-[#eef3fa] text-[#1b3b6f] border border-[#d6e2f2] font-bold text-[11px] tabular-nums shrink-0">{{ $m['poin'] }} Pts</span>
                                     </div>
                                     {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
                                     <div class="grid grid-cols-4 gap-1.5 text-center text-[10.5px]">
@@ -356,7 +356,7 @@
                                             </td>
                                             <td class="py-2.5 px-3 text-center font-bold text-slate-700 tabular-nums">{{ $m['total'] }}</td>
                                             <td class="py-2.5 px-3 text-center font-bold text-emerald-600 tabular-nums">{{ $m['done'] }}</td>
-                                            <td class="py-2.5 px-3 text-center font-bold text-indigo-600 tabular-nums">{{ $m['in_progress'] }}</td>
+                                            <td class="py-2.5 px-3 text-center font-bold text-[#1b3b6f] tabular-nums">{{ $m['in_progress'] }}</td>
                                             <td class="py-2.5 px-3 text-center font-bold {{ $m['overdue'] > 0 ? 'text-rose-600' : 'text-slate-400' }} tabular-nums">{{ $m['overdue'] }}</td>
                                             <td class="py-2.5 px-3">
                                                 <div class="flex items-center gap-2">
@@ -367,7 +367,7 @@
                                                 </div>
                                             </td>
                                             <td class="py-2.5 pl-3 pr-4 text-right whitespace-nowrap">
-                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200/70 font-bold text-[11px] tabular-nums">
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#eef3fa] text-[#1b3b6f] border border-[#d6e2f2] font-bold text-[11px] tabular-nums">
                                                     {{ $m['poin'] }} Pts
                                                 </span>
                                             </td>
@@ -381,11 +381,11 @@
             </div>
         </div>
 
-        {{-- Panel Ringkasan Topik / Jenis Keluhan Terbanyak (Admin & Kepala Unit) --}}
+        {{-- Panel Ringkasan Topik Keluhan Terbanyak (Admin & Kepala Unit) --}}
         <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-5">
             <div class="flex items-center justify-between gap-3">
                 <div class="min-w-0">
-                    <h3 class="text-sm font-bold text-slate-800">Topik / Jenis Keluhan Terbanyak</h3>
+                    <h3 class="text-sm font-bold text-slate-800">Topik Keluhan Terbanyak</h3>
                     <p class="text-[11px] text-slate-400">
                         {{ $user->isKepala() && !$user->isAdmin()
                             ? 'Rekap topik keluhan yang paling sering masuk pada unit ' . ($user->satker_name ?: $user->satker_kode)
@@ -414,8 +414,8 @@
                         $leaderTopic = $topComplaintTopics[0];
                         $maxTopicCount = max(1, (int) $leaderTopic['total']);
                         $barColors = [
-                            'from-blue-600 to-indigo-600',
-                            'from-indigo-500 to-violet-500',
+                            'from-[#0f2547] to-[#2b4c7e]',
+                            'from-[#1b3b6f] to-sky-600',
                             'from-sky-500 to-blue-500',
                             'from-emerald-500 to-teal-500',
                             'from-amber-500 to-orange-500',
@@ -423,7 +423,7 @@
                         ];
                     @endphp
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-                        <div class="lg:col-span-4 rounded-xl border border-blue-200/80 bg-gradient-to-br from-blue-50/90 via-indigo-50/50 to-white p-4 flex flex-col justify-between gap-3">
+                        <div class="lg:col-span-4 rounded-xl border border-blue-200/80 bg-gradient-to-br from-[#eef3fa]/90 via-slate-50/70 to-white p-4 flex flex-col justify-between gap-3">
                             <div class="space-y-2">
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-bold tracking-wide uppercase">
                                     Paling Sering Dilaporkan
@@ -541,7 +541,7 @@
                         'Terlambat'          => 'bg-rose-50 text-rose-700 ring-1 ring-rose-200/70',
                         'In Progress'        => 'bg-blue-50 text-blue-700 ring-1 ring-blue-200/70',
                         'Menunggu Penugasan' => 'bg-amber-50 text-amber-700 ring-1 ring-amber-200/70',
-                        default              => 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/70',
+                        default              => 'bg-[#eef3fa] text-[#1b3b6f] ring-1 ring-[#d6e2f2]',
                     };
                     // Menentukan kelas warna tampilan sesuai kondisi item
                     $barColor = match($t->status) {
@@ -549,7 +549,7 @@
                         'Terlambat'          => 'bg-rose-500',
                         'In Progress'        => 'bg-blue-600',
                         'Menunggu Penugasan' => 'bg-amber-400',
-                        default              => 'bg-indigo-400',
+                        default              => 'bg-[#1b3b6f]',
                     };
                 @endphp
                 <div
@@ -576,7 +576,7 @@
                         <div class="flex items-center gap-1.5 min-w-0">
                             <span class="font-mono text-[11px] font-bold text-blue-600 whitespace-nowrap">{{ $t->kode_tiket ?? 'TKT-' . $t->id }}</span>
                             <span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold whitespace-nowrap">{{ $unitKode }}</span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-violet-50 text-violet-700 text-[10px] font-bold whitespace-nowrap tabular-nums">{{ $poinTotal }} Pts</span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-[#eef3fa] text-[#1b3b6f] text-[10px] font-bold whitespace-nowrap tabular-nums">{{ $poinTotal }} Pts</span>
                         </div>
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap shrink-0 {{ $badgeClass }}">
                             {{ $t->status }}
@@ -633,11 +633,11 @@
                 <thead>
                     <tr class="bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-100">
                         <th class="py-3.5 pl-5 pr-3 whitespace-nowrap w-[100px]">Tanggal</th>
-                        <th class="py-3.5 px-3">Tugas &amp; Unit</th>
+                        <th class="py-3.5 px-3">Tugas dan Unit</th>
                         <th class="py-3.5 px-3 w-[135px]">Lokasi</th>
                         <th class="py-3.5 px-3 w-[165px]">PIC</th>
                         <th class="py-3.5 px-3 w-[80px]">Poin</th>
-                        <th class="py-3.5 px-3 w-[170px]">Progres &amp; Status</th>
+                        <th class="py-3.5 px-3 w-[170px]">Progres dan Status</th>
                         <th class="py-3.5 pl-3 pr-5 text-right whitespace-nowrap w-[76px]">Aksi</th>
                     </tr>
                 </thead>
@@ -659,7 +659,7 @@
                                 'Terlambat'          => 'bg-rose-50 text-rose-700 ring-1 ring-rose-200/70',
                                 'In Progress'        => 'bg-blue-50 text-blue-700 ring-1 ring-blue-200/70',
                                 'Menunggu Penugasan' => 'bg-amber-50 text-amber-700 ring-1 ring-amber-200/70',
-                                default              => 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200/70',
+                                default              => 'bg-[#eef3fa] text-[#1b3b6f] ring-1 ring-[#d6e2f2]',
                             };
                             // Menentukan kelas warna tampilan sesuai kondisi item
                             $barColor = match($t->status) {
@@ -667,7 +667,7 @@
                                 'Terlambat'          => 'bg-rose-500',
                                 'In Progress'        => 'bg-blue-600',
                                 'Menunggu Penugasan' => 'bg-amber-400',
-                                default              => 'bg-indigo-400',
+                                default              => 'bg-[#1b3b6f]',
                             };
                         @endphp
                         <tr
@@ -716,7 +716,7 @@
                                 @endif
                             </td>
                             <td class="py-3.5 px-3 whitespace-nowrap">
-                                <span class="px-2 py-0.5 rounded-md bg-violet-50 text-violet-700 font-bold text-[11px] tabular-nums">{{ $poinTotal }} Pts</span>
+                                <span class="px-2 py-0.5 rounded-md bg-[#eef3fa] text-[#1b3b6f] font-bold text-[11px] tabular-nums">{{ $poinTotal }} Pts</span>
                             </td>
                             <td class="py-3.5 px-3">
                                 <div class="space-y-1.5">
@@ -753,8 +753,8 @@
 
 {{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="dashTaskDetailModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4">
-    <div class="bg-white w-full max-w-2xl max-h-[90vh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
-        <div class="hero-banner-grad px-5 py-4 text-white flex items-center justify-between gap-3 shrink-0">
+    <div class="bg-white w-full max-w-2xl max-h-[84dvh] sm:max-h-[90dvh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+        <div class="bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] px-5 py-4 text-white flex items-center justify-between gap-3 shrink-0">
             <div class="min-w-0">
                 <div id="dtKode" class="text-[11px] font-mono text-blue-100">-</div>
                 <div class="font-display font-bold text-sm leading-tight">Detail Penugasan</div>
@@ -771,11 +771,11 @@
             {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="rounded-xl border border-slate-100 p-3">
-                    <div class="text-[10px] font-bold uppercase text-slate-400">Unit &amp; Lokasi</div>
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Unit dan Lokasi</div>
                     <div id="dtLokasi" class="font-semibold text-slate-700 mt-1 break-words">-</div>
                 </div>
                 <div class="rounded-xl border border-slate-100 p-3">
-                    <div class="text-[10px] font-bold uppercase text-slate-400">Pelapor / Sumber</div>
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Pelapor</div>
                     <div id="dtPelapor" class="font-semibold text-slate-700 mt-1 break-words">-</div>
                 </div>
                 <div class="rounded-xl border border-slate-100 p-3">
@@ -783,16 +783,16 @@
                     <div id="dtPic" class="font-semibold text-slate-700 mt-1 break-words">-</div>
                 </div>
                 <div class="rounded-xl border border-slate-100 p-3">
-                    <div class="text-[10px] font-bold uppercase text-slate-400">Status, Jadwal &amp; Poin</div>
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Status, Jadwal, dan Poin</div>
                     <div id="dtStatus" class="font-semibold text-blue-700 mt-1 break-words">-</div>
-                    <div id="dtPoin" class="text-[11px] font-bold text-violet-700 mt-0.5">-</div>
+                    <div id="dtPoin" class="text-[11px] font-bold text-[#1b3b6f] mt-0.5">-</div>
                 </div>
             </div>
 
             {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="rounded-xl border border-slate-100 p-3">
-                    <div class="text-[10px] font-bold uppercase text-slate-400">Uraian Keluhan / Instruksi Awal</div>
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Uraian Keluhan dan Instruksi</div>
                     <div id="dtDeskripsi" class="text-slate-600 mt-1 leading-relaxed whitespace-pre-line break-words">-</div>
                 </div>
                 <div class="rounded-xl border border-slate-100 p-3">
@@ -808,7 +808,7 @@
                     <div id="dtFotoKeluhanBox" class="text-slate-400 italic text-[11px]">Tidak ada foto kondisi awal.</div>
                 </div>
                 <div class="rounded-xl border border-emerald-200/80 bg-emerald-50/30 p-3 space-y-2">
-                    <div class="text-[10px] font-bold uppercase text-emerald-700">Foto Bukti Progres / Selesai</div>
+                    <div class="text-[10px] font-bold uppercase text-emerald-700">Foto Bukti Penyelesaian</div>
                     <div id="dtFotoSelesaiBox" class="text-slate-400 italic text-[11px]">Belum ada foto bukti penyelesaian.</div>
                 </div>
             </div>
@@ -816,7 +816,7 @@
 
         <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2 text-xs shrink-0">
             <button type="button" onclick="closeTaskDetailModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 font-semibold transition">Tutup</button>
-            <a href="{{ route('tasks.index') }}" class="px-4 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">Kelola di Task Manager</a>
+            <a href="{{ route('tasks.index') }}" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] hover:from-[#0b1c36] hover:via-[#16315c] hover:to-[#233f6b] text-white font-semibold shadow-sm">Kelola di Task Manager</a>
         </div>
     </div>
 </div>
