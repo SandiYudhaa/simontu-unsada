@@ -515,14 +515,17 @@ class TaskController extends Controller
             'foto_selesai.max'   => 'Ukuran foto maksimal 20 MB.',
         ]);
 
-        if (!$request->hasFile('foto_selesai') && empty($task->foto_selesai)) {
-            return back()->with('error', 'Foto bukti progres wajib diunggah terlebih dahulu sebelum memperbarui progres tugas.');
-        }
+        $selectedSteps = array_values(array_unique(array_map('intval', $data['steps'] ?? [])));
 
         if ($request->has('checklist_submitted') || $request->has('steps')) {
-            $pct = min(4, count(array_unique($data['steps'] ?? []))) * 25;
+            $pct = min(4, count($selectedSteps)) * 25;
         } else {
             $pct = (int) ($data['progres'] ?? $task->progres);
+        }
+
+        $isStage4Checked = in_array(4, $selectedSteps, true) || $pct === 100;
+        if ($isStage4Checked && !$request->hasFile('foto_selesai') && empty($task->foto_selesai)) {
+            return back()->with('error', 'Foto bukti penyelesaian wajib diunggah saat Tahap 4 dicentang.');
         }
 
         $master = $this->masterOptions();
@@ -604,7 +607,7 @@ class TaskController extends Controller
                     $t->judul,
                     $t->deskripsi ?? '-',
                     $t->lokasi,
-                    $t->targetSatker->kode_satker ?? '-',
+                    $t->targetSatker->nama_satker ?? '-',
                     $t->pic_names,
                     (int) ($t->poin ?? 10),
                     $t->poin_per_pic,

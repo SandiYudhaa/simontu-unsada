@@ -1100,15 +1100,54 @@
 </div>
 @endif
 
+<style>
+    @keyframes pmModalIn {
+        0% { opacity: 0; transform: translateY(10px) scale(0.98); }
+        100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes pmBarShimmer {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(220%); }
+    }
+    @keyframes pmGentleShake {
+        0%, 100% { transform: translateX(0); }
+        20% { transform: translateX(-5px); }
+        40% { transform: translateX(5px); }
+        60% { transform: translateX(-3px); }
+        80% { transform: translateX(3px); }
+    }
+    .pm-modal-card {
+        animation: pmModalIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .pm-bar-sheen::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        width: 45%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+        animation: pmBarShimmer 2.1s infinite ease-in-out;
+    }
+    .pm-shake {
+        animation: pmGentleShake 0.38s ease-in-out;
+    }
+</style>
+
 {{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
-<div id="progressModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4">
-    <div class="bg-white w-full max-w-xl max-h-[92vh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
-        <div class="hero-banner-grad px-5 py-3.5 text-white flex items-center justify-between gap-3 shrink-0">
-            <div class="min-w-0">
-                <div class="font-display font-bold text-sm leading-tight">Perbarui Progres Tugas</div>
-                <div id="pmSubtitle" class="text-[11px] text-blue-100 leading-snug break-words mt-0.5">-</div>
+<div id="progressModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-4">
+    <div class="pm-modal-card bg-white w-full max-w-xl max-h-[92vh] rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden flex flex-col">
+        <div class="relative overflow-hidden bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] px-5 py-4 text-white flex items-center justify-between gap-3 shrink-0">
+            <div class="pointer-events-none absolute -top-12 -right-10 w-40 h-40 rounded-full bg-sky-300/15 blur-2xl"></div>
+            <div class="pointer-events-none absolute -bottom-10 left-12 w-32 h-32 rounded-full bg-indigo-400/15 blur-2xl"></div>
+            <div class="relative flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-white/10 border border-white/15 backdrop-blur-sm flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 text-sky-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="font-display font-bold text-sm sm:text-[15px] leading-tight tracking-tight">Perbarui Progres Tugas</div>
+                    <div id="pmSubtitle" class="text-[11px] text-sky-100/90 leading-snug break-words mt-0.5">-</div>
+                </div>
             </div>
-            <button type="button" onclick="closeProgressModal()" class="p-1 rounded-lg text-white/80 hover:text-white hover:bg-white/15 text-lg leading-none px-2 transition" aria-label="Tutup">&times;</button>
+            <button type="button" onclick="closeProgressModal()" class="relative w-8 h-8 rounded-xl text-white/80 hover:text-white hover:bg-white/15 flex items-center justify-center text-lg leading-none transition shrink-0" aria-label="Tutup">&times;</button>
         </div>
 
         {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
@@ -1117,31 +1156,34 @@
             @method('PATCH')
             <input type="hidden" name="checklist_submitted" value="1">
 
-            <div class="p-5 space-y-4 overflow-y-auto flex-1">
-                <div id="pmSubmitAlert" class="hidden rounded-xl bg-rose-50 border border-rose-300 px-3.5 py-2.5 text-rose-700 font-semibold text-xs leading-relaxed"></div>
+            <div class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
+                <div id="pmSubmitAlert" class="hidden rounded-xl bg-rose-50/90 border border-rose-200 px-3.5 py-2.5 text-rose-700 font-medium text-xs leading-relaxed"></div>
 
-                <div class="rounded-xl bg-slate-50 border border-slate-200/80 px-4 py-3 space-y-1">
+                <div class="rounded-xl bg-slate-50/90 border border-slate-200/80 border-l-4 border-l-[#1b3b6f] px-4 py-3 space-y-1">
                     <div id="pmJudul" class="font-bold text-slate-800 text-[13px] leading-snug break-words">-</div>
-                    <div id="pmMeta" class="text-[11px] text-slate-500">-</div>
-                    <div id="pmDeskripsiBox" class="hidden pt-1.5 mt-1.5 border-t border-slate-200/70 text-[11px] text-slate-600 break-words"></div>
+                    <div id="pmMeta" class="text-[11px] text-slate-500 break-words">-</div>
+                    <div id="pmDeskripsiBox" class="hidden pt-1.5 mt-1.5 border-t border-slate-200/70 text-[11px] text-slate-600 leading-relaxed break-words"></div>
                     <div id="pmFotoAwalLink" class="hidden pt-1"></div>
                 </div>
 
-                <div class="space-y-1.5">
-                    <div class="flex items-center justify-between">
+                <div class="rounded-xl bg-white border border-slate-200/80 px-3.5 py-3 space-y-2 shadow-2xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="font-semibold text-slate-700">Estimasi Progres Otomatis</span>
                         <div class="flex items-center gap-2">
-                            <span id="pmStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700">{{ $defaultStatusAwal ?? 'Ditugaskan' }}</span>
-                            <span id="pmPercentText" class="font-bold text-blue-600 tabular-nums text-sm">0%</span>
+                            <span id="pmStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700">{{ $defaultStatusAwal ?? 'Ditugaskan' }}</span>
+                            <span id="pmPercentText" class="font-bold text-[#1b3b6f] tabular-nums text-sm">0%</span>
                         </div>
                     </div>
-                    <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
-                        <div id="pmBarFill" class="h-full rounded-full bg-blue-600 transition-all duration-200" style="width: 0%"></div>
+                    <div class="w-full h-2.5 rounded-full bg-slate-100 ring-1 ring-inset ring-slate-200/70 overflow-hidden">
+                        <div id="pmBarFill" class="relative h-full rounded-full bg-gradient-to-r from-[#1b3b6f] to-sky-500 transition-all duration-300 ease-out overflow-hidden" style="width: 0%"></div>
                     </div>
                 </div>
 
                 <div class="space-y-2">
-                    <div class="font-semibold text-slate-700">Centang Tahapan Selesai (25% per tahap)</div>
+                    <div class="flex flex-wrap items-center justify-between gap-1">
+                        <span class="font-semibold text-slate-700">Centang Tahapan Selesai</span>
+                        <span class="text-[11px] text-slate-400">25% per tahap</span>
+                    </div>
                     {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
                     @php
                         // Menyiapkan variabel $stageLabels untuk kebutuhan tampilan
@@ -1156,28 +1198,32 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                         @foreach($stageLabels as $idx => [$kode, $ket])
-                            <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50/40 cursor-pointer transition">
+                            <label data-stage="{{ $idx }}" class="pm-stage-card group flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-white hover:border-[#2b4c7e]/50 hover:bg-slate-50/70 hover:-translate-y-0.5 hover:shadow-sm cursor-pointer transition-all duration-200">
                                 <input
                                     type="checkbox"
                                     name="steps[]"
                                     value="{{ $idx }}"
                                     onchange="recalcProgressPreview()"
-                                    class="pm-step-checkbox mt-0.5 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0"
+                                    class="pm-step-checkbox mt-0.5 w-4 h-4 rounded border-slate-300 text-[#1b3b6f] focus:ring-[#2b4c7e] shrink-0"
                                 >
-                                <div class="min-w-0">
-                                    <div class="font-semibold text-slate-800">{{ $kode }} <span class="text-slate-400 font-normal">(+25%)</span></div>
-                                    <div class="text-[11px] text-slate-500 leading-snug mt-0.5">{{ $ket }}</div>
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center justify-between gap-1.5">
+                                        <span class="font-semibold text-slate-800">{{ $kode }}</span>
+                                        <span class="pm-stage-pill px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-500 transition-colors">+25%</span>
+                                    </div>
+                                    <div class="text-[11px] text-slate-500 leading-snug mt-0.5 break-words">{{ $ket }}</div>
                                 </div>
                             </label>
                         @endforeach
                     </div>
                 </div>
 
-                <div id="pmEvidenceWrap" class="rounded-xl border border-amber-300 p-3.5 space-y-2.5 bg-amber-50/40">
-                    <div class="flex items-center justify-between gap-2">
-                        <label for="pmFotoSelesai" class="font-semibold text-slate-700">
-                            Foto Bukti Progres / Penyelesaian <span id="pmFotoReqBadge" class="text-[10px] font-bold text-rose-600">* Wajib diunggah</span>
+                <div id="pmEvidenceWrap" class="rounded-xl border border-slate-200/90 p-3.5 space-y-2.5 bg-slate-50/75 transition-all duration-200">
+                    <div class="flex flex-wrap items-center justify-between gap-1.5">
+                        <label for="pmFotoSelesai" class="font-semibold text-slate-700 leading-snug">
+                            Foto Bukti Progres / Penyelesaian
                         </label>
+                        <span id="pmFotoReqBadge" class="text-[10px] font-medium text-slate-500">Opsional untuk Tahap 1-3 (wajib saat Tahap 4)</span>
                     </div>
                     <input
                         id="pmFotoSelesai"
@@ -1187,28 +1233,28 @@
                         onchange="previewProgressPhoto(this)"
                         class="hidden"
                     >
-                    <div id="pmExistingFotoInfo" class="hidden text-[11px] text-emerald-700 font-medium"></div>
+                    <div id="pmExistingFotoInfo" class="hidden rounded-lg bg-emerald-50/80 border border-emerald-200/80 px-3 py-2 text-[11px] text-emerald-800 font-medium leading-snug break-words"></div>
                     <div
                         id="pmFotoDropzone"
                         onclick="document.getElementById('pmFotoSelesai').click()"
-                        class="group rounded-xl border-2 border-dashed border-slate-300 hover:border-emerald-400 bg-white hover:bg-emerald-50/30 p-3 transition cursor-pointer flex items-center justify-between gap-3"
+                        class="group rounded-xl border border-dashed border-slate-300 hover:border-[#2b4c7e] bg-white hover:bg-[#f4f7fc] p-3 transition-all duration-200 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                         <div class="flex items-center gap-2.5 min-w-0">
-                            <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0">
+                            <div class="w-9 h-9 rounded-xl bg-[#eef3fa] text-[#1b3b6f] border border-[#d6e2f2] group-hover:bg-[#1b3b6f] group-hover:text-white group-hover:border-[#1b3b6f] flex items-center justify-center transition-colors duration-200 shrink-0">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
                             </div>
                             <div class="min-w-0">
-                                <div class="font-semibold text-slate-700 text-xs">Pilih foto bukti progres atau penyelesaian</div>
-                                <div class="text-[10px] text-slate-400">JPG, PNG, WEBP maks. 20 MB (kompresi otomatis)</div>
+                                <div class="font-semibold text-slate-700 text-xs leading-snug">Pilih foto bukti progres atau penyelesaian</div>
+                                <div class="text-[10px] text-slate-400 leading-snug mt-0.5">JPG, PNG, WEBP maks. 20 MB (kompresi otomatis)</div>
                             </div>
                         </div>
-                        <span class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold text-[11px] shrink-0">Pilih Foto</span>
+                        <span class="px-3.5 py-1.5 rounded-lg bg-[#1b3b6f] group-hover:bg-[#0f2547] text-white font-semibold text-[11px] text-center transition-colors duration-200 shrink-0">Pilih Foto</span>
                     </div>
                     <div id="pmNewFotoPreviewWrap" class="hidden rounded-xl border border-slate-200 bg-white p-3">
                         <div class="flex flex-col sm:flex-row sm:items-center gap-3">
                             <button type="button" onclick="openTaskLightbox(document.getElementById('pmNewFotoPreview').src)" class="relative w-full sm:w-20 h-32 sm:h-20 rounded-lg border border-slate-200 bg-slate-50 overflow-hidden shrink-0">
                                 <img id="pmNewFotoPreview" src="" alt="Pratinjau foto selesai" class="w-full h-full object-contain p-1">
-                                <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-slate-900/70 text-white text-[9px]">Perbesar</span>
+                                <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-slate-900/75 text-white text-[9px]">Perbesar</span>
                             </button>
                             <div class="flex-1 min-w-0 space-y-1">
                                 <div class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
@@ -1218,8 +1264,8 @@
                                 <div id="pmNewFotoMeta" class="text-[10px] text-slate-500">-</div>
                             </div>
                             <div class="flex items-center gap-2 sm:flex-col sm:items-stretch sm:w-24 shrink-0">
-                                <button type="button" onclick="document.getElementById('pmFotoSelesai').click()" class="flex-1 sm:flex-none px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 text-blue-700 border border-slate-200 font-semibold text-[11px] text-center">Ganti</button>
-                                <button type="button" onclick="clearProgressPhoto()" class="flex-1 sm:flex-none px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-rose-50 text-rose-600 border border-slate-200 font-semibold text-[11px] text-center">Hapus</button>
+                                <button type="button" onclick="document.getElementById('pmFotoSelesai').click()" class="flex-1 sm:flex-none px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 text-[#1b3b6f] border border-slate-200 font-semibold text-[11px] text-center transition">Ganti</button>
+                                <button type="button" onclick="clearProgressPhoto()" class="flex-1 sm:flex-none px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-rose-50 text-rose-600 border border-slate-200 font-semibold text-[11px] text-center transition">Hapus</button>
                             </div>
                         </div>
                     </div>
@@ -1227,16 +1273,16 @@
                 </div>
 
                 <div>
-                    <label for="pmCatatan" class="block font-semibold text-slate-700 mb-1">
+                    <label for="pmCatatan" class="block font-semibold text-slate-700 mb-1.5">
                         Catatan Hasil Penanganan <span id="pmCatatanReqBadge" class="text-[10px] font-normal text-slate-400">(Wajib saat 100% Selesai)</span>
                     </label>
-                    <textarea id="pmCatatan" name="catatan" rows="2" placeholder="Jelaskan tindakan perbaikan yang sudah dilakukan..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 resize-none"></textarea>
+                    <textarea id="pmCatatan" name="catatan" rows="2" placeholder="Jelaskan tindakan perbaikan yang sudah dilakukan..." class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs outline-none focus:border-[#2b4c7e] focus:ring-2 focus:ring-[#2b4c7e]/15 transition resize-none"></textarea>
                 </div>
             </div>
 
-            <div class="px-5 py-3.5 bg-slate-50/80 border-t border-slate-100 flex items-center justify-end gap-2 shrink-0">
-                <button type="button" onclick="closeProgressModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 font-semibold transition">Batal</button>
-                <button type="submit" class="px-5 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">Simpan Progres</button>
+            <div class="px-5 py-3.5 bg-slate-50/90 border-t border-slate-200/80 flex items-center justify-end gap-2.5 shrink-0">
+                <button type="button" onclick="closeProgressModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-800 font-semibold transition">Batal</button>
+                <button id="pmSubmitBtn" type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#0f2547] to-[#2b4c7e] hover:from-[#0b1c36] hover:to-[#1b3b6f] text-white font-semibold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">Simpan Progres</button>
             </div>
         </form>
     </div>
@@ -1814,7 +1860,7 @@
         const submitBtn = input.closest('form')?.querySelector('button[type="submit"]');
         errEl?.classList.add('hidden');
         submitAlert?.classList.add('hidden');
-        dz?.classList.remove('border-rose-400', 'bg-rose-50/40');
+        dz?.classList.remove('border-[#1b3b6f]', 'ring-2', 'ring-[#2b4c7e]/20');
         if (!file || !wrap || !img) {
             wrap?.classList.add('hidden');
             dz?.classList.remove('hidden');
@@ -1865,6 +1911,7 @@
             }
         } finally {
             if (submitBtn) submitBtn.disabled = false;
+            recalcProgressPreview();
         }
     }
 
@@ -1875,6 +1922,7 @@
         document.getElementById('pmNewFotoPreviewWrap')?.classList.add('hidden');
         document.getElementById('pmFotoDropzone')?.classList.remove('hidden');
         document.getElementById('pmFotoError')?.classList.add('hidden');
+        recalcProgressPreview();
     }
 
     // Membuka jendela modal dan memuat data terkait
@@ -1886,7 +1934,7 @@
 
         form.action = btn.dataset.action;
         document.getElementById('pmSubmitAlert')?.classList.add('hidden');
-        document.getElementById('pmFotoDropzone')?.classList.remove('border-rose-400', 'bg-rose-50/40');
+        document.getElementById('pmFotoDropzone')?.classList.remove('border-[#1b3b6f]', 'ring-2', 'ring-[#2b4c7e]/20');
         document.getElementById('pmSubtitle').textContent = btn.dataset.tiket + ' — PIC: ' + btn.dataset.pic;
         document.getElementById('pmJudul').textContent    = btn.dataset.judul;
         document.getElementById('pmMeta').textContent     = 'PIC: ' + btn.dataset.pic + ' | Deadline: ' + btn.dataset.deadline;
@@ -1935,68 +1983,131 @@
         modal.classList.remove('flex');
     }
 
-    // Menampilkan pratinjau dan memvalidasi berkas foto yang dipilih
+    // Memperbarui pratinjau progres 4 tahap, status wajib foto Tahap 4, serta gaya kartu aktif
     function recalcProgressPreview() {
-        const checked = document.querySelectorAll('.pm-step-checkbox:checked').length;
+        const checkboxes = document.querySelectorAll('.pm-step-checkbox');
+        let checked = 0;
+        let isStage4Checked = false;
+
+        checkboxes.forEach((cb) => {
+            const stageNum = parseInt(cb.value, 10);
+            const card = cb.closest('.pm-stage-card');
+            const pill = card?.querySelector('.pm-stage-pill');
+            if (cb.checked) {
+                checked += 1;
+                if (stageNum === 4) isStage4Checked = true;
+                if (card) {
+                    card.className = stageNum === 4
+                        ? 'pm-stage-card group flex items-start gap-2.5 p-3 rounded-xl border border-emerald-400 bg-emerald-50/60 ring-1 ring-emerald-200/70 shadow-sm cursor-pointer transition-all duration-200'
+                        : 'pm-stage-card group flex items-start gap-2.5 p-3 rounded-xl border border-[#2b4c7e]/60 bg-[#f4f7fc] ring-1 ring-[#2b4c7e]/15 shadow-sm cursor-pointer transition-all duration-200';
+                }
+                if (pill) {
+                    pill.className = stageNum === 4
+                        ? 'pm-stage-pill px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-100 text-emerald-700 transition-colors'
+                        : 'pm-stage-pill px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-[#dce7f7] text-[#1b3b6f] transition-colors';
+                }
+            } else {
+                if (card) {
+                    card.className = 'pm-stage-card group flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-white hover:border-[#2b4c7e]/50 hover:bg-slate-50/70 hover:-translate-y-0.5 hover:shadow-sm cursor-pointer transition-all duration-200';
+                }
+                if (pill) {
+                    pill.className = 'pm-stage-pill px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-500 transition-colors';
+                }
+            }
+        });
+
         const pct = Math.min(4, checked) * 25;
-        const badge = document.getElementById('pmStatusBadge');
-        const fill  = document.getElementById('pmBarFill');
-        const fotoBadge = document.getElementById('pmFotoReqBadge');
-        const catInput  = document.getElementById('pmCatatan');
-        const catBadge  = document.getElementById('pmCatatanReqBadge');
-        const wrap      = document.getElementById('pmEvidenceWrap');
+        const badge       = document.getElementById('pmStatusBadge');
+        const pctText     = document.getElementById('pmPercentText');
+        const fill        = document.getElementById('pmBarFill');
+        const fotoBadge   = document.getElementById('pmFotoReqBadge');
+        const catInput    = document.getElementById('pmCatatan');
+        const catBadge    = document.getElementById('pmCatatanReqBadge');
+        const wrap        = document.getElementById('pmEvidenceWrap');
+        const submitBtn   = document.getElementById('pmSubmitBtn');
+        const fotoInput   = document.getElementById('pmFotoSelesai');
+        const submitAlert = document.getElementById('pmSubmitAlert');
+        const hasNewPhoto = Boolean(fotoInput && fotoInput.files && fotoInput.files.length > 0);
+        const photoRequiredNow = (isStage4Checked || pct === 100) && !currentHasExistingFinishPhoto;
 
-        document.getElementById('pmPercentText').textContent = pct + '%';
-        fill.style.width = pct + '%';
+        if (pctText) pctText.textContent = pct + '%';
+        if (fill) fill.style.width = pct + '%';
 
-        if (currentHasExistingFinishPhoto) {
-            fotoBadge.textContent = '(Sudah ada — opsional ganti)';
-            fotoBadge.className = 'text-[10px] font-bold text-emerald-700';
-            wrap.className = 'rounded-xl border border-emerald-300 p-3.5 space-y-2.5 bg-emerald-50/40';
+        if (!photoRequiredNow && submitAlert) {
+            submitAlert.classList.add('hidden');
+        }
+
+        if (hasNewPhoto || currentHasExistingFinishPhoto) {
+            fotoBadge.textContent = currentHasExistingFinishPhoto && !hasNewPhoto
+                ? 'Foto tersimpan (opsional ganti)'
+                : 'Foto baru siap disimpan';
+            fotoBadge.className = 'text-[10px] font-semibold text-emerald-700';
+            wrap.className = 'rounded-xl border border-emerald-300/80 p-3.5 space-y-2.5 bg-emerald-50/40 transition-all duration-200';
+        } else if (photoRequiredNow) {
+            fotoBadge.innerHTML = '<span class="text-rose-500 font-bold">*</span> Wajib diunggah untuk Tahap 4';
+            fotoBadge.className = 'text-[10px] font-semibold text-[#1b3b6f]';
+            wrap.className = 'rounded-xl border border-[#2b4c7e]/50 p-3.5 space-y-2.5 bg-[#f4f7fc] shadow-sm transition-all duration-200';
         } else {
-            fotoBadge.textContent = '* Wajib diunggah untuk update progres';
-            fotoBadge.className = 'text-[10px] font-bold text-rose-600';
-            wrap.className = 'rounded-xl border border-amber-300 p-3.5 space-y-2.5 bg-amber-50/40';
+            fotoBadge.textContent = 'Opsional untuk Tahap 1-3 (wajib saat Tahap 4)';
+            fotoBadge.className = 'text-[10px] font-medium text-slate-500';
+            wrap.className = 'rounded-xl border border-slate-200/90 p-3.5 space-y-2.5 bg-slate-50/75 transition-all duration-200';
         }
 
         if (pct === 100) {
             badge.textContent = 'Selesai';
-            badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700';
-            fill.className = 'h-full rounded-full bg-emerald-500 transition-all duration-200';
+            badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70';
+            if (pctText) pctText.className = 'font-bold text-emerald-600 tabular-nums text-sm';
+            fill.className = 'relative pm-bar-sheen h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-300 ease-out overflow-hidden';
             catInput.required = true;
-            catBadge.textContent = '* Wajib diisi untuk 100%';
-            catBadge.className = 'text-[10px] font-bold text-emerald-700';
+            catBadge.innerHTML = '<span class="text-rose-500 font-bold">*</span> Wajib diisi saat 100% Selesai';
+            catBadge.className = 'text-[10px] font-semibold text-emerald-700';
+            if (submitBtn) {
+                submitBtn.className = 'px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-semibold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200';
+            }
         } else {
             catInput.required = false;
             catBadge.textContent = '(Wajib saat 100% Selesai)';
             catBadge.className = 'text-[10px] font-normal text-slate-400';
+            if (submitBtn) {
+                submitBtn.className = 'px-5 py-2 rounded-xl bg-gradient-to-r from-[#0f2547] to-[#2b4c7e] hover:from-[#0b1c36] hover:to-[#1b3b6f] text-white font-semibold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200';
+            }
 
             if (pct > 0) {
                 badge.textContent = 'In Progress';
-                badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700';
-                fill.className = 'h-full rounded-full bg-blue-600 transition-all duration-200';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#eef3fa] text-[#1b3b6f] border border-[#d6e2f2]';
+                if (pctText) pctText.className = 'font-bold text-[#1b3b6f] tabular-nums text-sm';
+                fill.className = 'relative pm-bar-sheen h-full rounded-full bg-gradient-to-r from-[#1b3b6f] to-sky-500 transition-all duration-300 ease-out overflow-hidden';
             } else {
                 badge.textContent = DEFAULT_STATUS_AWAL;
-                badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700';
-                fill.className = 'h-full rounded-full bg-indigo-400 transition-all duration-200';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200/80';
+                if (pctText) pctText.className = 'font-bold text-slate-600 tabular-nums text-sm';
+                fill.className = 'relative h-full rounded-full bg-slate-300 transition-all duration-300 ease-out overflow-hidden';
             }
         }
     }
 
     document.getElementById('progressModalForm')?.addEventListener('submit', (e) => {
-        const fotoInput = document.getElementById('pmFotoSelesai');
+        const fotoInput   = document.getElementById('pmFotoSelesai');
         const submitAlert = document.getElementById('pmSubmitAlert');
-        const dz = document.getElementById('pmFotoDropzone');
-        const hasNewPhoto = fotoInput && fotoInput.files && fotoInput.files.length > 0;
+        const dz          = document.getElementById('pmFotoDropzone');
+        const wrap        = document.getElementById('pmEvidenceWrap');
+        const checked     = document.querySelectorAll('.pm-step-checkbox:checked').length;
+        const isStage4Checked = Boolean(document.querySelector('.pm-step-checkbox[value="4"]:checked')) || checked >= 4;
+        const hasNewPhoto = Boolean(fotoInput && fotoInput.files && fotoInput.files.length > 0);
 
-        if (!currentHasExistingFinishPhoto && !hasNewPhoto) {
+        if (isStage4Checked && !currentHasExistingFinishPhoto && !hasNewPhoto) {
             e.preventDefault();
             if (submitAlert) {
-                submitAlert.textContent = 'Foto bukti progres wajib diunggah terlebih dahulu sebelum menyimpan pembaruan progres.';
+                submitAlert.textContent = 'Foto bukti penyelesaian wajib diunggah saat Tahap 4 dicentang.';
                 submitAlert.classList.remove('hidden');
             }
+            if (wrap) {
+                wrap.classList.remove('pm-shake');
+                void wrap.offsetWidth;
+                wrap.classList.add('pm-shake');
+            }
             if (dz) {
-                dz.classList.add('border-rose-400', 'bg-rose-50/40');
+                dz.classList.add('border-[#1b3b6f]', 'ring-2', 'ring-[#2b4c7e]/20');
                 dz.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
             return false;
