@@ -411,23 +411,23 @@
             ];
         @endphp
         <div id="profileKaryawanDetailCard" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-6">
-            <div id="profileKaryawanDetailHeader" class="flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                    <h3 class="font-display text-sm sm:text-base font-bold text-slate-900">Detail Kepegawaian dan Rekening</h3>
-                    <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Data lengkap kepegawaian, golongan, pajak, dan rekening bank yang tercatat di sistem.</p>
+            <div id="profileKaryawanDetailHeader" class="space-y-1.5">
+                <div class="flex items-center justify-between gap-3">
+                    <h3 class="font-display text-sm sm:text-base font-bold text-slate-900 leading-snug">Detail Karyawan</h3>
+                    <button
+                        type="button"
+                        id="toggleProfileDetailBtn"
+                        onclick="toggleProfileKaryawanDetail()"
+                        aria-expanded="false"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#eef3fa] hover:bg-[#dfe9f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition shrink-0"
+                    >
+                        <span id="toggleProfileDetailLabel">Tampilkan</span>
+                        <svg id="toggleProfileDetailIcon" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
                 </div>
-                <button
-                    type="button"
-                    id="toggleProfileDetailBtn"
-                    onclick="toggleProfileKaryawanDetail()"
-                    aria-expanded="false"
-                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#eef3fa] hover:bg-[#dfe9f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition shrink-0"
-                >
-                    <span id="toggleProfileDetailLabel">Tampilkan</span>
-                    <svg id="toggleProfileDetailIcon" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                    </svg>
-                </button>
+                <p class="text-xs text-slate-500 leading-relaxed">Data lengkap identitas, jabatan, dan kepegawaian yang tercatat di sistem.</p>
             </div>
 
             <div id="profileKaryawanDetailBody" class="hidden mt-4 pt-4 border-t border-slate-100">

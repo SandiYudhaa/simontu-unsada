@@ -27,23 +27,23 @@
     </div>
 
     <div data-pel-collapse-card="pel_form" class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-4">
-        <div data-pel-collapse-header="pel_form" class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
-            <div class="min-w-0">
-                <h3 class="text-sm font-bold text-slate-800">Buat Tiket Laporan Baru</h3>
-                <p class="text-xs text-slate-400 mt-0.5">Isi rincian kendala atau permintaan dan lampirkan foto kondisi awal.</p>
+        <div data-pel-collapse-header="pel_form" class="space-y-1.5 border-b border-slate-100 pb-3">
+            <div class="flex items-center justify-between gap-3">
+                <h3 class="text-sm font-bold text-slate-800 leading-snug">Buat Tiket Laporan Baru</h3>
+                <button
+                    type="button"
+                    data-pel-collapse-btn="pel_form"
+                    onclick="togglePelBlock('pel_form')"
+                    aria-expanded="true"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#eef3fa] hover:bg-[#dfe9f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition shrink-0"
+                >
+                    <span data-pel-collapse-label>Sembunyikan</span>
+                    <svg data-pel-collapse-icon class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
             </div>
-            <button
-                type="button"
-                data-pel-collapse-btn="pel_form"
-                onclick="togglePelBlock('pel_form')"
-                aria-expanded="true"
-                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#eef3fa] hover:bg-[#dfe9f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition shrink-0"
-            >
-                <span data-pel-collapse-label>Sembunyikan</span>
-                <svg data-pel-collapse-icon class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                </svg>
-            </button>
+            <p class="text-xs text-slate-500 leading-relaxed">Isi rincian kendala atau permintaan dan lampirkan foto kondisi awal.</p>
         </div>
 
         {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
@@ -59,7 +59,7 @@
                 </select>
             </div>
 
-            <div class="col-span-1 md:col-span-1 min-w-0">
+            <div class="col-span-2 sm:col-span-1 md:col-span-1 min-w-0">
                 <label class="block font-semibold text-slate-700 mb-1.5">Kategori Tugas <span class="text-rose-500">*</span></label>
                 <select name="jenis" required class="w-full px-3 sm:px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium bg-white outline-none focus:border-[#2b4c7e] focus:ring-2 focus:ring-[#2b4c7e]/15 transition">
                     {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
@@ -69,7 +69,7 @@
                 </select>
             </div>
 
-            <div class="col-span-1 md:col-span-1 md:order-6 min-w-0">
+            <div class="col-span-2 sm:col-span-1 md:col-span-1 md:order-6 min-w-0">
                 <label class="block font-semibold text-slate-700 mb-1.5">Prioritas <span class="text-rose-500">*</span></label>
                 <select name="prioritas" required class="w-full px-3 sm:px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium bg-white outline-none focus:border-[#2b4c7e] focus:ring-2 focus:ring-[#2b4c7e]/15 transition">
                     {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
@@ -82,7 +82,7 @@
             <div class="col-span-2 md:col-span-1 md:order-3 min-w-0">
                 <label class="block font-semibold text-slate-700 mb-1.5">Topik Keluhan <span class="text-rose-500">*</span></label>
                 <select name="sub_kategori" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium bg-white outline-none focus:border-[#2b4c7e] focus:ring-2 focus:ring-[#2b4c7e]/15 transition">
-                    <option value="">-- Pilih Jenis Keluhan --</option>
+                    <option value="">Pilih Topik Keluhan</option>
                     {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                     @foreach($subKategoriList as $sk)
                         <option value="{{ $sk }}" @selected(old('sub_kategori') === $sk)>{{ $sk }}</option>
@@ -97,12 +97,12 @@
 
             <div class="col-span-2 md:col-span-1 md:order-5 min-w-0">
                 <label class="block font-semibold text-slate-700 mb-1.5">Judul Singkat Tiket Laporan <span class="text-rose-500">*</span></label>
-                <input type="text" name="judul" value="{{ old('judul') }}" required placeholder="Contoh: Wi-Fi Lab Jaringan tidak terhubung ke internet" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium outline-none focus:border-[#2b4c7e] focus:ring-2 focus:ring-[#2b4c7e]/15 transition">
+                <input type="text" name="judul" value="{{ old('judul') }}" required placeholder="Contoh: Wi-Fi Lab Jaringan tidak terhubung" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium outline-none focus:border-[#2b4c7e] focus:ring-2 focus:ring-[#2b4c7e]/15 transition">
             </div>
 
             <div class="col-span-2 md:order-7 min-w-0">
                 <label class="block font-semibold text-slate-700 mb-1.5">Asal Instansi atau Unit Kerja</label>
-                <input type="text" name="instansi_pelapor" value="{{ old('instansi_pelapor', !$user->isOnlyPelapor() ? $user->satker_name : '') }}" placeholder="Contoh: Fakultas Teknik / Prodi Teknologi Informasi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                <input type="text" name="instansi_pelapor" value="{{ old('instansi_pelapor', !$user->isOnlyPelapor() ? $user->satker_name : '') }}" placeholder="Contoh: Fakultas Teknik, Prodi Teknologi Informasi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
             </div>
 
             <div class="col-span-2 md:order-8 min-w-0">
@@ -112,7 +112,7 @@
 
             <div class="col-span-2 md:order-9 space-y-2.5 min-w-0">
                 <div class="flex flex-wrap items-center justify-between gap-1">
-                    <label for="pelaporFotoInput" class="block font-semibold text-slate-700">Foto Bukti Kendala <span class="font-normal text-slate-400">(Opsional | JPG, PNG, WEBP maks. 20 MB)</span></label>
+                    <label for="pelaporFotoInput" class="block font-semibold text-slate-700">Foto Bukti Kendala <span class="font-normal text-slate-400">(Opsional, JPG, PNG, WEBP maks. 20 MB)</span></label>
                 </div>
 
                 <input
@@ -264,23 +264,23 @@
     </div>
 
     <div data-pel-collapse-card="pel_list" class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-4">
-        <div data-pel-collapse-header="pel_list" class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
-            <div class="min-w-0">
-                <h3 class="text-sm font-bold text-slate-800">Status Tiket Laporan dan Bukti Penanganan</h3>
-                <p class="text-xs text-slate-400 mt-0.5">Riwayat tiket laporan, progres pengerjaan, dan lampiran foto bukti.</p>
+        <div data-pel-collapse-header="pel_list" class="space-y-1.5 border-b border-slate-100 pb-3">
+            <div class="flex items-center justify-between gap-3">
+                <h3 class="text-sm font-bold text-slate-800 leading-snug">Status Tiket Laporan</h3>
+                <button
+                    type="button"
+                    data-pel-collapse-btn="pel_list"
+                    onclick="togglePelBlock('pel_list')"
+                    aria-expanded="true"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#eef3fa] hover:bg-[#dfe9f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition shrink-0"
+                >
+                    <span data-pel-collapse-label>Sembunyikan</span>
+                    <svg data-pel-collapse-icon class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
             </div>
-            <button
-                type="button"
-                data-pel-collapse-btn="pel_list"
-                onclick="togglePelBlock('pel_list')"
-                aria-expanded="true"
-                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#eef3fa] hover:bg-[#dfe9f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition shrink-0"
-            >
-                <span data-pel-collapse-label>Sembunyikan</span>
-                <svg data-pel-collapse-icon class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                </svg>
-            </button>
+            <p class="text-xs text-slate-500 leading-relaxed">Riwayat tiket laporan, progres pengerjaan, dan lampiran foto bukti.</p>
         </div>
 
         <div data-pel-collapse-body="pel_list" class="space-y-4">
