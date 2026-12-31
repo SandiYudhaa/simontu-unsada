@@ -347,12 +347,9 @@
                     <span class="shrink-0 mx-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Layanan Lainnya</span>
                     <div class="flex-grow border-t border-slate-200/90"></div>
                 </div>
-                <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
-                    <a href="{{ route('presensi.publik') }}" class="btn-secondary-clean min-h-[46px] flex items-center justify-center py-2.5 px-3 rounded-xl font-semibold text-[13px] text-slate-700 whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[#2b4c7e]/30">
+                <div>
+                    <a href="{{ route('presensi.publik') }}" class="btn-secondary-clean w-full min-h-[46px] flex items-center justify-center py-2.5 px-4 rounded-xl font-semibold text-[13px] text-slate-700 whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[#2b4c7e]/30">
                         <span class="relative z-10">Presensi</span>
-                    </a>
-                    <a href="{{ route('register') }}" class="btn-secondary-clean min-h-[46px] flex items-center justify-center py-2.5 px-3 rounded-xl font-semibold text-[13px] text-slate-700 whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[#2b4c7e]/30">
-                        <span class="relative z-10">Daftar Akun</span>
                     </a>
                 </div>
             </div>

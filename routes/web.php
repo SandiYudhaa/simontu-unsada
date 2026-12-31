@@ -33,8 +33,11 @@ Route::post('/monitor-aktivitas/logout-all',    [ActivityLogController::class, '
 Route::middleware('guest')->group(function () {
     Route::get('/login',                   [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login',                  [AuthController::class, 'login'])->name('login.post');
-    Route::get('/register',                [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register',               [AuthController::class, 'register'])->name('register.post');
+    // Pendaftaran mandiri sementara dinonaktifkan (akun didaftarkan oleh Admin).
+    // Hapus komentar 2 baris di bawah ini dan hapus Route::match jika ingin mengaktifkan kembali fitur Daftar Akun.
+    // Route::get('/register',             [AuthController::class, 'showRegister'])->name('register');
+    // Route::post('/register',            [AuthController::class, 'register'])->name('register.post');
+    Route::match(['get', 'post'], '/register', fn () => redirect()->route('login')->with('info', 'Pendaftaran akun dilakukan oleh Admin SIMONTU.'))->name('register');
     Route::get('/verify-otp',              [AuthController::class, 'showVerifyOtp'])->name('otp.form');
     Route::post('/verify-otp',             [AuthController::class, 'verifyOtp'])->name('otp.verify');
     Route::post('/verify-otp/resend',      [AuthController::class, 'resendOtp'])->name('otp.resend');
