@@ -2,7 +2,7 @@
 @extends('layouts.app')
 
 {{-- Menetapkan judul halaman yang tampil pada tab browser dan header atas --}}
-@section('page_title', 'Pengguna & Karyawan')
+@section('page_title', 'Pengguna')
 
 {{-- Memulai bagian konten utama halaman --}}
 @section('content')
@@ -22,8 +22,8 @@
 <div class="space-y-5 pb-20 sm:pb-8">
 
     <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-5 sm:p-6 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
-        <div class="flex items-start gap-3.5">
-            <div class="w-11 h-11 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+        <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-[#eef3fa] border border-[#d6e2f2] text-[#1b3b6f] flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
                     <circle cx="9" cy="7" r="4"/>
@@ -193,12 +193,12 @@
         </div>
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-4">
-        <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+    <div data-collapse-card="users_list" class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-4">
+        <div data-collapse-header="users_list" class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
             <div class="min-w-0">
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                     <h3 class="text-sm font-bold text-slate-800">Daftar Pengguna</h3>
-                    <span class="px-2 py-0.5 rounded-full bg-[#eef3fa] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold tabular-nums">{{ $totalUsers }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#eef3fa] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold tabular-nums whitespace-nowrap shrink-0">{{ $totalUsers }}</span>
                 </div>
                 <p id="userVisibleInfo" class="text-xs text-slate-400 mt-0.5">
                     Menampilkan {{ $totalUsers }} dari {{ $totalUsers }} akun terdaftar.
@@ -648,12 +648,12 @@
         </div>
     </div>
 
-    <div id="karyawanSectionCard" class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-4">
-        <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+    <div id="karyawanSectionCard" data-collapse-card="users_karyawan" class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-6 space-y-4">
+        <div data-collapse-header="users_karyawan" class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
             <div class="min-w-0">
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                     <h3 class="text-sm font-bold text-slate-800">Daftar Karyawan Internal</h3>
-                    <span id="karyawanCountBadge" class="px-2.5 py-0.5 rounded-full bg-[#eef3fa] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold tabular-nums">
+                    <span id="karyawanCountBadge" class="px-2.5 py-0.5 rounded-full bg-[#eef3fa] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold tabular-nums whitespace-nowrap shrink-0">
                         {{ $totalKaryawan }} Orang
                     </span>
                 </div>
@@ -1801,6 +1801,17 @@
 
         const icon = btn.querySelector('[data-collapse-icon]');
         if (icon) icon.classList.toggle('rotate-180', expanded);
+
+        const header = document.querySelector(`[data-collapse-header="${key}"]`);
+        if (header) {
+            header.classList.toggle('border-b', expanded);
+            header.classList.toggle('border-slate-100', expanded);
+            header.classList.toggle('pb-3', expanded);
+        }
+        const card = document.querySelector(`[data-collapse-card="${key}"]`);
+        if (card) {
+            card.classList.toggle('space-y-4', expanded);
+        }
 
         if (persist) {
             const state = readMasterCollapseState();
