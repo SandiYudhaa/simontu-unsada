@@ -30,49 +30,51 @@
             </div>
 
             @if($isAdmin)
-                <div class="flex flex-wrap items-center gap-1.5 bg-slate-100/90 p-1 rounded-xl border border-slate-200/70 shrink-0">
+                <div class="grid grid-cols-3 sm:inline-flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/70 w-full sm:w-auto shrink-0">
                     <a href="{{ route('payroll.index', ['tab' => 'bulanan', 'periode' => $periode]) }}"
-                       class="px-3.5 py-2 rounded-lg text-xs font-semibold transition {{ $tab === 'bulanan' ? 'bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-white' }}">
-                        Payroll Bulanan
+                       class="text-center px-2 sm:px-3.5 py-2 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap transition {{ $tab === 'bulanan' ? 'bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-white' }}">
+                        <span class="sm:hidden">Bulanan</span>
+                        <span class="hidden sm:inline">Payroll Bulanan</span>
                     </a>
                     <a href="{{ route('payroll.index', ['tab' => 'master', 'periode' => $periode]) }}"
-                       class="px-3.5 py-2 rounded-lg text-xs font-semibold transition {{ $tab === 'master' ? 'bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-white' }}">
+                       class="text-center px-2 sm:px-3.5 py-2 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap transition {{ $tab === 'master' ? 'bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-white' }}">
                         Master Gaji
                     </a>
                     <a href="{{ route('payroll.index', ['tab' => 'saya', 'periode' => $periode]) }}"
-                       class="px-3.5 py-2 rounded-lg text-xs font-semibold transition {{ $tab === 'saya' ? 'bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-white' }}">
-                        Slip Gaji Saya
+                       class="text-center px-2 sm:px-3.5 py-2 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap transition {{ $tab === 'saya' ? 'bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-white' }}">
+                        <span class="sm:hidden">Slip Saya</span>
+                        <span class="hidden sm:inline">Slip Gaji Saya</span>
                     </a>
                 </div>
             @endif
         </div>
 
         @if($isAdmin && $tab === 'bulanan')
-            <div class="pt-3 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <form method="GET" action="{{ route('payroll.index') }}" class="flex flex-wrap items-center gap-2">
+            <div class="pt-3 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-3">
+                <form method="GET" action="{{ route('payroll.index') }}" class="flex items-center gap-2.5 w-full md:w-auto">
                     <input type="hidden" name="tab" value="bulanan">
-                    <label for="periodeSelect" class="text-xs font-semibold text-slate-600">Periode:</label>
+                    <label for="periodeSelect" class="text-xs font-semibold text-slate-600 shrink-0">Periode</label>
                     <input id="periodeSelect" type="month" name="periode" value="{{ $periode }}" onchange="this.form.submit()"
-                           class="rounded-xl border border-slate-200 bg-slate-50 focus:bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15">
+                           class="flex-1 md:flex-none md:w-48 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15">
                 </form>
 
-                <div class="flex flex-wrap items-center gap-2">
-                    <form method="POST" action="{{ route('payroll.generate') }}" onsubmit="return confirm('Generate payroll periode {{ $periodeLabel }} dari Master Gaji dan data Absensi bulan tersebut? Slip berstatus Final tidak akan ditimpa.')">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
+                    <form method="POST" action="{{ route('payroll.generate') }}" class="w-full sm:w-auto" onsubmit="return confirm('Generate payroll periode {{ $periodeLabel }} dari Master Gaji dan data Absensi bulan tersebut? Slip berstatus Final tidak akan ditimpa.')">
                         @csrf
                         <input type="hidden" name="periode" value="{{ $periode }}">
                         <input type="hidden" name="overwrite_draft" value="1">
-                        <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] hover:from-[#0b1c36] hover:via-[#16315c] hover:to-[#233f6b] text-white text-xs font-semibold shadow-sm transition">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 rounded-xl bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] hover:from-[#0b1c36] hover:via-[#16315c] hover:to-[#233f6b] text-white text-xs font-semibold shadow-sm transition">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                             <span>Generate Payroll {{ $periodeLabel }}</span>
                         </button>
                     </form>
 
                     @if($summary['jumlah_draft'] > 0)
-                        <form method="POST" action="{{ route('payroll.finalizeAll') }}" onsubmit="return confirm('Finalisasi seluruh {{ $summary['jumlah_draft'] }} slip gaji Draft pada periode {{ $periodeLabel }} agar dapat dilihat oleh karyawan?')">
+                        <form method="POST" action="{{ route('payroll.finalizeAll') }}" class="w-full sm:w-auto" onsubmit="return confirm('Finalisasi seluruh {{ $summary['jumlah_draft'] }} slip gaji Draft pada periode {{ $periodeLabel }} agar dapat dilihat oleh karyawan?')">
                             @csrf
                             <input type="hidden" name="periode" value="{{ $periode }}">
-                            <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                                 <span>Finalisasi Semua ({{ $summary['jumlah_draft'] }})</span>
                             </button>
                         </form>
@@ -112,7 +114,7 @@
                     <div class="mt-1 text-[11px] text-slate-500">Kehadiran, BPJS, iuran, lainnya</div>
                 </div>
                 <div class="rounded-xl border border-emerald-200/80 bg-emerald-50/50 p-3.5 sm:p-4">
-                    <div class="text-[11px] font-bold uppercase tracking-wide text-emerald-700">Total Take Home Pay</div>
+                    <div class="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wide text-emerald-700">Take Home Pay</div>
                     <div class="mt-1 text-base sm:text-lg font-extrabold text-emerald-700 tabular-nums break-words">{{ $rp($summary['total_thp']) }}</div>
                     <div class="mt-1 text-[11px] text-slate-500">Total bersih dibayarkan</div>
                 </div>
@@ -122,9 +124,9 @@
         {{-- Daftar Slip Gaji Periode --}}
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
             <div id="payListHeader" class="px-4 sm:px-6 py-4 border-b border-slate-100 space-y-2">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <h3 class="text-sm sm:text-base font-bold text-slate-800">Daftar Payroll {{ $periodeLabel }}</h3>
+                <div class="flex items-start justify-between gap-2.5">
+                    <div class="min-w-0 flex flex-wrap items-center gap-1.5 sm:gap-2">
+                        <h3 class="text-sm sm:text-base font-bold text-slate-800 leading-snug">Daftar Payroll {{ $periodeLabel }}</h3>
                         <span class="px-2.5 py-0.5 rounded-full bg-[#eef3fa] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-bold tabular-nums whitespace-nowrap shrink-0">
                             {{ $payrolls->count() }} Karyawan
                         </span>
@@ -134,7 +136,7 @@
                         <svg data-pay-icon="pay_list" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
                     </button>
                 </div>
-                <p class="text-[11px] text-slate-500">Periksa nominal, sesuaikan potongan atau tunjangan jika perlu, lalu finalisasi agar karyawan dapat mencetak slip gaji.</p>
+                <p class="text-[11px] text-slate-500 leading-relaxed">Periksa nominal, sesuaikan potongan atau tunjangan jika perlu, lalu finalisasi agar karyawan dapat mencetak slip gaji.</p>
             </div>
 
             <div id="paySection_pay_list">
@@ -346,15 +348,13 @@
     @if($isAdmin && $tab === 'master')
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
             <div class="px-4 sm:px-6 py-4 border-b border-slate-100 space-y-2">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                        <h3 class="text-sm sm:text-base font-bold text-slate-800">Master Komponen Gaji Karyawan</h3>
-                        <span class="px-2.5 py-0.5 rounded-full bg-[#eef3fa] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-bold tabular-nums">
-                            {{ $employees->count() }} Karyawan
-                        </span>
-                    </div>
+                <div class="flex items-start justify-between gap-2.5">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-800 leading-snug">Master Komponen Gaji Karyawan</h3>
+                    <span class="px-2.5 py-0.5 rounded-full bg-[#eef3fa] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-bold tabular-nums whitespace-nowrap shrink-0">
+                        {{ $employees->count() }} Karyawan
+                    </span>
                 </div>
-                <p class="text-[11px] text-slate-500">Atur gaji pokok, tunjangan, tarif transpor harian, tarif potongan keterlambatan atau alpa, dan potongan rutin setiap karyawan.</p>
+                <p class="text-[11px] text-slate-500 leading-relaxed">Atur gaji pokok, tunjangan, tarif transpor harian, tarif potongan keterlambatan atau alpa, dan potongan rutin setiap karyawan.</p>
             </div>
 
             <form method="GET" action="{{ route('payroll.index') }}" class="px-4 sm:px-6 py-3.5 border-b border-slate-100 bg-slate-50/50 grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-xs">
