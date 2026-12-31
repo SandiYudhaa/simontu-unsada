@@ -338,6 +338,9 @@ class DashboardController extends Controller
             $doneOnTime = 0;
             $doneLate = 0;
             $stillOverdue = 0;
+            $poinDoneOnTime = 0.0;
+            $poinDoneLate = 0.0;
+            $poinOverdue = 0.0;
             $poinTugas = 0.0;
 
             foreach ($myTasks as $t) {
@@ -346,17 +349,24 @@ class DashboardController extends Controller
                     $isLate = $t->deadline && $t->completed_date && $t->completed_date->gt($t->deadline);
                     if ($isLate) {
                         $doneLate++;
-                        $poinTugas += round($share * 0.5, 1);
+                        $lateShare = round($share * 0.5, 1);
+                        $poinDoneLate += $lateShare;
+                        $poinTugas += $lateShare;
                     } else {
                         $doneOnTime++;
+                        $poinDoneOnTime += $share;
                         $poinTugas += $share;
                     }
                 } elseif ($t->status === 'Terlambat') {
                     $stillOverdue++;
+                    $poinOverdue -= 5.0;
                     $poinTugas -= 5.0;
                 }
             }
 
+            $poinDoneOnTime = round($poinDoneOnTime, 1);
+            $poinDoneLate = round($poinDoneLate, 1);
+            $poinOverdue = round($poinOverdue, 1);
             $poinTugas = round($poinTugas, 1);
             $overdue = $stillOverdue + $doneLate;
             $avgProg = $total === 0 ? 0 : (int) round($myTasks->avg('progres'));
@@ -367,8 +377,12 @@ class DashboardController extends Controller
             $alpaCount  = $myAbsensis->where('status', 'Alpa')->count();
             $totalAbsen = $myAbsensis->count();
 
-            $poinAbsensi = ($hadirTepat * 2) + ($hadirTelat * 1) - ($alpaCount * 3);
-            $totalPoin   = round(max(0.0, $poinTugas + $poinAbsensi), 1);
+            $poinHadirTepat = $hadirTepat * 2;
+            $poinHadirTelat = $hadirTelat * 1;
+            $poinAlpa       = -($alpaCount * 3);
+            $poinAbsensi    = $poinHadirTepat + $poinHadirTelat + $poinAlpa;
+            $rawTotalPoin   = round($poinTugas + $poinAbsensi, 1);
+            $totalPoin      = round(max(0.0, $rawTotalPoin), 1);
             $hasActivity = $total > 0 || $totalAbsen > 0;
 
             if (!$hasActivity) {
@@ -388,26 +402,37 @@ class DashboardController extends Controller
                 $gradeCode = 'D';
             }
 
+            $satkerNama = trim((string) ($u->roleUser?->satker?->nama_satker ?? $u->satker_nama ?? $u->satker_kode ?? '-'));
+
             $rows[] = [
-                'nama'         => $u->nama,
-                'satker_kode'  => $u->satker_kode,
-                'jabatan'      => $u->karyawan->jabatan ?? 'Staf Unit Kerja',
-                'total'        => $total,
-                'done_ontime'  => $doneOnTime,
-                'done_late'    => $doneLate,
-                'overdue'      => $overdue,
-                'avg_prog'     => $avgProg,
-                'hadir_tepat'  => $hadirTepat,
-                'hadir_telat'  => $hadirTelat,
-                'izin_sakit'   => $izinSakit,
-                'alpa'         => $alpaCount,
-                'poin_tugas'   => $poinTugas,
-                'poin_absensi' => $poinAbsensi,
-                'total_poin'   => $totalPoin,
-                'score'        => $totalPoin,
-                'has_activity' => $hasActivity,
-                'grade_code'   => $gradeCode,
-                'predikat'     => $predikat,
+                'nama'             => $u->nama,
+                'satker_kode'      => $u->satker_kode,
+                'satker_nama'      => $satkerNama !== '' ? $satkerNama : ($u->satker_kode ?: '-'),
+                'jabatan'          => $u->karyawan->jabatan ?? 'Staf Unit Kerja',
+                'total'            => $total,
+                'done_ontime'      => $doneOnTime,
+                'done_late'        => $doneLate,
+                'still_overdue'    => $stillOverdue,
+                'overdue'          => $overdue,
+                'avg_prog'         => $avgProg,
+                'hadir_tepat'      => $hadirTepat,
+                'hadir_telat'      => $hadirTelat,
+                'izin_sakit'       => $izinSakit,
+                'alpa'             => $alpaCount,
+                'poin_done_ontime' => $poinDoneOnTime,
+                'poin_done_late'   => $poinDoneLate,
+                'poin_overdue'     => $poinOverdue,
+                'poin_tugas'       => $poinTugas,
+                'poin_hadir_tepat' => $poinHadirTepat,
+                'poin_hadir_telat' => $poinHadirTelat,
+                'poin_alpa'        => $poinAlpa,
+                'poin_absensi'     => $poinAbsensi,
+                'raw_total_poin'   => $rawTotalPoin,
+                'total_poin'       => $totalPoin,
+                'score'            => $totalPoin,
+                'has_activity'     => $hasActivity,
+                'grade_code'       => $gradeCode,
+                'predikat'         => $predikat,
             ];
         }
 

@@ -24,7 +24,7 @@
     // Menghitung total keseluruhan data untuk kartu ringkasan
     $totalTerlambat = $rowsCollection->sum('overdue');
     // Menentukan data dengan capaian poin tertinggi pada periode aktif
-    $unitOptions    = $rowsCollection->pluck('satker_kode')->filter()->unique()->sort()->values();
+    $unitOptions    = $rowsCol->map(fn ($r) => trim((string) ($r['satker_nama'] ?? $r['satker_kode'] ?? '')))->filter()->unique()->sort()->values();
     // Menyiapkan variabel $fmtPoin untuk kebutuhan tampilan
     $fmtPoin        = fn ($v) => rtrim(rtrim(number_format((float) $v, 1, '.', ''), '0'), '.');
 @endphp
@@ -149,20 +149,41 @@
                     $inisial = collect(explode(' ', trim($r['nama'] ?? 'K')))
                         ->filter()->take(2)
                         ->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
-                    // Menyiapkan variabel $searchKey untuk kebutuhan tampilan
-                    $searchKey = mb_strtolower(($r['nama'] ?? '') . ' ' . ($r['satker_kode'] ?? '') . ' ' . ($r['jabatan'] ?? ''));
-                    // Menyiapkan variabel $unitKey untuk kebutuhan tampilan
-                    $unitKey = mb_strtolower($r['satker_kode'] ?? '');
-                    // Menentukan kelas warna tampilan sesuai kondisi item
+                    $unitNama = trim((string) ($r['satker_nama'] ?? $r['satker_kode'] ?? '-'));
+                    $searchKey = mb_strtolower(($r['nama'] ?? '') . ' ' . $unitNama . ' ' . ($r['jabatan'] ?? ''));
+                    $unitKey = mb_strtolower($unitNama);
                     $rankBadge = ($i === 0 && ($r['total_poin'] ?? 0) > 0)
                         ? 'bg-amber-100 text-amber-800 border border-amber-200'
                         : 'bg-slate-200/70 text-slate-700';
-                    // Menyiapkan variabel $ptTugas untuk kebutuhan tampilan
                     $ptTugas = (float) ($r['poin_tugas'] ?? 0);
-                    // Menyiapkan variabel $ptAbsen untuk kebutuhan tampilan
                     $ptAbsen = (float) ($r['poin_absensi'] ?? 0);
-                    // Menghitung total keseluruhan data untuk kartu ringkasan
                     $ptTotal = (float) ($r['total_poin'] ?? 0);
+                    $stillOverdue = (int) ($r['still_overdue'] ?? max(0, (int) ($r['overdue'] ?? 0) - (int) ($r['done_late'] ?? 0)));
+                    $doneLate = (int) ($r['done_late'] ?? 0);
+                    $detailPayload = [
+                        'nama' => $r['nama'] ?? '-',
+                        'unit' => $unitNama,
+                        'jabatan' => $r['jabatan'] ?? '-',
+                        'total_tugas' => (int) ($r['total'] ?? 0),
+                        'done_ontime' => (int) ($r['done_ontime'] ?? 0),
+                        'done_late' => $doneLate,
+                        'still_overdue' => $stillOverdue,
+                        'poin_done_ontime' => (float) ($r['poin_done_ontime'] ?? 0),
+                        'poin_done_late' => (float) ($r['poin_done_late'] ?? 0),
+                        'poin_overdue' => (float) ($r['poin_overdue'] ?? -($stillOverdue * 5)),
+                        'poin_tugas' => $ptTugas,
+                        'hadir_tepat' => (int) ($r['hadir_tepat'] ?? 0),
+                        'hadir_telat' => (int) ($r['hadir_telat'] ?? 0),
+                        'izin_sakit' => (int) ($r['izin_sakit'] ?? 0),
+                        'alpa' => (int) ($r['alpa'] ?? 0),
+                        'poin_hadir_tepat' => (int) ($r['poin_hadir_tepat'] ?? ((int) ($r['hadir_tepat'] ?? 0) * 2)),
+                        'poin_hadir_telat' => (int) ($r['poin_hadir_telat'] ?? ((int) ($r['hadir_telat'] ?? 0) * 1)),
+                        'poin_alpa' => (int) ($r['poin_alpa'] ?? -((int) ($r['alpa'] ?? 0) * 3)),
+                        'poin_absensi' => $ptAbsen,
+                        'raw_total_poin' => (float) ($r['raw_total_poin'] ?? round($ptTugas + $ptAbsen, 1)),
+                        'total_poin' => $ptTotal,
+                        'predikat' => $r['predikat'] ?? '-',
+                    ];
                 @endphp
                 <div class="perf-card rounded-2xl border border-slate-200/80 bg-slate-50/40 p-3.5 space-y-3" data-search="{{ $searchKey }}" data-unit="{{ $unitKey }}" data-grade="{{ $gradeCode }}">
                     <div class="flex items-start justify-between gap-2.5">
@@ -170,16 +191,21 @@
                             <span class="w-6 h-6 rounded-lg font-bold text-[11px] flex items-center justify-center shrink-0 tabular-nums {{ $rankBadge }}">#{{ $i + 1 }}</span>
                             <div class="w-8 h-8 rounded-full bg-blue-50 border border-blue-100 text-blue-700 font-bold text-[11px] flex items-center justify-center shrink-0">{{ $inisial }}</div>
                             <div class="min-w-0">
-                                <div class="font-bold text-slate-800 text-xs leading-snug">{{ $r['nama'] }}</div>
-                                <div class="text-[11px] text-slate-500 leading-snug mt-0.5">
-                                    <span class="font-semibold text-slate-600">{{ $r['satker_kode'] }}</span> | {{ $r['jabatan'] }}
+                                <div class="font-bold text-slate-800 text-xs leading-snug break-words">{{ $r['nama'] }}</div>
+                                <div class="text-[11px] text-slate-500 leading-snug mt-0.5 break-words">
+                                    <span class="font-semibold text-slate-600">{{ $unitNama }}</span> | {{ $r['jabatan'] }}
                                 </div>
                             </div>
                         </div>
-                        <div class="text-right shrink-0 pl-1">
-                            <div class="font-display text-lg font-extrabold text-blue-700 leading-none tabular-nums">{{ $fmtPoin($ptTotal) }}</div>
-                            <div class="text-[10px] text-slate-400 mt-0.5">poin</div>
-                        </div>
+                        <button
+                            type="button"
+                            onclick='openPointDetailModal(@json($detailPayload))'
+                            class="text-right shrink-0 pl-1 group cursor-pointer focus:outline-none"
+                            title="Lihat rincian perhitungan poin"
+                        >
+                            <div class="font-display text-lg font-extrabold text-blue-700 group-hover:text-blue-800 leading-none tabular-nums">{{ $fmtPoin($ptTotal) }}</div>
+                            <div class="text-[10px] text-blue-600 font-semibold mt-0.5 underline decoration-blue-200">Rincian</div>
+                        </button>
                     </div>
 
                     {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
@@ -187,12 +213,24 @@
                         <div class="rounded-xl bg-white border border-slate-200/70 px-2.5 py-2">
                             <div class="text-[10px] text-slate-400 font-semibold uppercase">Poin Tugas</div>
                             <div class="font-bold {{ $ptTugas > 0 ? 'text-emerald-600' : ($ptTugas < 0 ? 'text-rose-600' : 'text-slate-700') }} mt-0.5 tabular-nums">{{ $ptTugas > 0 ? '+' : '' }}{{ $fmtPoin($ptTugas) }} pt</div>
-                            <div class="text-[10px] text-slate-400 mt-0.5">{{ $r['done_ontime'] }} tepat | {{ $r['overdue'] }} telat</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5 leading-snug">
+                                {{ $r['done_ontime'] }} tepat | {{ $doneLate }} selesai telat
+                                @if($stillOverdue > 0)
+                                    | <span class="text-rose-600 font-semibold">{{ $stillOverdue }} menunggak ({{ $fmtPoin(-$stillOverdue * 5) }})</span>
+                                @endif
+                            </div>
                         </div>
                         <div class="rounded-xl bg-white border border-slate-200/70 px-2.5 py-2">
                             <div class="text-[10px] text-slate-400 font-semibold uppercase">Poin Absensi</div>
                             <div class="font-bold {{ $ptAbsen > 0 ? 'text-blue-600' : ($ptAbsen < 0 ? 'text-rose-600' : 'text-slate-700') }} mt-0.5 tabular-nums">{{ $ptAbsen > 0 ? '+' : '' }}{{ $fmtPoin($ptAbsen) }} pt</div>
-                            <div class="text-[10px] text-slate-400 mt-0.5">{{ $r['hadir_tepat'] }} hadir | {{ $r['alpa'] }} alpa</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5 leading-snug">
+                                {{ $r['hadir_tepat'] }} hadir | {{ $r['hadir_telat'] }} telat
+                                @if((int) $r['alpa'] > 0)
+                                    | <span class="text-rose-600 font-semibold">{{ $r['alpa'] }} alpa ({{ -((int) $r['alpa'] * 3) }})</span>
+                                @else
+                                    | 0 alpa
+                                @endif
+                            </div>
                         </div>
                     </div>
 
@@ -242,20 +280,41 @@
                             $inisial = collect(explode(' ', trim($r['nama'] ?? 'K')))
                                 ->filter()->take(2)
                                 ->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
-                            // Menyiapkan variabel $searchKey untuk kebutuhan tampilan
-                            $searchKey = mb_strtolower(($r['nama'] ?? '') . ' ' . ($r['satker_kode'] ?? '') . ' ' . ($r['jabatan'] ?? ''));
-                            // Menyiapkan variabel $unitKey untuk kebutuhan tampilan
-                            $unitKey = mb_strtolower($r['satker_kode'] ?? '');
-                            // Menyiapkan variabel $ptTugas untuk kebutuhan tampilan
+                            $unitNama = trim((string) ($r['satker_nama'] ?? $r['satker_kode'] ?? '-'));
+                            $searchKey = mb_strtolower(($r['nama'] ?? '') . ' ' . $unitNama . ' ' . ($r['jabatan'] ?? ''));
+                            $unitKey = mb_strtolower($unitNama);
                             $ptTugas = (float) ($r['poin_tugas'] ?? 0);
-                            // Menyiapkan variabel $ptAbsen untuk kebutuhan tampilan
                             $ptAbsen = (float) ($r['poin_absensi'] ?? 0);
-                            // Menghitung total keseluruhan data untuk kartu ringkasan
                             $ptTotal = (float) ($r['total_poin'] ?? 0);
-                            // Menentukan kelas warna tampilan sesuai kondisi item
+                            $stillOverdue = (int) ($r['still_overdue'] ?? max(0, (int) ($r['overdue'] ?? 0) - (int) ($r['done_late'] ?? 0)));
+                            $doneLate = (int) ($r['done_late'] ?? 0);
                             $rankBadge = ($i === 0 && $ptTotal > 0)
                                 ? 'bg-amber-100 text-amber-800 border border-amber-200'
                                 : 'bg-slate-100 text-slate-600';
+                            $detailPayload = [
+                                'nama' => $r['nama'] ?? '-',
+                                'unit' => $unitNama,
+                                'jabatan' => $r['jabatan'] ?? '-',
+                                'total_tugas' => (int) ($r['total'] ?? 0),
+                                'done_ontime' => (int) ($r['done_ontime'] ?? 0),
+                                'done_late' => $doneLate,
+                                'still_overdue' => $stillOverdue,
+                                'poin_done_ontime' => (float) ($r['poin_done_ontime'] ?? 0),
+                                'poin_done_late' => (float) ($r['poin_done_late'] ?? 0),
+                                'poin_overdue' => (float) ($r['poin_overdue'] ?? -($stillOverdue * 5)),
+                                'poin_tugas' => $ptTugas,
+                                'hadir_tepat' => (int) ($r['hadir_tepat'] ?? 0),
+                                'hadir_telat' => (int) ($r['hadir_telat'] ?? 0),
+                                'izin_sakit' => (int) ($r['izin_sakit'] ?? 0),
+                                'alpa' => (int) ($r['alpa'] ?? 0),
+                                'poin_hadir_tepat' => (int) ($r['poin_hadir_tepat'] ?? ((int) ($r['hadir_tepat'] ?? 0) * 2)),
+                                'poin_hadir_telat' => (int) ($r['poin_hadir_telat'] ?? ((int) ($r['hadir_telat'] ?? 0) * 1)),
+                                'poin_alpa' => (int) ($r['poin_alpa'] ?? -((int) ($r['alpa'] ?? 0) * 3)),
+                                'poin_absensi' => $ptAbsen,
+                                'raw_total_poin' => (float) ($r['raw_total_poin'] ?? round($ptTugas + $ptAbsen, 1)),
+                                'total_poin' => $ptTotal,
+                                'predikat' => $r['predikat'] ?? '-',
+                            ];
                         @endphp
                         <tr class="perf-tr hover:bg-slate-50/80 transition" data-search="{{ $searchKey }}" data-unit="{{ $unitKey }}" data-grade="{{ $gradeCode }}">
                             <td class="py-3 px-3 text-center">
@@ -269,7 +328,7 @@
                                     <div class="min-w-0">
                                         <div class="flex flex-wrap items-center gap-1.5">
                                             <span class="font-semibold text-slate-800">{{ $r['nama'] }}</span>
-                                            <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold text-[10px]">{{ $r['satker_kode'] }}</span>
+                                            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-semibold text-[10px]">{{ $unitNama }}</span>
                                         </div>
                                         <div class="text-[11px] text-slate-500 mt-0.5">{{ $r['jabatan'] }}</div>
                                     </div>
@@ -280,7 +339,10 @@
                                     {{ $ptTugas > 0 ? '+' : '' }}{{ $fmtPoin($ptTugas) }} pt
                                 </div>
                                 <div class="text-[10.5px] text-slate-400 mt-0.5">
-                                    {{ $r['done_ontime'] }} tepat | {{ $r['overdue'] }} telat ({{ $r['total'] }})
+                                    {{ $r['done_ontime'] }} tepat | {{ $doneLate }} selesai telat
+                                    @if($stillOverdue > 0)
+                                        | <span class="text-rose-600 font-semibold">{{ $stillOverdue }} menunggak ({{ $fmtPoin(-$stillOverdue * 5) }})</span>
+                                    @endif
                                 </div>
                             </td>
                             <td class="py-3 px-3 text-center whitespace-nowrap tabular-nums">
@@ -288,13 +350,24 @@
                                     {{ $ptAbsen > 0 ? '+' : '' }}{{ $fmtPoin($ptAbsen) }} pt
                                 </div>
                                 <div class="text-[10.5px] text-slate-400 mt-0.5">
-                                    {{ $r['hadir_tepat'] }} hadir | {{ $r['hadir_telat'] }} telat | {{ $r['alpa'] }} alpa
+                                    {{ $r['hadir_tepat'] }} hadir | {{ $r['hadir_telat'] }} telat
+                                    @if((int) $r['alpa'] > 0)
+                                        | <span class="text-rose-600 font-semibold">{{ $r['alpa'] }} alpa ({{ -((int) $r['alpa'] * 3) }})</span>
+                                    @else
+                                        | 0 alpa
+                                    @endif
                                 </div>
                             </td>
                             <td class="py-3 px-3 text-center whitespace-nowrap">
-                                <span class="inline-flex items-center px-3 py-1 rounded-xl bg-blue-50 border border-blue-100 text-blue-700 font-extrabold text-xs tabular-nums">
-                                    {{ $fmtPoin($ptTotal) }} pt
-                                </span>
+                                <button
+                                    type="button"
+                                    onclick='openPointDetailModal(@json($detailPayload))'
+                                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200/80 text-blue-700 font-extrabold text-xs tabular-nums transition cursor-pointer"
+                                    title="Klik untuk lihat rincian perhitungan poin"
+                                >
+                                    <span>{{ $fmtPoin($ptTotal) }} pt</span>
+                                    <span class="text-[10px] font-semibold text-blue-500">Rincian</span>
+                                </button>
                             </td>
                             <td class="py-3 px-3 text-right whitespace-nowrap">
                                 <span class="inline-block px-2.5 py-1 rounded-full border text-[11px] font-semibold {{ $gradeClass }}">
@@ -334,7 +407,7 @@
             </div>
         @endif
 
-        <details class="group pt-3 border-t border-slate-100">
+        <details open class="group pt-3 border-t border-slate-100">
             <summary class="flex items-center justify-between cursor-pointer list-none select-none rounded-xl bg-slate-50 hover:bg-slate-100/80 border border-slate-200/70 px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition">
                 <span>Aturan Poin &amp; Skala Predikat</span>
                 <svg class="w-4 h-4 text-slate-400 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
@@ -361,6 +434,81 @@
                 </div>
             </div>
         </details>
+    </div>
+</div>
+{{-- Modal Rincian Perhitungan Poin Kinerja per Pegawai --}}
+<div id="pointDetailModal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target === this) closePointDetailModal()">
+    <div class="w-full max-w-lg rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
+        <div class="px-5 py-4 bg-slate-50 border-b border-slate-200/80 flex items-start justify-between gap-3">
+            <div class="min-w-0">
+                <h3 class="font-display text-sm sm:text-base font-bold text-slate-800 leading-snug" id="pdmNama">-</h3>
+                <p class="text-[11.5px] text-slate-500 mt-0.5 leading-snug break-words" id="pdmMeta">-</p>
+            </div>
+            <button type="button" onclick="closePointDetailModal()" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 transition">Tutup</button>
+        </div>
+
+        <div class="p-5 space-y-4 text-xs">
+            {{-- Rincian Poin Tugas --}}
+            <div class="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="font-bold text-slate-700">1. Rincian Poin Tugas</span>
+                    <span id="pdmSubTugas" class="font-extrabold tabular-nums text-slate-800">0 pt</span>
+                </div>
+                <div class="space-y-1.5 text-[11.5px] text-slate-600 pt-1 border-t border-slate-200/70">
+                    <div class="flex items-center justify-between gap-2">
+                        <span>Selesai tepat waktu (100% poin/PIC)</span>
+                        <span id="pdmRowOntime" class="font-semibold tabular-nums text-slate-700">-</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span>Selesai melewati tenggat (50% poin/PIC)</span>
+                        <span id="pdmRowDoneLate" class="font-semibold tabular-nums text-slate-700">-</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span>Masih menunggak / terlambat aktif (-5 pt per tugas)</span>
+                        <span id="pdmRowOverdue" class="font-semibold tabular-nums text-rose-600">-</span>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Rincian Poin Absensi --}}
+            <div class="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="font-bold text-slate-700">2. Rincian Poin Absensi</span>
+                    <span id="pdmSubAbsen" class="font-extrabold tabular-nums text-slate-800">0 pt</span>
+                </div>
+                <div class="space-y-1.5 text-[11.5px] text-slate-600 pt-1 border-t border-slate-200/70">
+                    <div class="flex items-center justify-between gap-2">
+                        <span>Hadir tepat waktu (+2 pt per hari)</span>
+                        <span id="pdmRowHadir" class="font-semibold tabular-nums text-slate-700">-</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span>Hadir terlambat (+1 pt per hari)</span>
+                        <span id="pdmRowHadirTelat" class="font-semibold tabular-nums text-slate-700">-</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span>Izin / Sakit (0 pt, netral)</span>
+                        <span id="pdmRowIzin" class="font-semibold tabular-nums text-slate-500">-</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span>Alpa (-3 pt per hari)</span>
+                        <span id="pdmRowAlpa" class="font-semibold tabular-nums text-rose-600">-</span>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Ringkasan Total Poin --}}
+            <div class="rounded-xl border border-blue-200/80 bg-blue-50/60 p-3.5 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold text-slate-800">Total Poin Akhir</span>
+                    <span id="pdmTotalAkhir" class="text-sm font-extrabold text-blue-700 tabular-nums">0 pt</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 text-[11.5px] text-slate-600">
+                    <span>Predikat Kinerja</span>
+                    <span id="pdmPredikat" class="font-bold text-slate-800">-</span>
+                </div>
+                <p id="pdmFloorNote" class="hidden text-[11px] text-amber-800 bg-amber-50 border border-amber-200/80 rounded-lg px-2.5 py-1.5 mt-1 leading-relaxed"></p>
+            </div>
+        </div>
     </div>
 </div>
 @endsection
@@ -500,5 +648,57 @@
 
     // Inisialisasi fungsi dan event listener saat dokumen selesai dimuat
     document.addEventListener('DOMContentLoaded', () => applyPerformanceFilter(true));
+    function fmtPt(val) {
+        const num = Number(val) || 0;
+        const clean = Number.isInteger(num) ? String(num) : num.toFixed(1).replace(/\.0$/, '');
+        return (num > 0 ? '+' : '') + clean + ' pt';
+    }
+
+    function openPointDetailModal(d) {
+        const modal = document.getElementById('pointDetailModal');
+        if (!modal || !d) return;
+
+        document.getElementById('pdmNama').textContent = d.nama || '-';
+        document.getElementById('pdmMeta').textContent = (d.unit || '-') + ' | ' + (d.jabatan || '-');
+
+        const subTugasEl = document.getElementById('pdmSubTugas');
+        subTugasEl.textContent = fmtPt(d.poin_tugas);
+        subTugasEl.className = 'font-extrabold tabular-nums ' + (d.poin_tugas > 0 ? 'text-emerald-600' : (d.poin_tugas < 0 ? 'text-rose-600' : 'text-slate-700'));
+
+        document.getElementById('pdmRowOntime').textContent = `${d.done_ontime} tugas (${fmtPt(d.poin_done_ontime)})`;
+        document.getElementById('pdmRowDoneLate').textContent = `${d.done_late} tugas (${fmtPt(d.poin_done_late)})`;
+        document.getElementById('pdmRowOverdue').textContent = `${d.still_overdue} tugas (${fmtPt(d.poin_overdue)})`;
+
+        const subAbsenEl = document.getElementById('pdmSubAbsen');
+        subAbsenEl.textContent = fmtPt(d.poin_absensi);
+        subAbsenEl.className = 'font-extrabold tabular-nums ' + (d.poin_absensi > 0 ? 'text-blue-600' : (d.poin_absensi < 0 ? 'text-rose-600' : 'text-slate-700'));
+
+        document.getElementById('pdmRowHadir').textContent = `${d.hadir_tepat} hari (${fmtPt(d.poin_hadir_tepat)})`;
+        document.getElementById('pdmRowHadirTelat').textContent = `${d.hadir_telat} hari (${fmtPt(d.poin_hadir_telat)})`;
+        document.getElementById('pdmRowIzin').textContent = `${d.izin_sakit} hari (0 pt)`;
+        document.getElementById('pdmRowAlpa').textContent = `${d.alpa} hari (${fmtPt(d.poin_alpa)})`;
+
+        document.getElementById('pdmTotalAkhir').textContent = `${Number(d.total_poin || 0)} pt`;
+        document.getElementById('pdmPredikat').textContent = d.predikat || '-';
+
+        const floorNote = document.getElementById('pdmFloorNote');
+        if (Number(d.raw_total_poin) < 0) {
+            floorNote.textContent = `Hasil penjumlahan asli adalah ${fmtPt(d.raw_total_poin)} (${fmtPt(d.poin_tugas)} tugas dan ${fmtPt(d.poin_absensi)} absensi). Sesuai aturan sistem, Total Poin dibatasi pada nilai minimum 0 pt.`;
+            floorNote.classList.remove('hidden');
+        } else {
+            floorNote.classList.add('hidden');
+        }
+
+        modal.classList.remove('hidden');
+    }
+
+    function closePointDetailModal() {
+        const modal = document.getElementById('pointDetailModal');
+        if (modal) modal.classList.add('hidden');
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closePointDetailModal();
+    });
 </script>
 @endpush
