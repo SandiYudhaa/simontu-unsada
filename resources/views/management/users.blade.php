@@ -65,20 +65,11 @@
 <div class="space-y-5 pb-20 sm:pb-8">
 
     <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-5 sm:p-6 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
-        <div class="flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-xl bg-[#eef3fa] border border-[#d6e2f2] text-[#1b3b6f] flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                    <circle cx="9" cy="7" r="4"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
-                </svg>
-            </div>
-            <div>
-                <h3 class="text-base font-bold text-slate-800">Manajemen Pengguna dan Karyawan</h3>
-                <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
-                    Kelola akun pengguna, aktivasi, dan data karyawan.
-                </p>
-            </div>
+        <div class="min-w-0">
+            <h3 class="text-base sm:text-lg font-bold text-slate-800 leading-snug">Manajemen Pengguna dan Karyawan</h3>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                Kelola akun pengguna, aktivasi, dan data karyawan.
+            </p>
         </div>
 
         {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
@@ -326,7 +317,7 @@
         </div>
 
         {{-- Tampilan kartu responsif khusus mobile & tablet agar seluruh informasi dan tombol aksi terbaca penuh --}}
-        <div id="userMobileList" class="lg:hidden space-y-3">
+        <div id="userMobileList" class="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-3">
             @forelse($users as $u)
                 @php
                     $inisial = collect(explode(' ', trim($u->nama ?? 'U')))
@@ -452,7 +443,7 @@
                 <div class="py-8 text-center text-xs text-slate-400">Belum ada data pengguna terdaftar.</div>
             @endforelse
 
-            <div id="userMobileEmptyFilter" class="hidden py-8 text-center">
+            <div id="userMobileEmptyFilter" class="hidden md:col-span-2 py-8 text-center">
                 <p class="text-xs text-slate-400">Tidak ada akun pengguna yang sesuai dengan pencarian atau filter status.</p>
                 <button type="button" onclick="resetUserFilters()" class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#eef3fa] hover:bg-[#dce7f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition">
                     Atur Ulang Filter
@@ -760,7 +751,7 @@
             </div>
 
         {{-- Tampilan kartu responsif khusus mobile & tablet untuk Daftar Karyawan Internal --}}
-        <div id="karyawanMobileList" class="lg:hidden space-y-3">
+        <div id="karyawanMobileList" class="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-3">
             @forelse($karyawan as $idx => $k)
                 @php
                     $unitNama = $k->user
@@ -843,7 +834,7 @@
                 <div class="py-8 text-center text-xs text-slate-400">Belum ada data karyawan tercatat.</div>
             @endforelse
 
-            <div id="karyawanMobileEmptyFilter" class="hidden py-8 text-center">
+            <div id="karyawanMobileEmptyFilter" class="hidden md:col-span-2 py-8 text-center">
                 <div class="text-slate-500 font-semibold text-xs">Tidak ada karyawan yang sesuai filter.</div>
                 <button type="button" onclick="resetKaryawanFilters()" class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#eef3fa] hover:bg-[#dce7f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition">
                     Atur Ulang Filter

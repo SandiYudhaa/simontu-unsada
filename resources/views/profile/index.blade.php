@@ -381,29 +381,33 @@
         </div>
     </div>
 
-    @if(!$isPelapor && $karyawan)
+    @php
+        $profileIsPelapor = $user->isPelapor();
+        $profileKaryawan  = $user->karyawan;
+    @endphp
+    @if(!$profileIsPelapor && $profileKaryawan)
         @php
             $detailItems = [
-                'NIK Karyawan' => $karyawan->nip ?: '-',
-                'NIDN'               => $karyawan->nidn ?: '-',
-                'Nama dan Gelar'       => $karyawan->nama_lengkap_gelar ?: ($karyawan->nama ?: $user->nama),
-                'Jenis Kelamin'      => $karyawan->jenis_kelamin ?: '-',
-                'Tempat, Tgl. Lahir' => trim(($karyawan->tempat_lahir ?: '') . ($karyawan->tanggal_lahir ? (($karyawan->tempat_lahir ? ', ' : '') . $karyawan->tanggal_lahir->format('d M Y')) : '')) ?: '-',
-                'Agama'              => $karyawan->agama ?: '-',
-                'Email Kampus'       => $karyawan->email_kampus ?: '-',
-                'Email Pribadi'      => $karyawan->email_pribadi ?: ($user->email ?: '-'),
-                'Nomor Handphone'     => $karyawan->no_hp ?: '-',
-                'Home Base'          => $karyawan->home_base ?: ($user->satker_name ?: '-'),
-                'Status Pegawai'     => ($karyawan->status_pegawai ?: 'Aktif') . ($karyawan->status_kepegawaian ? ' (' . $karyawan->status_kepegawaian . ')' : ''),
-                'Jenis Pegawai'      => $karyawan->jenis_pegawai ?: '-',
-                'Golongan dan Pangkat' => $karyawan->golongan ?: '-',
-                'Jabatan Fungsional' => $karyawan->jabatan_fungsional ?: '-',
-                'Jabatan Struktural' => $karyawan->jabatan_struktural ?: ($karyawan->jabatan ?: '-'),
-                'NIK KTP'            => $karyawan->nik_ktp ?: '-',
-                'NPWP'               => $karyawan->npwp ?: '-',
-                'Rekening Bank'      => trim(($karyawan->nama_bank ? $karyawan->nama_bank . ' - ' : '') . ($karyawan->nomor_rekening ?: '')) ?: '-',
-                'Nama di Rekening'   => $karyawan->nama_rekening ?: '-',
-                'Alamat Rumah'       => $karyawan->alamat ?: '-',
+                'NIK Karyawan'         => $profileKaryawan->nip ?: '-',
+                'NIDN'                 => $profileKaryawan->nidn ?: '-',
+                'Nama dan Gelar'       => $profileKaryawan->nama_lengkap_gelar ?: ($profileKaryawan->nama ?: $user->nama),
+                'Jenis Kelamin'        => $profileKaryawan->jenis_kelamin ?: '-',
+                'Tempat, Tgl. Lahir'   => trim(($profileKaryawan->tempat_lahir ?: '') . ($profileKaryawan->tanggal_lahir ? (($profileKaryawan->tempat_lahir ? ', ' : '') . $profileKaryawan->tanggal_lahir->format('d M Y')) : '')) ?: '-',
+                'Agama'                => $profileKaryawan->agama ?: '-',
+                'Email Kampus'         => $profileKaryawan->email_kampus ?: '-',
+                'Email Pribadi'        => $profileKaryawan->email_pribadi ?: ($user->email ?: '-'),
+                'Nomor Handphone'      => $profileKaryawan->no_hp ?: '-',
+                'Home Base'            => $profileKaryawan->home_base ?: ($user->satker_name ?: '-'),
+                'Status Pegawai'       => ($profileKaryawan->status_pegawai ?: 'Aktif') . ($profileKaryawan->status_kepegawaian ? ' (' . $profileKaryawan->status_kepegawaian . ')' : ''),
+                'Jenis Pegawai'        => $profileKaryawan->jenis_pegawai ?: '-',
+                'Golongan dan Pangkat' => $profileKaryawan->golongan ?: '-',
+                'Jabatan Fungsional'   => $profileKaryawan->jabatan_fungsional ?: '-',
+                'Jabatan Struktural'   => $profileKaryawan->jabatan_struktural ?: ($profileKaryawan->jabatan ?: '-'),
+                'NIK KTP'              => $profileKaryawan->nik_ktp ?: '-',
+                'NPWP'                 => $profileKaryawan->npwp ?: '-',
+                'Rekening Bank'        => trim(($profileKaryawan->nama_bank ? $profileKaryawan->nama_bank . ' - ' : '') . ($profileKaryawan->nomor_rekening ?: '')) ?: '-',
+                'Nama di Rekening'     => $profileKaryawan->nama_rekening ?: '-',
+                'Alamat Rumah'         => $profileKaryawan->alamat ?: '-',
             ];
         @endphp
         <div id="profileKaryawanDetailCard" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-6">
