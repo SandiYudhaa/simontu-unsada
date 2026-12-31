@@ -43,7 +43,7 @@
             {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
             @foreach($incomingTasks as $inc)
                 {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
-                <form action="{{ route('tasks.assign', $inc) }}" method="POST" enctype="multipart/form-data" class="bg-white rounded-xl border border-amber-200/80 p-4 sm:p-5 space-y-4 shadow-sm">
+                <form data-incoming-assign-form action="{{ route('tasks.assign', $inc) }}" method="POST" enctype="multipart/form-data" class="bg-white rounded-xl border border-amber-200/80 p-3.5 sm:p-5 space-y-3 sm:space-y-4 shadow-sm">
                     @csrf
                     @method('PATCH')
 
@@ -93,16 +93,16 @@
                         @endif
                     </div>
 
-                    <div class="pt-3.5 border-t border-slate-100 space-y-3.5">
-                        {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
-                            <div class="lg:col-span-2 min-w-0">
+                    <div class="pt-3 border-t border-slate-100 space-y-3">
+                        {{-- Tata letak grid responsif: ringkas 2 kolom pada mobile, penuh 12 kolom pada desktop --}}
+                        <div class="grid grid-cols-2 lg:grid-cols-12 gap-2.5 sm:gap-3">
+                            <div class="col-span-2 sm:col-span-1 lg:col-span-2 min-w-0">
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Unit Tujuan</label>
                                 <select
                                     name="target_satker_id"
                                     data-incoming-satker
                                     onchange="filterIncomingPics(this, true)"
-                                    class="w-full rounded-xl border border-slate-200 px-3 py-2.5 bg-white text-xs font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                                    class="w-full rounded-xl border border-slate-200 px-3 py-2 sm:py-2.5 bg-white text-xs font-medium outline-none focus:border-[#2b4c7e] focus:ring-2 focus:ring-[#2b4c7e]/15 transition"
                                 >
                                     {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                                     @foreach($satkers as $s)
@@ -111,22 +111,22 @@
                                 </select>
                             </div>
 
-                            <div class="lg:col-span-4 min-w-0">
+                            <div class="col-span-2 lg:col-span-4 min-w-0">
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">
-                                    Tugaskan PIC <span class="font-normal text-slate-400">(Sesuai Unit Tujuan, kosongkan untuk teruskan ke unit)</span>
+                                    Tugaskan PIC <span class="font-normal text-slate-400">(kosongkan untuk teruskan ke unit)</span>
                                 </label>
-                                <div data-incoming-pic-list class="max-h-32 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50/50 p-2 space-y-1">
+                                <div data-incoming-pic-list class="max-h-28 sm:max-h-32 overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-slate-50/50 p-1.5 sm:p-2 space-y-1">
                                     {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                                     @foreach($picList as $p)
                                         @php
                                             $pSatkerIds = $p->roleUsers->pluck('satker_id')->push($p->satker_id)->filter()->map(fn ($id) => (int) $id)->unique()->values()->implode(',');
                                         @endphp
                                         <label data-incoming-pic-item data-satker-ids="{{ $pSatkerIds }}" class="flex items-start gap-2 px-2 py-1.5 rounded-lg hover:bg-white cursor-pointer text-[11px] transition">
-                                            <input type="checkbox" name="pic_user_ids[]" value="{{ $p->id }}" class="mt-0.5 w-3.5 h-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0">
+                                            <input type="checkbox" name="pic_user_ids[]" value="{{ $p->id }}" onchange="updateIncomingProcessBtn(this.closest('form'))" class="mt-0.5 w-3.5 h-3.5 rounded border-slate-300 text-[#1b3b6f] focus:ring-[#2b4c7e] shrink-0">
                                             <div class="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2">
                                                 <span class="font-medium text-slate-700 leading-snug break-words">
                                                     {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
-                                                    {{ $p->nama }}@if((int)$p->id === (int)$user->id) <span class="text-blue-600 font-bold">(Saya)</span>@endif
+                                                    {{ $p->nama }}@if((int)$p->id === (int)$user->id) <span class="text-[#1b3b6f] font-bold">(Saya)</span>@endif
                                                 </span>
                                                 <span class="inline-block self-start sm:self-auto px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-medium leading-snug break-words sm:text-right sm:max-w-[55%]">{{ $p->satker_name }}</span>
                                             </div>
@@ -138,14 +138,14 @@
                                 </div>
                             </div>
 
-                            <div class="lg:col-span-2 min-w-0">
+                            <div class="col-span-2 sm:col-span-1 lg:col-span-2 min-w-0">
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Deadline</label>
-                                <input type="date" name="deadline" value="{{ now('Asia/Jakarta')->addDays(2)->toDateString() }}" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                <input type="date" name="deadline" value="{{ now('Asia/Jakarta')->addDays(2)->toDateString() }}" class="w-full rounded-xl border border-slate-200 px-3 py-2 sm:py-2.5 text-xs outline-none focus:border-[#2b4c7e] focus:ring-2 focus:ring-[#2b4c7e]/15 transition">
                             </div>
 
-                            <div class="lg:col-span-2 min-w-0">
+                            <div class="col-span-1 lg:col-span-2 min-w-0">
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Prioritas</label>
-                                <select name="prioritas" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 bg-white text-xs font-medium outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                <select name="prioritas" class="w-full rounded-xl border border-slate-200 px-2.5 sm:px-3 py-2 sm:py-2.5 bg-white text-xs font-medium outline-none focus:border-[#2b4c7e] focus:ring-2 focus:ring-[#2b4c7e]/15 transition">
                                     {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                                     @foreach($prioritasList as $pr)
                                         <option value="{{ $pr }}" {{ $inc->prioritas === $pr ? 'selected' : '' }}>{{ $pr }}</option>
@@ -153,32 +153,35 @@
                                 </select>
                             </div>
 
-                            <div class="lg:col-span-2 min-w-0">
+                            <div class="col-span-1 lg:col-span-2 min-w-0">
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Poin Tugas</label>
-                                <input type="number" name="poin" min="1" max="1000" value="{{ (int) ($inc->poin ?? 10) }}" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold tabular-nums outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
+                                <input type="number" name="poin" min="1" max="1000" value="{{ (int) ($inc->poin ?? 10) }}" class="w-full rounded-xl border border-slate-200 px-2.5 sm:px-3 py-2 sm:py-2.5 text-xs font-semibold tabular-nums outline-none focus:border-[#2b4c7e] focus:ring-2 focus:ring-[#2b4c7e]/15 transition">
                             </div>
 
-                            <div class="sm:col-span-1 lg:col-span-12 min-w-0">
+                            <div class="col-span-2 lg:col-span-12 min-w-0">
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">
-                                    Upload Berkas / Surat <span class="font-normal text-slate-400">(Opsional | PDF, DOC, DOCX, JPG, PNG, WEBP maks. 20 MB)</span>
+                                    Upload Berkas / Surat <span class="font-normal text-slate-400">(Opsional, maks. 20 MB)</span>
                                 </label>
                                 <input
                                     type="file"
                                     name="berkas_pendukung"
                                     accept=".pdf,.doc,.docx,image/jpeg,image/png,image/webp"
-                                    class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                                    class="w-full rounded-xl border border-slate-200 bg-white px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs text-slate-600 file:mr-2.5 sm:file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-[#eef3fa] file:text-[#1b3b6f] hover:file:bg-[#dce7f7] outline-none focus:border-[#2b4c7e] focus:ring-2 focus:ring-[#2b4c7e]/15 transition"
                                 >
                                 @if($inc->berkas_pendukung_url)
                                     <p class="text-[10.5px] text-slate-500 mt-1 break-all">
-                                        Berkas saat ini: <a href="{{ $inc->berkas_pendukung_url }}" target="_blank" rel="noopener" class="text-blue-600 font-semibold hover:underline">{{ $inc->berkas_pendukung_nama ?: 'Berkas Pendukung' }}</a> (unggah file baru jika ingin mengganti).
+                                        Berkas saat ini: <a href="{{ $inc->berkas_pendukung_url }}" target="_blank" rel="noopener" class="text-[#1b3b6f] font-semibold hover:underline">{{ $inc->berkas_pendukung_nama ?: 'Berkas Pendukung' }}</a> (unggah file baru jika ingin mengganti).
                                     </p>
                                 @endif
                             </div>
                         </div>
 
-                        <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5 pt-3 border-t border-slate-100">
-                            <p class="text-[11px] text-slate-400 text-center sm:text-left">Jika memilih lebih dari 1 PIC, poin tugas dibagi rata secara otomatis.</p>
-                            <button type="submit" class="w-full sm:w-auto sm:min-w-[140px] py-2.5 px-5 rounded-xl btn-primary-grad text-white font-semibold text-xs shadow-sm shrink-0">Proses</button>
+                        <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5 pt-2.5 border-t border-slate-100">
+                            <p class="text-[11px] text-slate-400 text-center sm:text-left leading-snug">Jika memilih lebih dari 1 PIC, poin tugas dibagi rata secara otomatis.</p>
+                            <button type="submit" data-process-btn class="pm-btn-sheen group relative overflow-hidden w-full sm:w-auto sm:min-w-[165px] py-2.5 px-5 rounded-xl bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] hover:from-[#0b1c36] hover:via-[#16315c] hover:to-[#233f6b] text-white font-semibold text-xs shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 inline-flex items-center justify-center gap-2 shrink-0">
+                                <svg data-process-icon class="w-3.5 h-3.5 text-sky-200 group-hover:translate-x-0.5 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
+                                <span data-process-label>Proses</span>
+                            </button>
                         </div>
                     </div>
                 </form>
@@ -1118,14 +1121,30 @@
     }
     .pm-modal-card {
         animation: pmModalIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-        max-height: 84vh;
-        max-height: calc(100dvh - 2rem);
+        max-height: 78vh;
+        max-height: calc(100svh - 2.5rem);
+        max-height: calc(100dvh - 2.5rem);
     }
     @media (min-width: 640px) {
         .pm-modal-card {
             max-height: 90vh;
             max-height: calc(100dvh - 3rem);
         }
+    }
+    .pm-btn-sheen::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -75%;
+        width: 50%;
+        height: 100%;
+        background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+        transform: skewX(-20deg);
+        transition: left 0.55s ease;
+        pointer-events: none;
+    }
+    .pm-btn-sheen:hover::after {
+        left: 130%;
     }
     .pm-bar-sheen::after {
         content: "";
@@ -1164,7 +1183,7 @@
             @method('PATCH')
             <input type="hidden" name="checklist_submitted" value="1">
 
-            <div class="p-3.5 sm:p-5 space-y-3 sm:space-y-4 overflow-y-auto overscroll-contain flex-1">
+            <div class="p-3 sm:p-5 space-y-2.5 sm:space-y-4 overflow-y-auto overscroll-contain flex-1">
                 <div id="pmSubmitAlert" class="hidden rounded-xl bg-rose-50/90 border border-rose-200 px-3.5 py-2.5 text-rose-700 font-medium text-xs leading-relaxed"></div>
 
                 <div class="rounded-xl bg-slate-50/90 border border-slate-200/80 border-l-4 border-l-[#1b3b6f] px-3.5 py-2.5 sm:px-4 sm:py-3 space-y-1">
@@ -1203,7 +1222,7 @@
                         ];
                     @endphp
                     {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5">
                         {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                         @foreach($stageLabels as $idx => [$kode, $ket])
                             <label data-stage="{{ $idx }}" class="pm-stage-card group flex items-start gap-2.5 p-2.5 sm:p-3 rounded-xl border border-slate-200 bg-white hover:border-[#2b4c7e]/50 hover:bg-slate-50/70 hover:-translate-y-0.5 hover:shadow-sm cursor-pointer transition-all duration-200">
@@ -1383,7 +1402,42 @@
         if (emptyEl) {
             emptyEl.classList.toggle('hidden', visibleCount > 0);
         }
+        updateIncomingProcessBtn(form);
     }
+
+    // Memperbarui teks dan aksen warna tombol Proses sesuai jumlah PIC terpilih pada laporan masuk
+    function updateIncomingProcessBtn(form) {
+        if (!form) return;
+        const btn = form.querySelector('[data-process-btn]');
+        const label = form.querySelector('[data-process-label]');
+        if (!btn || !label) return;
+        const checkedCount = form.querySelectorAll('input[name="pic_user_ids[]"]:checked').length;
+
+        if (checkedCount > 0) {
+            label.textContent = 'Proses (' + checkedCount + ' PIC)';
+            btn.className = 'pm-btn-sheen group relative overflow-hidden w-full sm:w-auto sm:min-w-[165px] py-2.5 px-5 rounded-xl bg-gradient-to-r from-[#0f2547] via-[#144c5e] to-emerald-600 hover:from-[#0b1c36] hover:via-[#0f3f4f] hover:to-emerald-700 text-white font-semibold text-xs shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 inline-flex items-center justify-center gap-2 shrink-0';
+        } else {
+            label.textContent = 'Proses';
+            btn.className = 'pm-btn-sheen group relative overflow-hidden w-full sm:w-auto sm:min-w-[165px] py-2.5 px-5 rounded-xl bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] hover:from-[#0b1c36] hover:via-[#16315c] hover:to-[#233f6b] text-white font-semibold text-xs shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 inline-flex items-center justify-center gap-2 shrink-0';
+        }
+    }
+
+    document.querySelectorAll('form[data-incoming-assign-form]').forEach((form) => {
+        updateIncomingProcessBtn(form);
+        form.addEventListener('submit', () => {
+            const btn = form.querySelector('[data-process-btn]');
+            const label = form.querySelector('[data-process-label]');
+            const icon = form.querySelector('[data-process-icon]');
+            if (btn) {
+                btn.disabled = true;
+                btn.classList.add('opacity-80', 'cursor-wait');
+            }
+            if (icon) {
+                icon.outerHTML = '<svg class="w-3.5 h-3.5 animate-spin text-sky-200 shrink-0" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>';
+            }
+            if (label) label.textContent = 'Memproses...';
+        });
+    });
 
     // Menyaring daftar PIC pada modal Edit Tugas berdasarkan Unit Tujuan dan pencarian nama
     function filterEditModalPics(uncheckHidden = false) {
