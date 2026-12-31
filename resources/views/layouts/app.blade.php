@@ -357,7 +357,7 @@
             <div class="side-text rounded-xl bg-slate-800/50 border border-slate-700/50 px-3.5 py-2 flex items-center justify-between gap-2">
                 <div class="min-w-0">
                     <div class="text-xs font-semibold text-slate-100 leading-tight break-words">{{ $authUser->role_name }}</div>
-                    <div class="text-[10px] text-slate-400 leading-tight mt-0.5 break-words">{{ $authUser->satker_kode }}</div>
+                    <div class="text-[10px] text-slate-400 leading-snug mt-0.5 break-words">{{ $authUser->satker_name }}</div>
                 </div>
                 <span id="mobileClockWib" class="lg:hidden text-[10.5px] font-semibold text-blue-300 tabular-nums shrink-0">--:--:-- WIB</span>
             </div>
@@ -553,7 +553,7 @@
                                             // Status keterbacaan notifikasi saat ini
                                             $isRead = !is_null($nf->dibaca_at);
                                             // Kata kunci gabungan untuk mendukung pencarian cepat pada daftar notifikasi
-                                            $notifSearch = mb_strtolower(($nf->kode_tiket ?? 'TKT-' . $nf->id) . ' ' . ($nf->judul ?? '') . ' ' . ($nf->pelapor->nama ?? '') . ' ' . ($nf->lokasi ?? '') . ' ' . ($nf->targetSatker->kode_satker ?? ''));
+                                            $notifSearch = mb_strtolower(($nf->kode_tiket ?? 'TKT-' . $nf->id) . ' ' . ($nf->judul ?? '') . ' ' . ($nf->pelapor->nama ?? '') . ' ' . ($nf->lokasi ?? '') . ' ' . ($nf->targetSatker->nama_satker ?? $nf->targetSatker->kode_satker ?? ''));
                                             // Menentukan gaya warna badge berdasarkan tingkat prioritas
                                             $prioClass = match($nf->prioritas ?? '') {
                                                 'Tinggi' => 'bg-rose-50 text-rose-700 border-rose-200',
@@ -573,7 +573,7 @@
                                                 <div class="flex items-center gap-1.5 flex-wrap">
                                                     <span class="notif-dot w-2 h-2 rounded-full bg-blue-600 shrink-0 {{ $isRead ? 'hidden' : '' }}"></span>
                                                     <span class="font-mono text-[10.5px] font-bold text-blue-600">{{ $nf->kode_tiket ?? 'TKT-' . $nf->id }}</span>
-                                                    <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold">{{ $nf->targetSatker->kode_satker ?? 'Unit' }}</span>
+                                                    <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold leading-snug break-words">{{ $nf->targetSatker->nama_satker ?? 'Unit' }}</span>
                                                     {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                                     @if(!empty($nf->prioritas))
                                                         <span class="px-1.5 py-0.5 rounded border text-[9.5px] font-semibold {{ $prioClass }}">{{ $nf->prioritas }}</span>
@@ -636,14 +636,14 @@
                     <button
                         type="button"
                         onclick="toggleProfileMenu(event)"
-                        class="group w-10 h-10 xl:w-auto xl:h-10 p-0 xl:pl-3 xl:pr-2 flex items-center justify-center xl:gap-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300/90 hover:border-blue-400 shadow-sm overflow-hidden xl:overflow-visible transition"
+                        class="group w-10 h-10 xl:w-auto xl:min-h-[40px] xl:h-auto p-0 xl:pl-3 xl:pr-2 xl:py-1 flex items-center justify-center xl:gap-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300/90 hover:border-blue-400 shadow-sm overflow-hidden xl:overflow-visible transition"
                         aria-label="Menu profil"
                     >
-                        <div class="hidden xl:block text-right leading-none">
-                            <div class="text-[12px] font-bold text-slate-800 group-hover:text-blue-700 transition whitespace-nowrap">{{ $authUser->nama }}</div>
-                            <div class="inline-flex items-center gap-1 mt-0.5">
-                                <span class="px-1.5 py-[1px] rounded bg-blue-50 text-blue-700 text-[9.5px] font-semibold">{{ $authUser->role_name }}</span>
-                                <span class="text-[10px] font-medium text-slate-400">{{ $authUser->satker_kode }}</span>
+                        <div class="hidden xl:flex xl:flex-col xl:items-end text-right leading-tight max-w-[230px] min-w-0">
+                            <div class="text-[12px] font-bold text-slate-800 group-hover:text-blue-700 transition leading-snug break-words">{{ $authUser->nama }}</div>
+                            <div class="flex flex-wrap items-center justify-end gap-x-1.5 gap-y-0.5 mt-0.5 max-w-full">
+                                <span class="px-1.5 py-[1px] rounded bg-blue-50 text-blue-700 text-[9.5px] font-semibold shrink-0">{{ $authUser->role_name }}</span>
+                                <span class="text-[10px] font-medium text-slate-500 leading-tight break-words text-right">{{ $authUser->satker_name }}</span>
                             </div>
                         </div>
                         <div class="relative w-full h-full xl:w-8 xl:h-8 shrink-0">
@@ -659,24 +659,27 @@
                         <svg id="profileChevron" class="hidden xl:block w-3.5 h-3.5 text-slate-500 group-hover:text-blue-600 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                     </button>
 
-                    <div id="profileMenuPanel" class="hidden absolute right-0 mt-2.5 w-[calc(100vw-1.5rem)] max-w-[17rem] sm:w-64 bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden z-50 text-xs">
+                    <div id="profileMenuPanel" class="hidden absolute right-0 mt-2.5 w-[calc(100vw-1.5rem)] max-w-[19rem] sm:w-72 bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden z-50 text-xs">
                         <div class="hero-banner-grad p-4 text-white">
-                            <div class="flex items-center gap-3">
+                            <div class="flex items-start gap-3">
                                 {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                 @if($authUser->foto_profil_url)
-                                    <img src="{{ $authUser->foto_profil_url }}" alt="{{ $authUser->nama }}" class="w-10 h-10 rounded-xl object-cover border border-white/40 shrink-0 bg-white/15">
+                                    <img src="{{ $authUser->foto_profil_url }}" alt="{{ $authUser->nama }}" class="w-10 h-10 rounded-xl object-cover border border-white/40 shrink-0 bg-white/15 mt-0.5">
                                 @else
-                                    <div class="w-10 h-10 rounded-xl bg-white/20 border border-white/30 font-display font-extrabold text-sm flex items-center justify-center shrink-0">
+                                    <div class="w-10 h-10 rounded-xl bg-white/20 border border-white/30 font-display font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5">
                                         {{ $userInitials }}
                                     </div>
                                 @endif
-                                <div class="min-w-0">
+                                <div class="min-w-0 flex-1">
                                     <div class="font-display font-bold text-xs leading-snug break-words">{{ $authUser->nama }}</div>
-                                    <div class="text-[10.5px] text-blue-100 leading-snug break-all">{{ $authUser->email ?? $authUser->uname }}</div>
-                                    <div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-semibold">
-                                        <span>{{ $authUser->role_name }}</span>
-                                        <span class="text-blue-200/70">|</span>
-                                        <span>{{ $authUser->satker_kode }}</span>
+                                    <div class="text-[10.5px] text-blue-100 leading-snug break-all mt-0.5">{{ $authUser->email ?? $authUser->uname }}</div>
+                                    <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-white/20 border border-white/25 text-[10px] font-bold text-white shrink-0">
+                                            {{ $authUser->role_name }}
+                                        </span>
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-950/20 border border-white/15 text-[10px] font-medium text-blue-50 leading-snug break-words">
+                                            {{ $authUser->satker_name }}
+                                        </span>
                                     </div>
                                 </div>
                             </div>

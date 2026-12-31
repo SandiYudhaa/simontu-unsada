@@ -139,6 +139,7 @@ class DashboardController extends Controller
                     'id'          => $m->id,
                     'nama'        => $m->nama,
                     'satker_kode' => $m->satker_kode,
+                    'satker_nama' => $m->satker_name,
                     'jabatan'     => $m->karyawan->jabatan ?? 'Staf Unit Kerja',
                     'total'       => $st['total'],
                     'done'        => $st['done'],
