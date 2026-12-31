@@ -525,7 +525,7 @@ class TaskController extends Controller
 
         $isStage4Checked = in_array(4, $selectedSteps, true) || $pct === 100;
         if ($isStage4Checked && !$request->hasFile('foto_selesai') && empty($task->foto_selesai)) {
-            return back()->with('error', 'Foto bukti penyelesaian wajib diunggah saat Tahap 4 dicentang.');
+            return back()->with('error', 'Foto bukti penyelesaian wajib diunggah untuk (Tahap 4).');
         }
 
         $master = $this->masterOptions();

@@ -2162,7 +2162,7 @@
         if (isStage4Checked && !currentHasExistingFinishPhoto && !hasNewPhoto) {
             e.preventDefault();
             if (submitAlert) {
-                submitAlert.textContent = 'Foto bukti penyelesaian wajib diunggah saat Tahap 4 dicentang.';
+                submitAlert.textContent = 'Foto bukti penyelesaian wajib diunggah untuk (Tahap 4).';
                 submitAlert.classList.remove('hidden');
             }
             if (wrap) {
