@@ -204,17 +204,15 @@ class AbsensiController extends Controller
             $keterangan  = $catatanUser !== '' ? "{$lateNote} — {$catatanUser}" : $lateNote;
         }
 
-        $upperMode         = strtoupper($modeKerja);
-        $mode              = in_array($upperMode, ['WFO', 'WFA'], true) ? $upperMode : 'WFO';
         $hasCampusIpConfig = $setting->hasCampusIpConfig();
         $isCampusIp        = $hasCampusIpConfig ? $setting->isCampusIp($clientIp) : true;
         $specialSchedule   = HariLiburAbsensi::cekModeKhususTanggal($now->toDateString());
+        $mode              = $specialSchedule ? 'WFA' : 'WFO';
         $dalamJaringan     = $isCampusIp;
         $outsideWarning    = false;
 
-        // Jika Admin menetapkan jadwal WFA pada tanggal hari ini, terapkan mode WFA.
+        // Jika Admin menetapkan jadwal WFA pada tanggal hari ini, terapkan mode WFA; selain itu wajib WFO.
         if ($specialSchedule) {
-            $mode         = 'WFA';
             $scheduleNote = "Jadwal WFA Admin: {$specialSchedule->keterangan}";
             $keterangan   = $keterangan !== '' ? "{$keterangan} [{$scheduleNote}]" : $scheduleNote;
         }
@@ -312,9 +310,7 @@ class AbsensiController extends Controller
         $hasCampusIpConfig       = $setting->hasCampusIpConfig();
         $isCampusNetwork         = $hasCampusIpConfig ? $setting->isCampusIp($clientIp) : true;
         $presensiPublikUrl       = route('presensi.publik');
-        $defaultModeKerja        = ($todaySpecialSchedule || ($hasCampusIpConfig && !$isCampusNetwork))
-            ? 'WFA'
-            : 'WFO';
+        $defaultModeKerja        = $todaySpecialSchedule ? 'WFA' : 'WFO';
 
         [$myYear, $myMonth] = explode('-', $bulan);
         $myBaseQuery = Absensi::where('user_id', $user->id)
@@ -542,12 +538,12 @@ class AbsensiController extends Controller
             return back()->with('error', 'Absensi hari ini sudah tercatat.');
         }
 
-        $requestedMode   = strtoupper((string) ($data['mode_kerja'] ?? 'WFO'));
         $specialSchedule = HariLiburAbsensi::cekModeKhususTanggal($today);
-        if (!$specialSchedule && $requestedMode === 'WFO' && $setting->hasCampusIpConfig() && !$setting->isCampusIp($clientIp)) {
+        $effectiveMode   = $specialSchedule ? 'WFA' : 'WFO';
+        if ($effectiveMode === 'WFO' && $setting->hasCampusIpConfig() && !$setting->isCampusIp($clientIp)) {
             ActivityLog::record('Presensi Gagal', 'Absensi', "Percobaan absen masuk WFO ditolak karena alamat IP ({$clientIp}) berada di luar jaringan kampus.", $today);
 
-            return back()->with('error', "Presensi WFO hanya dapat dilakukan dari jaringan kampus. IP Anda ({$clientIp}) terdeteksi di luar jaringan kampus. Gunakan jaringan kampus atau pilih mode WFA.");
+            return back()->with('error', "Presensi hari ini berlaku mode WFO dan hanya dapat dilakukan dari jaringan kampus. IP Anda ({$clientIp}) terdeteksi di luar jaringan kampus.");
         }
 
         $fotoPath = $request->hasFile('foto_bukti')
@@ -557,7 +553,7 @@ class AbsensiController extends Controller
         $payload = $this->buildCheckInPayload(
             $setting,
             $now,
-            $requestedMode,
+            $effectiveMode,
             $clientIp,
             trim((string) ($data['keterangan'] ?? '')),
             'dashboard',
@@ -851,9 +847,7 @@ class AbsensiController extends Controller
         $clientIp             = $this->resolveClientIp($request);
         $hasCampusIpConfig    = $setting->hasCampusIpConfig();
         $isCampusNetwork      = $hasCampusIpConfig ? $setting->isCampusIp($clientIp) : true;
-        $defaultModeKerja     = ($todaySpecialSchedule || ($hasCampusIpConfig && !$isCampusNetwork))
-            ? 'WFA'
-            : 'WFO';
+        $defaultModeKerja     = $todaySpecialSchedule ? 'WFA' : 'WFO';
 
         return view('absensi.presensi_publik', compact(
             'setting',
@@ -976,16 +970,16 @@ class AbsensiController extends Controller
                 return back()->withInput()->with('error', "Absen masuk untuk {$matchedUser->nama} hari ini sudah tercatat.");
             }
 
-            $requestedMode   = strtoupper((string) ($data['mode_kerja'] ?? 'WFO'));
             $specialSchedule = HariLiburAbsensi::cekModeKhususTanggal($today);
-            if (!$specialSchedule && $requestedMode === 'WFO' && $setting->hasCampusIpConfig() && !$setting->isCampusIp($clientIp)) {
+            $effectiveMode   = $specialSchedule ? 'WFA' : 'WFO';
+            if ($effectiveMode === 'WFO' && $setting->hasCampusIpConfig() && !$setting->isCampusIp($clientIp)) {
                 ActivityLog::record('Presensi Gagal', 'Absensi', "Percobaan presensi masuk WFO publik ditolak karena alamat IP ({$clientIp}) berada di luar jaringan kampus.", $today, $matchedUser);
 
-                return back()->withInput()->with('error', "Presensi WFO hanya dapat dilakukan dari jaringan kampus. IP Anda ({$clientIp}) terdeteksi di luar jaringan kampus. Hubungkan ke jaringan kampus atau pilih mode WFA.");
+                return back()->withInput()->with('error', "Presensi hari ini berlaku mode WFO dan hanya dapat dilakukan dari jaringan kampus. IP Anda ({$clientIp}) terdeteksi di luar jaringan kampus.");
             }
 
             if (!$request->hasFile('foto_bukti')) {
-                return back()->withInput()->with('error', 'Foto Kesiapan Absen Pulang wajib diambil menggunakan kamera terlebih dahulu.');
+                return back()->withInput()->with('error', 'Foto Kesiapan untuk Kerja wajib diambil menggunakan kamera terlebih dahulu.');
             }
 
             $fotoPath = $request->file('foto_bukti')->store('absensi/bukti', 'public');
@@ -993,7 +987,7 @@ class AbsensiController extends Controller
             $payload = $this->buildCheckInPayload(
                 $setting,
                 $now,
-                $requestedMode,
+                $effectiveMode,
                 $clientIp,
                 trim((string) ($data['keterangan'] ?? '')),
                 'publik',
@@ -1049,7 +1043,7 @@ class AbsensiController extends Controller
             }
         } else {
             if (!$request->hasFile('foto_bukti')) {
-                return back()->withInput()->with('error', 'Foto Kesiapan untuk Kerja wajib diambil menggunakan kamera terlebih dahulu.');
+                return back()->withInput()->with('error', 'Foto Kesiapan Absen Pulang wajib diambil menggunakan kamera terlebih dahulu.');
             }
             $fotoPath = $request->file('foto_bukti')->store('absensi/bukti', 'public');
         }

@@ -374,27 +374,35 @@
                         </div>
                     </div>
 
+                    @php
+                        $lockedModeKerja = !empty($todaySpecialSchedule) ? 'WFA' : 'WFO';
+                    @endphp
                     <div id="pubModeKerjaBox">
-                        <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">3. Mode Kerja <span class="text-rose-500">*</span></label>
-                        <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
-                            <label class="cursor-pointer select-none">
-                                <input type="radio" name="mode_kerja" value="WFO" class="peer sr-only" {{ old('mode_kerja', $defaultModeKerja ?? 'WFO') === 'WFO' ? 'checked' : '' }} onchange="handleModeKerjaChange()">
-                                <div class="rounded-2xl border-2 border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/30 px-3 py-3 flex items-center justify-center gap-2 font-bold text-xs sm:text-sm tracking-wide text-slate-600 choice-tile peer-checked:border-[#2b4c7e] peer-checked:bg-[#eef3fa] peer-checked:text-[#1e3a66] peer-checked:shadow-sm">
-                                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"/></svg>
-                                    <span>WFO</span>
-                                </div>
-                            </label>
-                            <label class="cursor-pointer select-none">
-                                <input type="radio" name="mode_kerja" value="WFA" class="peer sr-only" {{ old('mode_kerja', $defaultModeKerja ?? 'WFO') === 'WFA' ? 'checked' : '' }} onchange="handleModeKerjaChange()">
-                                <div class="rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/30 px-3 py-3 flex items-center justify-center gap-2 font-bold text-xs sm:text-sm tracking-wide text-slate-600 choice-tile peer-checked:border-[#2b4c7e] peer-checked:bg-[#eef3fa] peer-checked:text-[#1e3a66] peer-checked:shadow-sm">
-                                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582"/></svg>
-                                    <span>WFA</span>
-                                </div>
-                            </label>
+                        <label class="block text-xs sm:text-sm font-bold text-slate-700 mb-2">3. Mode Kerja</label>
+                        <input id="pubModeKerjaInput" type="hidden" name="mode_kerja" value="{{ $lockedModeKerja }}">
+                        <div class="rounded-2xl border {{ $lockedModeKerja === 'WFA' ? 'border-indigo-200 bg-indigo-50/60' : 'border-slate-200 bg-slate-50/90' }} px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="px-2.5 py-1 rounded-lg font-bold text-xs tracking-wide {{ $lockedModeKerja === 'WFA' ? 'bg-indigo-600 text-white' : 'bg-[#1e3a66] text-white' }}">
+                                    {{ $lockedModeKerja }}
+                                </span>
+                                <span class="text-xs sm:text-[13px] font-semibold text-slate-700 leading-snug">
+                                    {{ $lockedModeKerja === 'WFA' ? 'Work From Anywhere (Jadwal Admin)' : 'Work From Office (Wajib Jaringan Kampus)' }}
+                                </span>
+                            </div>
+                            <span class="self-start sm:self-auto px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold {{ $lockedModeKerja === 'WFA' ? 'bg-indigo-100 text-indigo-700 border border-indigo-200' : 'bg-slate-200/70 text-slate-600 border border-slate-300/70' }} whitespace-nowrap">
+                                Otomatis dari Jadwal Admin
+                            </span>
                         </div>
+                        <p class="mt-1.5 text-[11px] sm:text-xs text-slate-500 leading-relaxed">
+                            @if($lockedModeKerja === 'WFA')
+                                Mode WFA aktif sesuai jadwal yang ditetapkan Admin hari ini ({{ $todaySpecialSchedule->keterangan }}).
+                            @else
+                                Hari ini tidak ada jadwal WFA dari Admin, sehingga seluruh presensi otomatis berlaku mode WFO.
+                            @endif
+                        </p>
                         <div id="pubWfoBlockedHint" class="panel-reveal hidden mt-2.5 rounded-xl bg-rose-50/90 border border-rose-200 px-4 py-3">
                             <p class="text-xs font-medium text-rose-800 leading-relaxed text-justify">
-                                Mode WFO hanya tersedia dari jaringan internet kampus. Hubungkan ke jaringan kampus atau pilih mode WFA.
+                                Presensi hari ini berlaku mode WFO dan hanya tersedia dari jaringan internet kampus. Hubungkan perangkat Anda ke jaringan kampus untuk melakukan presensi.
                             </p>
                         </div>
                     </div>
@@ -577,6 +585,7 @@
         const HAS_CAMPUS_IP_CONFIG = @json((bool) $hasCampusIpConfig);
         const IS_CAMPUS_NETWORK = @json((bool) $isCampusNetwork);
         const HAS_SPECIAL_WFA_SCHEDULE = @json(!empty($todaySpecialSchedule));
+        const LOCKED_MODE_KERJA = @json(!empty($todaySpecialSchedule) ? 'WFA' : 'WFO');
         let isSubmittingForm = false;
         let currentWindowAllowed = true;
         let isProcessingPhoto = false;
@@ -674,19 +683,17 @@
             const aksi = document.querySelector('input[name="aksi"]:checked')?.value || 'masuk';
             if (aksi !== 'pulang') return false;
             if (lookedUpTodayMode) return lookedUpTodayMode === 'WFA';
-            const selectedMode = document.querySelector('input[name="mode_kerja"]:checked')?.value || 'WFO';
-            return selectedMode === 'WFA';
+            return LOCKED_MODE_KERJA === 'WFA';
         }
 
-        // Memeriksa apakah pilihan WFO saat ini diblokir karena berada di luar jaringan kampus
+        // Memeriksa apakah presensi WFO saat ini diblokir karena berada di luar jaringan kampus
         function isWfoBlockedNow() {
             if (!HAS_CAMPUS_IP_CONFIG || IS_CAMPUS_NETWORK || HAS_SPECIAL_WFA_SCHEDULE) return false;
             const aksi = document.querySelector('input[name="aksi"]:checked')?.value || 'masuk';
             if (aksi === 'masuk') {
-                const selectedMode = document.querySelector('input[name="mode_kerja"]:checked')?.value || 'WFO';
-                return selectedMode === 'WFO';
+                return LOCKED_MODE_KERJA === 'WFO';
             }
-            return lookedUpTodayMode === 'WFO';
+            return lookedUpTodayMode ? lookedUpTodayMode === 'WFO' : LOCKED_MODE_KERJA === 'WFO';
         }
 
         // Memperbarui penomoran langkah (1-4 saat Masuk, 1-3 saat Pulang), label foto, dan peringatan blokir WFO

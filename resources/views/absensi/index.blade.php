@@ -177,10 +177,11 @@
                         @csrf
                         <div class="md:col-span-2">
                             <label class="block text-[11px] font-semibold text-blue-100 mb-1">Mode Kerja</label>
-                            <select name="mode_kerja" class="w-full rounded-xl bg-white/95 text-slate-800 px-3 py-2.5 text-xs font-semibold outline-none focus:ring-2 focus:ring-white/60">
-                                <option value="WFO" {{ ($defaultModeKerja ?? 'WFO') === 'WFO' ? 'selected' : '' }}>WFO (Kampus)</option>
-                                <option value="WFA" {{ ($defaultModeKerja ?? 'WFO') === 'WFA' ? 'selected' : '' }}>WFA (Luar)</option>
-                            </select>
+                            <input type="hidden" name="mode_kerja" value="{{ !empty($todaySpecialSchedule) ? 'WFA' : 'WFO' }}">
+                            <div class="w-full rounded-xl bg-white/20 border border-white/25 text-white px-3 py-2.5 text-xs font-semibold flex items-center justify-between gap-1.5 cursor-not-allowed select-none" title="Mode kerja ditentukan otomatis dari jadwal Admin">
+                                <span>{{ !empty($todaySpecialSchedule) ? 'WFA (Jadwal Admin)' : 'WFO (Kampus)' }}</span>
+                                <span class="text-[10px] font-medium text-blue-100/90">Otomatis</span>
+                            </div>
                         </div>
                         <div class="md:col-span-3">
                             <label class="block text-[11px] font-semibold text-blue-100 mb-1">Catatan Kehadiran</label>
