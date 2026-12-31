@@ -39,7 +39,7 @@
             <div class="grid grid-cols-2 sm:inline-flex items-center gap-1.5">
                 <a
                     href="{{ route('absensi.index', ['tab' => 'saya', 'bulan' => $bulan]) }}"
-                    class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition {{ $tab === 'saya' ? 'btn-primary-grad text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100' }}"
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition {{ $tab === 'saya' ? 'bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] hover:from-[#0b1c36] hover:via-[#16315c] hover:to-[#233f6b] text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100' }}"
                 >
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
@@ -49,7 +49,7 @@
 
                 <a
                     href="{{ route('absensi.index', ['tab' => 'rekap', 'mode' => 'harian', 'tanggal' => $today]) }}"
-                    class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition {{ $tab === 'rekap' ? 'btn-primary-grad text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100' }}"
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition {{ $tab === 'rekap' ? 'bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] hover:from-[#0b1c36] hover:via-[#16315c] hover:to-[#233f6b] text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100' }}"
                 >
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
@@ -81,7 +81,7 @@
                         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                         </svg>
-                        <span>Libur &amp; WFA ({{ $holidays->count() }})</span>
+                        <span>Libur dan WFA ({{ $holidays->count() }})</span>
                     </button>
                     <button
                         type="button"
@@ -100,7 +100,7 @@
 
     {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
     @if($tab === 'saya')
-        <div class="hero-banner-grad rounded-2xl p-4 sm:p-5 md:p-6 text-white shadow-lg">
+        <div class="bg-gradient-to-br from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] rounded-2xl p-4 sm:p-5 md:p-6 text-white shadow-lg">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div class="space-y-2.5 min-w-0">
                     <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2">
@@ -160,10 +160,10 @@
             @if($todayHoliday)
                 <div class="mt-3 rounded-xl bg-amber-400/20 border border-amber-300/40 px-3.5 py-2.5 text-xs text-amber-50 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5">
                     <span class="inline-flex items-center self-start sm:self-auto px-2.5 py-0.5 rounded-md bg-amber-300/25 border border-amber-200/40 font-bold text-amber-100 whitespace-nowrap shrink-0">Hari Libur</span>
-                    <span class="leading-relaxed">{{ $todayHoliday->keterangan }} (tidak wajib absen &amp; tidak dihitung Alpa).</span>
+                    <span class="leading-relaxed">{{ $todayHoliday->keterangan }} (tidak wajib absen dan tidak dihitung Alpa).</span>
                 </div>
             @elseif(!empty($todaySpecialSchedule))
-                <div class="mt-3 rounded-xl bg-indigo-400/25 border border-indigo-200/40 px-3.5 py-2.5 text-xs text-indigo-50 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5">
+                <div class="mt-3 rounded-xl bg-sky-400/20 border border-sky-200/40 px-3.5 py-2.5 text-xs text-sky-50 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5">
                     <span class="inline-flex items-center self-start sm:self-auto px-2.5 py-0.5 rounded-md bg-white/20 border border-white/25 font-bold text-white whitespace-nowrap shrink-0">Jadwal WFA Admin</span>
                     <span class="leading-relaxed">{{ $todaySpecialSchedule->keterangan }} (presensi di luar jaringan kampus diizinkan sesuai jadwal hari ini).</span>
                 </div>
@@ -175,15 +175,15 @@
                     {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
                     <form action="{{ route('absensi.checkin') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
                         @csrf
-                        <div class="md:col-span-2">
+                        <div class="md:col-span-4">
                             <label class="block text-[11px] font-semibold text-blue-100 mb-1">Mode Kerja</label>
                             <input type="hidden" name="mode_kerja" value="{{ !empty($todaySpecialSchedule) ? 'WFA' : 'WFO' }}">
-                            <div class="w-full rounded-xl bg-white/20 border border-white/25 text-white px-3 py-2.5 text-xs font-semibold flex items-center justify-between gap-1.5 cursor-not-allowed select-none" title="Mode kerja ditentukan otomatis dari jadwal Admin">
-                                <span>{{ !empty($todaySpecialSchedule) ? 'WFA (Jadwal Admin)' : 'WFO (Kampus)' }}</span>
-                                <span class="text-[10px] font-medium text-blue-100/90">Otomatis</span>
+                            <div class="w-full rounded-xl bg-white/15 border border-white/25 text-white px-3.5 py-2.5 text-xs font-semibold flex items-center justify-between gap-2 cursor-not-allowed select-none" title="Mode kerja ditentukan otomatis dari jadwal Admin">
+                                <span class="whitespace-nowrap">{{ !empty($todaySpecialSchedule) ? 'WFA (Jadwal Admin)' : 'WFO (Kampus)' }}</span>
+                                <span class="px-2 py-0.5 rounded-md bg-white/15 text-[10px] font-medium text-blue-100 whitespace-nowrap shrink-0">Otomatis</span>
                             </div>
                         </div>
-                        <div class="md:col-span-3">
+                        <div class="md:col-span-4">
                             <label class="block text-[11px] font-semibold text-blue-100 mb-1">Catatan Kehadiran</label>
                             <input
                                 type="text"
@@ -192,7 +192,7 @@
                                 class="w-full rounded-xl bg-white/95 text-slate-800 placeholder-slate-400 px-3.5 py-2.5 text-xs outline-none focus:ring-2 focus:ring-white/60"
                             >
                         </div>
-                        <div class="md:col-span-3">
+                        <div class="md:col-span-4">
                             <label for="checkinFotoInput" class="block text-[11px] font-semibold text-blue-100 mb-1">Foto Bukti (Opsional, maks. 20 MB)</label>
                             <input
                                 id="checkinFotoInput"
@@ -209,18 +209,18 @@
                                 class="w-full inline-flex items-center justify-between gap-2 rounded-xl bg-white/95 hover:bg-white text-slate-700 px-3 py-2.5 text-xs font-semibold transition"
                             >
                                 <span class="inline-flex items-center gap-2 leading-snug break-words">
-                                    <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                                    <svg class="w-4 h-4 text-[#1b3b6f] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
                                     <span id="checkinFotoBtnText" class="leading-snug break-words">Pilih Foto Bukti</span>
                                 </span>
-                                <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[10px] font-bold shrink-0">Upload</span>
+                                <span class="px-2 py-0.5 rounded-md bg-[#eef3fa] text-[#1b3b6f] text-[10px] font-bold shrink-0">Unggah</span>
                             </button>
                         </div>
-                        {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
-                        <div class="md:col-span-4 grid grid-cols-2 sm:flex items-center gap-2">
+                        {{-- Baris tombol aksi proporsional di mobile maupun desktop --}}
+                        <div class="md:col-span-12 grid grid-cols-2 md:flex md:items-center md:justify-end gap-2.5 pt-1">
                             <button
                                 id="dashCheckinBtn"
                                 type="submit"
-                                class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs shadow-md transition active:scale-[0.98] disabled:opacity-90 disabled:cursor-not-allowed whitespace-nowrap"
+                                class="md:min-w-[180px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md transition active:scale-[0.98] disabled:opacity-90 disabled:cursor-not-allowed whitespace-nowrap"
                             >
                                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                                 <span id="dashCheckinLabel">Kirim Presensi</span>
@@ -228,9 +228,9 @@
                             <button
                                 type="button"
                                 onclick="openIzinModal()"
-                                class="inline-flex items-center justify-center px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-semibold text-xs transition active:scale-[0.98]"
+                                class="md:min-w-[150px] inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-semibold text-xs transition active:scale-[0.98] whitespace-nowrap"
                             >
-                                <span>Izin / Sakit</span>
+                                <span>Izin atau Sakit</span>
                             </button>
                         </div>
                         <div id="checkinFotoPreviewWrap" class="hidden md:col-span-12 rounded-xl bg-white/95 text-slate-800 p-3 border border-white/60">
@@ -300,7 +300,7 @@
                             <div class="pt-3 border-t border-white/20 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                 <div>
                                     <label class="block text-[11px] font-semibold text-blue-100 mb-1">Foto Hasil Pekerjaan WFA (JPG/PNG/WEBP)</label>
-                                    <input type="file" name="foto_hasil_kerja" accept="image/jpeg,image/png,image/webp" class="w-full rounded-xl bg-white/95 text-slate-700 px-3 py-2 text-xs file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-indigo-50 file:text-indigo-700 file:font-semibold">
+                                    <input type="file" name="foto_hasil_kerja" accept="image/jpeg,image/png,image/webp" class="w-full rounded-xl bg-white/95 text-slate-700 px-3 py-2 text-xs file:mr-2.5 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-[#eef3fa] file:text-[#1b3b6f] file:font-semibold">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-semibold text-blue-100 mb-1">Atau Link Berkas Hasil Kerja WFA</label>
@@ -350,8 +350,25 @@
             </div>
         </div>
 
-        {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
-        <div class="grid grid-cols-6 md:grid-cols-5 gap-2.5 sm:gap-3">
+        <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2 px-1">
+                <span class="text-xs font-bold text-slate-700">Ringkasan Kehadiran</span>
+                <button
+                    type="button"
+                    data-abs-collapse-btn="abs_my_kpi"
+                    onclick="toggleAbsBlock('abs_my_kpi')"
+                    aria-expanded="true"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#eef3fa] hover:bg-[#dfe9f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition shrink-0"
+                >
+                    <span data-abs-collapse-label>Sembunyikan</span>
+                    <svg data-abs-collapse-icon class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
+            </div>
+
+            {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
+            <div data-abs-collapse-body="abs_my_kpi" class="grid grid-cols-6 md:grid-cols-5 gap-2.5 sm:gap-3">
             {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
             @foreach([
                 ['key' => 'Hadir',     'val' => $myRekap['hadir'],     'color' => 'text-emerald-600', 'ring' => 'border-emerald-400 ring-2 ring-emerald-100', 'span' => 'col-span-3 md:col-span-1'],
@@ -366,24 +383,50 @@
                     <div class="text-2xl font-extrabold {{ $kpi['color'] }} tabular-nums mt-1">{{ $kpi['val'] }}</div>
                 </a>
             @endforeach
+            </div>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-5 space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-3.5">
-                <div>
+        <div data-abs-collapse-card="abs_my_history" class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-5 space-y-4">
+            <div data-abs-collapse-header="abs_my_history" class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
+                <div class="min-w-0">
                     <h3 class="text-sm font-bold text-slate-800">Riwayat Absensi Saya</h3>
                     <p class="text-xs text-slate-400 mt-0.5">{{ $bulanLabel }}</p>
                 </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <a
+                        href="{{ route('absensi.export.pdf', ['tab' => 'saya', 'bulan' => $bulan, 'status' => $statusFilter]) }}"
+                        target="_blank"
+                        rel="noopener"
+                        class="hidden sm:inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 hover:border-rose-600 text-[11px] font-semibold transition"
+                    >
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+                        <span>Export PDF</span>
+                    </a>
+                    <button
+                        type="button"
+                        data-abs-collapse-btn="abs_my_history"
+                        onclick="toggleAbsBlock('abs_my_history')"
+                        aria-expanded="true"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#eef3fa] hover:bg-[#dfe9f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition shrink-0"
+                    >
+                        <span data-abs-collapse-label>Sembunyikan</span>
+                        <svg data-abs-collapse-icon class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div data-abs-collapse-body="abs_my_history" class="space-y-4">
                 <a
                     href="{{ route('absensi.export.pdf', ['tab' => 'saya', 'bulan' => $bulan, 'status' => $statusFilter]) }}"
                     target="_blank"
                     rel="noopener"
-                    class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 hover:border-rose-600 text-xs font-semibold transition"
+                    class="sm:hidden w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 hover:border-rose-600 text-xs font-semibold transition"
                 >
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
                     <span>Export PDF</span>
                 </a>
-            </div>
 
             {{-- Formulir pengiriman data ke server beserta token keamanan CSRF --}}
             <form method="GET" action="{{ route('absensi.index') }}" class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 text-xs bg-slate-50/80 border border-slate-100 rounded-xl p-3">
@@ -400,7 +443,7 @@
                     </select>
                 </div>
                 <div class="flex items-center gap-2 w-full sm:w-auto">
-                    <button type="submit" class="flex-1 sm:flex-none px-4 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">Terapkan</button>
+                    <button type="submit" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] hover:from-[#0b1c36] hover:via-[#16315c] hover:to-[#233f6b] text-white font-semibold shadow-sm">Terapkan</button>
                     {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                     @if($statusFilter !== '')
                         <a href="{{ route('absensi.index', ['tab' => 'saya', 'bulan' => $bulan]) }}" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 font-semibold">Reset</a>
@@ -408,7 +451,7 @@
                 </div>
             </form>
 
-            <div id="myMobileList" class="md:hidden space-y-2.5">
+            <div id="myMobileList" class="md:hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {{-- Perulangan data disertai tampilan cadangan apabila daftar masih kosong --}}
                 @forelse($myAbsensis as $row)
                     {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
@@ -574,6 +617,7 @@
                 </div>
                 <div id="myPagination" class="flex items-center justify-center sm:justify-end gap-1 flex-wrap"></div>
             </div>
+            </div>
         </div>
     @endif
 
@@ -695,7 +739,7 @@
                             @endforeach
                         </select>
 
-                        <button type="submit" class="w-full sm:w-auto px-4 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">Terapkan</button>
+                        <button type="submit" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] hover:from-[#0b1c36] hover:via-[#16315c] hover:to-[#233f6b] text-white font-semibold shadow-sm">Terapkan</button>
                     </div>
 
                     <select id="detailPageSize" onchange="renderPaginatedSection('detail', 1)"
@@ -707,7 +751,7 @@
                     </select>
                 </form>
 
-                <div id="detailMobileList" class="md:hidden space-y-2.5">
+                <div id="detailMobileList" class="md:hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {{-- Perulangan data disertai tampilan cadangan apabila daftar masih kosong --}}
                     @forelse($detailAbsensis as $row)
                         {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
@@ -765,7 +809,7 @@
                                         data-jam_pulang="{{ $row->jam_pulang ? substr($row->jam_pulang, 0, 5) : '' }}"
                                         data-keterangan="{{ $row->keterangan ?? '' }}"
                                         data-foto="{{ $row->foto_bukti_url ?? '' }}"
-                                        class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold text-[11px] shrink-0"
+                                        class="px-2.5 py-1 rounded-lg bg-[#eef3fa] text-[#1b3b6f] border border-[#d6e2f2] font-semibold text-[11px] shrink-0"
                                     >
                                         Sesuaikan
                                     </button>
@@ -873,7 +917,7 @@
                                                 data-jam_pulang="{{ $row->jam_pulang ? substr($row->jam_pulang, 0, 5) : '' }}"
                                                 data-keterangan="{{ $row->keterangan ?? '' }}"
                                         data-foto="{{ $row->foto_bukti_url ?? '' }}"
-                                                class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 font-semibold text-[11px] transition"
+                                                class="px-2.5 py-1.5 rounded-lg bg-[#eef3fa] hover:bg-[#1b3b6f] text-[#1b3b6f] hover:text-white border border-[#d6e2f2] hover:border-[#1b3b6f] font-semibold text-[11px] transition"
                                             >
                                                 Sesuaikan
                                             </button>
@@ -895,7 +939,7 @@
                 {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                 @if($selectedHoliday)
                     <div class="mb-3 rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-800 flex items-center gap-2">
-                        <span class="font-bold">Tanggal Merah / Hari Libur:</span>
+                        <span class="font-bold">Hari Libur:</span>
                         <span>{{ $selectedHoliday->keterangan }}</span>
                     </div>
                 @endif
@@ -908,7 +952,7 @@
                         ['key' => 'Izin',        'val' => $dailySummary['izin'],        'cls' => 'text-sky-600',     'act' => 'border-sky-400 bg-sky-50/40'],
                         ['key' => 'Sakit',       'val' => $dailySummary['sakit'],       'cls' => 'text-rose-600',    'act' => 'border-rose-400 bg-rose-50/40'],
                         ['key' => 'Alpa',        'val' => $dailySummary['alpa'],        'cls' => 'text-slate-700',   'act' => 'border-slate-500 bg-slate-100/70'],
-                        ['key' => 'Belum Absen', 'val' => $dailySummary['belum_absen'], 'cls' => 'text-indigo-600',  'act' => 'border-indigo-400 bg-indigo-50/40'],
+                        ['key' => 'Belum Absen', 'val' => $dailySummary['belum_absen'], 'cls' => 'text-[#1b3b6f]',  'act' => 'border-[#1b3b6f] bg-[#eef3fa]/60'],
                     ] as $ds)
                         <a href="{{ route('absensi.index', array_merge(request()->query(), ['tab' => 'rekap', 'mode' => 'harian', 'status' => $statusFilter === $ds['key'] ? '' : $ds['key']])) }}"
                            class="rounded-xl border p-3 transition {{ $statusFilter === $ds['key'] ? $ds['act'] : 'border-slate-200/80 hover:border-slate-300 bg-white' }}">
@@ -964,7 +1008,7 @@
                                class="w-full sm:w-44 rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
 
                         <div class="flex items-center gap-2">
-                            <button type="submit" class="flex-1 sm:flex-none px-4 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">Terapkan</button>
+                            <button type="submit" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] hover:from-[#0b1c36] hover:via-[#16315c] hover:to-[#233f6b] text-white font-semibold shadow-sm">Terapkan</button>
                             <select id="dailyPageSize" onchange="renderPaginatedSection('daily', 1)"
                                     class="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-slate-600 font-medium">
                                 <option value="10">10 / hal</option>
@@ -976,7 +1020,7 @@
                     </div>
                 </form>
 
-                <div id="dailyMobileList" class="md:hidden space-y-2.5">
+                <div id="dailyMobileList" class="md:hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {{-- Perulangan data disertai tampilan cadangan apabila daftar masih kosong --}}
                     @forelse($dailyRows as $idx => $item)
                         {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
@@ -996,7 +1040,7 @@
                                 'Izin'           => 'bg-sky-50 text-sky-700 border-sky-200',
                                 'Sakit'          => 'bg-rose-50 text-rose-700 border-rose-200',
                                 'Alpa'           => 'bg-slate-100 text-slate-700 border-slate-300',
-                                'Belum Absen'    => 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                                'Belum Absen'    => 'bg-[#eef3fa] text-[#1b3b6f] border-[#d6e2f2]',
                                 'Belum Berjalan' => 'bg-slate-50 text-slate-500 border-slate-200',
                                 'Hari Libur'     => 'bg-slate-50 text-slate-500 border-slate-200',
                                 default          => 'bg-slate-50 text-slate-600 border-slate-200',
@@ -1009,7 +1053,7 @@
                                         <span class="font-bold text-slate-800 text-xs leading-snug">{{ $emp->nama }}</span>
                                         {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                         @if($emp->roleUser?->role?->nama_role)
-                                            <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold text-[10px]">{{ $emp->roleUser->role->nama_role }}</span>
+                                            <span class="px-1.5 py-0.5 rounded bg-[#eef3fa] text-[#1b3b6f] border border-[#d6e2f2] font-semibold text-[10px]">{{ $emp->roleUser->role->nama_role }}</span>
                                         @endif
                                         <span class="px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-700 font-semibold text-[10px]">{{ $emp->roleUser?->satker?->nama_satker ?: 'Unit belum diatur' }}</span>
                                     </div>
@@ -1076,7 +1120,7 @@
                                             data-jam_pulang="{{ $rec->jam_pulang ? substr($rec->jam_pulang, 0, 5) : '' }}"
                                             data-keterangan="{{ $rec->keterangan ?? '' }}"
                                             data-foto="{{ $rec->foto_bukti_url ?? '' }}"
-                                            class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold text-[11px]"
+                                            class="px-2.5 py-1 rounded-lg bg-[#eef3fa] text-[#1b3b6f] border border-[#d6e2f2] font-semibold text-[11px]"
                                         >
                                             Sesuaikan
                                         </button>
@@ -1129,7 +1173,7 @@
                                         'Izin'           => 'bg-sky-50 text-sky-700 border-sky-200',
                                         'Sakit'          => 'bg-rose-50 text-rose-700 border-rose-200',
                                         'Alpa'           => 'bg-slate-100 text-slate-700 border-slate-300',
-                                        'Belum Absen'    => 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                                        'Belum Absen'    => 'bg-[#eef3fa] text-[#1b3b6f] border-[#d6e2f2]',
                                         'Belum Berjalan' => 'bg-slate-50 text-slate-500 border-slate-200',
                                         'Hari Libur'     => 'bg-slate-50 text-slate-500 border-slate-200',
                                         default          => 'bg-slate-50 text-slate-600 border-slate-200',
@@ -1142,7 +1186,7 @@
                                             <span class="font-semibold text-slate-800">{{ $emp->nama }}</span>
                                             {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                             @if($emp->roleUser?->role?->nama_role)
-                                                <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold text-[10px]">{{ $emp->roleUser->role->nama_role }}</span>
+                                                <span class="px-1.5 py-0.5 rounded bg-[#eef3fa] text-[#1b3b6f] border border-[#d6e2f2] font-semibold text-[10px]">{{ $emp->roleUser->role->nama_role }}</span>
                                             @endif
                                             {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                             @if($emp->roleUser?->satker?->nama_satker)
@@ -1213,7 +1257,7 @@
                                                     data-jam_pulang="{{ $rec->jam_pulang ? substr($rec->jam_pulang, 0, 5) : '' }}"
                                                     data-keterangan="{{ $rec->keterangan ?? '' }}"
                                             data-foto="{{ $rec->foto_bukti_url ?? '' }}"
-                                                    class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 font-semibold text-[11px] transition"
+                                                    class="px-2.5 py-1.5 rounded-lg bg-[#eef3fa] hover:bg-[#1b3b6f] text-[#1b3b6f] hover:text-white border border-[#d6e2f2] hover:border-[#1b3b6f] font-semibold text-[11px] transition"
                                                 >
                                                     Sesuaikan
                                                 </button>
@@ -1272,7 +1316,7 @@
                         <input type="text" name="q" value="{{ $search }}" placeholder="Cari nama / NIP / jabatan..."
                                class="w-full sm:w-52 rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-blue-500">
 
-                        <button type="submit" class="w-full sm:w-auto px-4 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">Terapkan</button>
+                        <button type="submit" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] hover:from-[#0b1c36] hover:via-[#16315c] hover:to-[#233f6b] text-white font-semibold shadow-sm">Terapkan</button>
                     </div>
 
                     <select id="empPageSize" onchange="renderPaginatedSection('emp', 1)"
@@ -1284,7 +1328,7 @@
                     </select>
                 </form>
 
-                <div id="empMobileList" class="md:hidden space-y-2.5">
+                <div id="empMobileList" class="md:hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {{-- Perulangan data disertai tampilan cadangan apabila daftar masih kosong --}}
                     @forelse($employeeSummaries as $idx => $sum)
                         {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
@@ -1442,9 +1486,9 @@
 
 {{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="izinModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
-        <div class="hero-banner-grad px-5 py-3.5 text-white flex items-center justify-between shrink-0">
-            <div class="font-display font-bold text-sm">Pengajuan Izin / Sakit</div>
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[84dvh] sm:max-h-[90dvh] flex flex-col">
+        <div class="bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] px-5 py-3.5 text-white flex items-center justify-between shrink-0">
+            <div class="font-display font-bold text-sm">Pengajuan Izin dan Sakit</div>
             <button type="button" onclick="closeIzinModal()" class="text-white/80 hover:text-white text-xl leading-none px-1">&times;</button>
         </div>
 
@@ -1512,7 +1556,7 @@
             {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 pt-3 border-t border-slate-100">
                 <button type="button" onclick="closeIzinModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold transition">Batal</button>
-                <button type="submit" class="px-5 py-2.5 rounded-xl btn-primary-grad text-white font-semibold shadow-sm transition">Simpan</button>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] hover:from-[#0b1c36] hover:via-[#16315c] hover:to-[#233f6b] text-white font-semibold shadow-sm transition">Simpan</button>
             </div>
         </form>
     </div>
@@ -1522,8 +1566,8 @@
 @if($user->isAdmin())
 {{-- Jendela modal interaktif untuk pengaturan jadwal kerja, batas jam presensi, hari kerja, dan IP kampus --}}
 <div id="settingJadwalModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/55 backdrop-blur-[2px] p-3 sm:p-4">
-    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[88dvh] flex flex-col">
-        <div class="hero-banner-grad px-4 sm:px-5 py-3.5 text-white flex items-center justify-between gap-3 shrink-0">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[84dvh] sm:max-h-[90dvh] flex flex-col">
+        <div class="bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] px-4 sm:px-5 py-3.5 text-white flex items-center justify-between gap-3 shrink-0">
             <div class="min-w-0">
                 <div class="font-display font-bold text-sm leading-snug">Pengaturan Jadwal Kerja</div>
                 <div class="text-[11px] text-blue-100 leading-snug mt-0.5">Terhubung otomatis ke Presensi Publik dan Dashboard</div>
@@ -1637,7 +1681,7 @@
             {{-- Footer tombol tetap menempel di bawah modal agar tidak terpotong di layar mobile --}}
             <div class="shrink-0 bg-slate-50 border-t border-slate-200/80 px-4 sm:px-5 py-3 grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2">
                 <button type="button" onclick="closeSettingJadwalModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 font-semibold transition">Batal</button>
-                <button type="submit" class="px-5 py-2.5 rounded-xl btn-primary-grad text-white font-semibold shadow-sm transition">Simpan</button>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] hover:from-[#0b1c36] hover:via-[#16315c] hover:to-[#233f6b] text-white font-semibold shadow-sm transition">Simpan</button>
             </div>
         </form>
     </div>
@@ -1645,8 +1689,8 @@
 
 {{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="adjustAbsensiModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
-        <div class="hero-banner-grad px-5 py-3.5 text-white flex items-center justify-between shrink-0">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[84dvh] sm:max-h-[90dvh] flex flex-col">
+        <div class="bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] px-5 py-3.5 text-white flex items-center justify-between shrink-0">
             <div class="min-w-0 pr-2">
                 <div class="font-display font-bold text-sm">Sesuaikan Absensi</div>
                 <div id="adjSubtitle" class="text-[11px] text-blue-100 mt-0.5 leading-snug break-words"></div>
@@ -1710,7 +1754,7 @@
             {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
             <div class="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 pt-3 border-t border-slate-100">
                 <button type="button" onclick="closeAdjustModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold transition">Batal</button>
-                <button type="submit" class="px-5 py-2.5 rounded-xl btn-primary-grad text-white font-semibold shadow-sm transition">Simpan</button>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] hover:from-[#0b1c36] hover:via-[#16315c] hover:to-[#233f6b] text-white font-semibold shadow-sm transition">Simpan</button>
             </div>
         </form>
     </div>
@@ -1718,10 +1762,10 @@
 
 {{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="hariLiburModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-3 sm:p-4">
-    <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
-        <div class="hero-banner-grad px-5 py-4 text-white flex items-start justify-between gap-3 shrink-0">
+    <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[84dvh] sm:max-h-[90dvh] flex flex-col">
+        <div class="bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] px-5 py-4 text-white flex items-start justify-between gap-3 shrink-0">
             <div class="min-w-0">
-                <div class="font-display font-bold text-sm sm:text-[15px] leading-snug">Kelola Hari Libur &amp; Jadwal WFA</div>
+                <div class="font-display font-bold text-sm sm:text-[15px] leading-snug">Kelola Hari Libur dan Jadwal WFA</div>
                 <div class="text-[11px] sm:text-xs text-blue-100 mt-0.5 leading-relaxed">Atur tanggal merah (tidak dihitung Alpa) atau jadwal WFA khusus dari Admin.</div>
             </div>
             <button type="button" onclick="closeHariLiburModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-lg leading-none shrink-0 transition" aria-label="Tutup">&times;</button>
@@ -1764,7 +1808,7 @@
                 </div>
 
                 <div class="flex items-center gap-2 pt-0.5">
-                    <button id="holidaySubmitBtn" type="submit" class="flex-1 px-4 py-2.5 rounded-xl btn-primary-grad text-white font-semibold text-xs sm:text-[13px] shadow-sm transition">
+                    <button id="holidaySubmitBtn" type="submit" class="flex-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] hover:from-[#0b1c36] hover:via-[#16315c] hover:to-[#233f6b] text-white font-semibold text-xs sm:text-[13px] shadow-sm transition">
                         Simpan Jadwal Tanggal
                     </button>
                     <button id="holidayCancelBtn" type="button" onclick="resetHolidayForm()" class="hidden px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs sm:text-[13px] transition shrink-0">
@@ -1778,7 +1822,7 @@
                     @php
                         $jenisJadwal = ($h->jenis ?? 'Libur') === 'WFA' ? 'WFA' : 'Libur';
                         $jenisBadgeClass = $jenisJadwal === 'WFA'
-                            ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                            ? 'bg-[#eef3fa] text-[#1b3b6f] border-[#d6e2f2]'
                             : 'bg-amber-50 text-amber-700 border-amber-200';
                         $tglIso = $h->tanggal ? $h->tanggal->format('Y-m-d') : '';
                     @endphp
@@ -1818,7 +1862,7 @@
 </div>
 @endif
 
-<div id="absensiImageLightbox" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/80 backdrop-blur-xs p-4" onclick="closeAbsensiLightbox()">
+<div id="absensiImageLightbox" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4" onclick="closeAbsensiLightbox()">
     <div class="relative max-w-3xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
         <button type="button" onclick="closeAbsensiLightbox()" class="self-end mb-2 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">Tutup &times;</button>
         <img id="absensiLightboxImg" src="" alt="Pratinjau gambar penuh" class="max-h-[80vh] w-auto max-w-full rounded-2xl bg-white p-1.5 shadow-2xl object-contain">
@@ -2340,6 +2384,70 @@
                 compressInputPhotoForNginx(el);
             });
         }
+    });
+
+    // Pengaturan blok sembunyikan dan tampilkan (hide/expand) halaman Absensi
+    const ABS_COLLAPSE_KEY = 'simontu_collapse_absensi';
+
+    function readAbsCollapseState() {
+        try {
+            return JSON.parse(localStorage.getItem(ABS_COLLAPSE_KEY) || '{}') || {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveAbsCollapseState(state) {
+        try {
+            localStorage.setItem(ABS_COLLAPSE_KEY, JSON.stringify(state));
+        } catch (e) {}
+    }
+
+    function setAbsBlockState(key, expanded, persist = true) {
+        const body = document.querySelector(`[data-abs-collapse-body="${key}"]`);
+        const btn = document.querySelector(`[data-abs-collapse-btn="${key}"]`);
+        if (!body || !btn) return;
+
+        body.classList.toggle('hidden', !expanded);
+        btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+
+        const label = btn.querySelector('[data-abs-collapse-label]');
+        if (label) label.textContent = expanded ? 'Sembunyikan' : 'Tampilkan';
+
+        const icon = btn.querySelector('[data-abs-collapse-icon]');
+        if (icon) icon.classList.toggle('rotate-180', expanded);
+
+        const header = document.querySelector(`[data-abs-collapse-header="${key}"]`);
+        if (header) {
+            header.classList.toggle('border-b', expanded);
+            header.classList.toggle('border-slate-100', expanded);
+            header.classList.toggle('pb-3.5', expanded);
+        }
+
+        const card = document.querySelector(`[data-abs-collapse-card="${key}"]`);
+        if (card) {
+            card.classList.toggle('space-y-4', expanded);
+        }
+
+        if (persist) {
+            const state = readAbsCollapseState();
+            state[key] = expanded;
+            saveAbsCollapseState(state);
+        }
+    }
+
+    function toggleAbsBlock(key) {
+        const body = document.querySelector(`[data-abs-collapse-body="${key}"]`);
+        if (!body) return;
+        setAbsBlockState(key, body.classList.contains('hidden'), true);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const saved = readAbsCollapseState();
+        ['abs_my_kpi', 'abs_my_history'].forEach((key) => {
+            const expanded = typeof saved[key] === 'boolean' ? saved[key] : true;
+            setAbsBlockState(key, expanded, false);
+        });
     });
 </script>
 @endpush
