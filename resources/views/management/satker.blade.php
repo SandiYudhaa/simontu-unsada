@@ -151,7 +151,7 @@
 
                     <button
                         type="submit"
-                        class="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl btn-primary-grad text-white font-semibold shadow-sm hover:shadow-md hover:brightness-105 transition active:scale-[0.98]"
+                        class="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] hover:from-[#0b1c36] hover:via-[#16315c] hover:to-[#233f6b] text-white font-semibold shadow-sm hover:shadow-md hover:brightness-105 transition active:scale-[0.98]"
                     >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/>
@@ -239,7 +239,7 @@
                     type="button"
                     data-filter="all"
                     onclick="setSatkerCategoryFilter('all')"
-                    class="satker-filter-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-blue-600 text-white border border-blue-600 transition"
+                    class="satker-filter-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-[#1b3b6f] text-white border border-[#1b3b6f] transition"
                 >
                     Semua ({{ $totalUnit }})
                 </button>
@@ -263,8 +263,73 @@
                 </button>
             </div>
 
-            {{-- Pembungkus tabel responsif agar dapat digulir secara horizontal pada layar kecil --}}
-            <div class="overflow-x-auto">
+            {{-- Tampilan kartu responsif khusus mobile & tablet untuk Daftar Unit Kerja --}}
+            <div id="satkerMobileList" class="lg:hidden space-y-2.5">
+                @forelse($satkers as $idx => $s)
+                    @php
+                        $searchKey = mb_strtolower($s->kode_satker . ' ' . $s->nama_satker);
+                        $isExternal = str_contains($searchKey, 'eksternal');
+                    @endphp
+                    <div class="satker-mobile-card rounded-2xl border border-slate-200/85 bg-slate-50/50 p-3.5 space-y-2.5 text-xs" data-satker-idx="{{ $idx }}" data-nama="{{ $s->nama_satker }}">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="font-bold text-slate-800 text-[13px] leading-snug break-words">{{ $s->nama_satker }}</div>
+                                <button
+                                    type="button"
+                                    onclick="copySatkerCode(this, '{{ e($s->kode_satker) }}')"
+                                    title="Klik untuk menyalin kode unit"
+                                    class="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-[#eef3fa] hover:bg-[#dce7f7] border border-[#d6e2f2] font-mono font-bold text-[#1b3b6f] text-[11px] transition"
+                                >
+                                    <span class="kode-label">{{ $s->kode_satker }}</span>
+                                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            @if($isExternal)
+                                <span class="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-[10px] font-semibold whitespace-nowrap shrink-0">Eksternal</span>
+                            @else
+                                <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[10px] font-semibold whitespace-nowrap shrink-0">Internal</span>
+                            @endif
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/70">
+                            <button
+                                type="button"
+                                onclick="openEditSatkerModal(this)"
+                                data-action="{{ route('mgmt.satker.update', $s) }}"
+                                data-kode="{{ $s->kode_satker }}"
+                                data-nama="{{ $s->nama_satker }}"
+                                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#eef3fa] hover:bg-[#1b3b6f] text-[#1b3b6f] hover:text-white border border-[#d6e2f2] font-semibold text-[11px] transition"
+                            >
+                                <span>Edit</span>
+                            </button>
+                            <button
+                                type="button"
+                                onclick="openDeleteSatkerModal(this)"
+                                data-action="{{ route('mgmt.satker.destroy', $s) }}"
+                                data-kode="{{ $s->kode_satker }}"
+                                data-nama="{{ $s->nama_satker }}"
+                                class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 font-semibold text-[11px] transition"
+                            >
+                                <span>Hapus</span>
+                            </button>
+                        </div>
+                    </div>
+                @empty
+                    <div class="py-8 text-center text-xs text-slate-400">Belum ada data unit kerja terdaftar.</div>
+                @endforelse
+                <div id="satkerMobileEmptyFilter" class="hidden py-8 text-center">
+                    <p class="text-xs text-slate-400">Tidak ada unit kerja yang sesuai dengan pencarian atau filter aktif.</p>
+                    <button type="button" onclick="resetSatkerFilters()" class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#eef3fa] hover:bg-[#dce7f7] text-[#1b3b6f] border border-[#d6e2f2] text-[11px] font-semibold transition">
+                        Atur Ulang Filter
+                    </button>
+                </div>
+            </div>
+
+            {{-- Pembungkus tabel desktop --}}
+            <div class="hidden lg:block overflow-x-auto">
                 {{-- Tabel utama untuk menampilkan data secara terstruktur --}}
                 <table class="w-full text-left border-collapse">
 
@@ -297,6 +362,7 @@
 
                             <tr
                                 class="satker-row hover:bg-slate-50/80 transition"
+                                data-satker-idx="{{ $idx }}"
                                 data-search="{{ $searchKey }}"
                                 data-category="{{ $categoryKey }}"
                                 data-kode="{{ $s->kode_satker }}"
@@ -325,13 +391,11 @@
                                 <td class="py-3.5 px-3 whitespace-nowrap">
                                     {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
                                     @if($isExternal)
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-[11px] font-semibold">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-[11px] font-semibold">
                                             Eksternal
                                         </span>
                                     @else
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[11px] font-semibold">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[11px] font-semibold">
                                             Internal
                                         </span>
                                     @endif
@@ -401,9 +465,9 @@
 
 {{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="editSatkerModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4">
-    <div class="bg-white w-full max-w-md max-h-[90vh] flex flex-col rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+    <div class="bg-white w-full max-w-md max-h-[84dvh] sm:max-h-[90dvh] flex flex-col rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
 
-        <div class="hero-banner-grad px-6 py-4 text-white flex items-center justify-between shrink-0">
+        <div class="relative overflow-hidden bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] px-6 py-4 text-white flex items-center justify-between shrink-0">
             <div class="flex items-center gap-3">
                 <div class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center">
                     <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -462,7 +526,7 @@
                 </button>
                 <button
                     type="submit"
-                    class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm hover:shadow-md hover:brightness-105 transition active:scale-[0.98]"
+                    class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] hover:from-[#0b1c36] hover:via-[#16315c] hover:to-[#233f6b] text-white font-semibold shadow-sm hover:shadow-md hover:brightness-105 transition active:scale-[0.98]"
                 >
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
@@ -476,7 +540,7 @@
 
 {{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="deleteSatkerModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4">
-    <div class="bg-white w-full max-w-md max-h-[90vh] flex flex-col rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+    <div class="bg-white w-full max-w-md max-h-[84dvh] sm:max-h-[90dvh] flex flex-col rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
 
         <div class="bg-rose-600 px-6 py-4 text-white flex items-center justify-between shrink-0">
             <div class="flex items-center gap-3">
@@ -571,9 +635,9 @@
         activeSatkerCategory = category;
         document.querySelectorAll('.satker-filter-btn').forEach((btn) => {
             const isActive = btn.dataset.filter === category;
-            btn.classList.toggle('bg-blue-600', isActive);
+            btn.classList.toggle('bg-[#1b3b6f]', isActive);
             btn.classList.toggle('text-white', isActive);
-            btn.classList.toggle('border-blue-600', isActive);
+            btn.classList.toggle('border-[#1b3b6f]', isActive);
             btn.classList.toggle('bg-slate-50', !isActive);
             btn.classList.toggle('text-slate-600', !isActive);
             btn.classList.toggle('border-slate-200', !isActive);
@@ -592,6 +656,8 @@
         }
 
         const rows = Array.from(document.querySelectorAll('#satkerTableBody .satker-row'));
+        const mobileCards = Array.from(document.querySelectorAll('#satkerMobileList .satker-mobile-card'));
+        const mobileMap = new Map(mobileCards.map((c) => [c.dataset.satkerIdx, c]));
         let visibleCount = 0;
 
         rows.forEach((row) => {
@@ -600,6 +666,9 @@
             const isVisible = matchKeyword && matchCategory;
 
             row.classList.toggle('hidden', !isVisible);
+            const mCard = mobileMap.get(row.dataset.satkerIdx);
+            if (mCard) mCard.classList.toggle('hidden', !isVisible);
+
             if (isVisible) {
                 visibleCount += 1;
                 const numCell = row.querySelector('.satker-row-number');
@@ -607,9 +676,14 @@
             }
         });
 
+        const isEmpty = rows.length > 0 && visibleCount === 0;
         const emptyFilterRow = document.getElementById('satkerEmptyFilterRow');
         if (emptyFilterRow) {
-            emptyFilterRow.classList.toggle('hidden', !(rows.length > 0 && visibleCount === 0));
+            emptyFilterRow.classList.toggle('hidden', !isEmpty);
+        }
+        const mobileEmpty = document.getElementById('satkerMobileEmptyFilter');
+        if (mobileEmpty) {
+            mobileEmpty.classList.toggle('hidden', !isEmpty);
         }
 
         const infoEl = document.getElementById('satkerVisibleInfo');
@@ -650,6 +724,15 @@
         });
 
         rows.forEach((row) => tbody.insertBefore(row, emptyRow || null));
+        const mobileList = document.getElementById('satkerMobileList');
+        const mobileEmptyEl = document.getElementById('satkerMobileEmptyFilter');
+        if (mobileList) {
+            const mMap = new Map(Array.from(mobileList.querySelectorAll('.satker-mobile-card')).map((c) => [c.dataset.satkerIdx, c]));
+            rows.forEach((row) => {
+                const mc = mMap.get(row.dataset.satkerIdx);
+                if (mc) mobileList.insertBefore(mc, mobileEmptyEl || null);
+            });
+        }
         isSatkerSortAscending = !isSatkerSortAscending;
 
         if (label) {

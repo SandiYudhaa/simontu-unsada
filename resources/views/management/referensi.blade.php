@@ -41,7 +41,7 @@
             <button
                 type="button"
                 onclick="openAddRefModal()"
-                class="w-full sm:w-auto px-4 py-2.5 rounded-xl btn-primary-grad text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-sm shrink-0"
+                class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] hover:from-[#0b1c36] hover:via-[#16315c] hover:to-[#233f6b] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 shadow-sm shrink-0"
             >
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
                 <span>Tambah Data Master</span>
@@ -209,7 +209,7 @@
 {{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="addRefModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/55 backdrop-blur-sm p-3 sm:p-4">
     <div class="bg-white w-full max-w-lg rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
-        <div class="hero-banner-grad px-5 py-4 text-white flex items-center justify-between gap-3">
+        <div class="relative overflow-hidden bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] px-5 py-4 text-white flex items-center justify-between gap-3">
             <div class="min-w-0">
                 <h3 class="font-display font-bold text-sm sm:text-base leading-snug">Tambah Data Master</h3>
                 <p class="text-[11px] text-blue-100 mt-0.5">Tambahkan opsi baru untuk dropdown sistem.</p>
@@ -252,7 +252,7 @@
             </div>
             <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
                 <button type="button" onclick="closeRefModal('addRefModal')" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold transition">Batal</button>
-                <button type="submit" class="px-5 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm transition">Simpan</button>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] hover:from-[#0b1c36] hover:via-[#16315c] hover:to-[#233f6b] text-white font-semibold shadow-sm transition">Simpan</button>
             </div>
         </form>
     </div>
@@ -261,7 +261,7 @@
 {{-- Jendela modal interaktif untuk proses input, detail, atau konfirmasi data --}}
 <div id="editRefModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/55 backdrop-blur-sm p-3 sm:p-4">
     <div class="bg-white w-full max-w-lg rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
-        <div class="hero-banner-grad px-5 py-4 text-white flex items-center justify-between gap-3">
+        <div class="relative overflow-hidden bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] px-5 py-4 text-white flex items-center justify-between gap-3">
             <div class="min-w-0">
                 <h3 class="font-display font-bold text-sm sm:text-base leading-snug">Edit Data Master</h3>
                 <p class="text-[11px] text-blue-100 mt-0.5">Perbarui nama, keterangan, urutan, atau status item.</p>
@@ -305,7 +305,7 @@
             </div>
             <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
                 <button type="button" onclick="closeRefModal('editRefModal')" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold transition">Batal</button>
-                <button type="submit" class="px-5 py-2 rounded-xl btn-primary-grad text-white font-semibold shadow-sm transition">Simpan Perubahan</button>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] hover:from-[#0b1c36] hover:via-[#16315c] hover:to-[#233f6b] text-white font-semibold shadow-sm transition">Simpan Perubahan</button>
             </div>
         </form>
     </div>

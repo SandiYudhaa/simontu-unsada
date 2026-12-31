@@ -77,13 +77,46 @@
                     placeholder="Masukkan nama role baru..."
                     class="flex-1 min-w-0 rounded-xl border border-slate-200 px-3.5 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
                 >
-                <button type="submit" class="px-4 py-2.5 rounded-xl btn-primary-grad text-white font-semibold shadow-sm shrink-0">
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] hover:from-[#0b1c36] hover:via-[#16315c] hover:to-[#233f6b] text-white font-semibold shadow-sm shrink-0">
                     + Tambah
                 </button>
             </form>
 
-            {{-- Pembungkus tabel responsif agar dapat digulir secara horizontal pada layar kecil --}}
-            <div class="overflow-x-auto">
+            {{-- Tampilan kartu ringkas Daftar Role untuk mobile --}}
+            <div class="sm:hidden space-y-2">
+                @forelse($roles as $r)
+                    @php
+                        $jumlahPengguna = $roleUsers->where('role_id', $r->id)->count();
+                        $roleBadge = match($r->nama_role) {
+                            'Admin'   => 'bg-purple-50 text-purple-700 border-purple-200',
+                            'Kepala'  => 'bg-blue-50 text-blue-700 border-blue-200',
+                            'Staff'   => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                            'Pelapor' => 'bg-amber-50 text-amber-700 border-amber-200',
+                            default   => 'bg-slate-100 text-slate-700 border-slate-200',
+                        };
+                    @endphp
+                    <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-2.5 text-xs">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="inline-block px-2.5 py-0.5 rounded-full border text-[11px] font-semibold {{ $roleBadge }}">{{ $r->nama_role }}</span>
+                            <span class="text-[11px] text-slate-500 tabular-nums">{{ $jumlahPengguna }} pengguna</span>
+                        </div>
+                        @if($jumlahPengguna > 0)
+                            <span class="px-2.5 py-1 rounded-lg bg-white text-slate-400 border border-slate-200 text-[10.5px] font-medium shrink-0">Dipakai</span>
+                        @else
+                            <form action="{{ route('mgmt.roles.destroy', $r) }}" method="POST" onsubmit="return confirm('Hapus role {{ $r->nama_role }}?')" class="inline shrink-0">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-semibold text-[11px] transition">Hapus</button>
+                            </form>
+                        @endif
+                    </div>
+                @empty
+                    <div class="py-6 text-center text-xs text-slate-400">Belum ada data role.</div>
+                @endforelse
+            </div>
+
+            {{-- Pembungkus tabel desktop --}}
+            <div class="hidden sm:block overflow-x-auto">
                 {{-- Tabel utama untuk menampilkan data secara terstruktur --}}
                 <table class="w-full text-left border-collapse">
                     {{-- Bagian kepala tabel berisi judul masing-masing kolom --}}
@@ -220,17 +253,13 @@
                             {{-- Perulangan untuk menampilkan setiap item data pada daftar --}}
                             @foreach($satkers as $s)
                                 {{-- Blok logika PHP untuk menyiapkan variabel dan perhitungan tampilan --}}
-                                @php
-                                    // Menyiapkan variabel $sameSatker untuk kebutuhan tampilan
-                                    $sameSatker = mb_strtolower(trim($s->kode_satker ?? '')) === mb_strtolower(trim($s->nama_satker ?? ''));
-                                @endphp
-                                <option value="{{ $s->id }}">{{ $sameSatker ? $s->nama_satker : $s->kode_satker . ' — ' . $s->nama_satker }}</option>
+                                <option value="{{ $s->id }}">{{ $s->nama_satker ?: $s->kode_satker }}</option>
                             @endforeach
                         </select>
                     </div>
 
                     <div class="sm:col-span-2">
-                        <button id="assignRoleSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl btn-primary-grad text-white font-semibold shadow-sm">
+                        <button id="assignRoleSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#0f2547] via-[#1b3b6f] to-[#2b4c7e] hover:from-[#0b1c36] hover:via-[#16315c] hover:to-[#233f6b] text-white font-semibold shadow-sm">
                             Simpan
                         </button>
                     </div>
@@ -270,8 +299,69 @@
                 </select>
             </div>
 
-            {{-- Pembungkus tabel responsif agar dapat digulir secara horizontal pada layar kecil --}}
-            <div class="overflow-x-auto">
+            {{-- Tampilan kartu responsif khusus mobile & tablet untuk Penetapan Role --}}
+            <div id="roleMapMobileList" class="lg:hidden space-y-2.5">
+                @forelse($roleUsers as $ru)
+                    @php
+                        $namaUser   = $ru->user->nama ?? '';
+                        $unameUser  = $ru->user->uname ?? '';
+                        $namaRole   = $ru->role->nama_role ?? 'Belum diatur';
+                        $namaSatker = trim($ru->satker->nama_satker ?? '');
+                        $badgeClass = match($namaRole) {
+                            'Admin'   => 'bg-purple-50 text-purple-700 border-purple-200',
+                            'Kepala'  => 'bg-blue-50 text-blue-700 border-blue-200',
+                            'Staff'   => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                            'Pelapor' => 'bg-amber-50 text-amber-700 border-amber-200',
+                            default   => 'bg-slate-100 text-slate-700 border-slate-200',
+                        };
+                    @endphp
+                    <div class="role-map-mobile-card rounded-2xl border border-slate-200/85 bg-slate-50/50 p-3.5 space-y-2.5 text-xs" data-role-map-idx="{{ $loop->index }}">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="font-bold text-slate-800 leading-snug break-words">{{ $namaUser }}</div>
+                                @if($unameUser)
+                                    <div class="text-[11px] font-mono text-slate-500 mt-0.5 break-all">{{ $unameUser }}</div>
+                                @endif
+                            </div>
+                            <span class="inline-block px-2.5 py-0.5 rounded-full border text-[10px] font-semibold whitespace-nowrap shrink-0 {{ $badgeClass }}">{{ $namaRole }}</span>
+                        </div>
+                        <div class="text-[11px] text-slate-600 pt-2 border-t border-slate-200/70 break-words">
+                            <span class="text-slate-400">Unit Kerja:</span>
+                            <span class="font-semibold text-slate-700">{{ $namaSatker !== '' ? $namaSatker : 'Unit belum diatur' }}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 pt-0.5">
+                            <button
+                                type="button"
+                                onclick="editRoleMapping(this)"
+                                data-role_user_id="{{ $ru->id }}"
+                                data-user_id="{{ $ru->user_id }}"
+                                data-user_nama="{{ $namaUser }}"
+                                data-role_nama="{{ $namaRole }}"
+                                data-role_id="{{ $ru->role_id }}"
+                                data-satker_id="{{ $ru->satker_id }}"
+                                class="px-3 py-2 rounded-xl bg-[#eef3fa] hover:bg-[#1b3b6f] text-[#1b3b6f] hover:text-white border border-[#d6e2f2] font-semibold text-[11px] transition text-center"
+                            >
+                                Ubah
+                            </button>
+                            <form action="{{ route('mgmt.role-users.destroy', $ru) }}" method="POST" onsubmit="return confirm('Hapus role {{ $namaRole }} untuk {{ $namaUser }}?')" class="contents">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 font-semibold text-[11px] transition text-center">
+                                    Hapus
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @empty
+                    <div class="py-8 text-center text-xs text-slate-400">Belum ada pengaturan role pengguna.</div>
+                @endforelse
+                <div id="roleMapMobileEmpty" class="hidden py-8 text-center text-xs text-slate-400">
+                    Tidak ada pengguna yang sesuai pencarian atau filter.
+                </div>
+            </div>
+
+            {{-- Pembungkus tabel desktop --}}
+            <div class="hidden lg:block overflow-x-auto">
                 {{-- Tabel utama untuk menampilkan data secara terstruktur --}}
                 <table class="w-full text-left border-collapse">
                     {{-- Bagian kepala tabel berisi judul masing-masing kolom --}}
@@ -316,6 +406,7 @@
                             @endphp
                             <tr
                                 class="role-map-row hover:bg-slate-50/80 transition"
+                                data-role-map-idx="{{ $loop->index }}"
                                 data-search="{{ $searchKey }}"
                                 data-role="{{ $namaRole }}"
                                 data-satker="{{ $ru->satker_id }}"
@@ -331,23 +422,14 @@
                                     <span class="inline-block px-2.5 py-0.5 rounded-full border text-[10px] font-semibold {{ $badgeClass }}">
                                         {{ $namaRole }}
                                     </span>
-                                    <div class="sm:hidden text-[10.5px] text-slate-500 mt-1 font-medium">
-                                        {{ $namaSatker !== '' ? ($sameUnit ? $namaSatker : $kodeSatker) : 'Belum diatur' }}
-                                    </div>
                                 </td>
-                                <td class="hidden sm:table-cell py-3 px-3 whitespace-nowrap">
-                                    {{-- Pengecekan kondisi tampilan berdasarkan status atau hak akses pengguna --}}
+                                <td class="hidden sm:table-cell py-3 px-3 max-w-[220px] whitespace-normal break-words">
                                     @if($namaSatker === '')
                                         <span class="text-[11px] text-slate-400 italic">Unit belum diatur</span>
-                                    @elseif($sameUnit)
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200/70 font-semibold text-[11px]">
+                                    @else
+                                        <span class="inline-block px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200/70 font-semibold text-[11px] leading-snug break-words">
                                             {{ $namaSatker }}
                                         </span>
-                                    @else
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200/70 font-semibold text-[10px]">
-                                            {{ $kodeSatker }}
-                                        </span>
-                                        <span class="text-[11px] text-slate-600 ml-1.5">{{ $namaSatker }}</span>
                                     @endif
                                 </td>
                                 <td class="py-3 px-3 text-right whitespace-nowrap">
@@ -511,7 +593,7 @@
             btn.textContent = label;
             btn.disabled = disabled;
             btn.className = active
-                ? 'px-2.5 py-1.5 rounded-lg bg-blue-600 text-white font-semibold tabular-nums'
+                ? 'px-2.5 py-1.5 rounded-lg bg-[#1b3b6f] text-white font-semibold tabular-nums'
                 : disabled
                     ? 'px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-300 cursor-not-allowed'
                     : 'px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 font-medium tabular-nums transition';
@@ -568,12 +650,25 @@
         const startIdx = (currentPage - 1) * pageSize;
         const endIdx = startIdx + pageSize;
 
-        allRows.forEach((row) => row.classList.add('hidden'));
-        matched.slice(startIdx, endIdx).forEach((row) => row.classList.remove('hidden'));
+        const mobileCards = Array.from(document.querySelectorAll('#roleMapMobileList .role-map-mobile-card'));
+        const mobileMap = new Map(mobileCards.map((c) => [c.dataset.roleMapIdx, c]));
 
+        allRows.forEach((row) => row.classList.add('hidden'));
+        mobileCards.forEach((c) => c.classList.add('hidden'));
+        matched.slice(startIdx, endIdx).forEach((row) => {
+            row.classList.remove('hidden');
+            const mCard = mobileMap.get(row.dataset.roleMapIdx);
+            if (mCard) mCard.classList.remove('hidden');
+        });
+
+        const isEmpty = allRows.length > 0 && total === 0;
         const emptyRow = document.getElementById('roleMapEmptyRow');
         if (emptyRow) {
-            emptyRow.classList.toggle('hidden', !(allRows.length > 0 && total === 0));
+            emptyRow.classList.toggle('hidden', !isEmpty);
+        }
+        const mobileEmpty = document.getElementById('roleMapMobileEmpty');
+        if (mobileEmpty) {
+            mobileEmpty.classList.toggle('hidden', !isEmpty);
         }
 
         const barEl = document.getElementById('roleMapPaginationBar');
