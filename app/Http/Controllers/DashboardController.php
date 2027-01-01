@@ -459,8 +459,10 @@ class DashboardController extends Controller
         $user = Auth::user()->load('karyawan');
 
         $nipInput = trim((string) $request->input('nip', ''));
+        $nikKaryawanInput = trim((string) $request->input('nik_karyawan', ''));
         $request->merge([
-            'nip' => $nipInput !== '' ? $nipInput : null,
+            'nip'          => $nipInput !== '' ? $nipInput : null,
+            'nik_karyawan' => $nikKaryawanInput !== '' ? $nikKaryawanInput : null,
         ]);
 
         $rules = [
@@ -473,14 +475,26 @@ class DashboardController extends Controller
             $rules['nip'] = [
                 'nullable',
                 'string',
-                'max:50',
+                'max:40',
                 Rule::unique('karyawan', 'nip')->ignore($user->karyawan?->id),
+            ];
+            $rules['nik_karyawan'] = [
+                'nullable',
+                'string',
+                'max:40',
+                Rule::unique('karyawan', 'nik_karyawan')->ignore($user->karyawan?->id),
             ];
         }
 
         $data = $request->validate($rules, [
-            'nip.unique' => 'NIP sudah terdaftar pada pegawai lain.',
-            'nip.max'    => 'NIP maksimal 50 karakter.',
+            'nama.required'       => 'Nama lengkap wajib diisi.',
+            'email.required'      => 'Alamat email wajib diisi.',
+            'email.email'         => 'Format alamat email tidak valid.',
+            'email.unique'        => 'Email tersebut sudah terdaftar pada akun lain.',
+            'nip.unique'          => 'NIP tersebut sudah digunakan oleh karyawan lain. Silakan gunakan NIP yang berbeda.',
+            'nip.max'             => 'NIP maksimal 40 karakter.',
+            'nik_karyawan.unique' => 'NIK Karyawan tersebut sudah digunakan oleh karyawan lain. Silakan gunakan NIK Karyawan yang berbeda.',
+            'nik_karyawan.max'    => 'NIK Karyawan maksimal 40 karakter.',
         ]);
 
         $user->update([
@@ -490,19 +504,22 @@ class DashboardController extends Controller
 
         if (!$user->isPelapor()) {
             $nip = $data['nip'] ?? null;
+            $nikKaryawan = $data['nik_karyawan'] ?? null;
             $jabatan = trim((string) ($data['jabatan'] ?? ''));
 
             if ($user->karyawan) {
                 $user->karyawan->update([
-                    'nama'    => $data['nama'],
-                    'nip'     => $nip,
-                    'jabatan' => $jabatan !== '' ? $jabatan : $user->karyawan->jabatan,
+                    'nama'         => $data['nama'],
+                    'nip'          => $nip,
+                    'nik_karyawan' => $nikKaryawan,
+                    'jabatan'      => $jabatan !== '' ? $jabatan : $user->karyawan->jabatan,
                 ]);
-            } elseif ($nip !== null || $jabatan !== '') {
+            } elseif ($nip !== null || $nikKaryawan !== null || $jabatan !== '') {
                 $user->karyawan()->create([
-                    'nama'    => $data['nama'],
-                    'nip'     => $nip,
-                    'jabatan' => $jabatan !== '' ? $jabatan : 'Staf Unit Kerja',
+                    'nama'         => $data['nama'],
+                    'nip'          => $nip,
+                    'nik_karyawan' => $nikKaryawan,
+                    'jabatan'      => $jabatan !== '' ? $jabatan : 'Staf Unit Kerja',
                 ]);
             }
         }
@@ -559,6 +576,11 @@ class DashboardController extends Controller
         $data = $request->validate([
             'current_password' => 'required|string',
             'password'         => 'required|string|min:6|confirmed',
+        ], [
+            'current_password.required' => 'Kata sandi saat ini wajib diisi.',
+            'password.required'         => 'Kata sandi baru wajib diisi.',
+            'password.min'              => 'Kata sandi baru minimal 6 karakter.',
+            'password.confirmed'        => 'Konfirmasi kata sandi baru tidak cocok.',
         ]);
 
         if (!Hash::check($data['current_password'], $user->password)) {

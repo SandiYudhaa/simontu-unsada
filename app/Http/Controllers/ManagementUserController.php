@@ -16,6 +16,21 @@ class ManagementUserController extends Controller
         abort_unless(Auth::user()->isAdmin(), 403);
     }
 
+    // Mengubah nilai string kosong menjadi null sebelum validasi unique dijalankan
+    private function normalizeNullableInput(Request $request, array $fields): void
+    {
+        $merged = [];
+        foreach ($fields as $field) {
+            if ($request->has($field)) {
+                $val = trim((string) $request->input($field, ''));
+                $merged[$field] = $val !== '' ? $val : null;
+            }
+        }
+        if (!empty($merged)) {
+            $request->merge($merged);
+        }
+    }
+
     // Menangani proses logika untuk fungsi users
     public function users()
     {
@@ -38,6 +53,8 @@ class ManagementUserController extends Controller
     public function storeUser(Request $request)
     {
         $this->ensureAdmin();
+        $this->normalizeNullableInput($request, ['nip', 'nik_karyawan', 'no_hp', 'jenis_kelamin', 'tanggal_masuk', 'alamat']);
+
         $data = $request->validate([
             'uname'              => 'required|string|max:60|unique:users,uname',
             'password'           => 'required|string|min:4',
@@ -46,11 +63,23 @@ class ManagementUserController extends Controller
             'email'              => 'required|email|unique:users,email',
             'status'             => 'required|in:Aktif,Nonaktif',
             'nip'                => 'nullable|string|max:40|unique:karyawan,nip',
+            'nik_karyawan'       => 'nullable|string|max:40|unique:karyawan,nik_karyawan',
             'no_hp'              => 'nullable|string|max:25',
             'jenis_kelamin'      => 'nullable|in:Laki-laki,Perempuan',
             'status_kepegawaian' => 'nullable|in:Tetap,Kontrak,Honorer,Magang',
             'tanggal_masuk'      => 'nullable|date',
             'alamat'             => 'nullable|string|max:500',
+        ], [
+            'uname.required'        => 'Username wajib diisi.',
+            'uname.unique'          => 'Username tersebut sudah digunakan oleh pengguna lain.',
+            'password.required'     => 'Kata sandi wajib diisi.',
+            'password.min'          => 'Kata sandi minimal 4 karakter.',
+            'nama.required'         => 'Nama lengkap wajib diisi.',
+            'email.required'        => 'Alamat email wajib diisi.',
+            'email.email'           => 'Format alamat email tidak valid.',
+            'email.unique'          => 'Email tersebut sudah terdaftar pada akun lain.',
+            'nip.unique'            => 'NIP tersebut sudah digunakan oleh karyawan lain. Silakan gunakan NIP yang berbeda.',
+            'nik_karyawan.unique'   => 'NIK Karyawan tersebut sudah digunakan oleh karyawan lain. Silakan gunakan NIK Karyawan yang berbeda.',
         ]);
 
         $user = User::create([
@@ -66,6 +95,7 @@ class ManagementUserController extends Controller
             'nama'               => trim($data['nama']),
             'jabatan'            => trim((string) ($data['jabatan'] ?? '')) ?: 'Staf Unit Kerja',
             'nip'                => $data['nip'] ?? null,
+            'nik_karyawan'       => $data['nik_karyawan'] ?? null,
             'no_hp'              => $data['no_hp'] ?? null,
             'jenis_kelamin'      => $data['jenis_kelamin'] ?? null,
             'status_kepegawaian' => $data['status_kepegawaian'] ?: 'Tetap',
@@ -93,6 +123,7 @@ class ManagementUserController extends Controller
     {
         $this->ensureAdmin();
         $karyawanId = $user->karyawan?->id;
+        $this->normalizeNullableInput($request, ['nip', 'nik_karyawan', 'no_hp', 'jenis_kelamin', 'tanggal_masuk', 'alamat']);
 
         $data = $request->validate([
             'uname'              => 'required|string|max:60|unique:users,uname,' . $user->id,
@@ -101,12 +132,23 @@ class ManagementUserController extends Controller
             'jabatan'            => 'nullable|string|max:150',
             'email'              => 'required|email|unique:users,email,' . $user->id,
             'status'             => 'required|in:Aktif,Nonaktif',
-            'nip'                => 'nullable|string|max:40|unique:karyawan,nip,' . ($karyawanId ?? 'NULL'),
+            'nip'                => ['nullable', 'string', 'max:40', Rule::unique('karyawan', 'nip')->ignore($karyawanId)],
+            'nik_karyawan'       => ['nullable', 'string', 'max:40', Rule::unique('karyawan', 'nik_karyawan')->ignore($karyawanId)],
             'no_hp'              => 'nullable|string|max:25',
             'jenis_kelamin'      => 'nullable|in:Laki-laki,Perempuan',
             'status_kepegawaian' => 'nullable|in:Tetap,Kontrak,Honorer,Magang',
             'tanggal_masuk'      => 'nullable|date',
             'alamat'             => 'nullable|string|max:500',
+        ], [
+            'uname.required'        => 'Username wajib diisi.',
+            'uname.unique'          => 'Username tersebut sudah digunakan oleh pengguna lain.',
+            'password.min'          => 'Kata sandi baru minimal 4 karakter.',
+            'nama.required'         => 'Nama lengkap wajib diisi.',
+            'email.required'        => 'Alamat email wajib diisi.',
+            'email.email'           => 'Format alamat email tidak valid.',
+            'email.unique'          => 'Email tersebut sudah terdaftar pada akun lain.',
+            'nip.unique'            => 'NIP tersebut sudah digunakan oleh karyawan lain. Silakan gunakan NIP yang berbeda.',
+            'nik_karyawan.unique'   => 'NIK Karyawan tersebut sudah digunakan oleh karyawan lain. Silakan gunakan NIK Karyawan yang berbeda.',
         ]);
 
         if ((int) $user->id === (int) Auth::id() && $data['status'] !== 'Aktif') {
@@ -130,7 +172,7 @@ class ManagementUserController extends Controller
                 'jabatan' => trim((string) ($data['jabatan'] ?? '')) ?: ($user->karyawan?->jabatan ?: 'Staf Unit Kerja'),
             ];
 
-            foreach (['nip', 'no_hp', 'jenis_kelamin', 'status_kepegawaian', 'tanggal_masuk', 'alamat'] as $field) {
+            foreach (['nip', 'nik_karyawan', 'no_hp', 'jenis_kelamin', 'status_kepegawaian', 'tanggal_masuk', 'alamat'] as $field) {
                 if ($request->has($field)) {
                     $karyawanPayload[$field] = $data[$field] ?? null;
                 }
@@ -160,8 +202,17 @@ class ManagementUserController extends Controller
             return back()->with('error', 'Akun Pelapor tidak memiliki data karyawan internal.');
         }
 
+        $this->normalizeNullableInput($request, [
+            'nip', 'nik_karyawan', 'nidn', 'gelar_depan', 'gelar_belakang',
+            'email_kampus', 'home_base', 'jabatan', 'jabatan_struktural',
+            'jabatan_fungsional', 'tempat_lahir', 'tanggal_lahir', 'agama',
+            'alamat', 'no_hp', 'status_pegawai', 'jenis_pegawai', 'golongan',
+            'tanggal_masuk', 'nik_ktp', 'npwp', 'nama_bank', 'nomor_rekening', 'nama_rekening',
+        ]);
+
         $data = $request->validate([
-            'nip'                => 'required|string|max:40|unique:karyawan,nip,' . $karyawan->id,
+            'nip'                => ['nullable', 'string', 'max:40', Rule::unique('karyawan', 'nip')->ignore($karyawan->id)],
+            'nik_karyawan'       => ['nullable', 'string', 'max:40', Rule::unique('karyawan', 'nik_karyawan')->ignore($karyawan->id)],
             'nidn'               => 'nullable|string|max:40',
             'nama'               => 'required|string|max:120',
             'gelar_depan'        => 'nullable|string|max:50',
@@ -183,15 +234,26 @@ class ManagementUserController extends Controller
             'jenis_pegawai'      => 'nullable|string|max:80',
             'golongan'           => 'nullable|string|max:60',
             'tanggal_masuk'      => 'nullable|date',
-            'nik_ktp'            => 'nullable|string|max:25',
+            'nik_ktp'            => ['nullable', 'string', 'max:25', Rule::unique('karyawan', 'nik_ktp')->ignore($karyawan->id)],
             'npwp'               => 'nullable|string|max:35',
             'nama_bank'          => 'nullable|string|max:80',
             'nomor_rekening'     => 'nullable|string|max:50',
             'nama_rekening'      => 'nullable|string|max:150',
+        ], [
+            'nip.unique'                  => 'NIP tersebut sudah digunakan oleh karyawan lain. Silakan gunakan NIP yang berbeda.',
+            'nik_karyawan.unique'         => 'NIK Karyawan tersebut sudah digunakan oleh karyawan lain. Silakan gunakan NIK Karyawan yang berbeda.',
+            'nik_ktp.unique'              => 'NIK KTP tersebut sudah terdaftar pada karyawan lain. Silakan periksa kembali nomor KTP.',
+            'nama.required'               => 'Nama lengkap karyawan wajib diisi.',
+            'email_kampus.email'          => 'Format email kampus tidak valid.',
+            'email_pribadi.required'      => 'Email pribadi wajib diisi.',
+            'email_pribadi.email'         => 'Format email pribadi tidak valid.',
+            'status_kepegawaian.required' => 'Status kepegawaian wajib dipilih.',
+            'tanggal_lahir.date'          => 'Format tanggal lahir tidak valid.',
+            'tanggal_masuk.date'          => 'Format tanggal masuk tidak valid.',
         ]);
 
         foreach ([
-            'nip', 'nidn', 'nama', 'gelar_depan', 'gelar_belakang',
+            'nip', 'nik_karyawan', 'nidn', 'nama', 'gelar_depan', 'gelar_belakang',
             'email_kampus', 'email_pribadi', 'home_base', 'jabatan',
             'jabatan_struktural', 'jabatan_fungsional', 'tempat_lahir',
             'agama', 'alamat', 'no_hp', 'status_pegawai', 'jenis_pegawai',
@@ -256,7 +318,12 @@ class ManagementUserController extends Controller
     public function storeRole(Request $request)
     {
         $this->ensureAdmin();
-        $data = $request->validate(['nama_role' => 'required|string|max:50|unique:roles,nama_role']);
+        $data = $request->validate([
+            'nama_role' => 'required|string|max:50|unique:roles,nama_role',
+        ], [
+            'nama_role.required' => 'Nama role wajib diisi.',
+            'nama_role.unique'   => 'Nama role tersebut sudah terdaftar.',
+        ]);
         Role::create(['nama_role' => trim($data['nama_role'])]);
 
         ActivityLog::record('Tambah', 'Role', "Menambahkan role baru: {$request->nama_role}.", $request->nama_role);
@@ -436,6 +503,10 @@ class ManagementUserController extends Controller
         $data = $request->validate([
             'kode_satker' => 'required|string|max:30|unique:satkers,kode_satker',
             'nama_satker' => 'required|string|max:150',
+        ], [
+            'kode_satker.required' => 'Kode unit kerja wajib diisi.',
+            'kode_satker.unique'   => 'Kode unit kerja tersebut sudah digunakan.',
+            'nama_satker.required' => 'Nama unit kerja wajib diisi.',
         ]);
 
         Satker::create([
@@ -455,6 +526,10 @@ class ManagementUserController extends Controller
         $data = $request->validate([
             'kode_satker' => 'required|string|max:30|unique:satkers,kode_satker,' . $satker->id,
             'nama_satker' => 'required|string|max:150',
+        ], [
+            'kode_satker.required' => 'Kode unit kerja wajib diisi.',
+            'kode_satker.unique'   => 'Kode unit kerja tersebut sudah digunakan.',
+            'nama_satker.required' => 'Nama unit kerja wajib diisi.',
         ]);
 
         $satker->update([

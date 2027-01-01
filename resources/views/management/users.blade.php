@@ -763,7 +763,8 @@
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
                             <div class="font-bold text-slate-800 text-[13px] leading-snug break-words">{{ $k->nama }}</div>
-                            <div class="text-[11px] font-mono text-slate-500 mt-0.5">NIP: {{ $k->nip ?: 'Belum diisi' }}</div>
+                            <div class="text-[11px] font-mono text-slate-500 mt-0.5">NIP: {{ $k->nip ?: '-' }}</div>
+                            <div class="text-[11px] font-mono text-slate-500">NIK Karyawan: {{ $k->nik_karyawan ?: '-' }}</div>
                         </div>
                         <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-semibold whitespace-nowrap shrink-0">
                             {{ $k->status_kepegawaian ?: 'Tetap' }}
@@ -773,6 +774,7 @@
                     @php
                         $karyawanDetailPayload = [
                             'nip'                => $k->nip ?? '',
+                            'nik_karyawan'       => $k->nik_karyawan ?? '',
                             'nidn'               => $k->nidn ?? '',
                             'nama'               => $k->nama ?? '',
                             'gelar_depan'        => $k->gelar_depan ?? '',
@@ -850,7 +852,7 @@
                 <thead>
                     <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold text-slate-400">
                         <th class="py-3 px-3 w-12">No</th>
-                        <th class="py-3 px-3">Karyawan dan NIP</th>
+                        <th class="py-3 px-3">Karyawan, NIP dan NIK</th>
                         <th class="py-3 px-3">Unit dan Jabatan</th>
                         <th class="py-3 px-3">Kontak dan Status</th>
                         <th class="py-3 px-3">Tgl. Masuk</th>
@@ -872,6 +874,7 @@
                             $karyawanSearch = mb_strtolower(
                                 ($k->nama ?? '') . ' ' .
                                 ($k->nip ?? '') . ' ' .
+                                ($k->nik_karyawan ?? '') . ' ' .
                                 ($k->jabatan ?? '') . ' ' .
                                 $unitNama . ' ' .
                                 ($k->no_hp ?? '') . ' ' .
@@ -883,7 +886,10 @@
                             <td class="py-3 px-3">
                                 <div class="font-semibold text-slate-800">{{ $k->nama }}</div>
                                 <div class="text-[11px] font-mono text-slate-400 mt-0.5">
-                                    NIP: {{ $k->nip ?: 'Belum diisi' }}
+                                    NIP: {{ $k->nip ?: '-' }}
+                                </div>
+                                <div class="text-[11px] font-mono text-slate-400">
+                                    NIK Karyawan: {{ $k->nik_karyawan ?: '-' }}
                                 </div>
                             </td>
                             <td class="py-3 px-3">
@@ -912,6 +918,7 @@
                             @php
                                 $karyawanDetailPayloadDesktop = [
                                     'nip'                => $k->nip ?? '',
+                                    'nik_karyawan'       => $k->nik_karyawan ?? '',
                                     'nidn'               => $k->nidn ?? '',
                                     'nama'               => $k->nama ?? '',
                                     'gelar_depan'        => $k->gelar_depan ?? '',
@@ -1102,10 +1109,14 @@
 
                     <div class="px-4 pb-4 pt-3 border-t border-slate-200/70 space-y-3.5">
                         {{-- Tata letak grid responsif untuk menyusun kartu atau kolom konten --}}
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                             <div>
-                                <label for="addNip" class="block text-[12px] font-semibold text-slate-600 mb-1.5">NIP atau NIK</label>
-                                <input id="addNip" type="text" name="nip" value="{{ old('nip') }}" placeholder="Masukkan NIP atau NIK" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] font-mono text-slate-800 placeholder:text-slate-400 placeholder:font-sans outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
+                                <label for="addNip" class="block text-[12px] font-semibold text-slate-600 mb-1.5">NIP</label>
+                                <input id="addNip" type="text" name="nip" value="{{ old('nip') }}" placeholder="Masukkan NIP" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] font-mono text-slate-800 placeholder:text-slate-400 placeholder:font-sans outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
+                            </div>
+                            <div>
+                                <label for="addNikKaryawan" class="block text-[12px] font-semibold text-slate-600 mb-1.5">NIK Karyawan</label>
+                                <input id="addNikKaryawan" type="text" name="nik_karyawan" value="{{ old('nik_karyawan') }}" placeholder="Masukkan NIK Karyawan" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] font-mono text-slate-800 placeholder:text-slate-400 placeholder:font-sans outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition">
                             </div>
                             <div>
                                 <label for="addNoHp" class="block text-[12px] font-semibold text-slate-600 mb-1.5">Nomor WhatsApp</label>
@@ -1347,10 +1358,14 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div>
-                            <label for="ekNip" class="block text-[12px] font-semibold text-slate-700 mb-1.5">NIK Karyawan <span class="text-rose-500">*</span></label>
-                            <input id="ekNip" type="text" name="nip" required placeholder="Contoh: 6600321" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] font-mono text-slate-800 placeholder:text-slate-400 placeholder:font-sans outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition">
+                            <label for="ekNip" class="block text-[12px] font-semibold text-slate-700 mb-1.5">NIP</label>
+                            <input id="ekNip" type="text" name="nip" placeholder="Contoh: 2023230045" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] font-mono text-slate-800 placeholder:text-slate-400 placeholder:font-sans outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition">
                         </div>
                         <div>
+                            <label for="ekNikKaryawan" class="block text-[12px] font-semibold text-slate-700 mb-1.5">NIK Karyawan</label>
+                            <input id="ekNikKaryawan" type="text" name="nik_karyawan" placeholder="Contoh: 6600321" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] font-mono text-slate-800 placeholder:text-slate-400 placeholder:font-sans outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition">
+                        </div>
+                        <div class="sm:col-span-2">
                             <label for="ekNidn" class="block text-[12px] font-semibold text-slate-700 mb-1.5">NIDN</label>
                             <input id="ekNidn" type="text" name="nidn" placeholder="Masukkan NIDN (opsional)" class="w-full rounded-xl border border-slate-200/90 hover:border-slate-300 bg-white px-3.5 py-2.5 text-[13px] font-mono text-slate-800 placeholder:text-slate-400 placeholder:font-sans outline-none focus:border-[#1b3b6f] focus:ring-2 focus:ring-[#1b3b6f]/15 transition">
                         </div>
@@ -1980,6 +1995,7 @@
 
         document.getElementById('editKaryawanForm').action = btn.dataset.action;
         document.getElementById('ekNip').value           = detail.nip || '';
+        document.getElementById('ekNikKaryawan').value   = detail.nik_karyawan || '';
         document.getElementById('ekNidn').value          = detail.nidn || '';
         document.getElementById('ekNama').value          = detail.nama || '';
         document.getElementById('ekGelarDepan').value    = detail.gelar_depan || '';
